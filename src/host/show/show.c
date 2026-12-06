@@ -75,7 +75,7 @@ int show_config(host_t *h, bool taken)
                 h->dp.orders[k].pairs[i].before,
                 h->dp.orders[k].pairs[i].after);
     for (uint32_t i = 0; i < h->dp.path_count; i++)
-        if (walk_path(h, i, show_module, h) < 0)
+        if (walk_path(&h->ct, i, show_module, h) < 0)
             return (1);
     return (h->counts.failed ? 1 : 0);
 }

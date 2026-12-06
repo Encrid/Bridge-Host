@@ -29,20 +29,29 @@ It gives a `deploy_t`, or a null pointer after it wrote each refusal. `deploy_cl
 | `usage` | `checks.usage`, the report of the budget at the end. |
 | `written`, `failing` | The levels of the records that the host writes, and that count as failures. |
 
-`deploy_arrive` gives the way that a module of a backend comes: `"ask"`, `"load"` or `"leave"`.
-With `first`, it gives `content.start`, for the first look. Else it gives `content.arrive`. It gives a null pointer for a backend that the deployment does not name.
+## The content
 
-## A module
+The content looks at the modules of a deployment, loads them, replaces them, and unloads them, with the code of `bridge-host`.
+The host gives the calls of Bridge in a `deploy_bridge_t`, so the library runs in the loop of the host.
+Each call gets `ud` first. Thus a host can add to a module, such as a setting of its own, before Bridge loads it.
 
-A `deploy_module_t` gives a module that the host found: `who`, its manifest from `manifest_read`, its `bytes` and their `len`, and its `path`.
+| Field of `deploy_bridge_t` | Content |
+| --- | --- |
+| `load`, `reload`, `unload` | The calls of `bridge_load`, `bridge_reload` and `bridge_unload` on the world of the host, with their results. |
+| `ask` | The answer of the host for a module with `"ask"`, or a null pointer for no. |
+| `ud` | The data of the host. |
 
-`deploy_state` gives 1 and fills the `bridge_artifact_t` for `bridge_load`, as `bridge-host` does.
-It gives 0 for a module that `content.load` leaves out, and -1 after a refusal of a key. It writes the line of each.
-A native module gets its path too. `made` keeps the memory of the config: free it with `manifest_free` after `bridge_load`.
+`deploy_content_open` makes the content of a deployment, with the slots of `content.files` files. It gives a null pointer with no memory.
+`deploy_content_look` looks at the content, and loads, replaces and unloads the modules that its files hold. It gives the work that it did, or -1 when a path refuses the look.
 
-A `deploy_found_t` lists the modules that the host found. Its `identity` gives the identity of the module `at`, or a null pointer for none.
-It gets `ud` first.
-`count` is how many there are. `deploy_unfound` gives the count of the identities of the files that no found module is, and writes each.
+| Kind of look | Work |
+| --- | --- |
+| `DEPLOY_LOOK_FIRST` | The first look: it reads each path whole, starts the watches, and uses `content.start`. Then it refuses each name of a module that it did not find. |
+| `DEPLOY_LOOK_NOTICES` | A later look: it reads the files that the watches name, and uses `content.arrive`. |
+| `DEPLOY_LOOK_ALL` | A later look that reads each path whole. |
+
+`deploy_content_failed` gives the count of its failures, such as a refused reload. `deploy_content_unload` unloads each loaded module, by `order.unload_before`.
+`deploy_content_close` frees the content, and a null pointer is allowed. Close it before its deployment.
 
 ## The files of a host
 

@@ -26,7 +26,7 @@ why = "h->held comes from calloc, which returns null only when memory runs out, 
 [[branches.exception]]
 path = "src/deployment/config/config_backend.c"
 line = 63
-col = 37
+col = 38
 side = "false"
 why = "h->backends comes from calloc, which returns null only when memory runs out, which the tests do not force."
 
@@ -40,7 +40,7 @@ why = "h->held is null only when its calloc ran out of memory, which the tests d
 [[branches.exception]]
 path = "src/deployment/config/config_backend.c"
 line = 67
-col = 33
+col = 34
 side = "false"
 why = "h->backends is null only when its calloc ran out of memory, which the tests do not force."
 
@@ -66,7 +66,7 @@ side = "false"
 why = "a stored file's whole path is null only when os_path_whole could not resolve it, which the tests do not force."
 
 [[branches.exception]]
-path = "src/host/host_path.c"
+path = "src/deployment/content_path.c"
 line = 22
 col = 26
 side = "false"
@@ -74,7 +74,7 @@ system = "windows"
 why = "On Windows, os_path_whole gives a whole path for each path that the walk finds, so whole is never null; on Linux and macOS, realpath gives null for the path past PATH_MAX of the deep case."
 
 [[branches.exception]]
-path = "src/host/host_path.c"
+path = "src/deployment/content_path.c"
 line = 24
 col = 15
 side = "false"
@@ -82,7 +82,7 @@ system = "windows"
 why = "an ignore entry's whole path from os_path_whole is null only for an unparseable path, which the tests do not provide."
 
 [[branches.exception]]
-path = "src/host/host_path.c"
+path = "src/deployment/content_path.c"
 line = 25
 col = 14
 side = "false"
@@ -90,7 +90,7 @@ system = "windows"
 why = "the ignore path is null only when os_path_whole could not resolve it, which the tests do not force."
 
 [[branches.exception]]
-path = "src/host/host_path.c"
+path = "src/deployment/content_path.c"
 line = 26
 col = 32
 side = "true"
@@ -161,7 +161,7 @@ side = "false"
 why = "config_check refuses a depth-five setting whose fifth key is not path, so it is always path here."
 
 [[branches.exception]]
-path = "src/host/host_path.c"
+path = "src/deployment/content_path.c"
 line = 26
 col = 53
 side = "true"
@@ -169,7 +169,7 @@ system = "posix"
 why = "On this host os_path_whole yields forward-slash separators, so the character after an ignored prefix is never a backslash."
 
 [[branches.exception]]
-path = "src/host/host_slot.c"
+path = "src/deployment/content_slot.c"
 line = 38
 col = 26
 side = "false"

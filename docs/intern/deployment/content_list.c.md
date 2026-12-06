@@ -1,4 +1,4 @@
-# src/host/host_list.c
+# src/deployment/content_list.c
 
 This file lists the entries of 1 folder in the order of their names.
 Thus the walk does not depend on the order of the file system.

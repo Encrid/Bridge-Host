@@ -3,24 +3,24 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include "host.h"
+#include "deploy.h"
 
-static void say_ignored(host_t *h, const char *path)
+static void say_ignored(content_t *c, const char *path)
 {
-    if (BRIDGE_DEBUG <= h->dp.d.written)
+    if (BRIDGE_DEBUG <= c->dp->d.written)
         say("ignored: %s\n", path);
-    h->counts.failed += BRIDGE_DEBUG <= h->dp.d.failing;
+    c->failed += BRIDGE_DEBUG <= c->dp->d.failing;
 }
 
-bool is_ignored(host_t *h, const char *path)
+bool is_ignored(content_t *c, const char *path)
 {
     char *whole = os_path_whole(path);
     char *ignored = nullptr;
     size_t len = 0;
     bool is = false;
 
-    for (uint32_t i = 0; whole && !is && i < h->dp.ignore_count; i++) {
-        ignored = os_path_whole(h->dp.ignore[i]);
+    for (uint32_t i = 0; whole && !is && i < c->dp->ignore_count; i++) {
+        ignored = os_path_whole(c->dp->ignore[i]);
         len = ignored ? strlen(ignored) : 0;
         is = ignored && !strncmp(whole, ignored, len)
             && (!whole[len] || whole[len] == '/' || whole[len] == '\\');
@@ -28,7 +28,7 @@ bool is_ignored(host_t *h, const char *path)
     }
     free(whole);
     if (is)
-        say_ignored(h, path);
+        say_ignored(c, path);
     return (is);
 }
 

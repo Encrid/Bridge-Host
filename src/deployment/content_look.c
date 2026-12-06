@@ -3,7 +3,7 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include "host.h"
+#include "deploy.h"
 
 static int order_files(const void *left, const void *right)
 {
@@ -28,7 +28,7 @@ static void read_file(seeing_t *s, file_t *f, const char *path,
     *kept = (handed_t){ .bytes = memcpy(kept + 1, now->bytes, now->len + 1),
         .len = now->len };
     f->mark = mark;
-    if (meet(s->h, f, path, kept))
+    if (meet(s->c, f, path, kept))
         s->lk->found[s->lk->count++] = f;
     s->lk->did++;
 }
@@ -36,7 +36,7 @@ static void read_file(seeing_t *s, file_t *f, const char *path,
 void see_file(void *ud, const char *path, os_folder_t *in, const char *name)
 {
     seeing_t *s = ud;
-    file_t *f = find_file(s->h, path);
+    file_t *f = find_file(s->c, path);
     handed_t now = {};
 
     s->lk->full = s->lk->full || !f;
@@ -56,39 +56,39 @@ void see_file(void *ud, const char *path, os_folder_t *in, const char *name)
     f->seen = true;
 }
 
-int read_path(host_t *h, seeing_t *s)
+int read_path(content_t *c, seeing_t *s)
 {
     int read = 0;
 
-    for (uint32_t i = 0; i < h->dp.d.files; i++)
-        if (h->files[i].at == s->at)
-            h->files[i].seen = false;
-    read = walk_path(h, s->at, see_file, s);
+    for (uint32_t i = 0; i < c->dp->d.files; i++)
+        if (c->files[i].at == s->at)
+            c->files[i].seen = false;
+    read = walk_path(c, s->at, see_file, s);
     if (read >= 0)
-        drop_gone(h, s->lk);
+        drop_gone(c, s->lk);
     s->lk->whole++;
     return (read);
 }
 
-int look(host_t *h, enum look_kind kind)
+int look(content_t *c, enum deploy_look kind)
 {
-    look_t lk = { .found = h->found };
-    seeing_t s = { h, &lk, 0 };
-    bool was_full = h->full;
+    look_t lk = { .found = c->found };
+    seeing_t s = { c, &lk, 0 };
+    bool was_full = c->full;
 
-    for (s.at = 0; s.at < h->dp.path_count; s.at++)
-        if (look_path(h, kind, &s) < 0)
+    for (s.at = 0; s.at < c->dp->path_count; s.at++)
+        if (look_path(c, kind, &s) < 0)
             return (-1);
-    retry_unread(h, &s);
-    if (lk.full && !h->full)
-        say("too many files: %u are looked at\n", h->dp.d.files);
-    lk.did += lk.full && !h->full;
-    h->full = lk.whole == h->dp.path_count ? lk.full : h->full || lk.full;
-    if (was_full && !h->full)
+    retry_unread(c, &s);
+    if (lk.full && !c->full)
+        say("too many files: %u are looked at\n", c->dp->d.files);
+    lk.did += lk.full && !c->full;
+    c->full = lk.whole == c->dp->path_count ? lk.full : c->full || lk.full;
+    if (was_full && !c->full)
         say("room again: each file is looked at\n");
-    lk.did += was_full && !h->full;
+    lk.did += was_full && !c->full;
     qsort(lk.found, (size_t)lk.count, sizeof(lk.found[0]), order_files);
     for (int i = 0; i < lk.count; i++)
-        load_found(h, lk.found[i], kind == LOOK_FIRST);
+        load_found(c, lk.found[i], kind == DEPLOY_LOOK_FIRST);
     return (lk.did);
 }

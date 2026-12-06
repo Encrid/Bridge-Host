@@ -14,10 +14,7 @@ static bool take_config(host_t *h, const char *name)
         return (false);
     taken = config_world(&h->dp);
     taken = deploy_finish(&h->dp, state_path(name, "copies")) && taken;
-    h->files = host_calloc(h->dp.d.files, sizeof(*h->files));
-    h->found = host_calloc(h->dp.d.files, sizeof(*h->found));
-    h->watches = host_calloc(h->dp.path_count, sizeof(*h->watches));
-    return (taken && h->files && h->found && h->watches);
+    return (content_init(&h->ct, &h->dp) && taken);
 }
 
 int host_go(host_t *h, char *named, bool show)

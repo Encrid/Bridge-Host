@@ -3,7 +3,7 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include "host.h"
+#include "deploy.h"
 
 static os_folder_t *open_sub(const listed_t *at, const char *full, bool kept,
     uint32_t levels)
@@ -24,7 +24,7 @@ static bool walk_folder(const walk_t *w, os_folder_t *in, const char *path,
     for (uint32_t i = 0; walked && i < l.count; i++) {
         full = join_path(path, l.items[i].name);
         walked = full != nullptr;
-        kept = walked && !is_ignored(w->h, full);
+        kept = walked && !is_ignored(w->c, full);
         sub = open_sub(&l.items[i], full, kept, levels);
         if (sub)
             walked = walk_folder(w, sub, full, levels - 1);
@@ -65,18 +65,18 @@ static int walk_file(const walk_t *w, const char *path)
     return (-1);
 }
 
-int walk_path(host_t *h, uint32_t at, see_fn *see, void *ud)
+int walk_path(content_t *c, uint32_t at, see_fn *see, void *ud)
 {
-    const walk_t w = { h, see, ud };
-    os_folder_t *in = os_folder_open(h->dp.paths[at]);
+    const walk_t w = { c, see, ud };
+    os_folder_t *in = os_folder_open(c->dp->paths[at]);
     bool walked = false;
 
     if (!in)
-        return (walk_file(&w, h->dp.paths[at]));
-    walked = walk_folder(&w, in, h->dp.paths[at], h->dp.d.depth);
+        return (walk_file(&w, c->dp->paths[at]));
+    walked = walk_folder(&w, in, c->dp->paths[at], c->dp->d.depth);
     os_folder_close(in);
     if (walked)
         return (1);
-    say("cannot look in '%s': no memory is left\n", h->dp.paths[at]);
+    say("cannot look in '%s': no memory is left\n", c->dp->paths[at]);
     return (-1);
 }

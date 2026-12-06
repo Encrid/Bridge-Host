@@ -37,27 +37,11 @@ void show_view(const deploy_t *d)
 {
     const deploy_view_t *v = deploy_get(d);
     const bridge_backend_t *b = nullptr;
-    const char *first = nullptr;
-    const char *later = nullptr;
 
     show_world(v);
     for (uint32_t i = 0; i < v->world->backend_count; i++) {
         b = &v->world->backends[i];
-        first = deploy_arrive(d, b->name, true);
-        later = deploy_arrive(d, b->name, false);
-        printf("backend %s %s settings %u start %s arrive %s\n", b->name,
-            get_leaf(b->library), b->setting_count, first, later);
+        printf("backend %s %s settings %u\n", b->name, get_leaf(b->library),
+            b->setting_count);
     }
-}
-
-void show_artifact(const bridge_artifact_t *a, int load)
-{
-    const bridge_module_config_t *c = &a->cfg;
-
-    printf("load %d\n", load);
-    if (load <= 0)
-        return;
-    printf("stated %s %s path %s log_ring %u read %u write %u\n",
-        c->identity, a->backend, a->path ? "yes" : "no", c->log_ring,
-        c->read_count, c->write_count);
 }

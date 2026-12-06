@@ -1,10 +1,10 @@
-# src/host/host_look.c
+# src/deployment/content_look.c
 
 This file does one look: it reads the content paths, meets the changed files, and loads them.
 
 ## The look
 
-`look` gives each content path to `look_path` of `src/host/host_watch.c`, with the kind of the look:
+`look` gives each content path to `look_path` of `src/deployment/content_watch.c`, with the kind of the look:
 
 | Kind | When | What |
 | --- | --- | --- |
@@ -35,12 +35,12 @@ The slot stays seen, so a loaded module stays loaded. A read that works again cl
 
 ## The full room
 
-The room is `content.files` slots. `look_t` notes whether a path of this look found no slot, and `host_t` keeps that note.
+The room is `content.files` slots. `look_t` notes whether a path of this look found no slot, and the `content_t` keeps that note.
 
 `look` writes `too many files: <files> are looked at` when the room is full now and was not full before.
 Thus the line comes each time the room becomes full, and not at each round of a full room.
-When the note of `host_t` goes from full to not full, `look` tells that the room ends: `docs/usage/host.md`, *The content and the backends*.
-A look that reads each path whole replaces the note of `host_t`. A look that reads only named files can only set it, because it does not see each file.
+When the note of the `content_t` goes from full to not full, `look` tells that the room ends: `docs/usage/host.md`, *The content and the backends*.
+A look that reads each path whole replaces the note of the `content_t`. A look that reads only named files can only set it, because it does not see each file.
 Each of the 2 lines counts as work of the look, so the run does not end on that round.
 
 ## Functions

@@ -1,4 +1,4 @@
-# src/host/host_slot.c
+# src/deployment/content_slot.c
 
 This file finds the slot of a path, and keeps a path in its slot.
 

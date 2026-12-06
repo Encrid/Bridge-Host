@@ -9,8 +9,8 @@ That host still needs the deployment files, read with the same rules, and the sa
 This library holds the reading of the deployment, and `bridge-host` links it too. Thus both read a file in the same way.
 
 The library reads and checks the files. It gives what Bridge needs: the world with its backends and its orders, and the content to look at.
-It states each module that the host found, and tells each name of a module that no file holds.
-The look at the content, the watches, the loads and the rounds stay with the host.
+It looks at the content, watches it, and loads, replaces and unloads its modules, through the calls of Bridge that the host gives.
+The rounds and the phases stay with the host.
 
 ## Install
 
@@ -21,6 +21,8 @@ The library uses the part `manifest`, Bridge, and the library of the system of m
 ## Usage
 
 The host defines `say` and `say_part`, which take each line that the library writes.
-Open a deployment with `deploy_open`, and read its world with `deploy_get`. State each module with `deploy_state`, and check the names with `deploy_unfound`.
+Open a deployment with `deploy_open`, and make the world of Bridge from `deploy_get`.
+Then open its content with `deploy_content_open`, and look at it with `deploy_content_look`: once at the start, then in the loop of the host.
+Before the world ends, unload its modules with `deploy_content_unload`.
 `deploy_files_open` reads a file of the host with the same rules, with no check of its keys.
 `docs/extern/deployment/bridge_host_deployment.h.md` tells each type and each function.

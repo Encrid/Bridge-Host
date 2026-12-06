@@ -1,4 +1,4 @@
-# src/host/host_found.c
+# src/deployment/content_found.c
 
 This file gives the library the modules that the first look found, so it can refuse the names that no module is.
 
@@ -9,4 +9,4 @@ This file gives the library the modules that the first look found, so it can ref
 | Function | Result |
 | --- | --- |
 | `get_identity` | The identity of the module of a slot, or a null pointer. |
-| `host_unfound` | The count of the refused names, from `config_unfound`. |
+| `content_unfound` | The count of the refused names, from `config_unfound`. |

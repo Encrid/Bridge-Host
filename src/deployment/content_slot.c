@@ -3,17 +3,17 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include "host.h"
+#include "deploy.h"
 
-file_t *find_file(host_t *h, const char *path)
+file_t *find_file(content_t *c, const char *path)
 {
     file_t *free_one = nullptr;
 
-    for (uint32_t i = 0; i < h->dp.d.files; i++) {
-        if (h->files[i].path && !strcmp(h->files[i].path, path))
-            return (&h->files[i]);
-        if (!h->files[i].path && !free_one)
-            free_one = &h->files[i];
+    for (uint32_t i = 0; i < c->dp->d.files; i++) {
+        if (c->files[i].path && !strcmp(c->files[i].path, path))
+            return (&c->files[i]);
+        if (!c->files[i].path && !free_one)
+            free_one = &c->files[i];
     }
     return (free_one);
 }
@@ -27,15 +27,16 @@ bool keep_path(file_t *f, const char *path)
     return (f->path != nullptr);
 }
 
-void drop_gone(host_t *h, look_t *lk)
+void drop_gone(content_t *c, look_t *lk)
 {
     file_t *f = nullptr;
 
-    for (uint32_t i = 0; i < h->dp.d.files; i++) {
-        f = &h->files[i];
+    for (uint32_t i = 0; i < c->dp->d.files; i++) {
+        f = &c->files[i];
         if (!f->path || f->seen)
             continue;
-        if (f->loaded && !bridge_unload(h->w, f->of->who.identity))
+        if (f->loaded && !c->bridge.unload(c->bridge.ud,
+            f->of->who.identity))
             say("unloaded: %s: %s is gone\n", f->of->who.identity,
                 f->path);
         lk->did += f->loaded;

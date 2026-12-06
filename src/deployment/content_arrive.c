@@ -3,28 +3,17 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include "host.h"
+#include "deploy.h"
 
-static bool is_yes(void)
-{
-    static const char YES[] = "yes";
-    size_t at = 0;
-    bool same = true;
-
-    for (int c = getchar(); c != EOF && c != '\n'; c = getchar()) {
-        same = same && at < sizeof(YES) - 1 && c == YES[at];
-        at++;
-    }
-    return (same && at == sizeof(YES) - 1);
-}
-
-static bool ask_load(const file_t *f, const char *backend)
+static bool ask_load(const content_t *c, const file_t *f, const char *backend)
 {
     say("? load %s, %s, %s\n", f->of->who.identity, backend, f->path);
-    return (is_yes());
+    return (c->bridge.ask && c->bridge.ask(c->bridge.ud, f->of->who.identity,
+        backend, f->path));
 }
 
-bool may_arrive(const file_t *f, const held_t *held, bool first)
+bool may_arrive(const content_t *c, const file_t *f, const held_t *held,
+    bool first)
 {
     enum arrive rule = first ? held->start : held->arrive;
     const char *why = "as content.arrive says";
@@ -33,7 +22,7 @@ bool may_arrive(const file_t *f, const held_t *held, bool first)
     if (first)
         why = "as content.start says";
     if (rule == ARRIVE_ASK) {
-        may = ask_load(f, held->name);
+        may = ask_load(c, f, held->name);
         why = "the answer was not yes";
     }
     if (!may)

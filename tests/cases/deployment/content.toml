@@ -1,0 +1,69 @@
+code = ["include/**", "src/deployment/**", "src/host/say.c", "tests/deployment/**", "tests/modules/hello.c", "tests/modules/hello.h", "tests/presets/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
+
+[[case]]
+name = "the content of a host that runs Bridge in its own loop"
+run = ["{out}/deployment-unit{exe}"]
+claims = { status = 0 }
+sweep = ["calloc"]
+rows = [
+    { name = "a look loads each module that content.start lets load, through the load of the host", in = "content {case}/c.toml yes", claims = { line = ["bridge load bridge-host:hello@1.0.0", "bridge load bridge-host:swap@1.0.0", "first 2", "failed 0"] }, false = "content {case}/ask.toml no" },
+    { name = "the modules unload by order.unload_before, through the unload of the host", in = "content {case}/c.toml yes", claims = { order = ["bridge unload bridge-host:swap@1.0.0", "bridge unload bridge-host:hello@1.0.0"] }, false = "content {case}/plain.toml yes" },
+    { name = "a module that comes after the first look loads as content.arrive says", in = "content {case}/c.toml yes {case}/spare/quiet.wasm {case}/mods/quiet.wasm", claims = { line = ["bridge load bridge-host:quiet@1.0.0", "again 1"] }, false = "content {case}/c.toml yes {case}/spare/quiet.wasm {case}/none/quiet.wasm" },
+    { name = "a changed module with hot_reload is replaced through the reload of the host", in = "content {case}/c.toml yes {case}/spare/swap2.wasm {case}/mods/swap.wasm", claims = { line = ["bridge reload bridge-host:swap@1.0.0", "again 1"] }, false = "content {case}/c.toml yes {case}/mods/swap.wasm {case}/mods/swap.wasm" },
+    { name = "with ask, the host answers for each module", in = "content {case}/ask.toml no", claims = { has = ["bridge-host:hello@1.0.0, wasm, the answer was not yes"], lacks = ["bridge load"] }, false = "content {case}/ask.toml yes" },
+    { name = "with ask and a host that gives no answer, a module does not load", in = "content {case}/ask.toml none", claims = { has = ["bridge-host:hello@1.0.0, wasm, the answer was not yes"], lacks = ["asked", "bridge load"] }, false = "content {case}/ask.toml yes" },
+    { name = "content.load leaves a module out, and says so", in = "content {case}/cload.toml yes", claims = { has = ["bridge-host:hello@1.0.0, as content.load says"], lacks = ["bridge load bridge-host:hello"] }, false = "content {case}/c.toml yes" },
+    { name = "after the first look, a name of a module that no file holds is a failure", in = "content {case}/named.toml yes", claims = { has = ["bridge-host:ghost@1.0.0: no module found is it"], line = ["failed 1"] }, false = "content {case}/c.toml yes" },
+    { name = "a content that finds no memory for itself is refused", in = "+refuse calloc=12 content {case}/c.toml yes", claims = { line = ["no content", "status 1"] }, false = "content {case}/c.toml yes" },
+    { name = "a content that finds no memory for its slots is refused", in = "+refuse calloc=13 content {case}/c.toml yes", claims = { line = ["no content", "status 1"] }, false = "content {case}/c.toml yes" },
+]
+
+
+[case.folders]
+"{case}/mods" = ["hello", "swap"]
+"{case}/spare" = ["quiet", "swap2"]
+
+[case.files]
+"{case}/c.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[order]
+unload_before = [["bridge-host:swap", "bridge-host:hello"]]
+[module."bridge-host:swap@1.0.0"]
+hot_reload = true
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/plain.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/cload.toml" = '''
+presets = ["c.toml"]
+[content.load]
+"bridge-host:hello@1.0.0" = false
+'''
+"{case}/named.toml" = '''
+presets = ["c.toml"]
+[module."bridge-host:ghost@1.0.0"]
+log_ring = 9
+'''
+"{case}/ask.toml" = '''
+presets = ["c.toml"]
+[content.start]
+wasm = "ask"
+'''

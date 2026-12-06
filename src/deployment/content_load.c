@@ -3,16 +3,16 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include "host.h"
+#include "deploy.h"
 
-static const file_t *get_same(const host_t *h, const char *who)
+static const file_t *get_same(const content_t *c, const char *who)
 {
     const file_t *same = nullptr;
 
-    for (uint32_t i = 0; i < h->dp.d.files; i++)
-        if (h->files[i].loaded && !strncmp(h->files[i].of->who.identity, who,
+    for (uint32_t i = 0; i < c->dp->d.files; i++)
+        if (c->files[i].loaded && !strncmp(c->files[i].of->who.identity, who,
             strcspn(who, "@") + 1))
-            same = &h->files[i];
+            same = &c->files[i];
     return (same);
 }
 
@@ -25,11 +25,11 @@ bool make_artifact(const stating_t *s, const file_t *f, bridge_artifact_t *a)
     return (state_found(s, &a->cfg));
 }
 
-static bool is_left(const host_t *h, const file_t *f)
+static bool is_left(const content_t *c, const file_t *f)
 {
     const char *who = f->of->who.identity;
-    const file_t *same = get_same(h, who);
-    const held_t *held = get_held(&h->dp, f->of->who.backend);
+    const file_t *same = get_same(c, who);
+    const held_t *held = get_held(c->dp, f->of->who.backend);
 
     if (same)
         say("not loaded: %s: %s is %s\n", f->path, who, same->path);
@@ -39,34 +39,34 @@ static bool is_left(const host_t *h, const file_t *f)
     return (same || !held);
 }
 
-static bool is_stated(host_t *h, const file_t *f, bridge_artifact_t *a,
+static bool is_stated(content_t *c, const file_t *f, bridge_artifact_t *a,
     made_t *made)
 {
     const char *prefix = state_keep_prefix(made, "not loaded", f->path,
         f->of->who.identity);
-    const stating_t s = { &h->dp.config, f->of, prefix, false, made };
-    int load = config_load(&h->dp, f->of->who.identity, prefix);
+    const stating_t s = { &c->dp->config, f->of, prefix, false, made };
+    int load = config_load(c->dp, f->of->who.identity, prefix);
 
     if (!load)
         say("not loaded: %s: %s, as content.load says\n", f->path,
             f->of->who.identity);
     if (load > 0 && make_artifact(&s, f, a))
         return (true);
-    h->counts.failed += load != 0;
+    c->failed += load != 0;
     return (false);
 }
 
-void load_found(host_t *h, file_t *f, bool first)
+void load_found(content_t *c, file_t *f, bool first)
 {
     bridge_artifact_t a;
     made_t made = {};
     const char *who = f->of->who.identity;
-    const held_t *held = get_held(&h->dp, f->of->who.backend);
-    bool go = !is_left(h, f) && is_stated(h, f, &a, &made);
+    const held_t *held = get_held(c->dp, f->of->who.backend);
+    bool go = !is_left(c, f) && is_stated(c, f, &a, &made);
 
     if (go)
-        go = may_arrive(f, held, first);
-    if (go && bridge_load(h->w, &a)) {
+        go = may_arrive(c, f, held, first);
+    if (go && c->bridge.load(c->bridge.ud, &a)) {
         say("not loaded: %s: %s was refused\n", f->path, who);
         go = false;
     }

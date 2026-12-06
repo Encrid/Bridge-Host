@@ -79,6 +79,74 @@ struct deploy_files {
     config_t config;
 };
 
+enum replaced : uint8_t {
+    REPLACED,
+    REPLACE_REFUSED,
+    REPLACE_NOT_HOT,
+    REPLACE_KEPT
+};
+
+typedef struct {
+    char *path;
+    uint64_t mark;
+    handed_t *of;
+    uint32_t at;
+    bool loaded;
+    bool seen;
+    bool unread;
+} file_t;
+
+struct deploy_content {
+    deploy_t *dp;
+    deploy_bridge_t bridge;
+    file_t *files;
+    file_t **found;
+    os_watch_t **watches;
+    bool full;
+    int failed;
+};
+
+typedef struct deploy_content content_t;
+
+typedef struct {
+    file_t **found;
+    int count;
+    int did;
+    uint32_t whole;
+    bool full;
+} look_t;
+
+typedef struct {
+    content_t *c;
+    look_t *lk;
+    uint32_t at;
+} seeing_t;
+
+typedef void see_fn(void *ud, const char *path, os_folder_t *in,
+    const char *name);
+
+typedef struct {
+    content_t *c;
+    see_fn *see;
+    void *ud;
+} walk_t;
+
+typedef struct {
+    char *name;
+    bool is_folder;
+} listed_t;
+
+typedef struct {
+    listed_t *items;
+    uint32_t count;
+} listing_t;
+
+typedef struct {
+    const void *ud;
+    uint32_t count;
+    const char *(*identity)(const void *ud, uint32_t at);
+} deploy_found_t;
+
 typedef struct {
     manifest_made_t lib;
 } made_t;
@@ -159,5 +227,57 @@ void state_tell(void *ud, const manifest_told_t *told);
 [[nodiscard]] void *state_keep(const stating_t *s, void *block);
 
 void state_free(made_t *m);
+
+[[nodiscard]] bool content_init(content_t *c, deploy_t *dp);
+
+void content_free(content_t *c);
+
+[[nodiscard]] bool is_ignored(content_t *c, const char *path);
+
+[[nodiscard]] char *join_path(const char *path, const char *name);
+
+[[nodiscard]] int walk_path(content_t *c, uint32_t at, see_fn *see,
+    void *ud);
+
+[[nodiscard]] bool walk_name(const char *path, see_fn *see, void *ud);
+
+[[nodiscard]] bool list_folder(os_folder_t *in, listing_t *l);
+
+void free_listing(listing_t *l);
+
+[[nodiscard]] uint32_t content_unfound(const content_t *c);
+
+void content_unload_all(content_t *c);
+
+void see_file(void *ud, const char *path, os_folder_t *in,
+    const char *name);
+
+[[nodiscard]] int read_path(content_t *c, seeing_t *s);
+
+[[nodiscard]] int look(content_t *c, enum deploy_look kind);
+
+[[nodiscard]] int look_path(content_t *c, enum deploy_look kind,
+    seeing_t *s);
+
+void retry_unread(content_t *c, seeing_t *s);
+
+void stop_watches(content_t *c);
+
+[[nodiscard]] file_t *find_file(content_t *c, const char *path);
+
+[[nodiscard]] bool keep_path(file_t *f, const char *path);
+
+void drop_gone(content_t *c, look_t *lk);
+
+[[nodiscard]] bool meet(content_t *c, file_t *f, const char *path,
+    handed_t *now);
+
+[[nodiscard]] bool may_arrive(const content_t *c, const file_t *f,
+    const held_t *held, bool first);
+
+void load_found(content_t *c, file_t *f, bool first);
+
+[[nodiscard]] bool make_artifact(const stating_t *s, const file_t *f,
+    bridge_artifact_t *a);
 
 #endif

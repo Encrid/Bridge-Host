@@ -24,9 +24,8 @@ static int run_round(host_t *h, int *did)
     int refused;
     int result = 0;
 
-    *did = look(h, h->looked ? LOOK_NOTICES : LOOK_FIRST);
-    if (!h->looked && *did >= 0)
-        h->counts.failed += (int)host_unfound(h);
+    *did = deploy_content_look(&h->ct,
+        h->looked ? DEPLOY_LOOK_NOTICES : DEPLOY_LOOK_FIRST);
     h->looked = true;
     h->counts.said = 0;
     refused = *did < 0;
@@ -50,6 +49,8 @@ static bool make_world(host_t *h)
     cfg.order = h->dp.orders[ORDER_SYSTEMS].pairs;
     cfg.order_count = h->dp.orders[ORDER_SYSTEMS].count;
     h->w = bridge_create(&cfg, say_record, h);
+    h->ct.bridge = (deploy_bridge_t){ host_load, host_reload, host_unload,
+        host_ask, h };
     if (!h->w)
         say("bridge_create refused\n");
     return (h->w != nullptr);
@@ -64,7 +65,7 @@ static void end_run(host_t *h, int refused, int left)
     else if (!refused && h->dp.d.rounds && left < 0)
         say("ended after %u rounds, as many as it was given\n", h->dp.d.rounds);
     say_end(h);
-    host_unload_all(h);
+    content_unload_all(&h->ct);
 }
 
 int run(host_t *h)
@@ -81,11 +82,11 @@ int run(host_t *h)
         && (!d->rounds || left--)) {
         refused = run_round(h, &did);
         if (!refused && d->live != BRIDGE_TRUE && !did && !h->counts.said) {
-            did = look(h, LOOK_ALL);
+            did = look(&h->ct, DEPLOY_LOOK_ALL);
             refused = did < 0;
         }
     }
     end_run(h, refused, left);
     say("destroyed: %d\n", bridge_destroy(h->w));
-    return (refused || h->counts.failed ? 1 : 0);
+    return (refused || h->counts.failed || h->ct.failed ? 1 : 0);
 }

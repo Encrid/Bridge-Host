@@ -3,7 +3,7 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include "host.h"
+#include "deploy.h"
 
 static bool keep_old(const file_t *f, const handed_t *now, const char *why)
 {
@@ -16,29 +16,30 @@ static bool keep_old(const file_t *f, const handed_t *now, const char *why)
     return (why || !f->of->who.reloadable);
 }
 
-static enum replaced reload_found(host_t *h, const file_t *f,
+static enum replaced reload_found(content_t *c, const file_t *f,
     const handed_t *now)
 {
     made_t made = {};
     const char *prefix = state_keep_prefix(&made, "not replaced", f->path,
         now->who.identity);
-    const stating_t s = { &h->dp.config, now, prefix, false, &made };
+    const stating_t s = { &c->dp->config, now, prefix, false, &made };
     const value_t *hot = state_find_key(&s, "hot_reload");
     bridge_artifact_t a;
     enum replaced got = REPLACE_REFUSED;
 
     if (hot && !hot->flag)
         got = REPLACE_NOT_HOT;
-    else if (hot && make_artifact(&s, f, &a) && !bridge_reload(h->w, &a, 1))
+    else if (hot && make_artifact(&s, f, &a)
+        && !c->bridge.reload(c->bridge.ud, &a, 1))
         got = REPLACED;
     state_free(&made);
     return (got);
 }
 
-static void replace(host_t *h, file_t *f, handed_t *now, const char *why)
+static void replace(content_t *c, file_t *f, handed_t *now, const char *why)
 {
     enum replaced got = keep_old(f, now, why) ? REPLACE_KEPT
-        : reload_found(h, f, now);
+        : reload_found(c, f, now);
 
     if (got == REPLACE_REFUSED)
         say("not replaced: %s: %s was refused\n", f->path,
@@ -46,7 +47,7 @@ static void replace(host_t *h, file_t *f, handed_t *now, const char *why)
     if (got == REPLACE_NOT_HOT)
         say("not replaced: %s: its hot_reload is false\n",
             now->who.identity);
-    h->counts.failed += got == REPLACE_REFUSED;
+    c->failed += got == REPLACE_REFUSED;
     if (got != REPLACED) {
         free(now);
         return;
@@ -57,14 +58,14 @@ static void replace(host_t *h, file_t *f, handed_t *now, const char *why)
     f->of = now;
 }
 
-bool meet(host_t *h, file_t *f, const char *path, handed_t *now)
+bool meet(content_t *c, file_t *f, const char *path, handed_t *now)
 {
     const char *why = manifest_read((const unsigned char *)now->bytes,
         now->len, &now->who);
     bool kept = false;
 
     if (f->path && f->loaded) {
-        replace(h, f, now, why);
+        replace(c, f, now, why);
         return (false);
     }
     kept = keep_path(f, path);

@@ -11,8 +11,10 @@
 
 void show_view(const deploy_t *d);
 
-void show_artifact(const bridge_artifact_t *a, int load);
-
 [[nodiscard]] int run_files(int count, char **words);
+
+[[nodiscard]] int run_content(int count, char **words);
+
+[[nodiscard]] deploy_bridge_t make_fake_bridge(const char *answer);
 
 #endif

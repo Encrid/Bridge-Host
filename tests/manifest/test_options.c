@@ -31,24 +31,36 @@ static void add_stated(test_host_t *told, char *word, int got)
     }
 }
 
+static const test_option_t STATING[] = {
+    { "find:", 1 }, { "wrong:", -1 }, { "path:", TEST_PATH }, { "own:", 0 }
+};
+
+static bool take_stated(test_host_t *told, char *word)
+{
+    size_t len = 0;
+
+    for (size_t i = 0; i < sizeof(STATING) / sizeof(STATING[0]); i++) {
+        len = strlen(STATING[i].prefix);
+        if (!strncmp(word, STATING[i].prefix, len)) {
+            add_stated(told, word + len, STATING[i].got);
+            return (true);
+        }
+    }
+    return (false);
+}
+
 static bool take_option(test_host_t *told, char *word)
 {
-    if (!strncmp(word, "find:", 5))
-        add_stated(told, word + 5, 1);
-    else if (!strncmp(word, "wrong:", 6))
-        add_stated(told, word + 6, -1);
-    else if (!strncmp(word, "path:", 5))
-        add_stated(told, word + 5, TEST_PATH);
-    else if (!strncmp(word, "phases:", 7))
+    bool flag = !strcmp(word, "any") || !strcmp(word, "deaf");
+
+    told->any = told->any || !strcmp(word, "any");
+    told->deaf = told->deaf || !strcmp(word, "deaf");
+    if (flag || take_stated(told, word))
+        return (true);
+    if (!strncmp(word, "phases:", 7))
         snprintf(told->phases, sizeof(told->phases), "%s", word + 7);
     else if (!strncmp(word, "undeclared:", 11))
         told->undeclared = (uint32_t)strtoul(word + 11, nullptr, 10);
-    else if (!strncmp(word, "own:", 4))
-        add_stated(told, word + 4, 0);
-    else if (!strcmp(word, "any"))
-        told->any = true;
-    else if (!strcmp(word, "deaf"))
-        told->deaf = true;
     else
         return (false);
     return (true);

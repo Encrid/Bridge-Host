@@ -9,12 +9,6 @@
 #include "manifest_test.h"
 #include "rows.h"
 
-typedef struct {
-    const char *name;
-    int count;
-    int (*run)(int argc, char **argv);
-} test_mode_t;
-
 static const test_mode_t MODES[] = {
     { "read", 2, test_run_read }, { "find", 3, test_run_find },
     { "value", 3, test_run_value }, { "check", 4, test_run_check },

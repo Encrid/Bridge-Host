@@ -7,12 +7,11 @@
 
 #include "manifest_test.h"
 
-void test_tell(void *ud, const manifest_told_t *told)
+void test_tell([[maybe_unused]] void *ud, const manifest_told_t *told)
 {
     static const char *const KINDS[] = { "", "value", "not stated", "twice",
         "wrong", "no word", "no component", "no memory" };
 
-    (void)ud;
     printf("%s:", KINDS[told->kind]);
     for (uint32_t i = 0; i < told->depth; i++)
         printf("%s%s", i ? "." : " ", told->names[i]);

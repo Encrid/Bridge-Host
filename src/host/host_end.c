@@ -77,8 +77,8 @@ static void say_usage(bridge_world_t *w)
 void say_end(const host_t *h)
 {
     say_loaded(h->w);
-    if (h->d.world.profile == BRIDGE_TRUE)
+    if (h->dp.d.world.profile == BRIDGE_TRUE)
         say_profile(h->w);
-    if (h->d.usage == BRIDGE_TRUE)
+    if (h->dp.d.usage == BRIDGE_TRUE)
         say_usage(h->w);
 }

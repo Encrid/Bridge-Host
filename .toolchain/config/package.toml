@@ -1,7 +1,7 @@
 [parts.host]
 name = "Bridge-Host"
 folder = "host"
-uses = ["manifest"]
+uses = ["manifest", "deployment"]
 third_party = []
 
 [compose.base]
@@ -17,5 +17,17 @@ third_party = []
 [compose.manifest]
 part = "manifest"
 from = "include/manifest"
+headers = ["*.h"]
+into = "include"
+
+[parts.deployment]
+name = "BL-Bridge-Host-Deployment"
+folder = "deployment"
+uses = ["manifest"]
+third_party = []
+
+[compose.deployment]
+part = "deployment"
+from = "include/deployment"
 headers = ["*.h"]
 into = "include"

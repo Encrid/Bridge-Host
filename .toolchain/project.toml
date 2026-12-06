@@ -7,3 +7,28 @@ timeout = 120
 copies = 6
 tables = true
 writers = ["snprintf", "say", "say_part"]
+
+[[style.exception]]
+rule = "G4"
+path = "tests/modules/hello.c"
+why = "calls counts the runs of the system between 2 calls of the wasm module, which no argument of a call carries."
+
+[[style.exception]]
+rule = "G4"
+path = "tests/modules/knock.c"
+why = "said, rounds and runs hold the state of the native module between 2 calls, which no argument of a call carries."
+
+[[style.exception]]
+rule = "G4"
+path = "tests/modules/word.c"
+why = "word keeps the slot of the component from init to say, and said the state between 2 calls: no argument of a call carries them."
+
+[[style.exception]]
+rule = "G4"
+path = "tests/sweep/say_told.c"
+why = "say_told tells the sweep that a line told a refused call, since say and say_part of the library take no argument that could carry it."
+
+[[style.exception]]
+rule = "G4"
+path = "tests/sweep/say_told.h"
+why = "The declaration of say_told, which say sets for the sweep."

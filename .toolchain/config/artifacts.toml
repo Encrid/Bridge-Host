@@ -6,14 +6,21 @@ sources = ["src/manifest/*.c"]
 include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest", "{toolchain}/runtime"]
 
 [[artifact]]
+name = "deployment"
+part = "deployment"
+kind = "archive"
+sources = ["src/deployment/**/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include"]
+defines = ['LIBRARY_SUFFIX="{library}"']
+
+[[artifact]]
 name = "bridge-host"
 part = "host"
 kind = "program"
 sources = ["src/host/**/*.c"]
-include = ["{bridge}/include", "include/manifest", "src/host", "src/host/config", "src/host/state", "src/host/toml", "src/host/show", "{bridge_os}/include"]
-defines = ['LIBRARY_SUFFIX="{library}"']
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/host", "src/host/show", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include"]
 flags = ["{system_defines}", "{system_libraries}"]
-link = ["{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
 
 [[artifact]]
 name = "manifest-unit"
@@ -40,8 +47,8 @@ name = "host-unit"
 part = "host"
 kind = "program"
 test = true
-sources = ["tests/unit/*.c", "src/host/toml/*.c", "src/host/config/config_value.c", "src/host/say.c"]
-include = ["{bridge}/include", "include/manifest", "src/host", "src/host/config", "src/host/state", "src/host/toml", "src/host/show", "{toolchain}/runtime"]
+sources = ["tests/unit/*.c", "src/deployment/toml/*.c", "src/deployment/config/config_value.c", "src/host/say.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/host", "src/host/show", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/manifest.a"]
 
@@ -50,8 +57,8 @@ name = "host-sweep"
 part = "host"
 kind = "program"
 test = true
-sources = ["tests/sweep/*.c", "src/host/host_*.c", "src/host/file_bytes.c", "src/host/config/*.c", "src/host/state/*.c", "src/host/toml/*.c", "src/host/show/*.c"]
-include = ["{bridge}/include", "include/manifest", "src/host", "src/host/config", "src/host/state", "src/host/toml", "src/host/show", "{bridge_os}/include", "tests/sweep", "{toolchain}/runtime"]
+sources = ["tests/sweep/*.c", "src/host/host_*.c", "src/host/show/*.c", "src/deployment/**/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/host", "src/host/show", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include", "tests/sweep", "{toolchain}/runtime"]
 defines = ['LIBRARY_SUFFIX="{library}"']
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
@@ -203,3 +210,13 @@ variants = [
     { name = "wasm_nulfirst" },
     { name = "wasm_nozero" },
 ]
+
+[[artifact]]
+name = "deployment-unit"
+part = "deployment"
+kind = "program"
+test = true
+sources = ["tests/deployment/*.c", "src/host/say.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "tests/deployment", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]

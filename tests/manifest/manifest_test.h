@@ -23,6 +23,17 @@ typedef struct {
 } test_stated_t;
 
 typedef struct {
+    const char *name;
+    int count;
+    int (*run)(int argc, char **argv);
+} test_mode_t;
+
+typedef struct {
+    const char *prefix;
+    int got;
+} test_option_t;
+
+typedef struct {
     test_stated_t stated[TEST_STATED_MOST];
     uint32_t stated_count;
     char phases[TEST_KEY_MOST];
@@ -30,6 +41,7 @@ typedef struct {
     bool deaf;
     bool any;
     manifest_value_t rest;
+    char rest_text[sizeof("none")];
 } test_host_t;
 
 typedef struct {

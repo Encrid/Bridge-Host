@@ -1,4 +1,4 @@
-code = ["include/**", "src/host/config/config.h", "src/host/file_bytes.h", "src/host/host.h", "src/host/host_alloc.h", "src/host/say.h", "src/manifest/**", "tests/manifest/**", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/word.h", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/config.h", "src/deployment/file_bytes.h", "src/host/host.h", "src/deployment/host_alloc.h", "src/deployment/say.h", "src/manifest/**", "tests/manifest/**", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/word.h", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
 
 [[case]]
 name = "manifest"

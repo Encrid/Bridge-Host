@@ -35,7 +35,6 @@ int main(int argc, char **argv)
     unsigned untold = 0;
     int status = 0;
     bool refused = false;
-
     const char *call = argc == 3 ? argv[2] : "realloc";
 
     if (argc < 2 || argc > 3 || strlen(argv[1]) >= NAME_MOST

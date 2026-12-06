@@ -14,6 +14,8 @@ rows = [
     { name = "the local file of a settings file is over it", in = "files {case}/s.toml input forward", claims = { line = ["value Z"] }, false = "files {case}/s2.toml input forward" },
     { name = "a path of a settings file counts from the folder of its file", in = "files {case}/s.toml assets start", claims = { line = ["value levels/start.glb", "path in the folder of the file: levels/start.glb"] }, false = "files {case}/s.toml assets ball" },
     { name = "the names under a table come from each file of a settings file", in = "files {case}/s.toml assets", claims = { line = ["names start ball"] }, false = "files {case}/s2.toml assets" },
+    { name = "a key that no file of a host states has no value, and writes no line", in = "files {case}/s.toml input back", claims = { line = ["value none"], lacks = ["not stated"] }, false = "files {case}/s.toml input forward" },
+    { name = "a key of a host that 2 presets state 2 ways is refused", in = "files {case}/both.toml input forward", claims = { has = ["refused: input.forward"], line = ["value none"] }, false = "files {case}/s.toml input forward" },
 ]
 
 [case.folders]
@@ -56,6 +58,13 @@ start = "levels/start.glb"
 forward = "W"
 [assets]
 ball = "levels/ball.glb"
+'''
+"{case}/both.toml" = '''
+presets = ["s2.toml", "s3.toml"]
+'''
+"{case}/s3.toml" = '''
+[input]
+forward = "Q"
 '''
 "{case}/s.toml.d/local.toml" = '''
 [input]

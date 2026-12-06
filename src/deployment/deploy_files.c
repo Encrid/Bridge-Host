@@ -15,22 +15,6 @@ deploy_files_t *deploy_files_open(const char *path)
     return (nullptr);
 }
 
-const manifest_value_t *deploy_files_find(const deploy_files_t *f,
-    const char *const *names, uint32_t depth)
-{
-    return (config_find_key(&f->config, names, depth).value);
-}
-
-char *deploy_files_path(const deploy_files_t *f, const char *const *names,
-    uint32_t depth)
-{
-    said_t said = config_find_key(&f->config, names, depth);
-
-    if (!said.value || said.value->kind != MANIFEST_TEXT)
-        return (nullptr);
-    return (config_path(&f->config, said.file, said.value->text));
-}
-
 manifest_names_t deploy_files_names(const deploy_files_t *f,
     const char *const *names, uint32_t depth)
 {

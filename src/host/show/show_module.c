@@ -11,7 +11,7 @@ void show_module(void *ud, const char *path, os_folder_t *in,
     host_t *h = ud;
     handed_t now = {};
     made_t made = {};
-    const stating_t s = { h, &now, "  refused: ", true, &made };
+    const stating_t s = { &h->dp.config, &now, "  refused: ", true, &made };
     const char *why = nullptr;
 
     now.bytes = os_folder_read_file(in, name, &now.len);
@@ -24,7 +24,7 @@ void show_module(void *ud, const char *path, os_folder_t *in,
         say("not a module: %s: %s\n", path, why);
     else
         say("module %s, %s, %s\n", now.who.identity, now.who.backend, path);
-    if (!why && (config_load(h, now.who.identity, s.prefix) < 0
+    if (!why && (config_load(&h->dp, now.who.identity, s.prefix) < 0
         || !state_found(&s, &(bridge_module_config_t){})))
         h->counts.failed++;
     state_free(&made);

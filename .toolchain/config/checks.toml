@@ -10,56 +10,56 @@ plugin = "module"
 plugins = "modules"
 
 [[branches.exception]]
-path = "src/host/toml/toml_number.c"
+path = "src/deployment/toml/toml_number.c"
 line = 18
 col = 30
 side = "true"
 why = "toml_read_number runs only on a value that starts with a sign or a digit, so the first copied character is never an underscore."
 
 [[branches.exception]]
-path = "src/host/config/config_backend.c"
+path = "src/deployment/config/config_backend.c"
 line = 63
 col = 26
 side = "false"
 why = "h->held comes from calloc, which returns null only when memory runs out, which the tests do not force."
 
 [[branches.exception]]
-path = "src/host/config/config_backend.c"
+path = "src/deployment/config/config_backend.c"
 line = 63
 col = 37
 side = "false"
 why = "h->backends comes from calloc, which returns null only when memory runs out, which the tests do not force."
 
 [[branches.exception]]
-path = "src/host/config/config_backend.c"
+path = "src/deployment/config/config_backend.c"
 line = 67
 col = 22
 side = "false"
 why = "h->held is null only when its calloc ran out of memory, which the tests do not force."
 
 [[branches.exception]]
-path = "src/host/config/config_backend.c"
+path = "src/deployment/config/config_backend.c"
 line = 67
 col = 33
 side = "false"
 why = "h->backends is null only when its calloc ran out of memory, which the tests do not force."
 
 [[branches.exception]]
-path = "src/host/config/config_order.c"
+path = "src/deployment/config/config_order.c"
 line = 50
 col = 9
 side = "true"
 why = "add_order's realloc returns null only when memory runs out, which the tests do not force."
 
 [[branches.exception]]
-path = "src/host/config/config_content.c"
+path = "src/deployment/config/config_content.c"
 line = 18
 col = 16
 side = "false"
 why = "os_path_whole of a stored path returns null only for an unparseable path, which the tests do not provide."
 
 [[branches.exception]]
-path = "src/host/config/config_file.c"
+path = "src/deployment/config/config_file.c"
 line = 60
 col = 22
 side = "false"
@@ -98,63 +98,63 @@ system = "windows"
 why = "On this host os_path_whole yields backslash separators, so the character after an ignored prefix is never a forward slash."
 
 [[branches.exception]]
-path = "src/host/file_bytes.c"
+path = "src/deployment/file_bytes.c"
 line = 16
 col = 9
 side = "false"
 why = "read_whole opens a regular file, whose seek to the end always succeeds; this fires only on an I/O error the tests do not force."
 
 [[branches.exception]]
-path = "src/host/file_bytes.c"
+path = "src/deployment/file_bytes.c"
 line = 18
 col = 22
 side = "true"
 why = "the seek to the start of a regular file always succeeds; this fires only on an I/O error the tests do not force."
 
 [[branches.exception]]
-path = "src/host/file_bytes.c"
+path = "src/deployment/file_bytes.c"
 line = 33
 col = 17
 side = "true"
 why = "a full read of a regular file returns its whole size; a short read happens only on an I/O error the tests do not force."
 
 [[branches.exception]]
-path = "src/host/config/config_backend.c"
+path = "src/deployment/config/config_backend.c"
 line = 27
 col = 31
 side = "false"
 why = "content.arrive is checked to be ask, load, or leave, so get_arrive always matches before its index reaches four."
 
 [[branches.exception]]
-path = "src/host/config/config_states.c"
+path = "src/deployment/config/config_states.c"
 line = 53
 col = 13
 side = "false"
 why = "config_states_module always gets three non-null table names: a module's identity, its backend, and all."
 
 [[branches.exception]]
-path = "src/host/config/config_file.c"
+path = "src/deployment/config/config_file.c"
 line = 67
 col = 23
 side = "false"
 why = "config_say_chain stops at the re-included file, which is an ancestor of the including file, so it never reaches the root's -1."
 
 [[branches.exception]]
-path = "src/host/state/state_setting_find.c"
+path = "src/deployment/state/state_setting_find.c"
 line = 10
 col = 43
 side = "true"
 why = "config_check refuses a setting deeper than five keys, so state_is_setting never sees a greater depth."
 
 [[branches.exception]]
-path = "src/host/state/state_setting_find.c"
+path = "src/deployment/state/state_setting_find.c"
 line = 11
 col = 12
 side = "true"
 why = "a depth-four-or-five entry that reaches state is under module, so its first key is always module."
 
 [[branches.exception]]
-path = "src/host/state/state_setting_find.c"
+path = "src/deployment/state/state_setting_find.c"
 line = 16
 col = 30
 side = "false"
@@ -176,14 +176,14 @@ side = "false"
 why = "bridge_unload fails only when the engine cannot unload a module the host recorded as loaded. The host records a file as loaded after the engine loaded it, so unloading a file that is gone always succeeds."
 
 [[branches.exception]]
-path = "src/host/state/state_setting_find.c"
+path = "src/deployment/state/state_setting_find.c"
 line = 34
 col = 26
 side = "false"
 why = "state_is_path receives a value that points at an entry of the named file, so the scan always finds that entry and returns before the loop ends."
 
 [[branches.exception]]
-path = "src/host/config/config_say.c"
+path = "src/deployment/config/config_say.c"
 line = 31
 col = 25
 side = "false"
@@ -194,42 +194,42 @@ paths = ["docs/contributing/coding_style.md", "docs/contributing/coding_style_cx
 why = "Each coding guide states each of its rules in full, for a reader of one language."
 
 [[branches.exception]]
-path = "src/host/config/config_find.c"
+path = "src/deployment/config/config_find.c"
 line = 67
 col = 24
 side = "false"
 why = "a value with no file comes only from state_tell, which gives no states function, so the right test never runs on it."
 
 [[branches.exception]]
-path = "src/host/state/state_find.c"
+path = "src/deployment/state/state_find.c"
 line = 16
 col = 24
 side = "false"
 why = "config_find sets other only together with at, so other is null whenever at is null; the right test runs only when at is null, where other is also null."
 
 [[branches.exception]]
-path = "src/host/state/state_find.c"
+path = "src/deployment/state/state_find.c"
 line = 35
 col = 24
 side = "false"
 why = "config_find sets other only together with at, so other is null whenever at is null; the right test runs only when at is null, where other is also null."
 
 [[branches.exception]]
-path = "src/host/state/state_parse.c"
+path = "src/deployment/state/state_parse.c"
 line = 14
 col = 9
 side = "true"
 why = "state_parse gets its text from calloc, which returns null only when memory runs out, which the tests do not force."
 
 [[branches.exception]]
-path = "src/host/host_alloc.c"
+path = "src/deployment/host_alloc.c"
 line = 15
 col = 19
 side = "false"
 why = "A refused block of 0 bytes writes no line, and no caller asks the fail layer to refuse a block of 0 bytes."
 
 [[branches.exception]]
-path = "src/host/host_alloc.c"
+path = "src/deployment/host_alloc.c"
 line = 29
 col = 9
 side = "true"

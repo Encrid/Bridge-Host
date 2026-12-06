@@ -68,15 +68,15 @@ static int walk_file(const walk_t *w, const char *path)
 int walk_path(host_t *h, uint32_t at, see_fn *see, void *ud)
 {
     const walk_t w = { h, see, ud };
-    os_folder_t *in = os_folder_open(h->paths[at]);
+    os_folder_t *in = os_folder_open(h->dp.paths[at]);
     bool walked = false;
 
     if (!in)
-        return (walk_file(&w, h->paths[at]));
-    walked = walk_folder(&w, in, h->paths[at], h->d.depth);
+        return (walk_file(&w, h->dp.paths[at]));
+    walked = walk_folder(&w, in, h->dp.paths[at], h->dp.d.depth);
     os_folder_close(in);
     if (walked)
         return (1);
-    say("cannot look in '%s': no memory is left\n", h->paths[at]);
+    say("cannot look in '%s': no memory is left\n", h->dp.paths[at]);
     return (-1);
 }

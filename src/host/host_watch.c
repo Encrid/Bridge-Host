@@ -13,7 +13,7 @@ static int take_names(host_t *h, seeing_t *s)
     int got = os_watch_take(h->watches[s->at], &name);
 
     for (; got == 1; got = os_watch_take(h->watches[s->at], &name)) {
-        full = join_path(h->paths[s->at], name);
+        full = join_path(h->dp.paths[s->at], name);
         if (!full || (!is_ignored(h, full) && !walk_name(full, see_file, s)))
             whole = 1;
         free(full);
@@ -29,18 +29,18 @@ int look_path(host_t *h, enum look_kind kind, seeing_t *s)
 
     if (kind == LOOK_FIRST || taken == 2) {
         os_watch_stop(*w);
-        *w = os_watch_start(h->paths[s->at], h->d.depth);
+        *w = os_watch_start(h->dp.paths[s->at], h->dp.d.depth);
     }
     if (taken)
         read = read_path(h, s);
     if (read == 1 && !*w && (kind == LOOK_FIRST || taken == 2))
-        say("cannot watch '%s': read at each round\n", h->paths[s->at]);
+        say("cannot watch '%s': read at each round\n", h->dp.paths[s->at]);
     return (read);
 }
 
 void retry_unread(host_t *h, seeing_t *s)
 {
-    for (uint32_t i = 0; i < h->d.files; i++) {
+    for (uint32_t i = 0; i < h->dp.d.files; i++) {
         s->at = h->files[i].at;
         if (h->files[i].unread)
             (void)walk_name(h->files[i].path, see_file, s);
@@ -49,7 +49,7 @@ void retry_unread(host_t *h, seeing_t *s)
 
 void stop_watches(host_t *h)
 {
-    for (uint32_t i = 0; h->watches && i < h->path_count; i++)
+    for (uint32_t i = 0; h->watches && i < h->dp.path_count; i++)
         os_watch_stop(h->watches[i]);
     free(h->watches);
 }

@@ -9,7 +9,7 @@ static const file_t *get_same(const host_t *h, const char *who)
 {
     const file_t *same = nullptr;
 
-    for (uint32_t i = 0; i < h->d.files; i++)
+    for (uint32_t i = 0; i < h->dp.d.files; i++)
         if (h->files[i].loaded && !strncmp(h->files[i].of->who.identity, who,
             strcspn(who, "@") + 1))
             same = &h->files[i];
@@ -29,7 +29,7 @@ static bool is_left(const host_t *h, const file_t *f)
 {
     const char *who = f->of->who.identity;
     const file_t *same = get_same(h, who);
-    const held_t *held = get_held(h, f->of->who.backend);
+    const held_t *held = get_held(&h->dp, f->of->who.backend);
 
     if (same)
         say("not loaded: %s: %s is %s\n", f->path, who, same->path);
@@ -44,8 +44,8 @@ static bool is_stated(host_t *h, const file_t *f, bridge_artifact_t *a,
 {
     const char *prefix = state_keep_prefix(made, "not loaded", f->path,
         f->of->who.identity);
-    const stating_t s = { h, f->of, prefix, false, made };
-    int load = config_load(h, f->of->who.identity, prefix);
+    const stating_t s = { &h->dp.config, f->of, prefix, false, made };
+    int load = config_load(&h->dp, f->of->who.identity, prefix);
 
     if (!load)
         say("not loaded: %s: %s, as content.load says\n", f->path,
@@ -61,7 +61,7 @@ void load_found(host_t *h, file_t *f, bool first)
     bridge_artifact_t a;
     made_t made = {};
     const char *who = f->of->who.identity;
-    const held_t *held = get_held(h, f->of->who.backend);
+    const held_t *held = get_held(&h->dp, f->of->who.backend);
     bool go = !is_left(h, f) && is_stated(h, f, &a, &made);
 
     if (go)

@@ -2,8 +2,11 @@
 
 This file runs or shows the configuration of a path.
 
-`host_go` enters the folder of the main file with `config_go_beside`, and `take_config` reads, checks and takes the keys.
-Before the backends, `take_config` keeps `<name>.d/copies` of `state_path` in `copies` of `host_t`, for the setting of the backend `native`.
+`host_go` enters the folder of the main file with `config_go_beside`, and `take_config` reads, checks and takes the keys: `docs/intern/deployment/deploy.c.md`.
+Before the backends, `take_config` gives `<name>.d/copies` of `state_path` to `deploy_finish`, for the setting of the backend `native`.
+Then it allocates the slots of the files and the list of the found files, `content.files` of each.
+It also allocates a slot of a watch for each content path.
+
 A run then takes the lock and calls `run`; a show calls `show_config` instead.
 After `run`, `host_go` ends the lock with `os_unlock`: `docs/intern/host/host_lock.c.md`.
 `config_go_beside` writes into the path, so each call needs its own copy of it.

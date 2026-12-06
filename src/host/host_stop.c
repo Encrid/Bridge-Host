@@ -14,7 +14,7 @@ static bool is_named(const char *identity, const char *name)
 
 static bool is_loaded(const host_t *h, const char *name)
 {
-    for (uint32_t i = 0; i < h->d.files; i++)
+    for (uint32_t i = 0; i < h->dp.d.files; i++)
         if (h->files[i].loaded && is_named(h->files[i].of->who.identity, name))
             return (true);
     return (false);
@@ -22,7 +22,7 @@ static bool is_loaded(const host_t *h, const char *name)
 
 static bool waits(const host_t *h, const char *identity)
 {
-    const pairs_t *p = &h->orders[ORDER_UNLOADS];
+    const pairs_t *p = &h->dp.orders[ORDER_UNLOADS];
 
     for (uint32_t i = 0; i < p->count; i++)
         if (is_named(identity, p->pairs[i].after)
@@ -36,7 +36,7 @@ static file_t *pick_next(host_t *h)
     file_t *next = nullptr;
     file_t *f = nullptr;
 
-    for (uint32_t i = 0; i < h->d.files; i++) {
+    for (uint32_t i = 0; i < h->dp.d.files; i++) {
         f = &h->files[i];
         if (f->loaded && !waits(h, f->of->who.identity) && (!next
             || strcmp(f->of->who.identity, next->of->who.identity) < 0))

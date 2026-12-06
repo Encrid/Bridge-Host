@@ -9,8 +9,6 @@
 
 #include "manifest_test.h"
 
-static char TEST_REST[] = "none";
-
 static void join_names(char *key, const char *const *names, uint32_t depth)
 {
     size_t at = 0;
@@ -54,19 +52,19 @@ static uint32_t phases(void *ud, const char ***names)
     return (*names ? count : 0);
 }
 
-static uint32_t undeclared(void *ud, const char *const *names, uint32_t count)
+static uint32_t undeclared(void *ud, [[maybe_unused]] const char *const *names,
+    [[maybe_unused]] uint32_t count)
 {
     const test_host_t *told = ud;
 
-    (void)names;
-    (void)count;
     return (told->undeclared);
 }
 
 void test_set_host(test_module_t *t)
 {
+    memcpy(t->told.rest_text, "none", sizeof(t->told.rest_text));
     t->told.rest = (manifest_value_t){ .kind = MANIFEST_TEXT,
-        .text = TEST_REST };
+        .text = t->told.rest_text };
     t->host = (manifest_host_t){ .ud = &t->told, .parse = test_parse_value,
         .find = find, .phases = phases, .undeclared = undeclared,
         .tell = test_tell };

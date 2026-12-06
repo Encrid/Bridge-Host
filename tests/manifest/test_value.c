@@ -49,12 +49,13 @@ static bool make_scalar(const char *spec, manifest_value_t *v)
     int64_t whole = strtoll(spec, &end, 10);
     double real = strtod(spec, &rest);
     size_t size = strcmp(spec, "''") ? strlen(spec) + 1 : 1;
+    bool flag = !strcmp(spec, "true") || !strcmp(spec, "false");
 
-    *v = (manifest_value_t){ .kind = MANIFEST_TEXT };
-    if (!strcmp(spec, "true") || !strcmp(spec, "false"))
-        *v = (manifest_value_t){ .kind = MANIFEST_FLAG,
-            .flag = spec[0] == 't' };
-    else if (*spec && !*end)
+    *v = (manifest_value_t){ .kind = flag ? MANIFEST_FLAG : MANIFEST_TEXT,
+        .flag = spec[0] == 't' };
+    if (flag)
+        return (true);
+    if (*spec && !*end)
         *v = (manifest_value_t){ .kind = MANIFEST_WHOLE, .whole = whole };
     else if (*spec && !*rest)
         *v = (manifest_value_t){ .kind = MANIFEST_REAL, .real = real };

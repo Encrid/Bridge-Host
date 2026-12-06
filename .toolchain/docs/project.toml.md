@@ -67,6 +67,7 @@ They also stop if a list variable is a part of a text, and has no separator.
 | `targets` | The targets of the project: a list of names of `[targets]` of `.toolchain/toolchain.toml`, for example `["x86_64-windows-gnu", "x86_64-linux-gnu"]`. A target that the project adds is named in the list too. |
 
 If `name` is empty, the tools that need it stop: `.toolchain/project.toml: write the name of the project in [project] name`.
+`prose.py` writes the same line as a fault, and still reads each document.
 
 The tools see only the targets of `targets`. Thus a build, a fetch, the matrices of the workflows and the zips of a release have only these targets.
 A port to one more target is one more name in `targets`, and one more row in each matrix: `.toolchain/docs/workflows.py.md`, *The check*.
@@ -157,10 +158,10 @@ The `package.txt` of a different project is such a list.
 | --- | --- |
 | `name` | The name of the dependency. The variable `{<name>}` is its `into` folder. |
 | `from` | The folder that has the files. |
-| `list` | The list of the files, in `from`. |
+| `list` | The list of the files, in `from`. It can hold variables. A whole path names a list outside `from`, for example a list of the project for files that each developer puts in `from`. |
 | `into` | The folder that gets the copies. |
 | `make` | Optional. A command that runs before the tools read the list. |
-| `optional` | Optional. If it is `true` and the list is not there, the tools do not take the dependency, and continue. |
+| `optional` | Optional. If it is `true` and the folder `from` or the list is not there, the tools do not take the dependency, and continue. |
 
 For example, this dependency takes the package of a project beside this project:
 
@@ -265,7 +266,7 @@ An artifact is a file that the build makes, for example a program, a library or 
 
 | Key | Value |
 | --- | --- |
-| `name` | The name of the artifact. It can contain variables, for example `{system}`. |
+| `name` | The name of the artifact. It can contain variables, for example `{system}`. 2 artifacts that make the same file are refused, unless they are of 2 parts and neither is a test artifact. |
 | `kind` | The kind of the artifact. |
 | `sources` | The patterns of the sources, from the folder of the project. |
 | `include` | Optional. The folders of the headers. |
@@ -454,6 +455,25 @@ why = "The table of the grammar is one long function."
 
 The check of the style reports an exception that excuses nothing.
 
+## [[c23.exception]]
+
+An exception lets the files of a path keep the older spellings of C, for `.toolchain/tools/c23.py`.
+
+| Key | Value |
+| --- | --- |
+| `path` | The path of the files. It can contain `*`. |
+| `why` | The reason for the exception. |
+
+For example:
+
+```toml
+[[c23.exception]]
+path = "tests/sdl/*.c"
+why = "SDL builds it with -std=gnu11."
+```
+
+`c23.py` reports its faults: `.toolchain/docs/c23.py.md`, *Exceptions*.
+
 ## [[dup.exception]]
 
 An exception lets a group of documents share passages, for `.toolchain/tools/dup.py`.
@@ -504,7 +524,7 @@ An exemption with a `system` is applied and checked only on that system.
 
 ## [leaks]
 
-`[leaks]` names the functions that `test --leaks` counts, in addition to `malloc`, `calloc`, `realloc` and `free`.
+`[leaks]` names the functions that `test --leaks` counts, in addition to `malloc`, `calloc`, `realloc`, `aligned_alloc`, `strdup`, `strndup` and `free`.
 A project writes it in `leaks.toml` of `.toolchain/config`.
 
 | Key | Value |
@@ -560,7 +580,7 @@ why = "A backend library that cannot unload stays open, and the next world uses 
 
 ## [fail]
 
-`[fail]` names the functions that a case can make fail, in addition to `malloc`, `calloc` and `realloc`: `docs/contributing/tests.md`, *Failed calls*.
+`[fail]` names the functions that a case can make fail, in addition to `malloc`, `calloc`, `realloc`, `aligned_alloc`, `strdup` and `strndup`: `docs/contributing/tests.md`, *Failed calls*.
 A project writes it in `fail.toml` of `.toolchain/config`.
 
 | Key | Value |

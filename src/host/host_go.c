@@ -8,15 +8,13 @@
 
 static bool take_config(host_t *h, const char *name)
 {
-    bool taken = config_read(&h->config, name);
+    bool taken = deploy_read(&h->dp, name);
 
-    taken = taken && !config_check(&h->config);
     if (!taken)
         return (false);
-    taken = config_world(h);
-    h->copies = state_path(name, "copies");
-    taken = config_backends(h) && h->copies && taken;
-    return (config_content(h) && taken);
+    taken = config_world(&h->dp);
+    taken = deploy_finish(&h->dp, state_path(name, "copies")) && taken;
+    return (content_init(&h->ct, &h->dp) && taken);
 }
 
 int host_go(host_t *h, char *named, bool show)

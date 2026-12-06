@@ -1,0 +1,78 @@
+code = ["include/**", "src/deployment/**", "src/host/say.c", "tests/deployment/**", "tests/modules/hello.c", "tests/modules/hello.h", "tests/presets/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
+
+[[case]]
+name = "the deployment of a host that runs Bridge in another loop"
+run = ["{out}/deployment-unit{exe}"]
+claims = { status = 0 }
+sweep = ["calloc", "malloc"]
+rows = [
+    { name = "a deployment gives the whole world of Bridge, and the keys of the run", in = "open {case}/d.toml", claims = { line = ["phases import/0 update/5", "threads 1 order 1 unloads 1", "files 32 depth 1 rounds 4 paths 1 ignore 0", "records 6 3 live 2 usage 2"] }, false = "open {case}/bad.toml" },
+    { name = "a backend gets its library with its suffix, its settings and the copies", in = "open {case}/d.toml", claims = { line = ["backend wasm bridge_wasm{library} settings 7", "backend native bridge_native{library} settings 1"] }, false = "open {case}/bad.toml" },
+    { name = "the deployment refuses each key that bridge-host refuses", in = "open {case}/bad.toml", claims = { has = ["bad.toml:5: threads: a whole number, from 1"], line = ["status 1"] }, false = "open {case}/d.toml" },
+    { name = "a deployment with no folder of copies is refused", in = "nocopies {case}/d.toml", claims = { line = ["status 1"] }, false = "open {case}/d.toml" },
+    { name = "a deployment that finds no memory for itself is refused", in = "+refuse calloc=1 open {case}/d.toml", claims = { line = ["status 1"] }, false = "open {case}/d.toml" },
+    { name = "a deployment that finds no memory for its phases is refused, after its backends", in = "+refuse malloc=286 open {case}/d.toml", claims = { has = ["no memory left for 36 bytes"], line = ["status 1"] }, false = "open {case}/d.toml" },
+    { name = "the local file of a settings file is over it", in = "files {case}/s.toml input forward", claims = { line = ["value Z"] }, false = "files {case}/s2.toml input forward" },
+    { name = "a path of a settings file counts from the folder of its file", in = "files {case}/s.toml assets start", claims = { line = ["value levels/start.glb", "path in the folder of the file: levels/start.glb"] }, false = "files {case}/s.toml assets ball" },
+    { name = "a value of a settings file that is not a text gives no path", in = "files {case}/s.toml input speed", claims = { line = ["value 3", "path none"] }, false = "files {case}/s.toml assets start" },
+    { name = "the names under a table come from each file of a settings file", in = "files {case}/s.toml assets", claims = { line = ["names start ball"] }, false = "files {case}/s2.toml assets" },
+    { name = "a key that no file of a host states has no value, and writes no line", in = "files {case}/s.toml input back", claims = { line = ["value none"], lacks = ["not stated"] }, false = "files {case}/s.toml input forward" },
+    { name = "a key of a host that 2 presets state 2 ways is refused", in = "files {case}/both.toml input forward", claims = { has = ["refused: input.forward"], line = ["value none"] }, false = "files {case}/s.toml input forward" },
+    { name = "a settings file that does not read is refused", in = "files {case}/none.toml input forward", claims = { has = ["cannot read"], line = ["status 1"] }, false = "files {case}/s.toml input forward" },
+    { name = "settings files that find no memory for themselves are refused", in = "+refuse calloc=1 files {case}/s.toml input forward", claims = { line = ["status 1"] }, false = "files {case}/s.toml input forward" },
+]
+
+
+[case.folders]
+"{case}/mods" = ["hello", "quiet"]
+
+[case.files]
+"{case}/d.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["import", "update"]
+again = { update = 5 }
+rounds = 4
+[content]
+paths = ["mods"]
+[content.load]
+"bridge-host:quiet@1.0.0" = false
+[order]
+before = [["a:b:c", "d:e:f"]]
+unload_before = [["a:b", "d:e"]]
+[module."bridge-host:hello@1.0.0"]
+log_ring = 99
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/bad.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["import"]
+again = {}
+rounds = 4
+threads = 0
+'''
+"{case}/s.toml" = '''
+presets = ["s2.toml"]
+[assets]
+start = "levels/start.glb"
+'''
+"{case}/s2.toml" = '''
+[input]
+forward = "W"
+speed = 3
+[assets]
+ball = "levels/ball.glb"
+'''
+"{case}/both.toml" = '''
+presets = ["s2.toml", "s3.toml"]
+'''
+"{case}/s3.toml" = '''
+[input]
+forward = "Q"
+'''
+"{case}/s.toml.d/local.toml" = '''
+[input]
+forward = "Z"
+'''

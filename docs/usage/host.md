@@ -284,6 +284,11 @@ At each step, when the system refuses a block of memory, the host writes this li
 
 - `no memory left for <bytes> bytes`
 
+Two blocks write a line of their own: a list of names, and the block that keeps the config of a module.
+
+- `no memory left for a list of names`
+- `no memory left to keep a block`
+
 Reading the deployment:
 
 - `cannot go into '<file>'`

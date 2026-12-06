@@ -36,5 +36,5 @@ It also holds the levels `written` and `failing` of the records, and the `files`
 | `config_check`, `config_check_*`, `config_check_value` | Check a statement against the rule of its key. |
 | `config_get_rule`, `config_get_names`, `config_put` | Find a rule by its table and its name, give the names of its key, and write a value by its rule. |
 | `config_find`, `config_find_key`, `config_states_key`, `config_states_module` | Resolve a key over the files. |
-| `config_names` | List the names under a key. With `lost`, it prints `no memory left for a list of names`. |
+| `config_names` | List the names under a key. With `lost`, it prints the line of a lost list: `docs/usage/host.md`. |
 | `config_say_*`, `config_path`, `config_get_folder`, `config_folder_size`, `config_go_beside` | Print a key or a problem, and build paths. |

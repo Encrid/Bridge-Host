@@ -12,19 +12,7 @@
 
     #include "bridge.h"
     #include "bridge_abi.h"
-    #include "config.h"
-    #include "file_bytes.h"
-    #include "host_alloc.h"
-    #include "bridge_host_manifest.h"
-    #include "os.h"
-    #include "say.h"
-
-enum arrive : uint8_t {
-    ARRIVE_UNSTATED,
-    ARRIVE_ASK,
-    ARRIVE_LOAD,
-    ARRIVE_LEAVE
-};
+    #include "deploy.h"
 
 enum replaced : uint8_t {
     REPLACED,
@@ -39,31 +27,10 @@ enum look_kind : uint8_t {
     LOOK_ALL
 };
 
-enum order_kind : uint8_t {
-    ORDER_SYSTEMS,
-    ORDER_UNLOADS
-};
-
-typedef struct {
-    bridge_order_t *pairs;
-    uint32_t count;
-} pairs_t;
-
-typedef struct {
-    const keyed_t *key;
-    const char *const *two;
-} pair_asked_t;
-
 typedef struct {
     int failed;
     int said;
 } counts_t;
-
-typedef struct {
-    manifest_t who;
-    char *bytes;
-    size_t len;
-} handed_t;
 
 typedef struct {
     char *path;
@@ -76,31 +43,10 @@ typedef struct {
 } file_t;
 
 typedef struct {
-    const char *name;
-    char *library;
-    enum arrive start;
-    enum arrive arrive;
-    bridge_setting_t *settings;
-} held_t;
-
-typedef struct {
-    config_t config;
-    deployment_t d;
-    const char **phases;
-    uint32_t phase_count;
-    uint32_t *again;
+    deploy_t dp;
     bool ended;
     int round;
-    held_t *held;
-    char *copies;
-    bridge_backend_t *backends;
-    uint32_t backend_count;
-    pairs_t orders[2];
-    char **paths;
-    uint32_t path_count;
     os_watch_t **watches;
-    char **ignore;
-    uint32_t ignore_count;
     bridge_world_t *w;
     file_t *files;
     file_t **found;
@@ -108,18 +54,6 @@ typedef struct {
     bool full;
     counts_t counts;
 } host_t;
-
-typedef struct {
-    manifest_made_t lib;
-} made_t;
-
-typedef struct {
-    const host_t *h;
-    const handed_t *of;
-    const char *prefix;
-    bool show;
-    made_t *made;
-} stating_t;
 
 typedef struct {
     file_t **found;
@@ -154,68 +88,6 @@ typedef struct {
     uint32_t count;
 } listing_t;
 
-[[nodiscard]] bool config_world(host_t *h);
-
-[[nodiscard]] bool config_again(host_t *h);
-
-extern const keyed_t ORDER_KEYS[];
-
-[[nodiscard]] bool config_order(host_t *h);
-
-[[nodiscard]] bool config_states_pair(const cfile_t *f, const void *asked,
-    said_t *said);
-
-[[nodiscard]] bool config_cycle(host_t *h);
-
-[[nodiscard]] bool config_backends(host_t *h);
-
-[[nodiscard]] bool config_backend_settings(host_t *h, uint32_t at);
-
-[[nodiscard]] const held_t *get_held(const host_t *h, const char *name);
-
-[[nodiscard]] bool config_content(host_t *h);
-
-[[nodiscard]] int config_load(const host_t *h, const char *identity,
-    const char *prefix);
-
-[[nodiscard]] uint32_t config_unfound(const host_t *h);
-
-[[nodiscard]] bool state_found(const stating_t *s,
-    bridge_module_config_t *cfg);
-
-[[nodiscard]] const value_t *state_find_key(const stating_t *s,
-    const char *name);
-
-[[nodiscard]] bool state_parse(void *ud, const char *raw, value_t *v);
-
-[[nodiscard]] int state_find(void *ud, const char *const *names,
-    uint32_t depth, manifest_found_t *found);
-
-[[nodiscard]] int state_find_grant(const stating_t *s, const char *name,
-    manifest_found_t *found);
-
-[[nodiscard]] uint32_t state_phases(void *ud, const char ***names);
-
-[[nodiscard]] uint32_t state_undeclared(void *ud, const char *const *names,
-    uint32_t count);
-
-void state_tell(void *ud, const manifest_told_t *told);
-
-[[nodiscard]] bool state_is_setting(const entry_t *e,
-    const char *const *two);
-
-[[nodiscard]] bool state_states_setting(const cfile_t *f, const void *asked,
-    said_t *said);
-
-[[nodiscard]] bool state_is_path(const config_t *c, const said_t *said);
-
-[[nodiscard]] const char *state_keep_prefix(made_t *m, const char *what,
-    const char *path, const char *who);
-
-[[nodiscard]] void *state_keep(const stating_t *s, void *block);
-
-void state_free(made_t *m);
-
 [[nodiscard]] bool is_ignored(host_t *h, const char *path);
 
 [[nodiscard]] char *join_path(const char *path, const char *name);
@@ -247,6 +119,8 @@ void host_free(host_t *h);
 [[nodiscard]] int run_phase(host_t *h, uint32_t p);
 
 void say_end(const host_t *h);
+
+[[nodiscard]] uint32_t host_unfound(const host_t *h);
 
 void host_unload_all(host_t *h);
 

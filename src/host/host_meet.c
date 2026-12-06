@@ -22,7 +22,7 @@ static enum replaced reload_found(host_t *h, const file_t *f,
     made_t made = {};
     const char *prefix = state_keep_prefix(&made, "not replaced", f->path,
         now->who.identity);
-    const stating_t s = { h, now, prefix, false, &made };
+    const stating_t s = { &h->dp.config, now, prefix, false, &made };
     const value_t *hot = state_find_key(&s, "hot_reload");
     bridge_artifact_t a;
     enum replaced got = REPLACE_REFUSED;

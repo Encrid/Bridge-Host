@@ -1,0 +1,63 @@
+code = ["include/**", "src/deployment/**", "src/host/say.c", "tests/deployment/**", "tests/modules/hello.c", "tests/modules/hello.h", "tests/presets/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
+
+[[case]]
+name = "the deployment of a host that runs Bridge in another loop"
+run = ["{out}/deployment-unit{exe}"]
+claims = { status = 0 }
+rows = [
+    { name = "a deployment gives the whole world of Bridge, and the keys of the run", in = "open {case}/d.toml", claims = { line = ["phases import/0 update/5", "threads 1 order 1 unloads 1", "files 32 depth 1 rounds 4 paths 1 ignore 0", "records 6 3 live 2 usage 2"] }, false = "open {case}/bad.toml" },
+    { name = "a backend gets its library with its suffix, its settings, the copies, and the ways that its modules come", in = "open {case}/d.toml", claims = { line = ["backend wasm bridge_wasm{library} settings 7 start load arrive load", "backend native bridge_native{library} settings 1 start load arrive ask"] }, false = "open {case}/bad.toml" },
+    { name = "the deployment refuses each key that bridge-host refuses", in = "open {case}/bad.toml", claims = { has = ["bad.toml:5: threads: a whole number, from 1"], line = ["status 1"] }, false = "open {case}/d.toml" },
+    { name = "a module is stated with the keys of the deployment", in = "state {case}/d.toml {case}/mods/hello.wasm", claims = { line = ["load 1", "stated bridge-host:hello@1.0.0 wasm path no log_ring 99 read 0 write 0"] }, false = "state {case}/d.toml {case}/mods/quiet.wasm" },
+    { name = "content.load leaves a module out, and says so", in = "state {case}/d.toml {case}/mods/quiet.wasm", claims = { has = ["bridge-host:quiet@1.0.0, as content.load says"], line = ["load 0"] }, false = "state {case}/d.toml {case}/mods/hello.wasm" },
+    { name = "a name of the deployment that no found module is, is refused", in = "unfound {case}/d.toml bridge-host:hello@1.0.0", claims = { has = ["bridge-host:quiet@1.0.0: no module found is it"], line = ["found: bridge-host:hello@1.0.0", "refused 1"] }, false = "unfound {case}/d.toml bridge-host:hello@1.0.0 bridge-host:quiet@1.0.0" },
+    { name = "the local file of a settings file is over it", in = "files {case}/s.toml input forward", claims = { line = ["value Z"] }, false = "files {case}/s2.toml input forward" },
+    { name = "a path of a settings file counts from the folder of its file", in = "files {case}/s.toml assets start", claims = { line = ["value levels/start.glb", "path in the folder of the file: levels/start.glb"] }, false = "files {case}/s.toml assets ball" },
+    { name = "the names under a table come from each file of a settings file", in = "files {case}/s.toml assets", claims = { line = ["names start ball"] }, false = "files {case}/s2.toml assets" },
+]
+
+[case.folders]
+"{case}/mods" = ["hello", "quiet"]
+
+[case.files]
+"{case}/d.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["import", "update"]
+again = { update = 5 }
+rounds = 4
+[content]
+paths = ["mods"]
+[content.load]
+"bridge-host:quiet@1.0.0" = false
+[order]
+before = [["a:b:c", "d:e:f"]]
+unload_before = [["a:b", "d:e"]]
+[module."bridge-host:hello@1.0.0"]
+log_ring = 99
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/bad.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["import"]
+again = {}
+rounds = 4
+threads = 0
+'''
+"{case}/s.toml" = '''
+presets = ["s2.toml"]
+[assets]
+start = "levels/start.glb"
+'''
+"{case}/s2.toml" = '''
+[input]
+forward = "W"
+[assets]
+ball = "levels/ball.glb"
+'''
+"{case}/s.toml.d/local.toml" = '''
+[input]
+forward = "Z"
+'''

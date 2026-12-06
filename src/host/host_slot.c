@@ -9,7 +9,7 @@ file_t *find_file(host_t *h, const char *path)
 {
     file_t *free_one = nullptr;
 
-    for (uint32_t i = 0; i < h->d.files; i++) {
+    for (uint32_t i = 0; i < h->dp.d.files; i++) {
         if (h->files[i].path && !strcmp(h->files[i].path, path))
             return (&h->files[i]);
         if (!h->files[i].path && !free_one)
@@ -31,7 +31,7 @@ void drop_gone(host_t *h, look_t *lk)
 {
     file_t *f = nullptr;
 
-    for (uint32_t i = 0; i < h->d.files; i++) {
+    for (uint32_t i = 0; i < h->dp.d.files; i++) {
         f = &h->files[i];
         if (!f->path || f->seen)
             continue;

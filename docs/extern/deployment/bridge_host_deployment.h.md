@@ -51,7 +51,7 @@ A host can read its own files with the rules of a deployment: presets, a local f
 
 | Function | Result |
 | --- | --- |
-| `deploy_files_find` | The value of a key of `depth` names, or a null pointer. A key that 2 presets state 2 ways is refused. |
+| `deploy_files_find` | The value of a key of `depth` names, or a null pointer. A key that 2 presets state 2 ways is refused. A key that no file states writes no line. |
 | `deploy_files_path` | The whole path of a text of the key, relative to the folder of the file that holds it, or a null pointer. Free it with `free`. |
 | `deploy_files_names` | The names under a table, of each file. Free its `names` with `free`. |
 | `deploy_files_close` | Nothing. It frees the files, and a null pointer is allowed. |

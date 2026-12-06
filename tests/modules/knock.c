@@ -10,11 +10,19 @@
 [[gnu::section(MANIFEST_SECTION), gnu::used, gnu::retain]]
 static const char WHO[] = MANIFEST;
 
-static bool said;
-
-#ifndef SAID
-    #define SAID "knock"
+#ifdef SAID
+static constexpr char KNOCK_SAID[] = SAID;
+#else
+static constexpr char KNOCK_SAID[] = "knock";
 #endif
+
+#ifdef WAIT_EACH
+[[maybe_unused]] static constexpr bool KNOCK_WAIT_EACH = true;
+#else
+[[maybe_unused]] static constexpr bool KNOCK_WAIT_EACH = false;
+#endif
+
+static bool said;
 
 #ifdef END_AT
 static uint32_t rounds;
@@ -30,6 +38,8 @@ static void go_on(void)
 {
     char answer[64];
 
+    if (said && !KNOCK_WAIT_EACH)
+        return;
     printf("? go on\n");
     fflush(stdout);
     if (!fgets(answer, sizeof(answer), stdin))
@@ -40,12 +50,12 @@ static void go_on(void)
 
 BRIDGE_NATIVE(say)
 {
-    bridge_line_t line = { SAID, sizeof(SAID) - 1, 0, 0 };
+    bridge_line_t line = { KNOCK_SAID, sizeof(KNOCK_SAID) - 1, 0, 0 };
 
 #ifdef AGAIN_TIMES
     runs++;
-    line = (bridge_line_t){ "run", 3, runs, 0 };
-    bridge_native_log(api, BRIDGE_LOG_INFO, &line);
+    bridge_native_log(api, BRIDGE_LOG_INFO,
+        &(bridge_line_t){ "run", 3, runs, 0 });
     return (runs <= AGAIN_TIMES ? BRIDGE_AGAIN : 0);
 #endif
 #ifdef END_AT
@@ -53,11 +63,7 @@ BRIDGE_NATIVE(say)
     if (rounds == END_AT)
         return (BRIDGE_END);
 #endif
-#ifdef WAIT
-    if (!said)
-        go_on();
-#endif
-#ifdef WAIT_EACH
+#if defined(WAIT) || defined(WAIT_EACH)
     go_on();
 #endif
     if (!said)

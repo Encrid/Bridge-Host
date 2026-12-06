@@ -5,8 +5,10 @@
 */
 #include "hello.h"
 
-#ifndef SAY_LEVEL
-    #define SAY_LEVEL BRIDGE_LOG_INFO
+#ifdef SAY_LEVEL
+static constexpr uint32_t HELLO_LEVEL = SAY_LEVEL;
+#else
+static constexpr uint32_t HELLO_LEVEL = BRIDGE_LOG_INFO;
 #endif
 
 static uint32_t calls;
@@ -22,7 +24,7 @@ BRIDGE_EXPORT(say) int say(void)
     if (calls == END_AT)
         return (BRIDGE_END);
 #endif
-    BRIDGE_LOG(SAY_LEVEL, SAY, calls, 0);
+    BRIDGE_LOG(HELLO_LEVEL, SAY, calls, 0);
     return (0);
 }
 

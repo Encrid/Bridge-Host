@@ -158,10 +158,10 @@ The `package.txt` of a different project is such a list.
 | --- | --- |
 | `name` | The name of the dependency. The variable `{<name>}` is its `into` folder. |
 | `from` | The folder that has the files. |
-| `list` | The list of the files, in `from`. |
+| `list` | The list of the files, in `from`. It can hold variables. A whole path names a list outside `from`, for example a list of the project for files that each developer puts in `from`. |
 | `into` | The folder that gets the copies. |
 | `make` | Optional. A command that runs before the tools read the list. |
-| `optional` | Optional. If it is `true` and the list is not there, the tools do not take the dependency, and continue. |
+| `optional` | Optional. If it is `true` and the folder `from` or the list is not there, the tools do not take the dependency, and continue. |
 
 For example, this dependency takes the package of a project beside this project:
 
@@ -266,7 +266,7 @@ An artifact is a file that the build makes, for example a program, a library or 
 
 | Key | Value |
 | --- | --- |
-| `name` | The name of the artifact. It can contain variables, for example `{system}`. |
+| `name` | The name of the artifact. It can contain variables, for example `{system}`. 2 artifacts that make the same file are refused, unless they are of 2 parts and neither is a test artifact. |
 | `kind` | The kind of the artifact. |
 | `sources` | The patterns of the sources, from the folder of the project. |
 | `include` | Optional. The folders of the headers. |
@@ -454,6 +454,25 @@ why = "The table of the grammar is one long function."
 ```
 
 The check of the style reports an exception that excuses nothing.
+
+## [[c23.exception]]
+
+An exception lets the files of a path keep the older spellings of C, for `.toolchain/tools/c23.py`.
+
+| Key | Value |
+| --- | --- |
+| `path` | The path of the files. It can contain `*`. |
+| `why` | The reason for the exception. |
+
+For example:
+
+```toml
+[[c23.exception]]
+path = "tests/sdl/*.c"
+why = "SDL builds it with -std=gnu11."
+```
+
+`c23.py` reports its faults: `.toolchain/docs/c23.py.md`, *Exceptions*.
 
 ## [[dup.exception]]
 

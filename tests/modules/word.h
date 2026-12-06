@@ -8,7 +8,9 @@
 
     #include "bridge_wasm.h"
 
-    #define WORD_FIELDS { char word[16]; }
+    #define WORD_FIELDS { \
+        char word[16]; \
+    }
 
 BRIDGE_SCHEMA_STRUCT_TYPE(word_t, WORD_FIELDS);
 BRIDGE_SCHEMA_STRUCT_DESC(word_t, WORD_FIELDS);

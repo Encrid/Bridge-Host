@@ -201,6 +201,12 @@ Only the manifest states `abi`, `config`, `settings`, `pinned` and `reloadable`.
 `[module.<table>.phases]` maps a phase of the module to a phase of the world, as `<name> = "<phase>"`. A phase with no map keeps its name.
 `[module."<identity>".config]` gives the settings of one module, as `<setting> = <value>`.
 A value is a text, a whole or real number, `true` or `false`, or `{ path = "<path>" }`, a path from the folder of the file.
+
+A value can also be a list of values of one kind, for example `types = ["game:Body", "game:Team"]`. Bridge gives it to the module as a list.
+A list of whole numbers and real numbers mixes two kinds, and the host refuses it. A list holds no list, no table and no path. `[]` is a list of no item.
+
+A module with `config=none` gets its settings too. It reads them in its `init` and its `reload` only.
+
 Only the settings that the manifest names are allowed, and each one needs a value, from a file or from the manifest.
 
 ## The end of a run
@@ -260,7 +266,7 @@ A module states its manifest in its file, as words that each end with a zero byt
 | --- | --- |
 | The first word | The identity `<namespace>:<name>@<version>`, of at most 127 bytes, as Bridge takes it. |
 | `abi=<number>` | Needed. The ABI of Bridge that the module was built against: a whole number from 1 to 4294967295. The host gives it to Bridge, which refuses a module of another ABI. |
-| `config=<component>` or `config=none` | Needed. The component that holds the settings. |
+| `config=<component>` or `config=none` | Needed. The component that holds the settings, or `none` for a module that reads them in its `init` and its `reload` only. |
 | `pinned=true` or `pinned=false` | Needed. `true`: the systems of the module run on the thread that runs the phases. |
 | `reloadable=true` or `reloadable=false` | Needed. `true`: the host can replace the module while the run goes on. |
 | `settings=<names>` | The names of the settings, with a space between two names. |
@@ -406,7 +412,6 @@ Showing the deployment:
 - `its file states no pinned`
 - `its file states no reloadable`
 - `it takes no config.<name>, stated in <file>:<line>`
-- `it names no component, and settings`
 - `no memory is left for its phases`
 - `no memory is left for its <grant>`
 - `no memory is left for its <key>`

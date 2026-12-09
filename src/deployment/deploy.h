@@ -87,6 +87,11 @@ enum replaced : uint8_t {
 };
 
 typedef struct {
+    os_watch_t *w;
+    bool file;
+} watch_t;
+
+typedef struct {
     char *path;
     uint64_t mark;
     handed_t *of;
@@ -101,7 +106,7 @@ struct deploy_content {
     deploy_bridge_t bridge;
     file_t *files;
     file_t **found;
-    os_watch_t **watches;
+    watch_t *watches;
     bool full;
     int failed;
 };

@@ -15,6 +15,7 @@ It also holds `world` and `view`, the whole world and its view that `deploy_open
 `orders` holds 2 `pairs_t`, by `enum order_kind`: the pairs of systems of `order.before` for Bridge, and the pairs of modules of `order.unload_before`.
 A `pair_asked_t` asks `config_states_pair` for one pair under one of the 2 keys of `ORDER_KEYS`.
 
+A `watch_t` holds the watch of one content path, and tells if the path is a file: `src/deployment/content_watch.c`.
 A `handed_t` keeps the bytes of a file together with the manifest that the host read from them.
 A `held_t` names a backend, its library path, its start rule and its arrive rule, and the array of its settings. The `arrive` choices are the values of those rules.
 A `stating_t` carries the config, the module, the prefix of the lines, and the `made_t` while the library states a module.

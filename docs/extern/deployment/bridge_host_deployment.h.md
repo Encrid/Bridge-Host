@@ -47,7 +47,7 @@ Each call gets `ud` first. Thus a host can add to a module, such as a setting of
 | Kind of look | Work |
 | --- | --- |
 | `DEPLOY_LOOK_FIRST` | The first look: it reads each path whole, starts the watches, and uses `content.start`. Then it refuses each name of a module that it did not find. |
-| `DEPLOY_LOOK_NOTICES` | A later look: it reads the files that the watches name, and uses `content.arrive`. |
+| `DEPLOY_LOOK_NOTICES` | A later look: it reads the files that the watches name, and uses `content.arrive`. A path that is a file has a watch of its folder. |
 | `DEPLOY_LOOK_ALL` | A later look that reads each path whole. |
 
 `deploy_content_failed` gives the count of its failures, such as a refused reload. `deploy_content_unload` unloads each loaded module, by `order.unload_before`.

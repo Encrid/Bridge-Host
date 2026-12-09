@@ -51,7 +51,7 @@ typedef struct {
     uint8_t taken;
 } manifest_t;
 
-enum manifest_allow : uint8_t {
+enum manifest_allow : uint16_t {
     MANIFEST_ALLOW_FLAG = 1,
     MANIFEST_ALLOW_WHOLE = 2,
     MANIFEST_ALLOW_REAL = 4,
@@ -59,7 +59,8 @@ enum manifest_allow : uint8_t {
     MANIFEST_ALLOW_TEXT = 16,
     MANIFEST_ALLOW_EMPTY = 32,
     MANIFEST_ALLOW_NAMES = 64,
-    MANIFEST_ALLOW_PAIRS = 128
+    MANIFEST_ALLOW_PAIRS = 128,
+    MANIFEST_ALLOW_SETTINGS = 256
 };
 
 enum manifest_check : uint8_t {
@@ -76,7 +77,7 @@ enum manifest_check : uint8_t {
 };
 
 typedef struct {
-    uint8_t allow;
+    uint16_t allow;
     int64_t least;
     int64_t most;
     const char *words;
@@ -89,7 +90,6 @@ enum manifest_told_kind : uint8_t {
     MANIFEST_TOLD_TWICE,
     MANIFEST_TOLD_WRONG,
     MANIFEST_TOLD_NO_WORD,
-    MANIFEST_TOLD_NO_COMPONENT,
     MANIFEST_TOLD_NO_MEMORY
 };
 

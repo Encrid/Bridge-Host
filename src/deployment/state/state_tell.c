@@ -54,8 +54,5 @@ void state_tell(void *ud, const manifest_told_t *told)
             break;
         case MANIFEST_TOLD_NO_WORD:
             say("%sits file states no %s\n", s->prefix, told->names[0]);
-            break;
-        case MANIFEST_TOLD_NO_COMPONENT:
-            say("%sit names no component, and settings\n", s->prefix);
     }
 }

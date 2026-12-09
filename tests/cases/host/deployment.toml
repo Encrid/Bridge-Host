@@ -286,7 +286,7 @@ line = [
     'refused: forms.toml:15: module.all.on_error: "fail" or "skip"',
     "refused: forms.toml:16: module.all.log_level: a level, from 1 to 7",
     'refused: forms.toml:17: module.all.losses: a list of names, or "none"',
-    'refused: forms.toml:19: module."bridge-host:word@1.0.0".config.word: text, a number, true or false, or { path = "..." }',
+    'refused: forms.toml:19: module."bridge-host:word@1.0.0".config.word: text, a number, true or false, { path = "..." }, or a list of values of one kind',
 ]
 
 [case.folders]
@@ -312,7 +312,7 @@ on_error = "stop"
 log_level = 8
 losses = "all"
 [module."bridge-host:word@1.0.0".config]
-word = [1, 2]
+word = [1, "x"]
 '''
 
 [case.false.files]
@@ -335,7 +335,7 @@ on_error = "stop"
 log_level = 8
 losses = "all"
 [module."bridge-host:word@1.0.0".config]
-word = [1, 2]
+word = [1, "x"]
 '''
 
 [[case]]

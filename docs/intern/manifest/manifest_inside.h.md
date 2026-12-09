@@ -22,6 +22,8 @@ This private header is shared by the sources of the library.
 | `manifest_find_own` | A default of the manifest, after its check. |
 | `manifest_own_words` | Tells the missing words of the manifest and the value of each word. |
 | `manifest_find_value` | The value of a key, from the host or from the manifest. |
+| `manifest_is_setting_list` | Whether a value is a list of settings: `docs/intern/manifest/manifest_setting_list.c.md`. |
+| `manifest_take_setting_list` | Takes a list setting: `docs/intern/manifest/manifest_setting_list.c.md`. |
 | `manifest_take_list` | Takes a grant or the losses. |
 | `manifest_take_phases` | Takes the phases. |
 | `manifest_take_settings` | Takes the settings. |

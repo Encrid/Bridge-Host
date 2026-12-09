@@ -271,3 +271,143 @@ library = "{bb_native}/bridge_native"
 
 [case.false]
 fail = {}
+
+[[case]]
+name = "a path that is a file beside the deployment is not read again while the system tells no change of its folder"
+process = "status"
+run = ["{out}/bridge-host{exe}", "{case}/still.toml"]
+fail = { os_folder_read_file = 3 }
+
+[case.claims]
+status = 0
+has = ["ended after 16 rounds, as many as it was given"]
+lacks = ["cannot look in", "cannot watch"]
+
+[case.folders]
+"{case}" = ["quiet"]
+
+[case.files]
+"{case}/still.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 16
+live = true
+[content]
+paths = ["quiet.wasm"]
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false]
+fail = { os_folder_read_file = 3, os_watch_start = 1 }
+
+[[case]]
+name = "a path that is a file whose folder the system does not watch is read at each round, after one line"
+process = "status"
+run = ["{out}/bridge-host{exe}", "{case}/plain.toml"]
+fail = { os_watch_start = 1 }
+
+[case.claims]
+status = 0
+order = [
+    "cannot watch 'plain/quiet.wasm': read at each round",
+    "ended after 4 rounds, as many as it was given",
+]
+
+[case.folders]
+"{case}/plain" = ["quiet"]
+
+[case.files]
+"{case}/plain.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 4
+live = true
+[content]
+paths = ["plain/quiet.wasm"]
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false]
+fail = {}
+
+[[case]]
+name = "a path that is a file is replaced when the system tells a change of its folder"
+process = "signal"
+run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
+script = [
+    { wait = "loaded: bridge-host:swap@1.0.0, wasm, d/swap.wasm", put = { "{case}/d/swap.wasm" = "swap2" } },
+    { wait = "replaced: bridge-host:swap@1.0.0 by bridge-host:swap@1.0.0, d/swap.wasm", signal = "termination" },
+]
+
+[case.claims]
+status = 0
+order = [
+    "replaced: bridge-host:swap@1.0.0 by bridge-host:swap@1.0.0, d/swap.wasm",
+    "still loaded: bridge-host:swap@1.0.0",
+]
+lacks = ["cannot watch"]
+
+[case.folders]
+"{case}/d" = ["swap"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 0
+live = true
+[module."bridge-host:swap@1.0.0"]
+hot_reload = true
+[content]
+paths = ["d/swap.wasm"]
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false]
+script = [{ wait = "loaded: bridge-host:swap@1.0.0, wasm, d/swap.wasm", signal = "termination" }]
+
+[[case]]
+name = "a path that is a file whose folder finds no memory is read at each round, after one line"
+process = "status"
+run = ["{out}/bridge-host{exe}", "{case}/short.toml"]
+fail = { malloc = 271 }
+
+[case.claims]
+status = 0
+order = [
+    "cannot watch 'short/quiet.wasm': read at each round",
+    "ended after 4 rounds, as many as it was given",
+]
+
+[case.folders]
+"{case}/short" = ["quiet"]
+
+[case.files]
+"{case}/short.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 4
+live = true
+[content]
+paths = ["short/quiet.wasm"]
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false]
+fail = {}

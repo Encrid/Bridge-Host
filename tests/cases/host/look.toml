@@ -305,6 +305,52 @@ library = "{bb_native}/bridge_native"
 fail = { os_folder_read_file = 3, os_watch_start = 1 }
 
 [[case]]
+name = "a path that is a file is not read again when another entry of its folder changes"
+process = "signal"
+run = ["{out}/bridge-host{exe}", "{case}/beside.toml"]
+fail = { os_folder_read_file = 5 }
+script = [
+    { wait = "loaded: bridge-host:swap@1.0.0, wasm, d/swap.wasm", put = { "{case}/d/other.wasm" = "quiet" }, pause = 2 },
+    { put = { "{case}/d/swap.wasm" = "swap2" } },
+    { wait = "replaced: bridge-host:swap@1.0.0 by bridge-host:swap@1.0.0, d/swap.wasm", signal = "termination" },
+]
+
+[case.claims]
+status = 0
+order = [
+    "replaced: bridge-host:swap@1.0.0 by bridge-host:swap@1.0.0, d/swap.wasm",
+    "still loaded: bridge-host:swap@1.0.0",
+]
+lacks = ["cannot look in", "cannot watch"]
+
+[case.folders]
+"{case}/d" = ["swap"]
+
+[case.files]
+"{case}/beside.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 0
+live = true
+[module."bridge-host:swap@1.0.0"]
+hot_reload = true
+[content]
+paths = ["d/swap.wasm"]
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false]
+script = [
+    { wait = "loaded: bridge-host:swap@1.0.0, wasm, d/swap.wasm", put = { "{case}/d/swap.wasm" = "swap" }, pause = 2 },
+    { put = { "{case}/d/swap.wasm" = "swap2" } },
+    { wait = "replaced: bridge-host:swap@1.0.0 by bridge-host:swap@1.0.0, d/swap.wasm", signal = "termination" },
+]
+
+[[case]]
 name = "a path that is a file whose folder the system does not watch is read at each round, after one line"
 process = "status"
 run = ["{out}/bridge-host{exe}", "{case}/plain.toml"]

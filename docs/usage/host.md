@@ -158,8 +158,8 @@ A change shows in the round after the system tells it. On macOS, the system tell
 If the system loses changes, or names an entry that does not read as a file, the host reads that whole folder again.
 Thus a removed file, a folder that comes in, and a file that another program holds are all found.
 
-For a file of `paths`, the system watches the folder that holds the file. A change of an entry of that folder makes the host read the file again.
-Thus the host does not read the file again while its folder does not change.
+For a file of `paths`, the system watches the folder that holds the file. A change that names the file makes the host read it again.
+A change of another entry of that folder reads nothing, for example the folder `<file>.d` beside the deployment.
 
 The host reads no path that `[content] ignore` holds. Each time a look or `--show-config` skips such a path, the host writes `ignored: <path>`.
 This line is a debug record, of the level 7. The host writes it and counts it as a record of that level: `[records]`.

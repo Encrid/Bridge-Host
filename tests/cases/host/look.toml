@@ -306,37 +306,33 @@ fail = { os_folder_read_file = 3, os_watch_start = 1 }
 
 [[case]]
 name = "a path that is a file is not read again when another entry of its folder changes"
-process = "signal"
+process = "script"
 run = ["{out}/bridge-host{exe}", "{case}/beside.toml"]
 fail = { os_folder_read_file = 5 }
 script = [
-    { wait = "loaded: bridge-host:swap@1.0.0, wasm, d/swap.wasm", put = { "{case}/d/other.wasm" = "quiet" }, pause = 2 },
-    { put = { "{case}/d/swap.wasm" = "swap2" } },
-    { wait = "replaced: bridge-host:swap@1.0.0 by bridge-host:swap@1.0.0, d/swap.wasm", signal = "termination" },
+    { wait = "? go on", put = { "{case}/d/other.wasm" = "quiet" }, pause = 2, type = "go" },
+    { wait = "? go on", type = "go" },
+    { wait = "? go on", type = "go" },
 ]
 
 [case.claims]
 status = 0
-order = [
-    "replaced: bridge-host:swap@1.0.0 by bridge-host:swap@1.0.0, d/swap.wasm",
-    "still loaded: bridge-host:swap@1.0.0",
-]
+has = ["ended after 3 rounds, as many as it was given"]
 lacks = ["cannot look in", "cannot watch"]
 
 [case.folders]
-"{case}/d" = ["swap"]
+"{case}/d" = ["quiet"]
+"{case}/a" = ["asker"]
 
 [case.files]
 "{case}/beside.toml" = '''
 presets = ["{root}/tests/presets/test.toml"]
 phases = ["update"]
 again = {}
-rounds = 0
+rounds = 3
 live = true
-[module."bridge-host:swap@1.0.0"]
-hot_reload = true
 [content]
-paths = ["d/swap.wasm"]
+paths = ["d/quiet.wasm", "a/asker{library}"]
 [backend.wasm]
 library = "{bb_wasm}/bridge_wasm"
 [backend.native]
@@ -345,9 +341,9 @@ library = "{bb_native}/bridge_native"
 
 [case.false]
 script = [
-    { wait = "loaded: bridge-host:swap@1.0.0, wasm, d/swap.wasm", put = { "{case}/d/swap.wasm" = "swap" }, pause = 2 },
-    { put = { "{case}/d/swap.wasm" = "swap2" } },
-    { wait = "replaced: bridge-host:swap@1.0.0 by bridge-host:swap@1.0.0, d/swap.wasm", signal = "termination" },
+    { wait = "? go on", put = { "{case}/d/quiet.wasm" = "quiet" }, pause = 2, type = "go" },
+    { wait = "? go on", type = "go" },
+    { wait = "? go on", type = "go" },
 ]
 
 [[case]]

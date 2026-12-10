@@ -220,3 +220,20 @@ sources = ["tests/deployment/*.c", "src/host/say.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "tests/deployment", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "inspector"
+part = "inspector"
+kind = "archive"
+sources = ["src/inspector/**/*.c"]
+include = ["{bridge}/include", "include/inspector", "src/inspector/query"]
+
+[[artifact]]
+name = "inspector-unit"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/*.c"]
+include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/inspector.a"]

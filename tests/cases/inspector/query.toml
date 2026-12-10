@@ -1,0 +1,30 @@
+[[case]]
+name = "the query language"
+run = ["{out}/inspector-unit{exe}"]
+claims = { status = 0 }
+rows = [
+    { name = "a name gives a term that reads and selects", in = "query game:Body", claims = { order = ["terms: 1", "term: 0 read and"], line = ["status 0"] }, false = "query game:Speed" },
+    { name = "a comma joins 2 terms, in their order", in = "query game:Body, game:Speed", claims = { order = ["terms: 2", "term: 0 read and", "term: 1 read and"] }, false = "query game:Speed, game:Body" },
+    { name = "spaces and tabs around a term do not count", in = "query  game:Body ,game:Tag ", claims = { order = ["terms: 2", "term: 0 read and", "term: 2 read and"] }, false = "query game:Body game:Tag" },
+    { name = "a tab counts as a space", in = "query <tab> game:Body", claims = { line = ["term: 0 read and", "status 0"] }, false = "query <tab> game:Nope" },
+    { name = "[in] reads", in = "query [in] game:Body", claims = { line = ["term: 0 read and"] }, false = "query [out] game:Body" },
+    { name = "[out] writes", in = "query [out] game:Body", claims = { line = ["term: 0 write and"] }, false = "query [in] game:Body" },
+    { name = "[inout] writes", in = "query [inout] game:Speed", claims = { line = ["term: 1 write and"] }, false = "query [in] game:Speed" },
+    { name = "! gives a term of not", in = "query game:Body, !game:Tag", claims = { line = ["term: 2 read not"] }, false = "query game:Body, ?game:Tag" },
+    { name = "? gives an optional term", in = "query game:Body, ?game:Speed", claims = { line = ["term: 1 read optional"] }, false = "query game:Body, !game:Speed" },
+    { name = "a space can follow the operator", in = "query ? game:Speed", claims = { line = ["term: 1 read optional"] }, false = "query ?game:Body" },
+    { name = "[in] can come before !", in = "query [in] !game:Tag", claims = { line = ["term: 2 read not", "status 0"] }, false = "query [out] !game:Tag" },
+    { name = "a name holds a dash, dots and underscores", in = "query bridge-host:a.b_c", claims = { line = ["term: 3 read and"] }, false = "query bridge-host:a.b" },
+    { name = "a name of 127 characters is read", in = "query game:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", claims = { line = ["term: 4 read and"] }, false = "query game:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+    { name = "a name of 128 characters is refused", in = "query game:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", claims = { line = ["fault: 1: a name has 127 characters at most (column 1)", "terms: 0", "status 1"] }, false = "query game:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+    { name = "a name that no type has is refused, with its place", in = "query game:Body, game:Nope", claims = { line = ["fault: 12: no type 'game:Nope' (column 12)", "status 1"] }, false = "query game:Body, game:Speed" },
+    { name = "an empty query is refused", in = "query", claims = { line = ["fault: 1: no name of a type (column 1)", "status 1"] }, false = "query game:Body" },
+    { name = "a comma at the end is refused", in = "query game:Body,", claims = { line = ["fault: 11: no name of a type (column 11)"] }, false = "query game:Body" },
+    { name = "an operator with no name is refused", in = "query !", claims = { line = ["fault: 2: no name of a type (column 2)"] }, false = "query !game:Body" },
+    { name = "2 names with no comma are refused", in = "query game:Body game:Speed", claims = { line = ["fault: 11: 'g' after a term: write ',' between 2 terms (column 11)", "status 1"] }, false = "query game:Body, game:Speed" },
+    { name = "a term of ! that writes is refused", in = "query [out] !game:Tag", claims = { line = ["fault: 7: a term of '!' only reads (column 7)", "status 1"] }, false = "query [in] !game:Tag" },
+    { name = "an access that is not known is refused", in = "query [up] game:Body", claims = { line = ["fault: 1: the access 'up' is not in, out or inout (column 1)", "status 1"] }, false = "query [in] game:Body" },
+    { name = "an access with no ] is refused", in = "query [in game:Body", claims = { line = ["fault: 1: no ']' after the access (column 1)", "status 1"] }, false = "query [in] game:Body" },
+    { name = "the terms that fit are compiled", in = "most 2 game:Body, game:Speed", claims = { line = ["terms: 2", "status 0"] }, false = "most 1 game:Body, game:Speed" },
+    { name = "a term past the most is refused", in = "most 1 game:Body, game:Speed", claims = { line = ["fault: 12: more than 1 terms (column 12)", "terms: 1", "status 1"] }, false = "most 2 game:Body, game:Speed" },
+]

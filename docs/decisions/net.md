@@ -107,7 +107,10 @@ Option D is the base. Each row states a fork, what the part does, and the need t
 | Replication: a quantized field | A rule of a float field gives a scale. The server sends the rounded integer, and the client divides. The rounding is to the nearest, ties to even. | Deterministic |
 | Replication: relevancy | The host gives, for each client, the ids that the client sees. The part sends no other. | Modular |
 | Replication: priority | For each entity and client: the importance of its type, times the steps since its last send. The highest go first. Ties go by the smaller id. | Scalable, Deterministic |
-| Replication: the budget | `budget`: the bytes for each client and step. A datagram holds at most `mtu`. What does not fit waits for a later step. | Control |
+| Replication: the budget | `budget`: the bytes for each client and step. A datagram holds at most `mtu`. What does not fit waits for a later step, and a smaller entity after it in the order goes first. Thus the budget is not left unused. A delta larger than a datagram is never sent, and the schedule names it. | Control, Scalable |
+| Replication: the layout | The host gives the fields of each type: offset, size, kind and scale. The fields are in order, with no overlap, at most 64. The description of a type in Bridge fills it. | Explicit |
+| Replication: a number in a delta | The difference from the acked value, zigzagged, as a varint. A small change costs 1 byte. A field of bytes is sent whole. | Fast |
+| Replication: a bad delta | The decode checks the whole delta, then writes it: all or nothing. | Explicit |
 | Replication: the ids | The server ids live on the client at the same id, in a range of Bridge that the spawns of the client do not use. No table maps them. | Minimal |
 | Replication: a reference | Sent as the id of the server. It needs no map, since the id is the same on the client. | Minimal |
 | Replication: the writes of the client | The part writes as a module that the host names. Bridge checks its grants. | Modular |
@@ -126,8 +129,10 @@ The net part needs calls that Bridge does not give yet. The main agent has the l
 - the checksum, the snapshot and the restore;
 - the changed columns, and the reads of the storage;
 - a write as a module, and a range of ids.
+
 The sockets of `net_udp` come from mosl v0.9.0, in the archive `net_udp.a`. Thus `net.a` stays free of mosl.
 Lockstep needs only the checksum, which the host gives as a number. Thus its cases run before Bridge gives the rest.
+Thus the quantize, the delta and the schedule are in `net.a` now.
 
 ## 8. Conclusion
 

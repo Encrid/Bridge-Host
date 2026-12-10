@@ -274,8 +274,8 @@ link = ["{out}/inspector.a"]
 name = "net"
 part = "net"
 kind = "archive"
-sources = ["src/net/lockstep/*.c"]
-include = ["include/net", "src/net/lockstep"]
+sources = ["src/net/lockstep/*.c", "src/net/replication/*.c"]
+include = ["include/net", "src/net/lockstep", "src/net/replication"]
 
 [[artifact]]
 name = "net_udp"
@@ -291,6 +291,16 @@ kind = "program"
 test = true
 sources = ["tests/net/*.c"]
 include = ["include/net", "tests/net", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net.a"]
+
+[[artifact]]
+name = "net-replication-unit"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/replication/*.c"]
+include = ["include/net", "tests/net/replication", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/net.a"]
 

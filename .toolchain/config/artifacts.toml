@@ -299,8 +299,8 @@ name = "net-udp-unit"
 part = "net"
 kind = "program"
 test = true
-sources = ["tests/net_udp/*.c"]
-include = ["include/net", "tests/net_udp", "{bridge_os}/include", "{toolchain}/runtime"]
+sources = ["tests/net/udp/*.c"]
+include = ["include/net", "tests/net/udp", "{bridge_os}/include", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/net_udp.a", "{out}/net.a", "{bridge_os}/os.a"]
 

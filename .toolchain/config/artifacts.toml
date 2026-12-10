@@ -121,6 +121,38 @@ variants = [
 ]
 
 [[artifact]]
+name = "paira"
+part = "host"
+kind = "wasm_module"
+test = true
+folder = "fixtures"
+sources = ["tests/modules/pair.c"]
+include = ["{bridge}/include", "{bb_wasm}/include", "tests/modules"]
+link = ["{bb_wasm}/acc.wasm"]
+defines = ['SAY="paira"', "WIDE=0", "FAIL=0"]
+manifest = ["bridge-host:paira@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"]
+variants = [
+    { name = "paira2", defines = ['SAY="paira"', "WIDE=1", "FAIL=0"] },
+    { name = "pairb", defines = ['SAY="pairb"', "WIDE=0", "FAIL=0"], manifest = ["bridge-host:pairb@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "pairb2", defines = ['SAY="pairb"', "WIDE=1", "FAIL=0"], manifest = ["bridge-host:pairb@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "pairbad", defines = ['SAY="pairb"', "WIDE=1", "FAIL=1"], manifest = ["bridge-host:pairb@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+]
+
+[[artifact]]
+name = "npair"
+part = "host"
+kind = "host_native"
+test = true
+folder = "fixtures"
+sources = ["tests/modules/pair.c"]
+include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
+defines = ['SAY="npair"', "WIDE=0", "FAIL=0"]
+manifest = ["bridge-host:npair@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"]
+variants = [
+    { name = "npair2", defines = ['SAY="npair"', "WIDE=1", "FAIL=0"] },
+]
+
+[[artifact]]
 name = "word"
 part = "host"
 kind = "wasm_module"
@@ -220,3 +252,54 @@ sources = ["tests/deployment/*.c", "src/host/say.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "tests/deployment", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "inspector"
+part = "inspector"
+kind = "archive"
+sources = ["src/inspector/**/*.c"]
+include = ["{bridge}/include", "include/inspector", "src/inspector/query"]
+
+[[artifact]]
+name = "inspector-unit"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/*.c"]
+include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/inspector.a"]
+
+[[artifact]]
+name = "net"
+part = "net"
+kind = "archive"
+sources = ["src/net/**/*.c"]
+include = ["include/net", "src/net/lockstep"]
+
+[[artifact]]
+name = "net-unit"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/*.c"]
+include = ["include/net", "tests/net", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net.a"]
+
+[[artifact]]
+name = "save"
+part = "save"
+kind = "archive"
+sources = ["src/save/*.c"]
+include = ["{bridge}/include", "include/save", "src/save"]
+
+[[artifact]]
+name = "save-unit"
+part = "save"
+kind = "program"
+test = true
+sources = ["tests/save/*.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/save.a"]

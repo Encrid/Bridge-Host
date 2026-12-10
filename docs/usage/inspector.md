@@ -8,14 +8,22 @@ A developer must see the entities of a world, their values, and the systems that
 This library holds that view, so each host of Bridge shows a world with the same protocol.
 `docs/decisions/inspector.md` tells why the view has this form.
 This release gives the query language, which turns a text into the terms of a query of Bridge.
+It also gives the protocol: requests of JSON-RPC 2.0 for the modules, the profile and the usage, served in the process or over HTTP.
 
 ## Install
 
 Each release of the part `inspector` holds the archive `inspector.a` and the header `bridge_host_inspector.h` for each target.
 The zip `BL-Bridge-Host-Inspector.zip` of the release holds one folder for each target, and `sha256.txt` holds the digest of the zip.
-The header includes `bridge_abi.h` of Bridge. The library uses no other part, and calls no function of Bridge.
+The header includes `bridge.h` of Bridge. The library uses no other part, and calls no function of Bridge: the host gives each read of the world.
 
 ## Usage
 
 Give `inspector_compile` the text of a query, a function that finds the slot of a type by its name, and room for the terms.
+
+To serve the protocol:
+
+1. Open an inspector with `inspector_open`. Give it a source that wraps `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage` of the world.
+2. Between 2 phases, give each request that came to `inspector_answer`, and send the answer that it points to.
+3. Over HTTP, read the bytes of a connection with `inspector_http_read` first, and send the head of `inspector_http_write_head` before the answer.
+
 `docs/extern/inspector/bridge_host_inspector.h.md` tells the language, each type and each message.

@@ -1,0 +1,35 @@
+[[case]]
+name = "net over UDP"
+run = ["{out}/net-udp-unit{exe}"]
+claims = { status = 0 }
+rows = [
+    { name = "2 peers in a mesh run lockstep over UDP, and agree", in = "run 2 mesh 40", claims = { line = ["peer 0: ran 40", "peer 1: ran 40", "agree: yes"] }, false = "run 2 mesh 39" },
+    { name = "8 peers in a mesh run lockstep over UDP, and agree", in = "run 8 mesh 60", claims = { line = ["peer 7: ran 60", "agree: yes"] }, false = "run 8 mesh 59" },
+    { name = "8 peers through a relay run lockstep over UDP, and agree", in = "run 8 relay 60", claims = { line = ["peer 7: ran 60", "agree: yes"] }, false = "run 8 relay 59" },
+    { name = "a socket on the loopback opens", in = "open", claims = { line = ["open: taken"] }, false = "busy" },
+    { name = "a port that a socket already holds is refused", in = "busy", claims = { has = ["open: no socket at port "] }, false = "open" },
+    { name = "a book of 1 peer is refused", in = "book 1", claims = { line = ["book: peers is 1: from 2 to 64"] }, false = "book 2" },
+    { name = "a book of 65 peers is refused", in = "book 65", claims = { line = ["book: peers is 65: from 2 to 64"] }, false = "book 64" },
+    { name = "a book of 64 peers is taken", in = "book 64", claims = { line = ["book: taken"] }, false = "book 65" },
+    { name = "a datagram of a peer in the book is taken, with its number", in = "known", claims = { line = ["sent: 8", "wait: 0", "receive: 8, peer 1, skipped 0"] }, false = "stranger" },
+    { name = "a datagram from an address out of the book is skipped", in = "stranger", claims = { line = ["sent: 8", "wait: 0", "receive: 0, peer 4294967295, skipped 1"] }, false = "known" },
+    { name = "a datagram longer than the room is skipped", in = "long", claims = { line = ["sent: 8", "wait: 0", "receive: 0, peer 4294967295, skipped 1"] }, false = "known" },
+    { name = "a datagram is taken from the peer whose IP and port both match, and not from one with the same port", in = "twin", claims = { line = ["sent: 8", "wait: 0", "receive: 8, peer 1, skipped 0"] }, false = "stranger" },
+    { name = "a receive skips at most 64 datagrams, then gives 0", in = "flood", claims = { line = ["sent: 8", "wait: 0", "receive: 0, peer 4294967295, skipped 64"] }, false = "long" },
+    { name = "a receive with no datagram gives 0", in = "none", claims = { line = ["receive: 0, peer 4294967295, skipped 0"] }, false = "known" },
+    { name = "a send to a peer in the book arrives", in = "send", claims = { line = ["send: 4, got 4"] }, false = "nopeer" },
+    { name = "a send to a peer out of the book gives -1", in = "nopeer", claims = { line = ["send: -1, got 0"] }, false = "send" },
+]
+
+[[case]]
+name = "net over UDP with refused calls"
+run = ["{out}/net-udp-unit{exe}"]
+claims = { status = 0 }
+sweep = ["calloc", "malloc", "os_udp_open", "os_udp_send", "os_udp_receive", "os_socket_wait", "os_socket_get_address"]
+rows = [
+    { name = "each refused call of the system refuses the open, and frees what it took", in = "open", claims = { line = ["open: taken"] }, false = "busy" },
+    { name = "no memory for the transport refuses the open", in = "+refuse calloc=1 open", claims = { line = ["open: no memory"] }, false = "open" },
+    { name = "no memory for the datagram refuses the open", in = "+refuse malloc=1 open", claims = { line = ["open: no memory"] }, false = "open" },
+    { name = "no socket refuses the open", in = "+refuse os_udp_open=1 open", claims = { line = ["open: no socket at port 0"] }, false = "open" },
+    { name = "a receive that the system refuses gives -1", in = "+refuse os_udp_receive=1 none", claims = { line = ["receive: -1, peer 4294967295, skipped 0"] }, false = "none" },
+]

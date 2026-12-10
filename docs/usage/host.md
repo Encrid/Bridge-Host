@@ -112,11 +112,12 @@ Bridge states no order between modules, so a deployment with no pair unloads its
 | `[content] ignore` | The paths that the host does not read, with each path below them. |
 | `[content] files` | The most files that the host looks at, from 1. |
 | `[content] depth` | How many levels of folders the host reads in a folder of `paths`, from 1. |
+| `[content] settle` | The milliseconds that the changes of the loaded modules wait for a later change, from 0. 0 is the default. |
 | `[content.load] <identity>` or `all` | `true` loads the module, `false` does not. The key of an identity is over `all`. |
 | `[content.start] <backend>` | `"ask"`, `"load"` or `"leave"`: what the host does with a module that the first look finds. |
 | `[content.arrive] <backend>` | `"ask"`, `"load"` or `"leave"`: what the host does with a module that comes after the first look. |
 
-The host needs each key of this table, but `[content] ignore`, a key of an identity in `[content.load]`, and the settings of a backend.
+The host needs each key of this table, but `[content] ignore`, `[content] settle`, a key of an identity in `[content.load]`, and the settings of a backend.
 The host gives the settings of a backend to Bridge, which starts the backend with them.
 The backend refuses a setting that is missing or that it does not know, so the deployment states each one.
 The readme of a backend gives its settings.
@@ -151,6 +152,13 @@ Each time a full room has room again, it writes `room again: each file is looked
 At each round, it loads a new module and unloads the module of a removed file.
 It replaces the module of a changed file only if the manifest states `reloadable=true` and the deployment states `hot_reload = true`.
 Else it keeps the old module, and writes why.
+
+The host reloads the changed modules of a look as one list, all of them or none.
+So 2 modules that declare one type can change it together. A refused list keeps each old module running.
+A list of more than one module needs backends that reload side by side, as BB-Wasm and BB-Native do.
+
+A build that writes its files over more than one round sets `[content] settle`: the changes wait until that many milliseconds pass with no new change.
+Then they reload as one list. Each held change writes `held: <file>: <identity>, for content.settle`.
 
 At its first look, the host reads every file of each path.
 After it, the system tells the host which entries of each folder of `paths` changed, and the host reads only those files.
@@ -364,6 +372,7 @@ Loading a module:
 Replacing a module:
 
 - `replaced: <identity> by <identity>, <file>`
+- `held: <file>: <identity>, for content.settle`
 - `not replaced: <identity>: it does not say it can be`
 - `not replaced: <identity>: its hot_reload is false`
 - `not replaced: <file>: <identity> was refused`

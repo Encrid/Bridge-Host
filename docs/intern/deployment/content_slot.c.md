@@ -6,7 +6,7 @@ This file finds the slot of a path, and keeps a path in its slot.
 `keep_path` copies the path into a free slot, and keeps the path of a slot that holds one.
 A slot with a path counts as taken, also when the host could not read its file.
 `drop_gone` unloads the module of each file that the last read of its path did not see.
-Then the slot gives back its path and its `handed_t`, so it is free again.
+Then the slot gives back its path, its `handed_t` and its held change, so it is free again.
 
 ## Functions
 

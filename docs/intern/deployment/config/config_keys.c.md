@@ -6,10 +6,10 @@ This file defines the tables of the rules of the keys that the host reads, and t
 
 | Table | Keys | `at` is an offset into |
 | --- | --- | --- |
-| `WORLD_KEYS` | The keys of the world at the top of a file, the tables `checks` and `records`, and `files` and `depth` of `content`. | `deployment_t`. |
+| `WORLD_KEYS` | The keys of the world at the top of a file, the tables `checks` and `records`, and `files`, `depth` and `settle` of `content`. | `deployment_t`. |
 | `BUDGET_KEYS` | The keys of the table `budget`. | `bridge_budget_t`. |
 
-A rule with a width of 0 is checked, and another source takes its value: `phases`.
+A rule with a width of 0 is checked, and another source takes its value: `phases`, and `content.settle`, which no file needs to state.
 Each world key and budget key is fixed, but the keys of `records` and of `content`.
 `WORLD_KEY_COUNT` and `BUDGET_KEY_COUNT` give the length of each table.
 

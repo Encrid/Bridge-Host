@@ -15,9 +15,14 @@ For an ignored path, it writes `ignored: <path>` as a record of the level `BRIDG
 Both paths of a file test it: the walk of a folder (`src/deployment/content_walk.c`), and a name that a watch tells (`src/deployment/content_watch.c`).
 Thus the case of `tests/cases/host/look.toml` with the ignored name holds on each system. It waits for that line, and both paths write it, also when the watch loses the notice and the host reads the whole folder.
 
+`is_ignored` first tests the path against the folder `<file>.d` of the deployment file, by the whole path of the first file of the `config_t`.
+Its local file, its lock and its copies of native modules are no content. So no walk and no watch takes them, and it writes no line.
+`is_below` compares the whole forms with no new memory: the root, then `.d` for that folder, then the end of the path or a separator.
+
 ## Functions
 
 | Function | Result |
 | --- | --- |
-| `is_ignored` | Tells whether `content.ignore` holds a path, and writes the line of an ignored path. |
+| `is_below` | Tells whether a whole path is a root with a tail, or below it. |
+| `is_ignored` | Tells whether a path is that folder or below it, or `content.ignore` holds it. It writes the line of a path that `content.ignore` holds. |
 | `join_path` | Gives the path of an entry of a folder, which the caller frees, or null. |

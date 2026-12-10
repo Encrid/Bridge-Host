@@ -847,3 +847,54 @@ library = "{bb_native}/bridge_native"
 
 [case.false]
 fail = {}
+
+[[case]]
+name = "a folder path never takes the folder of its deployment file as content"
+process = "script"
+run = ["{out}/bridge-host{exe}", "{case}/own.toml"]
+script = [
+    { wait = "? go on", pause = 2, type = "go" },
+    { wait = "? go on", type = "go" },
+]
+
+[case.claims]
+status = 0
+has = ["ended after 2 rounds, as many as it was given"]
+lacks = ["own.toml.d", "cannot watch"]
+
+[case.folders]
+"{case}" = ["asker", "quiet"]
+
+[case.files]
+"{case}/own.toml.d/local.toml" = ""
+"{case}/own.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 2
+live = true
+[content]
+paths = ["."]
+depth = 3
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/two.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 2
+live = true
+[content]
+paths = ["."]
+depth = 3
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false]
+run = ["{out}/bridge-host{exe}", "{case}/two.toml"]

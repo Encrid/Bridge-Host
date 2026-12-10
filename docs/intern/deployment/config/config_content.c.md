@@ -10,6 +10,8 @@ This file gathers the content paths and reads `content.load`.
 `config_content` fills the path and ignore arrays, and prints `not stated: content.paths` when none exist.
 The host allocates its slots after it: `docs/intern/host/host_go.c.md`.
 
+`config_content` also reads `content.settle`, if a file states it. Else it stays 0.
+
 `config_load` reads `content.load.<identity>`, and falls back to `content.load.all`.
 
 ## Functions

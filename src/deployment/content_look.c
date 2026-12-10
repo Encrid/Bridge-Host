@@ -90,5 +90,5 @@ int look(content_t *c, enum deploy_look kind)
     qsort(lk.found, (size_t)lk.count, sizeof(lk.found[0]), order_files);
     for (int i = 0; i < lk.count; i++)
         load_found(c, lk.found[i], kind == DEPLOY_LOOK_FIRST);
-    return (lk.did);
+    return (lk.did + reload_held(c));
 }

@@ -25,7 +25,7 @@ It also names the table of the key, and tells whether the key is fixed.
 The library holds the keys of a module: `docs/intern/manifest/manifest_keys.c.md`.
 
 A `deployment_t` holds what the host takes of the world. It holds the `bridge_config_t` of Bridge, `rounds`, `live` and the check `usage`.
-It also holds the levels `written` and `failing` of the records, and the `files` and the `depth` of the content.
+It also holds the levels `written` and `failing` of the records, and the `files`, the `depth` and the `settle` of the content.
 
 ## Functions
 

@@ -1,0 +1,94 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+
+#ifndef BRIDGE_HOST_SAVE_H
+    #define BRIDGE_HOST_SAVE_H
+
+    #include <stddef.h>
+    #include <stdint.h>
+
+    #include "bridge_abi.h"
+
+constexpr uint32_t SAVE_VERSION = 1;
+constexpr uint32_t SAVE_WHY_MOST = 192;
+constexpr uint32_t SAVE_NAME_MOST = 255;
+constexpr uint32_t SAVE_NONE = UINT32_MAX;
+
+enum save_ids : uint32_t {
+    SAVE_KEEP_IDS = 1,
+    SAVE_NEW_IDS = 2
+};
+
+typedef struct {
+    const char *path;
+    const char *type;
+    uint32_t offset;
+    uint32_t count;
+    enum bridge_field_kind kind;
+    uint32_t pad;
+} save_field_t;
+
+typedef struct {
+    const char *name;
+    const save_field_t *fields;
+    enum bridge_kind kind;
+    enum bridge_storage storage;
+    uint32_t size;
+    uint32_t field_count;
+} save_type_t;
+
+typedef struct {
+    uint64_t id;
+    const void *value;
+} save_row_t;
+
+typedef struct {
+    uint32_t (*count_types)(void *ud);
+    const save_type_t *(*get_type)(void *ud, uint32_t type);
+    uint32_t (*count_rows)(void *ud, uint32_t type);
+    save_row_t (*get_row)(void *ud, uint32_t type, uint32_t row);
+    uint32_t (*get_text)(void *ud, const void *cell, const char **text);
+    void *ud;
+    const uint64_t *only;
+    uint32_t only_count;
+    uint32_t pad;
+} save_source_t;
+
+typedef struct {
+    uint32_t (*find_type)(void *ud, const char *name, uint32_t len);
+    const save_type_t *(*get_type)(void *ud, uint32_t type);
+    bool (*is_free)(void *ud, uint64_t id);
+    uint64_t (*spawn)(void *ud, uint64_t id);
+    bool (*attach)(void *ud, uint64_t id, uint32_t type, const void *value);
+    bool (*put_text)(void *ud, void *cell, const char *text, uint32_t len);
+    void *ud;
+} save_target_t;
+
+typedef struct {
+    const void *bytes;
+    size_t len;
+    const char *const *losses;
+    uint32_t loss_count;
+    enum save_ids ids;
+} save_load_config_t;
+
+typedef struct {
+    uint32_t types;
+    uint32_t entities;
+    uint32_t values;
+    uint32_t losses;
+    char why[SAVE_WHY_MOST];
+} save_result_t;
+
+[[nodiscard]] size_t save_size(const save_source_t *s);
+
+[[nodiscard]] size_t save_write(const save_source_t *s, void *bytes,
+    size_t len);
+
+[[nodiscard]] int save_load(const save_target_t *t,
+    const save_load_config_t *c, save_result_t *r);
+
+#endif

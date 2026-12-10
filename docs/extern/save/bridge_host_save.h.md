@@ -1,0 +1,170 @@
+# include/save/bridge_host_save.h
+
+This header gives the save of a world in bytes that name each field. A load meets a changed type as a reload of a module does.
+A host links `save.a`, and gives the world through callbacks. The part opens no file.
+
+## The format
+
+Each number is little endian, of a fixed width. A name is a count of 4 bytes, then its bytes, with no zero.
+
+| Part | Content |
+| --- | --- |
+| Head | The magic `BHSAVE` and 2 zero bytes. The version, the flags 0, the count of the types and the count of the entities. The bytes of the whole save, in 8 bytes. |
+| Types | For each type, by name: its name, kind, storage, size and count of fields. Then for each field: its path, the name of its type, its offset, count and kind. |
+| Entities | Each saved id, in 8 bytes, from the smallest. |
+| Columns | For each type, the count of its rows. Then for each row, by id: the place of its entity in the list, and the value of each field. |
+| End | FNV-1a of 64 bits, of each byte before it. |
+
+A field holds `count` items of the width of its kind. A text holds its count of bytes in 4 bytes, then its bytes.
+The place of the singleton entity, id 0, is `UINT32_MAX`. A tag holds no field: its row tells only that the entity has it.
+The order is fixed, so a world saved 2 times gives equal bytes.
+
+## SAVE_VERSION
+
+`SAVE_VERSION`, 1, is the version that this library writes and reads.
+
+## SAVE_WHY_MOST
+
+`SAVE_WHY_MOST`, 192, is the size of `why`.
+
+## SAVE_NAME_MOST
+
+`SAVE_NAME_MOST`, 255, is the most bytes of a name or a path in a save.
+
+## SAVE_NONE
+
+`SAVE_NONE`, `UINT32_MAX`, is what `find_type` gives when the world has no type of that name.
+
+## save_ids
+
+`enum save_ids` tells the ids of a load.
+
+| Value | The load |
+| --- | --- |
+| `SAVE_KEEP_IDS` | Spawns each entity at its saved id. A saved id that the world holds refuses the load. |
+| `SAVE_NEW_IDS` | Spawns each entity at an id of the world. |
+
+## save_field_t
+
+`save_field_t` tells one field of a type. Each field of a nested struct comes as one more field, whose path holds each step.
+
+| Field | Content |
+| --- | --- |
+| `path` | The path of the field, for example `at.z`. |
+| `type` | The name of the type of an enum or a bitmask, or null. |
+| `offset` | The place of the field in a value. |
+| `count` | The items of an array, or 1. |
+| `kind` | A kind of `enum bridge_field_kind`. A text has a count of 1. |
+| `pad` | Unused. |
+
+## save_type_t
+
+`save_type_t` tells one type: `name`, `kind`, `storage` and `size` as in its declaration, and its `fields`, `field_count` of them.
+
+## save_row_t
+
+`save_row_t` gives one row of a type: the `id` of its entity, and its `value`, `size` bytes.
+
+## save_source_t
+
+`save_source_t` gives the world to a save.
+
+| Field | Content |
+| --- | --- |
+| `count_types` | Gives the count of the types. |
+| `get_type` | Gives a type by its index. |
+| `count_rows` | Gives the count of the rows of a type. |
+| `get_row` | Gives a row of a type by its index. |
+| `get_text` | Gets the bytes of a text field in a value. Gives their count, and writes their place. |
+| `ud` | The value that each call gets. |
+| `only` | The ids to save, or null for the whole world. |
+| `only_count` | The count of `only`. |
+| `pad` | Unused. |
+
+A save of chosen ids holds no singleton.
+
+## save_target_t
+
+`save_target_t` gives the world to a load.
+
+| Field | Content |
+| --- | --- |
+| `find_type` | Gets a name and its length. Gives the index of the type, or `SAVE_NONE`. |
+| `get_type` | Gives a type by its index. |
+| `is_free` | Tells if no entity holds an id. |
+| `spawn` | Gets an id to spawn at, or 0 for any id. Gives the id, or 0 when it refuses. |
+| `attach` | Attaches a value to an entity. The singleton has id 0. Gives false when it refuses. |
+| `put_text` | Writes the bytes of a text into a text field of a value. Gives false when it refuses. |
+| `ud` | The value that each call gets. |
+
+The host writes as the module that it names for the load, so Bridge checks the grants of that module.
+
+## save_load_config_t
+
+`save_load_config_t` holds what one load reads.
+
+| Field | Content |
+| --- | --- |
+| `bytes`, `len` | The save. |
+| `losses` | The names of the losses that the load may make. |
+| `loss_count` | The count of `losses`. |
+| `ids` | `SAVE_KEEP_IDS` or `SAVE_NEW_IDS`. |
+
+## save_result_t
+
+`save_result_t` tells what one load did.
+
+| Field | Content |
+| --- | --- |
+| `types` | The types of the save. |
+| `entities` | The entities that the load spawned. |
+| `values` | The values that the load attached. |
+| `losses` | The losses that the load took from the list. |
+| `why` | The reason of a refusal. |
+
+After a refusal, the counts tell what the load did before it.
+
+## save_size
+
+`save_size` gives the bytes of the save of `s`, or 0 when no memory is left.
+
+## save_write
+
+`save_write` writes the save of `s` into `bytes`, and gives its count. It gives 0 when `len` is too small, or when no memory is left.
+
+## save_load
+
+`save_load` loads a save into the world of `t`, and gives 0. Else it gives 1, and `r->why` tells the reason.
+
+The load follows the rule of a reload of a module:
+
+- A field is found by its path. A field of the world that the save lacks is zero.
+- A saved field that the world lacks is a loss, named `<type>.<path>`. So is a saved array longer than the array of the world: the load keeps its first items.
+- A saved type that the world lacks is a loss, named `<type>`. The load reads past its rows.
+- A field of another kind, or of another enum or bitmask type, refuses the load. So does a type of another kind.
+- Each loss must be in `losses`, and each name of `losses` must be a loss.
+
+The load checks the whole save, the types, the losses and the ids before its first spawn. Thus each fault of the save writes nothing.
+A refusal of the target stops the load: the spawns and the values before it stay.
+
+## Messages
+
+`save_load` writes these reasons into `why`:
+
+- `ids is <n>: SAVE_KEEP_IDS or SAVE_NEW_IDS`
+- `the save has <n> bytes, fewer than its head`
+- `the hash of the save differs: it is damaged`
+- `not a save: its magic differs`
+- `version <n>: this load knows 1`
+- `the save states <n> bytes, and has <n>`
+- `the save ends inside its types`
+- `no memory`
+- `a loss that the list lacks: <name>`
+- `<type>.<path>: kind <n> of '<type>' in the save, kind <n> of '<type>' in the world`
+- `<type>: kind <n> in the save, kind <n> in the world`
+- `the list names <name>, which the load does not lose`
+- `the columns of the save do not fit its bytes`
+- `the ids of the save are not in order`
+- `id <n> is taken`
+- `the target refused the spawn of entity <n>`, with the place of the entity in the save
+- `the target refused a value`

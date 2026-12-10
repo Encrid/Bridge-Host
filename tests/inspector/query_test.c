@@ -9,6 +9,7 @@
 
 #include "bridge_host_inspector.h"
 #include "rows.h"
+#include "rpc_test.h"
 
 constexpr uint32_t TERMS_MOST = 8;
 constexpr size_t TEXT_MOST = 4096;
@@ -64,7 +65,7 @@ static int run(int count, char **words)
         return (compile(count, words, TERMS_MOST));
     if (count > 3 && !strcmp(words[1], "most"))
         return (compile(count, words, (uint32_t)atoi(words[2])));
-    return (2);
+    return (rpc_test_run(count, words));
 }
 
 int main(int argc, char **argv)

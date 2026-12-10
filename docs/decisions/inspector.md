@@ -94,6 +94,9 @@ Option C is the base. A row gives each fork, its choice, and the need behind the
 | --- | --- | --- |
 | The protocol | JSON-RPC 2.0. A request names its method and its params. Each method answers a result or an error. | Composable, Explicit |
 | The call in the process | `inspector_answer` takes a request and writes the answer into a buffer of the caller. Bridge-Unreal calls it. | Modular |
+| The reads of the world | A source of calls that the host gives, with the form of the functions of Bridge. Thus the part links no Bridge, and its cases need no world. | Modular |
+| A batch | One error. A tool sends one request at a time. | Minimal |
+| A notification | A request with no `id` gets no answer, also for an error, as JSON-RPC 2.0 states. | Explicit |
 | The transport | HTTP/1.1 POST on one path, `/`, with `Content-Length`. The part serves no other method or path. | Minimal |
 | The socket | A setting of the host: off by default, `127.0.0.1` by default, and a port. | Control |
 | When it serves | The host calls `inspector_serve` between 2 phases. A request never runs during a phase. | Deterministic |

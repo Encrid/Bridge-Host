@@ -1,7 +1,7 @@
 # include/inspector/bridge_host_inspector.h
 
-This header gives the query language of the inspector: a text that compiles to the terms of a query of Bridge.
-A host, a console or a module links `inspector.a`, and gives the slot of each name.
+This header gives the inspector: requests of JSON-RPC 2.0 about a world, their HTTP framing, and the query language.
+A host, a console or a module links `inspector.a`. The query language compiles a text to the terms of a query of Bridge.
 
 ## The query language
 
@@ -83,3 +83,165 @@ After a fault, `q->count` tells the terms before it, which the call wrote. The c
 - `<column>: no ']' after the access`: a `[` with no `]` after it.
 - `<column>: the access '<word>' is not in, out or inout`.
 - `<column>: more than <most> terms`: the text holds more terms than `most`.
+
+## The protocol
+
+The inspector answers requests of JSON-RPC 2.0. One request names its `method`, and gives its `params` as an object by name.
+`inspector_answer` serves one request in the process. HTTP carries the same requests: *The HTTP framing*.
+The inspector reads the world only through `inspector_source_t`. Thus the host chooses when a request runs, between 2 phases.
+
+| Method | Params | Result |
+| --- | --- | --- |
+| `world.modules` | `from`, `most` | `modules`: an object for each module, with `identity` and `state`, `running` or `stopped`. |
+| `world.profile` | `from`, `most` | `rows`: an object for each row of the profile, with `name`, `calls` and `nanos`. |
+| `world.usage` | `from`, `most` | `used` and `most`: the 2 budgets of the world. `modules`: the usage of each module. |
+
+A list gives at most `most` items, from the item `from`. `from` is 0 when it is absent, and `most` is the page of the config.
+Each list also gives `count`, the items that the source gave, and `next`, the `from` of the next page, or null after the last page.
+A budget and a row of usage hold each field of `bridge_budget_t` and of `bridge_module_usage_row_t`, by name, except `pad`.
+
+## The rules of a request
+
+- A request with no `id` is a notification. The inspector runs it, and gives no answer, also for an error.
+- An `id` is a string, a number or null. The answer repeats its text as the request wrote it.
+- A batch, an array of requests, gets one error. Send one request at a time.
+- The inspector compares the `method` and the keys byte by byte, with no escape read. For 2 equal keys, the first one counts.
+- An answer that does not fit `room` of the config becomes the error `INSPECTOR_INTERNAL`.
+
+## The errors
+
+| Constant | Code | When |
+| --- | --- | --- |
+| `INSPECTOR_PARSE_ERROR` | -32700 | The text is no JSON, it nests more than 32 levels, or it holds more tokens than `tokens` of the config. |
+| `INSPECTOR_INVALID_REQUEST` | -32600 | The text is larger than `bytes` of the config, or the JSON is no request: *Messages of the protocol*. |
+| `INSPECTOR_NO_METHOD` | -32601 | No method has the name, or the source gives no call for it. |
+| `INSPECTOR_INVALID_PARAMS` | -32602 | `params` is no object, or `from` or `most` is wrong. |
+| `INSPECTOR_INTERNAL` | -32603 | The answer is larger than the room. |
+| `INSPECTOR_SOURCE_REFUSED` | -32000 | A call of the source gave a negative value. |
+
+The `id` of an error is null when the inspector cannot read it.
+
+## INSPECTOR_WHY_MOST
+
+`INSPECTOR_WHY_MOST`, 160, is the size of `why` of `inspector_open`, with its zero at the end.
+
+## inspector_source_t
+
+`inspector_source_t` holds the calls that read the world. Each one has the form and the results of the function of Bridge with the same name.
+A host gives `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage` of its world, through a short wrapper.
+
+| Field | Content |
+| --- | --- |
+| `list_modules` | Writes at most `max` modules into `out`. Gives their count, or a negative value. |
+| `profile` | Writes at most `max` rows of the profile. Gives their count, or a negative value. |
+| `usage` | Writes the budget in use and the largest budget. Gives 0, or a negative value. |
+| `module_usage` | Writes at most `max` rows of the usage of the modules. Gives their count, or a negative value. |
+| `ud` | The value that each call gets. |
+
+A null call removes its method: `world.usage` needs both `usage` and `module_usage`.
+
+## inspector_config_t
+
+`inspector_config_t` holds the settings of an inspector.
+
+| Field | Content |
+| --- | --- |
+| `source` | The calls that read the world. The open copies them. |
+| `tokens` | The most tokens of JSON in one request, from 16. A string, a number, an object and an array are one token each. |
+| `rows` | The most rows that the inspector reads from one call of the source, from 1. |
+| `page` | The default and the largest `most` of a list. 0 gives 64. |
+| `bytes` | The most bytes of a request. 0 gives 65536. A larger request gets `INSPECTOR_INVALID_REQUEST`. |
+| `room` | The bytes of the room for an answer. 0 gives 65536. |
+| `pad` | Unused. |
+
+## inspector_t
+
+`inspector_t` holds the config, and the rooms for the tokens, the rows and the answer. Its fields are private.
+
+## inspector_open
+
+`inspector_open` checks the config, and takes the memory of the inspector. It takes no other memory after the open.
+A refused config, or a lack of memory, gives null. Then `why`, a room of `INSPECTOR_WHY_MOST` bytes, holds the reason.
+
+## inspector_answer
+
+`inspector_answer` reads one request of `len` bytes, writes the answer into the room of the inspector, and points `*answer` at it.
+It gives the size of the answer. It gives 0 for a notification, and for an error larger than the room. The answer has no zero at its end.
+The next call of `inspector_answer` writes over the answer.
+Call it between 2 phases of the world, since the calls of the source read the world.
+
+## inspector_close
+
+`inspector_close` frees the inspector. It takes null.
+
+## The HTTP framing
+
+A tool sends a request as the body of an HTTP/1.1 `POST` to the path `/`, with a `Content-Length`.
+The host reads the bytes from its socket, and gives them to `inspector_http_read` until it gives 0 or -1.
+Then it gives the body to `inspector_answer`, and sends the head of `inspector_http_write_head` and the answer.
+Give `bytes` of the config as `body_most`, so a body that the inspector refuses never fills the buffer of the host.
+After a refusal, the host sends the head of the status with no body. The inspector serves no other method and no other path.
+
+## INSPECTOR_HEAD_MOST
+
+`INSPECTOR_HEAD_MOST`, 8192, is the most bytes of the head of a request, with its blank line.
+
+## INSPECTOR_HTTP_MORE
+
+`INSPECTOR_HTTP_MORE`, 1, is what `inspector_http_read` gives while the request is not all there.
+
+## inspector_http_t
+
+`inspector_http_t` tells where the body of a request is.
+
+| Field | Content |
+| --- | --- |
+| `body` | The place of the first byte of the body. |
+| `body_len` | The bytes of the body. |
+| `status` | 200 for a request that the host can serve, else the status of the refusal. 0 while the request is not all there. |
+| `pad` | Unused. |
+
+## inspector_http_read
+
+`inspector_http_read` reads the first `len` bytes that a connection gave. It gives 0, `INSPECTOR_HTTP_MORE`, or -1, and writes `*h`.
+
+| Status | When |
+| --- | --- |
+| 405 | The method is not `POST`. The method and the version are case-sensitive. |
+| 404 | The path is not `/`. |
+| 400 | The version is not `HTTP/1.0` or `HTTP/1.1`. |
+| 411 | No header `Content-Length`, in any case, holds a whole number of at most 18 digits. |
+| 413 | The length is larger than `body_most`. |
+| 431 | The first `INSPECTOR_HEAD_MOST` bytes hold no blank line. |
+
+## inspector_http_write_head
+
+`inspector_http_write_head` writes the head of an answer: the status and its reason, the type `application/json`, the length, and `Connection: close`.
+It gives the bytes of the head, or 0 when the head does not fit `cap`. The head has a zero after it.
+
+## Messages of the open
+
+`inspector_open` writes these reasons into `why`:
+
+- `source is null`
+- `tokens is <n>: from 16`
+- `rows is 0: from 1`
+- `no memory`
+
+## Messages of the protocol
+
+`inspector_answer` writes these texts into the `message` of an error:
+
+- `the request is larger than the bytes of the inspector`
+- `the request is not JSON, or it has more tokens than the inspector holds`
+- `a batch is not served: send one request at a time`
+- `a request is a JSON object`
+- `id is a string, a number or null`
+- `jsonrpc is "2.0"`
+- `method is a string`
+- `method not found`
+- `params is an object`
+- `from is a whole number`
+- `most is a whole number, from 1 to the page of the inspector`
+- `the answer is larger than the room`
+- `the source refused the list of the modules`, `the source refused the profile`, `the source refused the usage`

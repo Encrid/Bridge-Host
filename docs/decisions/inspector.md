@@ -1,0 +1,148 @@
+# The inspector
+
+The question: how does a person or a tool see a running world of Bridge, ask it a query, and change a value?
+State: proposed on 2026-12-10. The owner approved an inspector with a query language. *8. Conclusion* gives the choice and the forks.
+
+## 0. Where it sits
+
+A developer debugs a world: which entities there are, what their components hold, which systems run and what they cost.
+Bridge gives a host the modules, the profile rows and the usage rows, and no view of an entity: Bridge docs/extern/bridge.h.md, the section bridge_profile.
+Each host of Bridge needs this view, and Bridge-Unreal will show it in a panel of the Unreal editor.
+A solution gives one protocol that each tool speaks: a panel in the process, a console, or a program on the same machine.
+It matters now, since Bridge adds the description of a type to the host seam, and the inspector is its first reader.
+
+## 1. The problem
+
+- The host seam reads no entity and no component.
+- A query of Bridge is an array of `bridge_term_t`, with the slot of each type. A person types names, not slots.
+- A change of a value must obey the grants of the deployment, as each change of a module does.
+- A request that a tool sends must never race a phase of the world.
+- A protocol tied to Unreal, or to one transport, serves one host only.
+
+## 2. What is written
+
+The place of each quote comes first.
+
+```text
+Bridge docs/decisions/reflection.md, *0. Where it sits*
+  "an editor or an inspector that shows each component of an entity"
+Bridge docs/decisions/reflection.md, *3. References*
+  "A remote protocol, as the one of flecs or of Bevy, is a tool over the same registry. It is not in the core."
+Bridge docs/extern/bridge_abi.h.md, *Grants*
+  "Bridge checks a grant when a module declares a type, registers a system or an observer, and calls attach or detach."
+Bridge docs/extern/bridge.h.md, *The library*
+  "Call the functions of one world one at a time: a call starts after the call before it returns."
+```
+
+## 3. References
+
+Each path below comes from the research of 2026-12-10, in the rows D3, D4 and Q9 of each ECS.
+
+| Reference | Transport | Framing | The query | A change |
+| --- | --- | --- | --- | --- |
+| flecs 4.2.0, docs/FlecsRemoteApi.md:17-40 | HTTP, port 27750, in the process | A route for each verb: GET, PUT, DELETE on paths | The Flecs Query Language as text: docs/FlecsQueryLanguage.md:1-12 | PUT of a component as JSON |
+| Bevy 0.20, crates/bevy_remote/src/lib.rs:1-9 | HTTP, as an added transport | JSON-RPC 2.0, one endpoint | JSON: `components`, `option`, `has`, `filter` | `world.mutate_components`, `world.insert_components` |
+| Unity Entities 1.5, Documentation~/editor-entities-windows.md | The editor only | - | A window of queries | The inspector of the editor |
+| Unreal Mass 5.9, the Mass Debugger | The editor only | - | - | Breakpoints on a write |
+| EnTT 4.0.0, src/entt/tools/davey.hpp:237-339 | ImGui in the process | - | - | Through `entt::meta` |
+
+What the references teach:
+
+- The 2 that serve other programs use HTTP and JSON. Bevy has one endpoint and names the method in the body.
+- The flecs query language is short: `!` for not, `?` for optional, `||` for or, and `[in]` and `[out]` for the access.
+- Each value travels as JSON, by the names of its fields, from the reflection.
+- Unity and Mass tie the view to their editor, so no other tool reads it.
+
+## 4. The options
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| A. No inspector: each host writes its own | No work here. | Bridge-Unreal and each other host write the same views. |
+| B. A C API of views only, in the process | Fast, no text. | A console or a program on the same machine cannot use it. Each host maps it to its own text. |
+| C. Requests of JSON-RPC 2.0, served by one call in the process, and over HTTP on a socket as an option | One protocol for the panel, the console and a program. Tools such as curl speak it. | A parse of JSON for each request. |
+| D. A route for each verb, as flecs | Each route is short. | More to learn and to write: a route for each view. |
+| E. A binary protocol of its own | Small. | No tool reads it. |
+
+## 5. Overlap
+
+- `bridge_profile`, `bridge_usage`, `bridge_module_usage` and `bridge_list_modules` give 4 of the views. The inspector serves them, and computes none again.
+- The description of a type, which Bridge adds to the host seam, gives the fields. The inspector prints a value from them.
+- The save prints no text: `docs/decisions/save.md`. Thus the printer of a value is in the inspector alone.
+- The terms of a query are those of Bridge. The language only names them, and the match is the one of Bridge.
+
+## 6. The needs
+
+| Need | A | B | C | D | E |
+| --- | --- | --- | --- | --- | --- |
+| Fast | Partly | Yes | Yes: no cost while no request comes | Yes | Yes |
+| Scalable | Partly | Yes | Yes: a page of entities, not the world | Yes | Yes |
+| Future-proof | No | Partly | Yes: a new method is a new name | Partly | No |
+| Modular | Yes | Yes | Yes: no tie to Unreal or to a transport | Yes | Yes |
+| Composable | No | Partly | Yes: each tool speaks it | Yes | No |
+| Extensible | Yes | Partly | Yes | Yes | Partly |
+| Minimal | No | Partly | Yes: one endpoint, one framing | No: a route for each view | No: a codec of its own |
+| Explicit | Partly | Yes | Yes: each error has a code and a message | Yes | Partly |
+| Portable | Partly | Yes | Yes | Yes | Yes |
+| Deterministic | Partly | Yes | Yes: served between phases | Yes | Yes |
+| Control | Yes | Yes | Yes: the socket is a setting, off by default | Yes | Yes |
+
+## 7. Tailor
+
+Option C is the base. A row gives each fork, its choice, and the need behind the choice.
+
+| Fork | Decision | Need |
+| --- | --- | --- |
+| The protocol | JSON-RPC 2.0. A request names its method and its params. Each method answers a result or an error. | Composable, Explicit |
+| The call in the process | `inspector_answer` takes a request and writes the answer into a buffer of the caller. Bridge-Unreal calls it. | Modular |
+| The transport | HTTP/1.1 POST on one path, `/`, with `Content-Length`. The part serves no other method or path. | Minimal |
+| The socket | A setting of the host: off by default, `127.0.0.1` by default, and a port. | Control |
+| When it serves | The host calls `inspector_serve` between 2 phases. A request never runs during a phase. | Deterministic |
+| The views | `world.types`, `world.type`, `world.entities`, `world.entity`, `world.query`, `world.systems`, `world.profile`, `world.usage`, `world.modules`, `world.messages`. | Explicit |
+| A page | Each list takes `from` and `most`, and answers `next`. A setting bounds the bytes of an answer. | Scalable, Control |
+| A value | A JSON object by field name. An enum gives the name of its constant, a bitmask the list of its names, a text its string. | Explicit |
+| A float | 9 digits for a `float`, 17 for a `double`. The text reads back to the same bits. | Deterministic |
+| A reference | Its id as a number, also when the entity is dead. | Explicit |
+| A change | `world.set`, `world.attach`, `world.detach`, `world.spawn` and `world.destroy`. They write as a module that the host names, and Bridge checks its grants. They apply at the next barrier. | Modular |
+| Read only | A setting. With it on, each method of a change answers an error. It is on by default. | Control |
+| The text of a query | *The query language*. It compiles to `bridge_term_t`, and a call of the caller gives the slot of each name. | Minimal |
+
+### The query language
+
+The language follows the flecs query language, so a developer learns nothing new for the same meaning.
+A query is a list of terms, with a comma between 2 terms.
+
+| Text | Term |
+| --- | --- |
+| `game:Body` | `BRIDGE_AND`, `BRIDGE_READ` |
+| `[in] game:Body` | `BRIDGE_AND`, `BRIDGE_READ` |
+| `[out] game:Body` or `[inout] game:Body` | `BRIDGE_AND`, `BRIDGE_WRITE` |
+| `!game:Body` | `BRIDGE_NOT` |
+| `?game:Body` | `BRIDGE_OPTIONAL` |
+| `game:A \|\| game:B` | The OR of Bridge, when Bridge gives it |
+
+A name has 1 to 127 characters: letters, digits, `_`, `:` and `.`.
+Each fault of the text gives its place and its reason, for example `1:7: no name after '!'`.
+The OR, the change and the terms that follow a reference come into the language when Bridge gives their terms.
+
+### What Bridge must give
+
+The inspector needs 6 calls that Bridge does not give yet. The main agent has the list:
+
+- the description of a type;
+- the reads of the storage;
+- the match of the terms;
+- a write as a module;
+- the list of the systems;
+- a read of the messages.
+The part builds the query language, the codec of JSON and the HTTP framing first. The views come when Bridge gives them.
+
+## 8. Conclusion
+
+Option C is chosen, as *7. Tailor* shapes it. JSON-RPC 2.0 is served in the process, and over HTTP as an option. A query language compiles to the terms of Bridge.
+
+| Option | Rejected because | It comes back if |
+| --- | --- | --- |
+| A | Each host writes the same views. | Never: the owner approved an inspector. |
+| B | A console or another program cannot use it. | A profile of the panel of Unreal shows that the parse of JSON costs too much. Then the views also come as C calls. |
+| D | A route for each view: more to learn. | A tool needs a cache of HTTP on each view. |
+| E | No tool reads it. | Never: JSON serves each tool. |

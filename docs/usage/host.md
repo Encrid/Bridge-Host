@@ -161,6 +161,7 @@ Thus a removed file, a folder that comes in, and a file that another program hol
 For a file of `paths`, the system watches the folder that holds the file. A change that names the file makes the host read it again.
 A change of another entry of that folder reads nothing, for example the folder `<file>.d` beside the deployment.
 
+The host never reads its own folder `<file>.d` as content, in a walk or in a watch. It holds the local file, the lock and the native copies.
 The host reads no path that `[content] ignore` holds. Each time a look or `--show-config` skips such a path, the host writes `ignored: <path>`.
 This line is a debug record, of the level 7. The host writes it and counts it as a record of that level: `[records]`.
 

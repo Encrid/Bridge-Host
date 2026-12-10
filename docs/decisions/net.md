@@ -1,0 +1,136 @@
+# The net
+
+The question: how do 2 machines or more share one world of Bridge, by lockstep or by a server that owns the state?
+State: proposed on 2026-12-10. The owner approved a net part with both models. *8. Conclusion* gives the choice and the forks.
+
+## 0. Where it sits
+
+A game with more than one player runs its world on more than one machine, and each machine must show the same state.
+Bridge gives no net: research row A7 of Bridge. It gives a deterministic run, which lockstep needs: the need Deterministic of Bridge.
+Each host of Bridge that runs a game for more than one player needs this, so it belongs to Bridge-Host.
+A solution gives a host 2 models: lockstep for a game whose run is deterministic, and replication from a server for each other game.
+It matters now, since Bridge adds a snapshot, a restore, a checksum, the changed columns and the ranges of ids for it.
+
+## 1. The problem
+
+- Each host has its own sockets: Unreal has its own, and a test has none. The net cannot own the transport.
+- A lockstep step needs the inputs of each player before it runs, and a check that each machine got the same state.
+- A server cannot send each value at each tick: the bandwidth is finite, and many values do not change.
+- An id of the server is not an id of the client, and a reference in a value must name the same entity on both.
+- A client that waits for the server feels the latency. A client that predicts must correct its state when the server answers.
+
+## 2. What is written
+
+The place of each quote comes first.
+
+```text
+Bridge docs/contributing/needs.md, *The needs*
+  "The same inputs, settings and calls give the same results in the same order, on each run, each machine and each platform."
+docs/contributing/needs.md, *The needs*
+  "A measure of time is no result."
+Bridge research of 2026-12-10, Bridge row E3
+  "Each module holds a block of spawns ids reserved at each barrier. No fixed ranges, no remote/networked id space."
+```
+
+## 3. References
+
+The paths below come from the rows A7, E3 and A5 of the research of 2026-12-10.
+
+| Reference | Model | Deltas | Bandwidth | Ids | Prediction |
+| --- | --- | --- | --- | --- | --- |
+| Unity Netcode for Entities 1.14.4, Documentation~/ghost-snapshots.md:11-23, :132-138 | Server owns the state: ghosts | A change mask and a delta for each field, against the last snapshot that the client acked | A queue by importance, under a snapshot of one MTU; `MaxSendRate`; relevancy | `GhostInstance.ghostId` of the server, mapped to a local entity | `PredictedSimulationSystemGroup`: a rollback and a run again |
+| Unity, Runtime/Authoring/GhostFieldAttribute.cs:14-40 | - | `Quantization`: a float times a scale, sent as an integer | - | - | - |
+| Unreal Mass 5.9, MassReplication | Server to client, experimental | FastArray of the bubble of each client | A LOD of replication for each viewer | `FMassNetworkID` | None |
+| flecs 4.2.0, docs/EntitiesComponents.md:411-456, :498-545 | Blocks only | - | - | `ecs_entity_range_set`, `ecs_make_alive`: the same id on each machine | - |
+| EnTT 4.0.0, docs/md/entity.md:1181-1234 | Blocks only | - | - | `continuous_loader` maps a remote id to a local id | - |
+| Bevy 0.20 | None | - | - | `spawn_at` | - |
+
+What the references teach:
+
+- The server model sends a change against the state that the client acked, and never a full state at each tick.
+- Unity bounds each snapshot to one MTU, and sends the most important entities first. The others wait, and gain importance.
+- A quantized float costs a few bits, and the server and the client round it the same way.
+- flecs gives the same id on each machine with a range, so no table maps the ids. EnTT and Unity keep a table.
+- None of them ships lockstep. A lockstep game is deterministic, and sends only its inputs and a check.
+
+## 4. The options
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| A. No net in Bridge-Host | No work here. | Each game writes both models again. |
+| B. Lockstep only | Small: inputs and a checksum. | A game whose run is not deterministic, or with many players, cannot use it. |
+| C. Replication only | Each game can use it. | A game of many units sends each unit, where lockstep sends only the inputs. |
+| D. Both models in one part, over one pluggable transport | Each game takes its model. The 2 models share the transport, the stream of inputs and the framing. | The largest part. |
+| E. Both models in 2 parts | Each part is smaller. | The transport, the inputs and the framing are in 2 places, or in a third part. |
+
+## 5. Overlap
+
+- The snapshot, the restore, the checksum and the changed columns of Bridge are the blocks. The part uses them, and computes none again.
+- The description of a type gives the fields for the diff of each field. The save and the inspector read the same description: `docs/decisions/save.md`.
+- The stream of inputs is one stream: lockstep sends it to each peer, and a client of the server sends it to the server.
+
+## 6. The needs
+
+| Need | A | B | C | D | E |
+| --- | --- | --- | --- | --- | --- |
+| Fast | Partly | Yes | Yes | Yes: a diff only of the changed columns | Yes |
+| Scalable | Partly | Partly: players stay few | Yes: a budget, not the world | Yes | Yes |
+| Future-proof | No | Partly | Partly | Yes | Yes |
+| Modular | Yes | Yes | Yes | Yes: the host gives the transport | Yes |
+| Composable | No | Partly | Partly | Yes | Yes |
+| Extensible | Yes | No | No | Yes | Yes |
+| Minimal | No | Yes | Yes | Yes: one transport, one stream of inputs | No: shared code in 2 parts |
+| Explicit | Partly | Yes | Yes | Yes: a desync names its step | Yes |
+| Portable | Partly | Yes | Yes | Yes | Yes |
+| Deterministic | Partly | Yes | Yes | Yes: no time in a result | Yes |
+| Control | Yes | Yes | Yes | Yes | Yes |
+
+## 7. Tailor
+
+Option D is the base. Each row states a fork, what the part does, and the need that chose it.
+
+| Fork | Decision | Need |
+| --- | --- | --- |
+| The transport | A table of 2 calls that the host gives: `send` a datagram to a peer, and `receive` one. A datagram can get lost, come twice or come late. | Modular |
+| The test transport | `net_udp`, on the loopback. A host such as Unreal gives its own. | Portable |
+| The size of a datagram | A setting, `mtu`, 1200 bytes by default. | Control |
+| The time | The host calls the part with the number of its step. The part reads no clock. | Deterministic |
+| The inputs | The host gives the bytes of its input for a step. `input_bytes` is a setting. Each datagram repeats each input that the peer did not ack, so a lost datagram costs no wait. | Fast, Explicit |
+| Lockstep: the step | The part gives the inputs of step `n` once it holds the input of each peer for `n`. The host writes them into the world, and runs its phases. | Modular |
+| Lockstep: the delay | A setting, `input_delay`, in steps: an input of step `n` applies at step `n + input_delay`. | Control |
+| Lockstep: the peers | Each peer sends to each other peer. `peers` is a setting, and the set of peers is fixed for a game. | Minimal |
+| Lockstep: the check | The host gives the checksum of Bridge after each step. Each `check_every` steps, the peers send it. 2 different sums give `NET_DESYNC`, with the step and both sums. | Explicit |
+| Lockstep: after a desync | Lockstep stops, and each call answers the desync. The host decides what comes next. | Explicit |
+| Replication: what is sent | The types that the host names, each with a rule for each field. A type or a field that no rule names is not sent. | Explicit |
+| Replication: the delta | Only the changed columns of Bridge. For each one, a mask of the fields that differ from the state that the client acked. | Fast |
+| Replication: a quantized field | A rule of a float field gives a scale. The server sends the rounded integer, and the client divides. The rounding is to the nearest, ties to even. | Deterministic |
+| Replication: relevancy | The host gives, for each client, the ids that the client sees. The part sends no other. | Modular |
+| Replication: priority | For each entity and client: the importance of its type, times the steps since its last send. The highest go first. Ties go by the smaller id. | Scalable, Deterministic |
+| Replication: the budget | `budget`: the bytes for each client and step. A datagram holds at most `mtu`. What does not fit waits for a later step. | Control |
+| Replication: the ids | The server ids live on the client at the same id, in a range of Bridge that the spawns of the client do not use. No table maps them. | Minimal |
+| Replication: a reference | Sent as the id of the server. It needs no map, since the id is the same on the client. | Minimal |
+| Replication: the writes of the client | The part writes as a module that the host names. Bridge checks its grants. | Modular |
+| Prediction | The client keeps a snapshot of Bridge for each of the last `history` steps, and its inputs. A state of the server for step `t` restores the snapshot of `t`, writes the state, and runs each step after `t` again. | Explicit |
+| Smoothing | None in the part. A module of the game smooths what it shows. | Minimal |
+| A bad datagram | The part drops it and counts it. It reads no byte past the end. | Explicit |
+
+### What Bridge must give
+
+The net part needs calls that Bridge does not give yet. The main agent has the list:
+
+- the checksum, the snapshot and the restore;
+- the changed columns, and the reads of the storage;
+- a write as a module, and a range of ids.
+The sockets of `net_udp` need the OS layer, mosl. The part builds the transport contract, the stream of inputs, lockstep and the codec of the deltas first.
+Lockstep needs only the checksum, which the host gives as a number. Thus its cases run before Bridge gives the rest.
+
+## 8. Conclusion
+
+Option D is chosen, as *7. Tailor* shapes it: one part with lockstep and replication, over a transport of the host.
+
+| Option | Rejected because | It comes back if |
+| --- | --- | --- |
+| A | Each game writes both models. | Never: the owner approved a net part. |
+| B | A game that is not deterministic cannot use it. | Never: D holds it. |
+| C | A game of many units sends each unit. | Never: D holds it. |
+| E | The shared code sits in 2 parts. | The 2 models stop sharing the transport or the stream of inputs. |

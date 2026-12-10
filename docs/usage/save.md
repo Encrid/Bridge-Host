@@ -1,0 +1,25 @@
+# BL-Bridge-Host-Save
+
+The library that saves a world of Bridge, or chosen entities, and loads it again.
+
+## Background
+
+A game keeps its world between 2 runs, and a tool moves entities from one world to another.
+This library holds the format and its checks, so each host of Bridge reads the saves of the others.
+`docs/decisions/save.md` tells why the format names each field, and how a load meets a type that changed.
+
+## Install
+
+Each release of the part `save` holds the archive `save.a` and the header `bridge_host_save.h` for each target.
+The zip `BL-Bridge-Host-Save.zip` holds one folder for each target. The release states the digest of the zip in `sha256.txt`.
+The header includes `bridge_abi.h` of Bridge for the kinds of the fields. The library calls no function of Bridge.
+
+## Usage
+
+1. Give a `save_source_t`: the types of the world, their rows, and the bytes of a text.
+2. `save_size` tells the bytes of the save. Write it with `save_write` into a buffer of the caller.
+3. To load, give a `save_target_t`: the types of the world, a spawn, an attach and a write of a text.
+4. Call `save_load` with the bytes, the losses that the load may make, and the mode of the ids.
+
+The host builds the types from `describe` of each module. A reference field keeps its saved id until Bridge gives the kinds of a reference.
+`docs/extern/save/bridge_host_save.h.md` tells each type, each message and the format.

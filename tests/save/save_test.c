@@ -1,0 +1,97 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "rows.h"
+#include "world.h"
+
+static void write_save(test_t *t, uint32_t only_count)
+{
+    save_source_t s = world_get_source(&t->from);
+    uint8_t again[SAVE_ROOM];
+    size_t size;
+
+    s.only = only_count ? t->only : nullptr;
+    s.only_count = only_count;
+    size = save_size(&s);
+    printf("size: %zu\n", size);
+    printf("small: %zu\n", save_write(&s, t->bytes, size - 1));
+    t->len = save_write(&s, t->bytes, SAVE_ROOM);
+    printf("again: %s\n", save_write(&s, again, SAVE_ROOM) == t->len
+        && !memcmp(again, t->bytes, t->len) ? "same" : "differs");
+}
+
+static int load_save(test_t *t)
+{
+    save_target_t target = world_get_target(&t->into);
+    save_result_t r;
+    int failed;
+
+    t->c.bytes = t->bytes;
+    t->c.len = t->len;
+    failed = save_load(&target, &t->c, &r);
+    if (failed)
+        printf("refused: %s\n", r.why);
+    printf("loaded: types %u, entities %u, values %u, losses %u\n", r.types,
+        r.entities, r.values, r.losses);
+    world_print(&t->into);
+    return (failed);
+}
+
+static const setup_t SETUPS[] = {
+    { "same", "same", 0, false }, { "less", "less", 0, false },
+    { "float", "float", 0, false }, { "short", "short", 0, false },
+    { "notag", "notag", 0, false }, { "tagstruct", "tagstruct", 0, false },
+    { "taken", "same", 0, true }, { "nospawn", "same", 1, false },
+    { "noattach", "same", 2, false }, { "notext", "same", 3, false },
+    { "otherid", "same", 4, false }, { "moodlen", "moodlen", 0, false },
+    { "moodname", "moodname", 0, false }, { "long", "long", 0, false },
+    { "noinv", "noinv", 0, false }
+};
+constexpr uint32_t SETUP_COUNT = sizeof(SETUPS) / sizeof(SETUPS[0]);
+
+static bool read_words(test_t *t, int count, char **words)
+{
+    bool scoped = !strcmp(words[3], "only");
+    uint32_t only = 0;
+
+    t->c.ids = strcmp(words[2], "keep") ? SAVE_NEW_IDS : SAVE_KEEP_IDS;
+    t->c.ids = strcmp(words[2], "bad") ? t->c.ids : 3;
+    t->c.losses = (const char *const *)words + 4;
+    t->c.loss_count = scoped ? 0 : (uint32_t)(count - 4);
+    for (int i = 4; i < count && scoped; i++)
+        t->only[only++] = strtoull(words[i], nullptr, 10);
+    world_fill(&t->from);
+    write_save(t, only);
+    return (scoped || words[3][0] == '-' || forge(words[3], t->bytes, &t->len));
+}
+
+static int run(int count, char **words)
+{
+    static test_t t;
+    const setup_t *s = SETUPS;
+
+    while (count >= 4 && s < SETUPS + SETUP_COUNT && strcmp(s->name, words[1]))
+        s++;
+    if (count < 4 || s == SETUPS + SETUP_COUNT)
+        return (2);
+    t = (test_t){};
+    if (!world_shape(&t.from, "same") || !world_shape(&t.into, s->shape))
+        return (2);
+    t.into.refuse = s->refuse;
+    if (s->taken)
+        t.into.spawned[t.into.spawn_count++] = 9;
+    if (!read_words(&t, count, words))
+        return (2);
+    return (load_save(&t));
+}
+
+int main(int argc, char **argv)
+{
+    return (argc > 1 ? run(argc, argv) : rows_run(run));
+}

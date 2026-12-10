@@ -55,3 +55,15 @@ part = "net"
 from = "include/net"
 headers = ["*.h"]
 into = "include"
+
+[parts.save]
+name = "BL-Bridge-Host-Save"
+folder = "save"
+uses = []
+third_party = []
+
+[compose.save]
+part = "save"
+from = "include/save"
+headers = ["*.h"]
+into = "include"

@@ -94,9 +94,9 @@ Option D is the base. The rows give the forks. Each one names the need that deci
 
 | Fork | Decision | Need |
 | --- | --- | --- |
-| Binary or text | Binary only. A person reads a save through the inspector of a loaded world, or through `save_read`, which gives each record. | Fast, Minimal |
+| Binary or text | Binary only. A person reads a save through the inspector of a loaded world. | Fast, Minimal |
 | The byte order | Little endian, with fixed widths. Each target of the project is little endian, and the part refuses to build on another. | Portable |
-| The schema | Each saved type has its name, kind, storage layout, size and the fields of `describe`, with nested structs as types of their own. | Explicit |
+| The schema | Each saved type has its name, kind, storage layout, size and the fields of `describe`. A field of a nested struct is a field of its own, with its whole path, as the rule of a reload meets it. | Explicit |
 | A type that did not change | Its fields and those of the world are the same: the load copies each value whole. | Fast |
 | A type that changed | The rule of a reload: the fields by path, an added field at zero, a shorter array or a missing field a loss. A field of another kind refuses the load. | Future-proof, Explicit |
 | The losses | The load takes a list of the losses that it accepts, as `losses` of a reload. A loss that is not in the list fails the load. So does a name of the list that it does not lose. | Explicit |

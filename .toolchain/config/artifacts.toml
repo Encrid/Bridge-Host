@@ -254,3 +254,20 @@ sources = ["tests/net/*.c"]
 include = ["include/net", "tests/net", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/net.a"]
+
+[[artifact]]
+name = "save"
+part = "save"
+kind = "archive"
+sources = ["src/save/*.c"]
+include = ["{bridge}/include", "include/save", "src/save"]
+
+[[artifact]]
+name = "save-unit"
+part = "save"
+kind = "program"
+test = true
+sources = ["tests/save/*.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/save.a"]

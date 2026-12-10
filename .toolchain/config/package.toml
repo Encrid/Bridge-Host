@@ -43,3 +43,15 @@ part = "inspector"
 from = "include/inspector"
 headers = ["*.h"]
 into = "include"
+
+[parts.net]
+name = "BL-Bridge-Host-Net"
+folder = "net"
+uses = []
+third_party = []
+
+[compose.net]
+part = "net"
+from = "include/net"
+headers = ["*.h"]
+into = "include"

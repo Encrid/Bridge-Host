@@ -237,3 +237,20 @@ sources = ["tests/inspector/*.c"]
 include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/inspector.a"]
+
+[[artifact]]
+name = "net"
+part = "net"
+kind = "archive"
+sources = ["src/net/**/*.c"]
+include = ["include/net", "src/net/lockstep"]
+
+[[artifact]]
+name = "net-unit"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/*.c"]
+include = ["include/net", "tests/net", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net.a"]

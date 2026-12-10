@@ -7,6 +7,6 @@ top = "binaryen-version_133"
 
 [[source]]
 name = "bb_wasm"
-url = "https://github.com/Encrid/BB-Wasm/releases/download/v0.9.0/BB-Wasm-{target}.zip"
+url = "https://github.com/Encrid/BB-Wasm/releases/download/v0.12.0/BB-Wasm-{target}.zip"
 sha256 = "{bb_wasm_sha256}"
 into = "build/third_party/bb_wasm/{target}"

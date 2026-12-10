@@ -19,6 +19,7 @@ void content_free(content_t *c)
     for (uint32_t i = 0; c->files && i < c->dp->d.files; i++) {
         free(c->files[i].path);
         free(c->files[i].of);
+        free(c->files[i].next);
     }
     free(c->files);
     free(c->found);

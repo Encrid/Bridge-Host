@@ -121,6 +121,38 @@ variants = [
 ]
 
 [[artifact]]
+name = "paira"
+part = "host"
+kind = "wasm_module"
+test = true
+folder = "fixtures"
+sources = ["tests/modules/pair.c"]
+include = ["{bridge}/include", "{bb_wasm}/include", "tests/modules"]
+link = ["{bb_wasm}/acc.wasm"]
+defines = ['SAY="paira"', "WIDE=0", "FAIL=0"]
+manifest = ["bridge-host:paira@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"]
+variants = [
+    { name = "paira2", defines = ['SAY="paira"', "WIDE=1", "FAIL=0"] },
+    { name = "pairb", defines = ['SAY="pairb"', "WIDE=0", "FAIL=0"], manifest = ["bridge-host:pairb@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "pairb2", defines = ['SAY="pairb"', "WIDE=1", "FAIL=0"], manifest = ["bridge-host:pairb@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "pairbad", defines = ['SAY="pairb"', "WIDE=1", "FAIL=1"], manifest = ["bridge-host:pairb@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+]
+
+[[artifact]]
+name = "npair"
+part = "host"
+kind = "host_native"
+test = true
+folder = "fixtures"
+sources = ["tests/modules/pair.c"]
+include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
+defines = ['SAY="npair"', "WIDE=0", "FAIL=0"]
+manifest = ["bridge-host:npair@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"]
+variants = [
+    { name = "npair2", defines = ['SAY="npair"', "WIDE=1", "FAIL=0"] },
+]
+
+[[artifact]]
 name = "word"
 part = "host"
 kind = "wasm_module"

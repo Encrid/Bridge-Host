@@ -25,6 +25,11 @@ why = "word keeps the slot of the component from init to say, and said the state
 
 [[style.exception]]
 rule = "G4"
+path = "tests/modules/pair.c"
+why = "said keeps the state of the wasm module between 2 calls, which no argument of a call carries."
+
+[[style.exception]]
+rule = "G4"
 path = "tests/sweep/say_told.c"
 why = "say_told tells the sweep that a line told a refused call, since say and say_part of the library take no argument that could carry it."
 

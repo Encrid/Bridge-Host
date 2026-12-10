@@ -42,6 +42,7 @@ void drop_gone(content_t *c, look_t *lk)
         lk->did += f->loaded;
         free(f->path);
         free(f->of);
+        free(f->next);
         *f = (file_t){};
     }
 }

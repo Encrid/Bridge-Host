@@ -13,7 +13,8 @@ This file does one look: it reads the content paths, meets the changed files, an
 | `LOOK_ALL` | At the end of a run with `live = false`. | It reads each path whole. |
 
 Then `look` reads again each file that did not read, with `retry_unread`.
-It writes the line of a full room, sorts the found files, and loads them.
+It writes the line of a full room, and reloads the held changes with `reload_held`: `docs/intern/deployment/content_held.c.md`.
+Then it sorts the found files, and loads them.
 
 `read_path` reads one path whole. It first clears the seen marks of the files of that path.
 Then it walks the path with `see_file`, and `drop_gone` drops the files of that path that the walk did not see.

@@ -8,4 +8,4 @@ It allocates the slots of the files, the list of the found files, and the watche
 | Function | Result |
 | --- | --- |
 | `content_init` | True if each block is there. It keeps the deployment. |
-| `content_free` | Nothing. It frees the paths and the modules of the slots, the blocks, and the watches. |
+| `content_free` | Nothing. It frees the paths, the modules and the held changes of the slots, the blocks, and the watches. |

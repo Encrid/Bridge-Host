@@ -95,6 +95,7 @@ typedef struct {
     char *path;
     uint64_t mark;
     handed_t *of;
+    handed_t *next;
     uint32_t at;
     bool loaded;
     bool seen;
@@ -107,6 +108,7 @@ struct deploy_content {
     file_t *files;
     file_t **found;
     watch_t *watches;
+    uint64_t changed_at;
     bool full;
     int failed;
 };
@@ -281,6 +283,10 @@ void drop_gone(content_t *c, look_t *lk);
     const held_t *held, bool first);
 
 void load_found(content_t *c, file_t *f, bool first);
+
+void hold_change(content_t *c, file_t *f, handed_t *now);
+
+[[nodiscard]] int reload_held(content_t *c);
 
 [[nodiscard]] bool make_artifact(const stating_t *s, const file_t *f,
     bridge_artifact_t *a);

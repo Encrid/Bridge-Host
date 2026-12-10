@@ -110,8 +110,8 @@ Option D is the base. The rows give the forks. Each one names the need that deci
 | The ids at the load | 2 modes. `SAVE_KEEP_IDS` spawns each entity at its saved id, in a range of Bridge, and fails if the id is taken. `SAVE_NEW_IDS` spawns new ids, and remaps. | Control |
 | A reference | Only a field of the kinds keep, clear or cascade. The load maps its id to the new id. A plain `uint64_t` stays as it is. | Explicit |
 | A reference out of the save | Loads as 0, for each kind. The result counts them. | Explicit |
-| Who writes | The load writes as a module that the caller names. Bridge checks the grants of that module, as for its own attach. | Modular |
-| All or nothing | The load checks each type, each loss and each grant before it queues one change. A refusal queues nothing. | Explicit |
+| Who writes | The load writes as a module that the caller names, between 2 phases. Bridge checks the grants of that module, as for its own attach. | Modular |
+| All or nothing | The load checks each type, each loss and each grant before its first write. A refusal writes nothing. | Explicit |
 | The damage | The save ends with a hash of its bytes: FNV-1a of 64 bits. A load refuses a save whose hash differs. | Explicit |
 | The version | A magic of 8 bytes and the number of the format. A load refuses a number that it does not know. | Future-proof |
 | The memory | The caller gives the buffer. `save_size` tells how many bytes the save needs. The part opens no file. | Control, Portable |

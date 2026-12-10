@@ -102,7 +102,7 @@ Option C is the base. A row gives each fork, its choice, and the need behind the
 | A value | A JSON object by field name. An enum gives the name of its constant, a bitmask the list of its names, a text its string. | Explicit |
 | A float | 9 digits for a `float`, 17 for a `double`. The text reads back to the same bits. | Deterministic |
 | A reference | Its id as a number, also when the entity is dead. | Explicit |
-| A change | `world.set`, `world.attach`, `world.detach`, `world.spawn` and `world.destroy`. They write as a module that the host names, and Bridge checks its grants. They apply at the next barrier. | Modular |
+| A change | `world.set`, `world.attach`, `world.detach`, `world.spawn` and `world.destroy`. They write as a module that the host names, and Bridge checks its grants. Bridge applies them at once, between 2 phases. | Modular |
 | Read only | A setting. With it on, each method of a change answers an error. It is on by default. | Control |
 | The text of a query | *The query language*. It compiles to `bridge_term_t`, and a call of the caller gives the slot of each name. | Minimal |
 

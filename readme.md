@@ -11,6 +11,7 @@ The project has these parts. Each part has its own releases: `docs/contributing/
 | `host` | `host` | The program `bridge-host`, which runs a deployment of modules: `docs/usage/host.md`. |
 | `manifest` | `manifest` | The library BL-Bridge-Host-Manifest, which a host of Bridge links: `docs/usage/manifest.md`. |
 | `deployment` | `deployment` | The library BL-Bridge-Host-Deployment, which reads a deployment for a host that embeds Bridge in another program: `docs/usage/deployment.md`. |
+| `inspector` | `inspector` | The library BL-Bridge-Host-Inspector, which shows a running world, with its query language: `docs/usage/inspector.md`. |
 
 ## Install
 

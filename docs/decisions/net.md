@@ -111,8 +111,10 @@ Option D is the base. Each row states a fork, what the part does, and the need t
 | Replication: a reference | Sent as the id of the server. It needs no map, since the id is the same on the client. | Minimal |
 | Replication: the writes of the client | The part writes as a module that the host names. Bridge checks its grants. | Modular |
 | Prediction | One way: a rollback of the whole world. The client keeps its inputs, and a snapshot for each of the last `history` steps. A state of the server for step `t` restores the world of `t`, writes the state, and runs each step after `t` again. | Explicit |
-| The snapshot of a step | It holds only the columns that changed since the snapshot before it, the entity index and the changes of structure. A restore walks back the chain. A full copy at each step grows with the world, not with the work. | Scalable, Fast |
-| The memory of the rollback | The sum of the changed bytes of the last `history` steps. The part tells it for each step, and a case measures it. | Explicit |
+| The images | Bridge gives the mechanism: a full image, a delta image since a stated barrier, and the apply of one image, all or nothing. Each image is sized by a query, into a buffer of the caller. | Modular, Minimal |
+| The chain | The part keeps it: a full image every `keyframe` steps, and a delta image for each step between them. A full copy at each step grows with the world, not with the work. | Scalable, Fast |
+| A restore to step `t` | The part applies the newest full image at or before `t`, then each delta image after it up to `t`, in order. | Explicit |
+| The memory of the rollback | The full images and the delta images of the last `history` steps. The part tells the bytes of each image, and a case measures them. | Explicit |
 | Smoothing | A setting, `blend`, off by default. With it on, the client keeps the last 2 states of the server, and writes a blend of them. With it off, a module of the game can smooth by itself. | Control |
 | A bad datagram | The part drops it and counts it. It reads no byte past the end. | Explicit |
 
@@ -136,7 +138,7 @@ Option D is chosen, as *7. Tailor* shapes it: one part with lockstep and replica
 | --- | --- | --- |
 | The topology of lockstep | Both, by a setting: a mesh by default, and a relay through one peer. | A mesh only. |
 | Smoothing | A blend of 2 states of the server in the part, as a setting, off by default. | No smoothing in the part. |
-| The rollback | A rollback of the whole world, from snapshots of the changed columns only. | A full copy at each step, and a rollback of the predicted entities only. |
+| The rollback | A rollback of the whole world, from images of the changed columns only. The part keeps the chain, and Bridge applies one image. | A full copy at each step, a rollback of the predicted entities only, and a chain in Bridge. |
 
 | Option | Rejected because | It comes back if |
 | --- | --- | --- |

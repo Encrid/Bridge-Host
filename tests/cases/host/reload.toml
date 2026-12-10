@@ -1,4 +1,4 @@
-code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/deployment/content_arrive.c", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/host/main.c", "src/host/say.c", "src/deployment/say.h", "tests/modules/hello.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/word.h", "tests/presets/test.toml", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/deployment/content_arrive.c", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/host/main.c", "src/host/say.c", "src/deployment/say.h", "tests/modules/hello.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/pair.c", "tests/modules/pair.h", "tests/modules/word.h", "tests/presets/test.toml", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
 
 [[case]]
 name = "a reload to a file with a bad manifest"
@@ -428,3 +428,219 @@ library = "{bb_native}/bridge_native"
 
 [case.false]
 script = [{ wait = "loaded: bridge-host:nswap@1.0.0, native, d/nswap{library}", signal = "termination" }]
+
+[[case]]
+name = "two files written together reload as one, and a type that both declare changes"
+process = "signal"
+run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
+script = [
+    { wait = "loaded: bridge-host:pairb@1.0.0, wasm, d/pairb.wasm", put = { "{case}/d/paira.wasm" = "paira2", "{case}/d/pairb.wasm" = "pairb2" } },
+    { wait = "replaced: bridge-host:pairb@1.0.0 by bridge-host:pairb@1.0.0, d/pairb.wasm", signal = "termination" }
+]
+
+[case.claims]
+status = 0
+has = ["replaced: bridge-host:paira@1.0.0 by bridge-host:paira@1.0.0, d/paira.wasm", "replaced: bridge-host:pairb@1.0.0 by bridge-host:pairb@1.0.0, d/pairb.wasm"]
+lacks = ["was refused"]
+
+[case.folders]
+"{case}/d" = ["paira", "pairb"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 0
+live = true
+[module."bridge-host:paira@1.0.0"]
+hot_reload = true
+[module."bridge-host:pairb@1.0.0"]
+hot_reload = true
+[content]
+paths = ["d"]
+settle = 1000
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false]
+script = [
+    { wait = "loaded: bridge-host:pairb@1.0.0, wasm, d/pairb.wasm", put = { "{case}/d/paira.wasm" = "paira2" } },
+    { wait = "not replaced: d/paira.wasm: bridge-host:paira@1.0.0 was refused", signal = "termination" }
+]
+
+[[case]]
+name = "a group whose one reload fails keeps each old module"
+process = "signal"
+run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
+script = [
+    { wait = "loaded: bridge-host:pairb@1.0.0, wasm, d/pairb.wasm", put = { "{case}/d/paira.wasm" = "paira2", "{case}/d/pairb.wasm" = "pairbad" } },
+    { wait = "not replaced: d/pairb.wasm: bridge-host:pairb@1.0.0 was refused", signal = "termination" }
+]
+
+[case.claims]
+status = 1
+has = ["not replaced: d/paira.wasm: bridge-host:paira@1.0.0 was refused", "not replaced: d/pairb.wasm: bridge-host:pairb@1.0.0 was refused", "bridge-host:pairb@1.0.0' is not reloaded: its reload answered 1"]
+lacks = ["replaced: bridge-host"]
+
+[case.folders]
+"{case}/d" = ["paira", "pairb"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 0
+live = true
+[module."bridge-host:paira@1.0.0"]
+hot_reload = true
+[module."bridge-host:pairb@1.0.0"]
+hot_reload = true
+[content]
+paths = ["d"]
+settle = 1000
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false]
+script = [
+    { wait = "loaded: bridge-host:pairb@1.0.0, wasm, d/pairb.wasm", put = { "{case}/d/paira.wasm" = "paira2", "{case}/d/pairb.wasm" = "pairb2" } },
+    { wait = "replaced: bridge-host:pairb@1.0.0 by bridge-host:pairb@1.0.0, d/pairb.wasm", signal = "termination" }
+]
+
+[[case]]
+name = "two changed files of two rounds reload as one, as content.settle waits"
+process = "signal"
+run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
+script = [
+    { wait = "loaded: bridge-host:pairb@1.0.0, wasm, d/pairb.wasm", put = { "{case}/d/paira.wasm" = "paira2" } },
+    { wait = "held: d/paira.wasm: bridge-host:paira@1.0.0, for content.settle", put = { "{case}/d/pairb.wasm" = "pairb2" } },
+    { wait = "replaced: bridge-host:pairb@1.0.0 by bridge-host:pairb@1.0.0, d/pairb.wasm", signal = "termination" }
+]
+
+[case.claims]
+status = 0
+has = ["held: d/paira.wasm: bridge-host:paira@1.0.0, for content.settle", "held: d/pairb.wasm: bridge-host:pairb@1.0.0, for content.settle", "replaced: bridge-host:paira@1.0.0 by bridge-host:paira@1.0.0, d/paira.wasm", "replaced: bridge-host:pairb@1.0.0 by bridge-host:pairb@1.0.0, d/pairb.wasm"]
+lacks = ["was refused"]
+
+[case.folders]
+"{case}/d" = ["paira", "pairb"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 0
+live = true
+[module."bridge-host:paira@1.0.0"]
+hot_reload = true
+[module."bridge-host:pairb@1.0.0"]
+hot_reload = true
+[content]
+paths = ["d"]
+settle = 3000
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false]
+script = [
+    { wait = "loaded: bridge-host:pairb@1.0.0, wasm, d/pairb.wasm", put = { "{case}/d/paira.wasm" = "paira2" } },
+    { wait = "not replaced: d/paira.wasm: bridge-host:paira@1.0.0 was refused", signal = "termination" }
+]
+
+[[case]]
+name = "two changed files of two rounds reload apart, with no content.settle"
+process = "signal"
+run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
+script = [
+    { wait = "loaded: bridge-host:pairb@1.0.0, wasm, d/pairb.wasm", put = { "{case}/d/paira.wasm" = "paira2" } },
+    { wait = "not replaced: d/paira.wasm: bridge-host:paira@1.0.0 was refused", put = { "{case}/d/pairb.wasm" = "pairb2" } },
+    { wait = "not replaced: d/pairb.wasm: bridge-host:pairb@1.0.0 was refused", signal = "termination" }
+]
+
+[case.claims]
+status = 1
+has = ["not replaced: d/paira.wasm: bridge-host:paira@1.0.0 was refused", "not replaced: d/pairb.wasm: bridge-host:pairb@1.0.0 was refused"]
+lacks = ["replaced: bridge-host", "held: "]
+
+[case.folders]
+"{case}/d" = ["paira", "pairb"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 0
+live = true
+[module."bridge-host:paira@1.0.0"]
+hot_reload = true
+[module."bridge-host:pairb@1.0.0"]
+hot_reload = true
+[content]
+paths = ["d"]
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false]
+script = [
+    { wait = "loaded: bridge-host:pairb@1.0.0, wasm, d/pairb.wasm", put = { "{case}/d/paira.wasm" = "paira2" } },
+    { wait = "not replaced: d/paira.wasm: bridge-host:paira@1.0.0 was refused", signal = "termination" }
+]
+
+[[case]]
+name = "a wasm module and a native module written together reload as one, and a type that both declare changes"
+process = "signal"
+run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
+script = [
+    { wait = "loaded: bridge-host:paira@1.0.0, wasm, d/paira.wasm", put = { "{case}/d/paira.wasm" = "paira2", "{case}/d/npair{library}" = "npair2" } },
+    { wait = "replaced: bridge-host:paira@1.0.0 by bridge-host:paira@1.0.0, d/paira.wasm", signal = "termination" }
+]
+
+[case.claims]
+status = 0
+has = ["replaced: bridge-host:npair@1.0.0 by bridge-host:npair@1.0.0, d/npair{library}", "replaced: bridge-host:paira@1.0.0 by bridge-host:paira@1.0.0, d/paira.wasm"]
+lacks = ["was refused"]
+
+[case.folders]
+"{case}/d" = ["paira", "npair"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["update"]
+again = {}
+rounds = 0
+live = true
+[module."bridge-host:paira@1.0.0"]
+hot_reload = true
+[module."bridge-host:npair@1.0.0"]
+hot_reload = true
+[content]
+paths = ["d"]
+settle = 1000
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false]
+script = [
+    { wait = "loaded: bridge-host:paira@1.0.0, wasm, d/paira.wasm", put = { "{case}/d/npair{library}" = "npair2" } },
+    { wait = "not replaced: d/npair{library}: bridge-host:npair@1.0.0 was refused", signal = "termination" }
+]

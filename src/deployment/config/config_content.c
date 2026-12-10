@@ -52,8 +52,13 @@ static bool collect(const deploy_t *dp, const char *field, char ***paths,
 
 bool config_content(deploy_t *dp)
 {
+    static const char *const SETTLE[] = { "content", "settle" };
+    const keyed_t k = { SETTLE, 2 };
+    found_t settle = config_find(&dp->config, config_states_key, &k);
     bool kept = collect(dp, "paths", &dp->paths, &dp->path_count);
 
+    if (settle.at.value)
+        dp->d.settle = (uint32_t)settle.at.value->whole;
     kept &= collect(dp, "ignore", &dp->ignore, &dp->ignore_count);
     if (kept && !dp->path_count)
         say("not stated: content.paths\n");

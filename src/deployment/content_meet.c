@@ -16,7 +16,7 @@ static bool keep_old(const file_t *f, const handed_t *now, const char *why)
     return (why || !f->of->who.reloadable);
 }
 
-static enum replaced reload_found(content_t *c, const file_t *f,
+static enum replaced check_hot(content_t *c, const file_t *f,
     const handed_t *now)
 {
     made_t made = {};
@@ -24,14 +24,10 @@ static enum replaced reload_found(content_t *c, const file_t *f,
         now->who.identity);
     const stating_t s = { &c->dp->config, now, prefix, false, &made };
     const value_t *hot = state_find_key(&s, "hot_reload");
-    bridge_artifact_t a;
     enum replaced got = REPLACE_REFUSED;
 
-    if (hot && !hot->flag)
-        got = REPLACE_NOT_HOT;
-    else if (hot && make_artifact(&s, f, &a)
-        && !c->bridge.reload(c->bridge.ud, &a, 1))
-        got = REPLACED;
+    if (hot)
+        got = hot->flag ? REPLACED : REPLACE_NOT_HOT;
     state_free(&made);
     return (got);
 }
@@ -39,7 +35,7 @@ static enum replaced reload_found(content_t *c, const file_t *f,
 static void replace(content_t *c, file_t *f, handed_t *now, const char *why)
 {
     enum replaced got = keep_old(f, now, why) ? REPLACE_KEPT
-        : reload_found(c, f, now);
+        : check_hot(c, f, now);
 
     if (got == REPLACE_REFUSED)
         say("not replaced: %s: %s was refused\n", f->path,
@@ -48,14 +44,10 @@ static void replace(content_t *c, file_t *f, handed_t *now, const char *why)
         say("not replaced: %s: its hot_reload is false\n",
             now->who.identity);
     c->failed += got == REPLACE_REFUSED;
-    if (got != REPLACED) {
+    if (got == REPLACED)
+        hold_change(c, f, now);
+    else
         free(now);
-        return;
-    }
-    say("replaced: %s by %s, %s\n", f->of->who.identity,
-        now->who.identity, f->path);
-    free(f->of);
-    f->of = now;
 }
 
 bool meet(content_t *c, file_t *f, const char *path, handed_t *now)

@@ -100,6 +100,7 @@ typedef struct {
     uint8_t failing;
     uint32_t files;
     uint32_t depth;
+    uint32_t settle;
 } deployment_t;
 
 extern const key_rule_t WORLD_KEYS[];

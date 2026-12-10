@@ -31,3 +31,39 @@ part = "deployment"
 from = "include/deployment"
 headers = ["*.h"]
 into = "include"
+
+[parts.inspector]
+name = "BL-Bridge-Host-Inspector"
+folder = "inspector"
+uses = []
+third_party = []
+
+[compose.inspector]
+part = "inspector"
+from = "include/inspector"
+headers = ["*.h"]
+into = "include"
+
+[parts.net]
+name = "BL-Bridge-Host-Net"
+folder = "net"
+uses = []
+third_party = []
+
+[compose.net]
+part = "net"
+from = "include/net"
+headers = ["*.h"]
+into = "include"
+
+[parts.save]
+name = "BL-Bridge-Host-Save"
+folder = "save"
+uses = []
+third_party = []
+
+[compose.save]
+part = "save"
+from = "include/save"
+headers = ["*.h"]
+into = "include"

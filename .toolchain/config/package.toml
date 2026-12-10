@@ -31,3 +31,15 @@ part = "deployment"
 from = "include/deployment"
 headers = ["*.h"]
 into = "include"
+
+[parts.inspector]
+name = "BL-Bridge-Host-Inspector"
+folder = "inspector"
+uses = []
+third_party = []
+
+[compose.inspector]
+part = "inspector"
+from = "include/inspector"
+headers = ["*.h"]
+into = "include"

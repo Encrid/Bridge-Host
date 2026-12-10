@@ -98,6 +98,7 @@ Option D is the base. Each row states a fork, what the part does, and the need t
 | The inputs | The host gives the bytes of its input for a step. `input_bytes` is a setting. Each datagram repeats each input that the peer did not ack, so a lost datagram costs no wait. | Fast, Explicit |
 | Lockstep: the step | The part gives the inputs of step `n` once it holds the input of each peer for `n`. The host writes them into the world, and runs its phases. | Modular |
 | Lockstep: the delay | A setting, `input_delay`, in steps: an input of step `n` applies at step `n + input_delay`. | Control |
+| Lockstep: the memory | A setting, `window`: how many steps of input each peer holds, for each other peer. The open takes all the memory, and a step takes none. | Control, Fast |
 | Lockstep: the peers | 2 ways, by the setting `topology`. `NET_MESH`, the default, sends from each peer to each other peer. `NET_RELAY` sends through one peer, for peers that cannot reach each other and for more peers. `peers` is a setting, and the set of peers is fixed for a game. | Control |
 | Lockstep: the check | The host gives the checksum of Bridge after each step. Each `check_every` steps, the peers send it. 2 different sums give `NET_DESYNC`, with the step and both sums. | Explicit |
 | Lockstep: after a desync | Lockstep stops, and each call answers the desync. The host decides what comes next. | Explicit |

@@ -157,8 +157,9 @@ The host reloads the changed modules of a look as one list, all of them or none.
 So 2 modules that declare one type can change it together. A refused list keeps each old module running.
 A list of more than one module needs backends that reload side by side, as BB-Wasm and BB-Native do.
 
-A build that writes its files over more than one round sets `[content] settle`: the changes wait until that many milliseconds pass with no new change.
-Then they reload as one list. Each held change writes `held: <file>: <identity>, for content.settle`.
+The system can tell 2 files that a program wrote together in 2 rounds, for example on macOS.
+Thus a build that writes more than one module sets `[content] settle`.
+The changes then wait until that many milliseconds pass with no new change, and reload as one list. Each held change writes `held: <file>: <identity>, for content.settle`.
 
 At its first look, the host reads every file of each path.
 After it, the system tells the host which entries of each folder of `paths` changed, and the host reads only those files.

@@ -59,12 +59,14 @@ The texts point into the bytes of the file, so the bytes must stay while the hos
 | `MANIFEST_ALLOW_EMPTY` | With `MANIFEST_ALLOW_TEXT`, also an empty text. |
 | `MANIFEST_ALLOW_NAMES` | A list, each of whose items is a text with at least 1 byte. |
 | `MANIFEST_ALLOW_PAIRS` | A list, not empty, of lists of 2 such texts. |
+| `MANIFEST_ALLOW_SETTINGS` | A list, which can be empty, whose items are all text, all whole numbers, all real numbers or all flags. |
 
 `manifest_check_value` gives no text for a value that the rule allows. Else it gives `why` of the rule.
 `manifest_check_key` checks the value of a key of a module, as `docs/usage/host.md`, *The modules*, gives each key.
 For a name that is no key of a module, it gives `no key of a module`. For a key that only the manifest states, for example `abi`, it gives `only a module's author states it, in its file`.
 
 `manifest_get_setting` makes the `bridge_setting_t` of a value: a whole number, a real number or a flag by its kind, and `text` for each other value.
+A list is no value of `manifest_get_setting`: `manifest_take_settings` makes it a `BRIDGE_LIST`, with memory that the `manifest_made_t` keeps.
 The host gives as `text` the text of the value, or the whole path of a setting of the form `{ path = "..." }`.
 
 `manifest_get_rule` gives the rule of a check of the keys of a module. A host can check its own keys with these rules too.
@@ -79,7 +81,7 @@ The host gives as `text` the text of the value, or the whole path of a setting o
 | `MANIFEST_CHECK_NAMES_NONE` | `a list of names, or "none"` |
 | `MANIFEST_CHECK_ERROR` | `"fail" or "skip"` |
 | `MANIFEST_CHECK_TEXT` | `text` |
-| `MANIFEST_CHECK_SETTING` | `text, a number, true or false, or { path = "..." }` |
+| `MANIFEST_CHECK_SETTING` | `text, a number, true or false, { path = "..." }, or a list of values of one kind` |
 | `MANIFEST_CHECK_AUTHOR` | `only a module's author states it, in its file` |
 
 ## The host
@@ -117,7 +119,6 @@ Thus a refused allocation never gives a module with fewer names, fewer phases or
 | `MANIFEST_TOLD_TWICE` | The manifest states the default of `names` twice. |
 | `MANIFEST_TOLD_WRONG` | The default of `names` has a form that its rule does not allow. `why` gives the reason. |
 | `MANIFEST_TOLD_NO_WORD` | The manifest does not state the word `names`: `config`, `pinned` or `reloadable`. |
-| `MANIFEST_TOLD_NO_COMPONENT` | The manifest names settings, and `config=none`. |
 | `MANIFEST_TOLD_NO_MEMORY` | The library cannot take a block for the key `names`: `phases`, `settings`, a list such as `read`, or the word of a key. |
 
 The texts of a `manifest_told_t` live only during the call of `tell`.

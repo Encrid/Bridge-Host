@@ -10,7 +10,7 @@
 void test_tell([[maybe_unused]] void *ud, const manifest_told_t *told)
 {
     static const char *const KINDS[] = { "", "value", "not stated", "twice",
-        "wrong", "no word", "no component", "no memory" };
+        "wrong", "no word", "no memory" };
 
     printf("%s:", KINDS[told->kind]);
     for (uint32_t i = 0; i < told->depth; i++)

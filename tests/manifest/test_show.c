@@ -29,7 +29,9 @@ void test_show_value(const manifest_value_t *v)
 
 void test_show_setting(const bridge_setting_t *set)
 {
-    printf(" %s=", set->key);
+    printf(" %s", set->key ? set->key : "");
+    if (set->key)
+        printf("=");
     if (set->kind == BRIDGE_INT)
         printf("%lld", (long long)set->v.i);
     if (set->kind == BRIDGE_FLOAT)
@@ -38,6 +40,13 @@ void test_show_setting(const bridge_setting_t *set)
         printf("%s", set->v.b ? "true" : "false");
     if (set->kind == BRIDGE_STRING)
         printf("'%s'", set->v.s);
+    if (set->kind != BRIDGE_LIST || !set->v.l)
+        return;
+    printf("[%u:", (unsigned)set->v.l->item);
+    for (uint32_t i = 0; i < set->v.l->count; i++)
+        test_show_setting(&(bridge_setting_t){ .kind = set->v.l->item,
+            .v = set->v.l->items[i] });
+    printf("]");
 }
 
 static void show_names(const char *what, const char *const *names,

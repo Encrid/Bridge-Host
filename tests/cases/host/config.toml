@@ -939,6 +939,33 @@ library = "{bb_native}/bridge_native"
 fail = {}
 
 [[case]]
+name = "a config file with no whole path is refused, since the content skips its folder by that path"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
+fail = { os_path_whole = 2 }
+
+[case.claims]
+status = 1
+line = ["cannot read 'c.toml'"]
+
+[case.files]
+"{case}/mods/a.txt" = "a"
+"{case}/c.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+files = 2
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false]
+fail = {}
+
+[[case]]
 name = "a content path that finds no memory fails the content, and is not taken as not stated"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]

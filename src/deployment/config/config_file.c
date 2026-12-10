@@ -21,10 +21,10 @@ static char *read_text(const char *path)
 
 static bool take_text(cfile_t *f, char *text)
 {
-    bool taken = f->folder && toml_read(text, &f->toml);
+    bool taken = f->folder && f->whole && toml_read(text, &f->toml);
 
     free(text);
-    if (!f->folder)
+    if (!f->folder || !f->whole)
         say("cannot read '%s'\n", f->path);
     else if (!taken)
         say("refused: %s:%u: %s\n", f->path, f->toml.line, f->toml.why);
@@ -57,7 +57,7 @@ int32_t config_add_file(config_t *c, char *path, int32_t by, uint32_t line)
 int32_t config_find_whole(const config_t *c, const char *whole)
 {
     for (uint32_t i = 0; i < c->count; i++)
-        if (whole && c->files[i].whole && !strcmp(c->files[i].whole, whole))
+        if (whole && !strcmp(c->files[i].whole, whole))
             return ((int32_t)i);
     return (-1);
 }

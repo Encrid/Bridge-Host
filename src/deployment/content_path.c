@@ -12,24 +12,37 @@ static void say_ignored(content_t *c, const char *path)
     c->failed += BRIDGE_DEBUG <= c->dp->d.failing;
 }
 
+static bool is_below(const char *whole, const char *root, const char *tail)
+{
+    size_t len = strlen(root);
+    size_t more = strlen(tail);
+    char end = 0;
+
+    if (strncmp(whole, root, len) || strncmp(whole + len, tail, more))
+        return (false);
+    end = whole[len + more];
+    return (!end || end == '/' || end == '\\');
+}
+
 bool is_ignored(content_t *c, const char *path)
 {
     char *whole = os_path_whole(path);
     char *ignored = nullptr;
-    size_t len = 0;
+    bool own = false;
     bool is = false;
 
-    for (uint32_t i = 0; whole && !is && i < c->dp->ignore_count; i++) {
+    if (!whole)
+        return (false);
+    own = is_below(whole, c->dp->config.files[0].whole, ".d");
+    for (uint32_t i = 0; !own && !is && i < c->dp->ignore_count; i++) {
         ignored = os_path_whole(c->dp->ignore[i]);
-        len = ignored ? strlen(ignored) : 0;
-        is = ignored && !strncmp(whole, ignored, len)
-            && (!whole[len] || whole[len] == '/' || whole[len] == '\\');
+        is = ignored && is_below(whole, ignored, "");
         free(ignored);
     }
     free(whole);
     if (is)
         say_ignored(c, path);
-    return (is);
+    return (own || is);
 }
 
 char *join_path(const char *path, const char *name)

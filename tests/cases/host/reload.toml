@@ -561,13 +561,12 @@ script = [
 
 [[case]]
 name = "two changed files of two rounds reload apart, with no content.settle"
-process = "script"
+process = "signal"
 run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
 script = [
-    { wait = "? go on", put = { "{case}/d/paira.wasm" = "paira2" }, pause = 1, type = "go" },
-    { wait = "? go on", put = { "{case}/d/pairb.wasm" = "pairb2" }, pause = 1, type = "go" },
-    { wait = "? go on", type = "go" },
-    { wait = "? go on", type = "go" }
+    { wait = "loaded: bridge-host:pairb@1.0.0, wasm, d/pairb.wasm", put = { "{case}/d/paira.wasm" = "paira2" } },
+    { wait = "not replaced: d/paira.wasm: bridge-host:paira@1.0.0 was refused", put = { "{case}/d/pairb.wasm" = "pairb2" } },
+    { wait = "not replaced: d/pairb.wasm: bridge-host:pairb@1.0.0 was refused", signal = "termination" }
 ]
 
 [case.claims]
@@ -577,21 +576,20 @@ lacks = ["replaced: bridge-host", "held: "]
 
 [case.folders]
 "{case}/d" = ["paira", "pairb"]
-"{case}/a" = ["asker"]
 
 [case.files]
 "{case}/r.toml" = '''
 presets = ["{root}/tests/presets/test.toml"]
 phases = ["update"]
 again = {}
-rounds = 5
+rounds = 0
 live = true
 [module."bridge-host:paira@1.0.0"]
 hot_reload = true
 [module."bridge-host:pairb@1.0.0"]
 hot_reload = true
 [content]
-paths = ["d", "a/asker{library}"]
+paths = ["d"]
 [backend.wasm]
 library = "{bb_wasm}/bridge_wasm"
 [backend.native]
@@ -600,10 +598,8 @@ library = "{bb_native}/bridge_native"
 
 [case.false]
 script = [
-    { wait = "? go on", put = { "{case}/d/paira.wasm" = "paira2", "{case}/d/pairb.wasm" = "pairb2" }, pause = 1, type = "go" },
-    { wait = "? go on", type = "go" },
-    { wait = "? go on", type = "go" },
-    { wait = "? go on", type = "go" }
+    { wait = "loaded: bridge-host:pairb@1.0.0, wasm, d/pairb.wasm", put = { "{case}/d/paira.wasm" = "paira2" } },
+    { wait = "not replaced: d/paira.wasm: bridge-host:paira@1.0.0 was refused", signal = "termination" }
 ]
 
 [[case]]

@@ -13,6 +13,7 @@ The project has these parts. Each part has its own releases: `docs/contributing/
 | `deployment` | `deployment` | The library BL-Bridge-Host-Deployment, which reads a deployment for a host that embeds Bridge in another program: `docs/usage/deployment.md`. |
 | `inspector` | `inspector` | The library BL-Bridge-Host-Inspector, which shows a running world, with its query language: `docs/usage/inspector.md`. |
 | `net` | `net` | The library BL-Bridge-Host-Net, which runs one world on more than one machine, with lockstep first: `docs/usage/net.md`. |
+| `save` | `save` | The library BL-Bridge-Host-Save, which saves a world or chosen entities and loads them by the rule of a reload: `docs/usage/save.md`. |
 
 ## Install
 

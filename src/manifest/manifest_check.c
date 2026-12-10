@@ -49,7 +49,9 @@ static bool is_allowed(const manifest_value_t *v, const manifest_rule_t *rule)
                 && (v->text[0] || (rule->allow & MANIFEST_ALLOW_EMPTY))));
         default:
             return (((rule->allow & MANIFEST_ALLOW_NAMES) && is_names(v, 0))
-                || ((rule->allow & MANIFEST_ALLOW_PAIRS) && is_pairs(v)));
+                || ((rule->allow & MANIFEST_ALLOW_PAIRS) && is_pairs(v))
+                || ((rule->allow & MANIFEST_ALLOW_SETTINGS)
+                && manifest_is_setting_list(v)));
     }
 }
 

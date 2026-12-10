@@ -25,14 +25,19 @@ static void start_watch(const content_t *c, uint32_t at, watch_t *w)
 static int take_names(content_t *c, seeing_t *s)
 {
     const watch_t *w = &c->watches[s->at];
+    const char *path = c->dp->paths[s->at];
+    const char *leaf = path + config_folder_size(path);
     const char *name = nullptr;
     char *full = nullptr;
     int whole = 0;
     int got = os_watch_take(w->w, &name);
 
     for (; got == 1; got = os_watch_take(w->w, &name)) {
-        full = w->file ? nullptr : join_path(c->dp->paths[s->at], name);
-        if (!full || (!is_ignored(c, full) && !walk_name(full, see_file, s)))
+        full = w->file ? nullptr : join_path(path, name);
+        if (w->file)
+            whole |= !strcmp(name, leaf);
+        else if (!full || (!is_ignored(c, full)
+            && !walk_name(full, see_file, s)))
             whole = 1;
         free(full);
     }

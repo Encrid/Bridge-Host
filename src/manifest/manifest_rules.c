@@ -25,9 +25,10 @@ static const manifest_rule_t RULES[] = {
         "\"fail\" or \"skip\"" },
     [MANIFEST_CHECK_TEXT] = { MANIFEST_ALLOW_TEXT, 0, 0, "", "text" },
     [MANIFEST_CHECK_SETTING] = { MANIFEST_ALLOW_FLAG | MANIFEST_ALLOW_WHOLE
-        | MANIFEST_ALLOW_REAL | MANIFEST_ALLOW_TEXT | MANIFEST_ALLOW_EMPTY,
-        INT64_MIN, INT64_MAX, "",
-        "text, a number, true or false, or { path = \"...\" }" },
+        | MANIFEST_ALLOW_REAL | MANIFEST_ALLOW_TEXT | MANIFEST_ALLOW_EMPTY
+        | MANIFEST_ALLOW_SETTINGS, INT64_MIN, INT64_MAX, "",
+        "text, a number, true or false, { path = \"...\" }, or a list of "
+        "values of one kind" },
     [MANIFEST_CHECK_AUTHOR] = { 0, 0, 0, "",
         "only a module's author states it, in its file" }
 };

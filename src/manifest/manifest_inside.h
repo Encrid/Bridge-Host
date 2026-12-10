@@ -74,6 +74,11 @@ void manifest_tell(const manifest_module_t *m, enum manifest_told_kind kind,
     const manifest_module_t *m, const key_path_t *path,
     enum manifest_check check, manifest_found_t *found);
 
+[[nodiscard]] bool manifest_is_setting_list(const manifest_value_t *v);
+
+[[nodiscard]] bool manifest_take_setting_list(const manifest_module_t *m,
+    const char *name, const manifest_value_t *v, bridge_setting_t *set);
+
 [[nodiscard]] bool manifest_take_list(const manifest_module_t *m,
     const key_rule_t *rule, bridge_module_config_t *cfg);
 

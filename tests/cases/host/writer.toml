@@ -362,13 +362,14 @@ library = "{bb_native}/bridge_native"
 "{case}/ba" = ["quiet"]
 
 [[case]]
-name = "settings without a component"
+name = "settings without a component are taken, and a list setting with them"
 process = "command"
 run = ["{out}/bridge-host{exe}", "--show-config", "{case}/nocomp.toml"]
 
 [case.claims]
-status = 1
-has = ["it names no component, and settings"]
+status = 0
+has = ['  config.word = ["a", "b"]  nocomp.toml:6']
+lacks = ["refused"]
 
 [case.folders]
 "{case}/nc" = ["nocomp"]
@@ -379,6 +380,8 @@ presets = ["{root}/tests/presets/test.toml"]
 phases = ["update"]
 again = {}
 rounds = 1
+[module."bridge-host:nocomp@1.0.0".config]
+word = ["a", "b"]
 [content]
 paths = ["nc"]
 [backend.wasm]

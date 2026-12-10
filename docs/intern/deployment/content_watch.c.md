@@ -12,7 +12,8 @@ A file gets a watch of the folder that holds it, at the depth 1, and `file` is t
 Then `look_path` reads the path whole. The watch starts first, so a change during that read is told after it.
 
 At a later look, `take_names` takes the names of the watch with `os_watch_take` until none is left.
-For a file, each name makes the look read the file again. Thus a file is read only after a change in its folder.
+For a file, only a name that is the name of the file makes the look read it again.
+The look skips each other name. The host writes its own folder `<file>.d` beside the deployment during a run, and that write is no change of the file.
 
 For a folder, it joins each name to the path, and skips an ignored one with `is_ignored`, which writes its line.
 It reads each other file with `walk_name`.

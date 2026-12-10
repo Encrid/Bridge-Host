@@ -9,7 +9,6 @@ This file gives the function `tell` of the host to the library: the lines of a v
 | `MANIFEST_TOLD_TWICE` | `its file states <key> twice`, after the prefix. |
 | `MANIFEST_TOLD_WRONG` | `its file states <key>: <reason>`, after the prefix. |
 | `MANIFEST_TOLD_NO_WORD` | `its file states no <word>`, after the prefix. |
-| `MANIFEST_TOLD_NO_COMPONENT` | `it names no component, and settings`, after the prefix. |
 | `MANIFEST_TOLD_NO_MEMORY` | `no memory is left for its <key>`, after the prefix. |
 
 The switch names each kind and has no `default`, so `-Wswitch` stops the build at a kind that it lacks.

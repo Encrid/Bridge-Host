@@ -126,7 +126,7 @@ The net part needs calls that Bridge does not give yet. The main agent has the l
 - the checksum, the snapshot and the restore;
 - the changed columns, and the reads of the storage;
 - a write as a module, and a range of ids.
-The sockets of `net_udp` need the OS layer, mosl. The part builds the transport contract, the stream of inputs, lockstep and the codec of the deltas first.
+The sockets of `net_udp` come from mosl v0.9.0, in the archive `net_udp.a`. Thus `net.a` stays free of mosl.
 Lockstep needs only the checksum, which the host gives as a number. Thus its cases run before Bridge gives the rest.
 
 ## 8. Conclusion

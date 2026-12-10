@@ -1,7 +1,7 @@
 # The net
 
 The question: how do 2 machines or more share one world of Bridge, by lockstep or by a server that owns the state?
-State: proposed on 2026-12-10. The owner approved a net part with both models. *8. Conclusion* gives the choice and the forks.
+State: decided on 2026-12-10. The owner approved a net part with both models, and ruled on the topology, the smoothing and the rollback. *8. Conclusion* gives the choice and the forks.
 
 ## 0. Where it sits
 
@@ -98,7 +98,7 @@ Option D is the base. Each row states a fork, what the part does, and the need t
 | The inputs | The host gives the bytes of its input for a step. `input_bytes` is a setting. Each datagram repeats each input that the peer did not ack, so a lost datagram costs no wait. | Fast, Explicit |
 | Lockstep: the step | The part gives the inputs of step `n` once it holds the input of each peer for `n`. The host writes them into the world, and runs its phases. | Modular |
 | Lockstep: the delay | A setting, `input_delay`, in steps: an input of step `n` applies at step `n + input_delay`. | Control |
-| Lockstep: the peers | Each peer sends to each other peer. `peers` is a setting, and the set of peers is fixed for a game. | Minimal |
+| Lockstep: the peers | 2 ways, by the setting `topology`. `NET_MESH`, the default, sends from each peer to each other peer. `NET_RELAY` sends through one peer, for peers that cannot reach each other and for more peers. `peers` is a setting, and the set of peers is fixed for a game. | Control |
 | Lockstep: the check | The host gives the checksum of Bridge after each step. Each `check_every` steps, the peers send it. 2 different sums give `NET_DESYNC`, with the step and both sums. | Explicit |
 | Lockstep: after a desync | Lockstep stops, and each call answers the desync. The host decides what comes next. | Explicit |
 | Replication: what is sent | The types that the host names, each with a rule for each field. A type or a field that no rule names is not sent. | Explicit |
@@ -110,8 +110,10 @@ Option D is the base. Each row states a fork, what the part does, and the need t
 | Replication: the ids | The server ids live on the client at the same id, in a range of Bridge that the spawns of the client do not use. No table maps them. | Minimal |
 | Replication: a reference | Sent as the id of the server. It needs no map, since the id is the same on the client. | Minimal |
 | Replication: the writes of the client | The part writes as a module that the host names. Bridge checks its grants. | Modular |
-| Prediction | The client keeps a snapshot of Bridge for each of the last `history` steps, and its inputs. A state of the server for step `t` restores the snapshot of `t`, writes the state, and runs each step after `t` again. | Explicit |
-| Smoothing | None in the part. A module of the game smooths what it shows. | Minimal |
+| Prediction | One way: a rollback of the whole world. The client keeps its inputs, and a snapshot for each of the last `history` steps. A state of the server for step `t` restores the world of `t`, writes the state, and runs each step after `t` again. | Explicit |
+| The snapshot of a step | It holds only the columns that changed since the snapshot before it, the entity index and the changes of structure. A restore walks back the chain. A full copy at each step grows with the world, not with the work. | Scalable, Fast |
+| The memory of the rollback | The sum of the changed bytes of the last `history` steps. The part tells it for each step, and a case measures it. | Explicit |
+| Smoothing | A setting, `blend`, off by default. With it on, the client keeps the last 2 states of the server, and writes a blend of them. With it off, a module of the game can smooth by itself. | Control |
 | A bad datagram | The part drops it and counts it. It reads no byte past the end. | Explicit |
 
 ### What Bridge must give
@@ -127,6 +129,14 @@ Lockstep needs only the checksum, which the host gives as a number. Thus its cas
 ## 8. Conclusion
 
 Option D is chosen, as *7. Tailor* shapes it: one part with lockstep and replication, over a transport of the host.
+
+### The rulings of the owner
+
+| Point | Ruling | The choice that it rejects |
+| --- | --- | --- |
+| The topology of lockstep | Both, by a setting: a mesh by default, and a relay through one peer. | A mesh only. |
+| Smoothing | A blend of 2 states of the server in the part, as a setting, off by default. | No smoothing in the part. |
+| The rollback | A rollback of the whole world, from snapshots of the changed columns only. | A full copy at each step, and a rollback of the predicted entities only. |
 
 | Option | Rejected because | It comes back if |
 | --- | --- | --- |

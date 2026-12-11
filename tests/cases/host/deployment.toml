@@ -58,7 +58,7 @@ run = ["{out}/bridge-host{exe}", "--show-config", "{case}/over.toml"]
 
 [case.claims]
 status = 1
-line = ["  scratch = 200  over.toml:41"]
+line = ["  scratch = 200  over.toml:42"]
 
 [case.folders]
 "{case}/mods" = ["owns"]
@@ -73,6 +73,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+track_changes = false
 phases = ["update"]
 again = {}
 rounds = 8
@@ -120,6 +121,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+track_changes = false
 phases = ["update"]
 again = {}
 rounds = 8
@@ -451,6 +453,251 @@ paths = ["mods"]
 [backend.native]
 library = "{bb_native}/bridge_native"
 '''
+
+[[case]]
+name = "a deployment that states track_changes = true loads a module with a term of BRIDGE_CHANGED"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/k.toml"]
+
+[case.claims]
+status = 0
+has = ["loaded: bridge-host:nchanged@1.0.0", "bridge-host:nchanged@1.0.0/watch: watched"]
+
+[case.folders]
+"{case}/mods" = ["nchanged"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 2
+track_changes = true
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 2
+track_changes = false
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+
+[[case]]
+name = "a deployment that states track_changes = false refuses a module with a term of BRIDGE_CHANGED"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["term 0 of system 'watch': BRIDGE_CHANGED needs track_changes of the deployment", "not loaded: mods/nchanged"]
+
+[case.folders]
+"{case}/mods" = ["nchanged"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 2
+track_changes = false
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 2
+track_changes = true
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+
+[[case]]
+name = "track_changes takes only true or false"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["refused: k.toml:5: track_changes: true or false"]
+
+[case.folders]
+"{case}/mods" = ["nchanged"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 2
+track_changes = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 2
+track_changes = true
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+
+[[case]]
+name = "a deployment that states no track_changes is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/w.toml"]
+
+[case.claims]
+status = 1
+line = ["not stated: track_changes"]
+
+[case.folders]
+"{case}/mods" = ["nchanged"]
+
+[case.files]
+"{case}/w.toml" = '''
+threads = 1
+live = false
+stack = 1048576
+observer_passes = 1
+table_growth = 150
+table_hash_fill = 50
+table_retry = 50
+table_keep = 1
+phases = ["update"]
+again = {}
+rounds = 2
+[budget]
+entities = 8192
+tables = 8
+types = 16
+systems = 16
+terms = 8
+modules = 8
+persistent = 262144
+columns = 1048576
+sparse_sets = "none"
+direct_indexed = "none"
+[checks]
+profile = false
+validate = false
+usage = false
+[records]
+written = 6
+failing = 3
+[content]
+paths = ["mods"]
+files = 32
+depth = 1
+[content.load]
+all = true
+[content.start]
+native = "load"
+[content.arrive]
+native = "load"
+[module.all]
+hot_reload = false
+on_error = "skip"
+max_system_failures = 3
+log_level = 7
+scratch = 65536
+log_ring = 6144
+spans = 16384
+spawns = "none"
+persistent = "none"
+changes = 1048576
+losses = "none"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/w.toml" = '''
+threads = 1
+live = false
+stack = 1048576
+observer_passes = 1
+table_growth = 150
+table_hash_fill = 50
+table_retry = 50
+table_keep = 1
+track_changes = false
+phases = ["update"]
+again = {}
+rounds = 2
+[budget]
+entities = 8192
+tables = 8
+types = 16
+systems = 16
+terms = 8
+modules = 8
+persistent = 262144
+columns = 1048576
+sparse_sets = "none"
+direct_indexed = "none"
+[checks]
+profile = false
+validate = false
+usage = false
+[records]
+written = 6
+failing = 3
+[content]
+paths = ["mods"]
+files = 32
+depth = 1
+[content.load]
+all = true
+[content.start]
+native = "load"
+[content.arrive]
+native = "load"
+[module.all]
+hot_reload = false
+on_error = "skip"
+max_system_failures = 3
+log_level = 7
+scratch = 65536
+log_ring = 6144
+spans = 16384
+spawns = "none"
+persistent = "none"
+changes = 1048576
+losses = "none"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
 
 [[case]]
 name = "the content paths of a file and of its preset add up"

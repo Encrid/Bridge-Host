@@ -29,6 +29,7 @@ static bridge_config_t make_config(bridge_save_t *b)
         .backends = b->backends, .backend_count = 1, .phases = b->phases,
         .phase_count = 1, .threads = 1, .budget = budget,
         .profile = BRIDGE_FALSE, .validate = BRIDGE_FALSE,
+        .track_changes = BRIDGE_FALSE,
         .observer_passes = 1, .stack = 1 << 20, .table_growth = 150,
         .table_hash_fill = 50, .table_retry = 50, .table_keep = 1 });
 }

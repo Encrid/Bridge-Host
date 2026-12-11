@@ -88,6 +88,7 @@ persistent = 262144
 columns = 1048576
 sparse_sets = "none"
 direct_indexed = "none"
+references = "none"
 [checks]
 profile = false
 validate = false
@@ -148,6 +149,7 @@ persistent = 262144
 columns = 1048576
 sparse_sets = "none"
 direct_indexed = "none"
+references = "none"
 [checks]
 profile = false
 validate = false
@@ -241,9 +243,9 @@ line = [
     "table_retry = 50  {root}/tests/presets/world.toml:7",
     "table_keep = 1  {root}/tests/presets/world.toml:8",
     "track_changes = false  {root}/tests/presets/world.toml:9",
-    "checks.profile = false  {root}/tests/presets/world.toml:24",
-    "checks.validate = false  {root}/tests/presets/world.toml:25",
-    "checks.usage = false  {root}/tests/presets/world.toml:26",
+    "checks.profile = false  {root}/tests/presets/world.toml:25",
+    "checks.validate = false  {root}/tests/presets/world.toml:26",
+    "checks.usage = false  {root}/tests/presets/world.toml:27",
     "module bridge-host:quiet@1.0.0, wasm, config-quiet/quiet.wasm",
     "  pinned = false  its file",
 ]

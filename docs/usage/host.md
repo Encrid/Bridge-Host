@@ -68,9 +68,11 @@ Each key but `presets` is needed.
 Each key of `again` is a name of `phases`, and its cap is a whole number from 1 to 4294967295.
 Bridge refuses a value outside the range that it allows.
 
-`[budget]` holds the 10 limits of the world, and each one is needed.
+`[budget]` holds the 11 limits of the world, and each one is needed.
 `entities`, `tables`, `types`, `systems`, `terms`, `modules`, `persistent` and `columns` take a whole number from 1.
-`sparse_sets` and `direct_indexed` take a whole number from 1, or `"none"`.
+`sparse_sets`, `direct_indexed` and `references` take a whole number from 1, or `"none"`.
+
+
 
 The table `[checks]` holds three switches. Each one is `true` or `false`, and each one is needed.
 

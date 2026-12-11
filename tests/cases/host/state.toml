@@ -43,6 +43,7 @@ persistent = 262144
 columns = 1048576
 sparse_sets = "none"
 direct_indexed = "none"
+references = "none"
 [checks]
 profile = false
 validate = false
@@ -190,6 +191,7 @@ persistent = 262144
 columns = 1048576
 sparse_sets = "none"
 direct_indexed = "none"
+references = "none"
 [checks]
 profile = false
 validate = false
@@ -257,6 +259,7 @@ persistent = 262144
 columns = 1048576
 sparse_sets = "none"
 direct_indexed = "none"
+references = "none"
 [checks]
 profile = false
 validate = false
@@ -695,7 +698,7 @@ library = "{bb_native}/bridge_native"
 name = "a module whose phases find no memory is not loaded, with its line"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { realloc = 262 }
+fail = { realloc = 265 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]
@@ -728,7 +731,7 @@ fail = {}
 name = "a module whose read grant finds no memory is not loaded, with its line"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { realloc = 255 }
+fail = { realloc = 258 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]

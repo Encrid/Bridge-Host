@@ -19,6 +19,7 @@ persistent = 262144
 columns = 1048576
 sparse_sets = "none"
 direct_indexed = "none"
+references = "none"
 
 [checks]
 profile = false

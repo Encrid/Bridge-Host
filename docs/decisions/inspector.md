@@ -105,6 +105,9 @@ Option C is the base. A row gives each fork, its choice, and the need behind the
 | A value | A JSON object by field name. An enum gives the name of its constant, a bitmask the list of its names, a text its string. | Explicit |
 | A float | 9 digits for a `float`, 17 for a `double`. The text reads back to the same bits. | Deterministic |
 | A reference | Its id as a number, also when the entity is dead. | Explicit |
+| The room of the descriptions | A setting, `describe`, bounds the bytes of the descriptions that one answer holds at once. | Control |
+| A toggle | The component gives `on`, and its value also when it is off. | Explicit |
+| A bad description | The inspector checks each offset of a description against its size, and refuses the call. A source never makes it read outside. | Deterministic |
 | A change | `world.set`, `world.attach`, `world.detach`, `world.spawn` and `world.destroy`. They write as a module that the host names, and Bridge checks its grants. Bridge applies them at once, between 2 phases. | Modular |
 | Read only | A setting. With it on, each method of a change answers an error. It is on by default. | Control |
 | The text of a query | *The query language*. It compiles to `bridge_term_t`, and a call of the caller gives the slot of each name. | Minimal |
@@ -129,15 +132,14 @@ The OR, the change and the terms that follow a reference come into the language 
 
 ### What Bridge must give
 
-The inspector needs 6 calls that Bridge does not give yet. The main agent has the list:
+The views of the types and of the entities read the host API of Bridge: `bridge_describe` and the reads of the storage.
+The inspector needs 4 calls that Bridge does not give yet. The main agent has the list:
 
-- the description of a type;
-- the reads of the storage;
 - the match of the terms;
 - a write as a module;
 - the list of the systems;
 - a read of the messages.
-The part builds the query language, the codec of JSON and the HTTP framing first. The views come when Bridge gives them.
+The other views come when Bridge gives these calls.
 
 ## 8. Conclusion
 

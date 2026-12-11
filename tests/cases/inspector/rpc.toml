@@ -128,5 +128,5 @@ rows = [
     { name = "no memory for the inspector refuses the open", in = '+refuse calloc=1 open full 16 1', claims = { line = ['open: no memory', 'status 1'] }, false = 'open full 16 1' },
     { name = "no memory for the tokens refuses the open", in = '+refuse calloc=2 open full 16 1', claims = { line = ['open: no memory', 'status 1'] }, false = 'open full 16 1' },
     { name = "no memory for the rows refuses the open", in = '+refuse calloc=3 open full 16 1', claims = { line = ['open: no memory', 'status 1'] }, false = 'open full 16 1' },
-    { name = "no memory for the answer refuses the open", in = '+refuse malloc=1 open full 16 1', claims = { line = ['open: no memory', 'status 1'] }, false = 'open full 16 1' },
+    { name = "no memory for the descriptions and the answer refuses the open", in = '+refuse malloc=1 open full 16 1', claims = { line = ['open: no memory', 'status 1'] }, false = 'open full 16 1' },
 ]

@@ -68,6 +68,7 @@ static void put_number(json_writer_t *w, enum bridge_field_kind kind,
 int32_t world_put_scalar(world_t *wd, enum bridge_field_kind kind,
     const uint8_t *at)
 {
+    kind = kind >= BRIDGE_FIELD_REF_KEEP ? BRIDGE_FIELD_UINT64 : kind;
     if (kind == BRIDGE_FIELD_TEXT)
         return (put_text(wd, at));
     if (kind == BRIDGE_FIELD_BOOL)

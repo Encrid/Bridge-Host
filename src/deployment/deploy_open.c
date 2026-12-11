@@ -17,6 +17,8 @@ static void make_view(deploy_t *d)
     d->world.phase_count = d->phase_count;
     d->world.order = d->orders[ORDER_SYSTEMS].pairs;
     d->world.order_count = d->orders[ORDER_SYSTEMS].count;
+    d->world.ranges = d->ranges;
+    d->world.range_count = d->range_count;
     d->view = (deploy_view_t){ &d->world, d->again, unloads->pairs,
         unloads->count, d->d.files, (const char *const *)d->paths,
         d->path_count, d->ignore_count, (const char *const *)d->ignore,

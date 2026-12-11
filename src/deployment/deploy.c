@@ -40,6 +40,7 @@ void deploy_free(deploy_t *dp)
     free(dp->phases);
     free(dp->orders[ORDER_SYSTEMS].pairs);
     free(dp->orders[ORDER_UNLOADS].pairs);
+    free(dp->ranges);
     free(dp->paths);
     free(dp->ignore);
     config_free(&dp->config);

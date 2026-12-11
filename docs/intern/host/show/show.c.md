@@ -11,6 +11,7 @@ It prints `again = {}` if a file states it so, and the cap of each phase that `a
 
 `show_config` prints the files, then the world, then the pairs, then walks each content path once with `walk_path` and `show_module`.
 It prints each pair of `order.before` as `order: <a> before <b>`, and each pair of `order.unload_before` as `unload: <a> before <b>`.
+Then it prints each range in the order that Bridge gets it, with `host` for the range of the host.
 
 ## Functions
 

@@ -6,7 +6,7 @@ This private header gathers the reading of a deployment. The library and `bridge
 
 `struct deploy`, the `deploy_t` of the public header, holds one read deployment.
 It holds the parsed `config_t`, the `deployment_t`, the phases and their caps of `again`, and the backends.
-It also holds the copies, the 2 kinds of orders, and the content paths.
+It also holds the copies, the 2 kinds of orders, the ranges, and the content paths.
 
 `again` holds the cap of each phase, in the order of `phases`. A phase that the key `again` does not name has 0.
 It also holds `world` and `view`, the whole world and its view that `deploy_open` makes for a host.

@@ -112,6 +112,7 @@ Option D is the base. Each row states a fork, what the part does, and the need t
 | Replication: a number in a delta | The difference from the acked value, zigzagged, as a varint. A small change costs 1 byte. A field of bytes is sent whole. | Fast |
 | Replication: a bad delta | The decode checks the whole delta, then writes it: all or nothing. | Explicit |
 | Replication: the ids | The server ids live on the client at the same id, in a range of Bridge that the spawns of the client do not use. No table maps them. | Minimal |
+| The ranges in the deployment | `[ranges]`, a table keyed by the module, with `host` for a range of the host. The host sorts the ranges by `first`, so the order of the files does not move an index. | Explicit, Deterministic |
 | Replication: a reference | Sent as the id of the server. It needs no map, since the id is the same on the client. | Minimal |
 | Replication: the writes of the client | The part writes as a module that the host names. Bridge checks its grants. | Modular |
 | Prediction | One way: a rollback of the whole world. The client keeps its inputs, and a snapshot for each of the last `history` steps. A state of the server for step `t` restores the world of `t`, writes the state, and runs each step after `t` again. | Explicit |
@@ -152,3 +153,9 @@ Option D is chosen, as *7. Tailor* shapes it: one part with lockstep and replica
 | B | A game that is not deterministic cannot use it. | Never: D holds it. |
 | C | A game of many units sends each unit. | Never: D holds it. |
 | E | The shared code sits in 2 parts. | The 2 models stop sharing the transport or the stream of inputs. |
+
+### The ranges of the deployment
+
+| Form | Rejected because |
+| --- | --- |
+| `[[ranges]]`, a list of ranges | The TOML reader takes no array of tables, and the list needs new rules to merge the presets. A keyed table gets one range for each module, and the merge of any other key. |

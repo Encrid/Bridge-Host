@@ -105,9 +105,7 @@ void world_print(const world_t *w);
 
 uint32_t world_find_type(void *ud, const char *name, uint32_t len);
 
-bool world_is_free(void *ud, uint64_t id);
-
-uint64_t world_spawn(void *ud, uint64_t id);
+uint32_t world_spawn(void *ud, uint64_t *ids, uint32_t count, bool keep);
 
 bool world_attach(void *ud, uint64_t id, uint32_t type, const void *value);
 

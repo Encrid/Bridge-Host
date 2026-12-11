@@ -13,6 +13,10 @@ static void say_record(void *, const bridge_record_t *r)
         printf("record: %.*s\n", (int)r->len, r->text);
 }
 
+static const bridge_range_t RANGES[] = {
+    { nullptr, BRIDGE_SAVE_RANGE, 16 }
+};
+
 static bridge_config_t make_config(bridge_save_t *b)
 {
     bridge_budget_t budget = { .entities = 4096, .tables = 16, .types = 16,
@@ -27,7 +31,8 @@ static bridge_config_t make_config(bridge_save_t *b)
     b->phases[0] = "update";
     return ((bridge_config_t){ .abi = BRIDGE_HOST_ABI,
         .backends = b->backends, .backend_count = 1, .phases = b->phases,
-        .phase_count = 1, .threads = 1, .budget = budget,
+        .phase_count = 1, .threads = 1, .budget = budget, .ranges = RANGES,
+        .range_count = 1,
         .profile = BRIDGE_FALSE, .validate = BRIDGE_FALSE,
         .track_changes = BRIDGE_FALSE,
         .observer_passes = 1, .stack = 1 << 20, .table_growth = 150,

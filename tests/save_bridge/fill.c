@@ -32,12 +32,12 @@ static bool put_lit(const save_target_t *t, uint64_t id, uint8_t level,
 static bool fill_target(const save_target_t *t)
 {
     uint32_t mark = t->find_type(t->ud, "save:body", 9);
-    uint64_t first = t->spawn(t->ud, 0);
-    uint64_t second = first ? t->spawn(t->ud, 0) : 0;
+    uint64_t ids[2] = { BRIDGE_SAVE_FIRST, BRIDGE_SAVE_FIRST + 1 };
 
-    return (second && put_body(t, first, 1.5f, "hero")
-        && put_body(t, second, 4, "") && t->attach(t->ud, second, mark, "")
-        && put_lit(t, first, 1, true) && put_lit(t, second, 2, false)
+    return (t->spawn(t->ud, ids, 2, true) == 2
+        && put_body(t, ids[0], 1.5f, "hero")
+        && put_body(t, ids[1], 4, "") && t->attach(t->ud, ids[1], mark, "")
+        && put_lit(t, ids[0], 1, true) && put_lit(t, ids[1], 2, false)
         && t->finish(t->ud));
 }
 

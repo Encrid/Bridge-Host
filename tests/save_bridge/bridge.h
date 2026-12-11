@@ -41,6 +41,10 @@ save_writes_t bridge_save_writes(bridge_world_t *w);
 
 bool bridge_save_fill(bridge_world_t *w);
 
+int bridge_save_usage(void *ud, bridge_budget_t *used, bridge_budget_t *most);
+
+int bridge_save_inspect(bridge_save_t *b, const char *request);
+
 bool bridge_save_read(bridge_save_t *b, const char *path);
 
 void bridge_save_forge(bridge_save_t *b);

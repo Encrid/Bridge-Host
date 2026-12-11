@@ -62,7 +62,11 @@ static int run(save_load_t *l)
     if (check_ids(l) || save_spawn(l))
         return (1);
     l->r->types = l->type_count;
-    return (save_walk(l, true));
+    if (save_walk(l, true))
+        return (1);
+    if (!l->t->finish(l->t->ud))
+        return (save_fail(l, "the target refused the end of the load"));
+    return (0);
 }
 
 int save_load(const save_target_t *t, const save_load_config_t *c,

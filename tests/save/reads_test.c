@@ -9,8 +9,10 @@
 
 #include "reads.h"
 
-static void show_types(const save_source_t *s)
+static void show_types(save_world_t *w)
 {
+    save_source_t source = save_world_source(w);
+    const save_source_t *s = &source;
     const save_type_t *t = nullptr;
     const save_field_t *f = nullptr;
 
@@ -49,8 +51,9 @@ int reads_run(int count, char **words)
     save_reads_t r = fake_get_reads(&f);
     char why[SAVE_WHY_MOST] = "";
     save_world_t *w = nullptr;
-    save_source_t s = {};
 
+    if (count == 4 && !strcmp(words[1], "writes"))
+        return (writes_run(words));
     if (count != 3 || strcmp(words[1], "world"))
         return (2);
     w = save_world_open(&r, why);
@@ -59,8 +62,7 @@ int reads_run(int count, char **words)
         save_world_close(w);
         return (1);
     }
-    s = save_world_source(w);
-    show_types(&s);
+    show_types(w);
     load(w);
     save_world_close(w);
     return (0);

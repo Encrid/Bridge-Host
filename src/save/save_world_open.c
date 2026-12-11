@@ -41,5 +41,7 @@ void save_world_close(save_world_t *w)
     free(w->first);
     free(w->counts);
     free(w->tables);
+    free(w->edits);
+    free(w->values);
     free(w);
 }

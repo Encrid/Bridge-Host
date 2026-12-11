@@ -104,10 +104,16 @@ bool world_shape(world_t *w, const char *variant)
     return (true);
 }
 
+static bool world_finish(void *)
+{
+    return (true);
+}
+
 save_target_t world_get_target(world_t *w)
 {
     return ((save_target_t){ world_find_type, world_get_type, world_is_free,
-        world_spawn, world_attach, world_put_text, world_set_on, w });
+        world_spawn, world_attach, world_put_text, world_set_on, world_finish,
+        w });
 }
 
 bool world_set_on(void *ud, uint64_t id, uint32_t type, bool on)

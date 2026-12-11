@@ -99,6 +99,7 @@ A save of chosen ids holds no singleton.
 | `attach` | Attaches a value to an entity. The singleton has id 0. Gives false when it refuses. |
 | `put_text` | Writes the bytes of a text into a text field of a value. Gives false when it refuses. |
 | `set_on` | Sets the bit of a toggle on an entity, after its `attach`. Gives false when it refuses. |
+| `finish` | Ends a load whose values all went to `attach`. A target that queues its values writes the rest here. Gives false when it refuses. |
 | `ud` | The value that each call gets. |
 
 The host writes as the module that it names for the load, so Bridge checks the grants of that module.
@@ -122,7 +123,7 @@ The host writes as the module that it names for the load, so Bridge checks the g
 | --- | --- |
 | `types` | The types of the save. |
 | `entities` | The entities that the load spawned. |
-| `values` | The values that the load attached. |
+| `values` | The values that the load gave to `attach`. |
 | `losses` | The losses that the load took from the list. |
 | `why` | The reason of a refusal. |
 
@@ -144,6 +145,20 @@ A host gives `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bri
 | `read_text` | Points at the bytes of a text. Gives 1, or another value when the arena does not hold them. |
 | `ud` | The value that each call gets. |
 
+## save_writes_t
+
+`save_writes_t` holds the writes of a world of Bridge, for a load. Each call takes and gives what its namesake in Bridge does.
+A host gives `bridge_spawn`, `bridge_alloc` and `bridge_write`.
+
+| Field | Content |
+| --- | --- |
+| `spawn` | Writes `count` new ids. Gives 0, or 1 when it refuses. |
+| `alloc` | Copies bytes into the arena of the module. Gives their place, or -1 when it refuses. |
+| `write` | Applies a list of edits in one barrier. Gives 0, or 1 when it refuses the whole list. |
+| `ud` | The value that each call gets. |
+| `identity` | The identity of the running module that the load writes as. |
+| `changes` | The most edits of one list: `changes` of the config of that module. |
+
 ## save_world_t
 
 `save_world_t` holds what `save_world_open` read of a world. Its fields are private.
@@ -159,6 +174,20 @@ The rows point into the memory of the world. Open, save and close between 2 phas
 ## save_world_source
 
 `save_world_source` gives the source of a world that `save_world_open` read, for `save_size` and `save_write`. Set `only` to save chosen ids.
+
+## save_world_target
+
+`save_world_target` gives in `t` a target that loads into the world of `w` through the writes of `wr`. It gives false when it refuses, and the `why` of the open tells the reason.
+The target finds each saved type among the types that the open read. A call again replaces the target before it.
+
+The target spawns an id of Bridge for each entity, so a load through it takes `SAVE_NEW_IDS`.
+It copies each value, and sends at most `changes` edits in each list: a barrier, with its observers.
+When the reserve of ids of the module is empty, it writes its list, and asks again.
+
+Bridge checks each list whole. A refused list writes nothing of it, but the lists before it stay.
+After a refusal of the target, the `why` of the open tells its reason, and the sink of Bridge tells the reason of Bridge.
+
+The writes change the world under the rows of the open. Save first, then load, or open the world again.
 
 ## save_world_close
 
@@ -181,6 +210,18 @@ The rows point into the memory of the world. Open, save and close between 2 phas
 - `the source changed while it was read`
 - `the world holds more than 2^32 rows`
 - `a text lies outside the arena, or the source refused it`
+
+## Messages of the target
+
+`save_world_target` and its target write these reasons into the `why` of the open:
+
+- `no memory`
+- `changes is 0, and a list holds 1 edit or more`
+- `Bridge picks the id of each spawn: load with SAVE_NEW_IDS`
+- `Bridge gave no id to spawn, even after a barrier`
+- `Bridge refused a list of edits: its sink tells why`
+- `Bridge refused the copy of a text: its sink tells why`
+- `a row of <type> is off, and Bridge writes no bit of a toggle yet`
 
 ## save_size
 
@@ -213,7 +254,7 @@ A refusal of the target stops the load: the spawns and the values before it stay
 - `the save has <n> bytes, fewer than its head`
 - `the hash of the save differs: it is damaged`
 - `not a save: its magic differs`
-- `version <n>: this load knows 1`
+- `version <n>: this load knows 2`
 - `the save states <n> bytes, and has <n>`
 - `the save ends inside its types`
 - `no memory`
@@ -227,3 +268,4 @@ A refusal of the target stops the load: the spawns and the values before it stay
 - `id <n> is taken`
 - `the target refused the spawn of entity <n>`, with the place of the entity in the save
 - `the target refused a value`
+- `the target refused the end of the load`

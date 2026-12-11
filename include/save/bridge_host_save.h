@@ -68,6 +68,7 @@ typedef struct {
     bool (*attach)(void *ud, uint64_t id, uint32_t type, const void *value);
     bool (*put_text)(void *ud, void *cell, const char *text, uint32_t len);
     bool (*set_on)(void *ud, uint64_t id, uint32_t type, bool on);
+    bool (*finish)(void *ud);
     void *ud;
 } save_target_t;
 
@@ -100,6 +101,19 @@ typedef struct {
     void *ud;
 } save_reads_t;
 
+typedef struct {
+    int (*spawn)(void *ud, const char *identity, uint64_t *ids,
+        uint32_t count);
+    int64_t (*alloc)(void *ud, const char *identity, const void *bytes,
+        uint32_t len);
+    int (*write)(void *ud, const char *identity, const bridge_edit_t *edits,
+        uint32_t count);
+    void *ud;
+    const char *identity;
+    uint32_t changes;
+    uint32_t pad;
+} save_writes_t;
+
 typedef struct save_world save_world_t;
 
 [[nodiscard]] size_t save_size(const save_source_t *s);
@@ -113,6 +127,9 @@ typedef struct save_world save_world_t;
 [[nodiscard]] save_world_t *save_world_open(const save_reads_t *r, char *why);
 
 [[nodiscard]] save_source_t save_world_source(save_world_t *w);
+
+[[nodiscard]] bool save_world_target(save_world_t *w,
+    const save_writes_t *wr, save_target_t *t);
 
 void save_world_close(save_world_t *w);
 

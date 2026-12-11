@@ -3,7 +3,7 @@
 This file opens a deployment for an embedding host: `docs/extern/deployment/bridge_host_deployment.h.md`.
 
 `take` runs the steps of `docs/intern/deployment/deploy.c.md`. `make_view` then copies the world of the `deployment_t`, as `make_world` of `bridge-host` does.
-It sets the ABI, points at the backends, at the phases and at the pairs of `order.before`, and fills the view.
+It sets the ABI, points at the backends, at the phases, at the pairs of `order.before` and at the ranges, and fills the view.
 
 ## Functions
 

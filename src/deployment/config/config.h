@@ -146,6 +146,8 @@ void config_free_file(cfile_t *f);
 
 [[nodiscard]] const char *config_check_backend(const entry_t *e, bool local);
 
+[[nodiscard]] const char *config_check_ranges(const entry_t *e, bool local);
+
 [[nodiscard]] const char *config_check_content(const entry_t *e);
 
 [[nodiscard]] const char *config_check_module(const config_t *c,

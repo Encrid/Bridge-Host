@@ -30,6 +30,8 @@ static const char *check_entry(const config_t *c, const entry_t *e,
         return (check_order(e));
     if (!strcmp(top, "backend"))
         return (config_check_backend(e, local));
+    if (!strcmp(top, "ranges"))
+        return (config_check_ranges(e, local));
     return (config_check_world(e, local));
 }
 

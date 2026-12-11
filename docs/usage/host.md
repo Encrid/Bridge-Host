@@ -43,7 +43,7 @@ A deployment is a TOML file. The document of the header `bridge.h` of Bridge tel
 - The host refuses a file that names itself, and reads a file that two files name only one time.
 - It refuses a key that a file states twice, a key that it does not know, and an empty table.
 - For a key that it needs and that no file states, it writes `not stated: <key>`.
-- The local file cannot state `presets`, the keys of the world, `[budget]`, `[backend]` or `[checks]`.
+- The local file cannot state `presets`, the keys of the world, `[budget]`, `[ranges]`, `[backend]` or `[checks]`.
 
 ### The world
 
@@ -72,7 +72,14 @@ Bridge refuses a value outside the range that it allows.
 `entities`, `tables`, `types`, `systems`, `terms`, `modules`, `persistent` and `columns` take a whole number from 1.
 `sparse_sets`, `direct_indexed` and `references` take a whole number from 1, or `"none"`.
 
+`[ranges]` keeps ranges of entity ids, which the spawns of the modules leave alone. It is optional.
+Each key is `host`, or the identity of a module with no version, such as `"game:net"`.
+Its value is `{ first = <id>, count = <ids> }`, and both take a whole number from 1.
+The spawns of that module fill from its range, and a range of `host` is for the host alone.
 
+The host gives the ranges to Bridge in the order of `first`, so the place of a range does not hang on the files.
+If two presets give one module two values of `first` or `count`, the host refuses the key.
+Bridge refuses two ranges that share an id: `[ranges] ranges <index> and <index> share the id <index>`.
 
 The table `[checks]` holds three switches. Each one is `true` or `false`, and each one is needed.
 
@@ -416,6 +423,7 @@ Showing the deployment:
 - `content.ignore: <path>`
 - `order: <system> before <system>`
 - `unload: <module> before <module>`
+- `range <index>: <owner>, <count> ids from <index>`
 - `<key> = [<names>]`
 - `config = "<component>"  its file`
 - `settings = "<names>"  its file`

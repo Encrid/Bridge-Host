@@ -48,6 +48,8 @@ static bool make_world(host_t *h)
     cfg.phase_count = h->dp.phase_count;
     cfg.order = h->dp.orders[ORDER_SYSTEMS].pairs;
     cfg.order_count = h->dp.orders[ORDER_SYSTEMS].count;
+    cfg.ranges = h->dp.ranges;
+    cfg.range_count = h->dp.range_count;
     h->w = bridge_create(&cfg, say_record, h);
     h->ct.bridge = (deploy_bridge_t){ host_load, host_reload, host_unload,
         host_ask, h };

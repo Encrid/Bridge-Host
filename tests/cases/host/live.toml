@@ -195,7 +195,7 @@ run = ["{out}/bridge-host{exe}", "{case}/e.toml"]
 
 [case.claims]
 status = 0
-matches = ["still loaded: bridge-host:knock@1\\.0\\.0\nprofile bridge-host:knock:say: 0 calls, [0-9]+ ns\ndestroyed: 0"]
+matches = ["still loaded: bridge-host:knock@1\\.0\\.0\nprofile bridge-host:knock:say: 2 calls, [0-9]+ ns\ndestroyed: 0"]
 
 [case.folders]
 "{case}/mods" = ["knock"]
@@ -340,7 +340,7 @@ library = "{bb_native}/bridge_native"
 name = "the list of the modules that stay finds no memory, and its line says so"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { malloc = 216 }
+fail = { malloc = 219 }
 
 [case.claims]
 status = 0

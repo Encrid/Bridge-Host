@@ -58,11 +58,12 @@ A deployment is a TOML file. The document of the header `bridge.h` of Bridge tel
 | `table_growth` | The room that a table of storage asks for when it grows, in percent of its room. |
 | `table_hash_fill` | The most fill of the hash of the tables of storage, in percent. |
 | `table_retry` | The rows that a table of storage asks for again, in percent of its last ask. |
+| `table_keep` | How many barriers in a row a table of storage stays with no row before storage frees it. At 1, the barrier that empties it frees it. |
 | `rounds` | The most rounds of the run, from 0 to 4294967295. 0 is no limit. |
 | `live` | `false`: a quiet round ends the run. `true`: a quiet round does not end it. |
 
 Each key but `presets` is needed.
-`stack`, `observer_passes`, `table_growth`, `table_hash_fill` and `table_retry` take a whole number from 1.
+`stack`, `observer_passes`, `table_growth`, `table_hash_fill`, `table_retry` and `table_keep` take a whole number from 1.
 Each key of `again` is a name of `phases`, and its cap is a whole number from 1 to 4294967295.
 Bridge refuses a value outside the range that it allows.
 

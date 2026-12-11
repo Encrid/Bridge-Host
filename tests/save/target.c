@@ -47,6 +47,7 @@ bool world_attach(void *ud, uint64_t id, uint32_t type, const void *value)
     if (w->refuse == 2 || w->counts[type] == WORLD_ROWS)
         return (false);
     row->id = id;
+    row->on = true;
     memcpy(row->cell, value, w->types[type]->size);
     w->counts[type]++;
     return (true);

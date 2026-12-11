@@ -53,6 +53,8 @@ typedef struct {
     uint32_t count;
     enum bridge_field_kind kind;
     uint32_t world;
+    uint32_t width;
+    uint32_t pad;
 } save_field_in_t;
 
 typedef struct {
@@ -82,10 +84,13 @@ typedef struct {
     uint32_t type_count;
     uint32_t entity_count;
     uint32_t value_most;
-    uint32_t pad;
+    bool on;
+    uint8_t pad[3];
 } save_load_t;
 
-uint32_t save_get_width(enum bridge_field_kind kind);
+uint32_t save_get_width(const save_field_t *f);
+
+bool save_is_width(enum bridge_field_kind kind, uint32_t width);
 
 void save_put(save_out_t *out, const void *bytes, size_t len);
 
@@ -122,6 +127,9 @@ int save_read_head(save_load_t *l);
 int save_read_types(save_load_t *l);
 
 int save_match(save_load_t *l);
+
+int save_check_width(save_load_t *l, const save_type_in_t *t,
+    const save_field_t *wf, const save_field_in_t *f);
 
 int save_walk(save_load_t *l, bool write);
 

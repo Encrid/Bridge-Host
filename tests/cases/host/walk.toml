@@ -790,7 +790,7 @@ library = "{bb_native}/bridge_native"
 name = "a folder whose list finds no memory for a name stops the look with its line"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { malloc = 200 }
+fail = { malloc = 203 }
 
 [case.claims]
 status = 1
@@ -821,7 +821,7 @@ fail = {}
 name = "a folder whose list finds no memory for its room stops the look with its line"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { realloc = 231 }
+fail = { realloc = 234 }
 
 [case.claims]
 status = 1

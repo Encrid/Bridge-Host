@@ -12,7 +12,7 @@
 
     #include "bridge_abi.h"
 
-constexpr uint32_t SAVE_VERSION = 1;
+constexpr uint32_t SAVE_VERSION = 2;
 constexpr uint32_t SAVE_WHY_MOST = 192;
 constexpr uint32_t SAVE_NAME_MOST = 255;
 constexpr uint32_t SAVE_NONE = UINT32_MAX;
@@ -28,7 +28,7 @@ typedef struct {
     uint32_t offset;
     uint32_t count;
     enum bridge_field_kind kind;
-    uint32_t pad;
+    uint32_t width;
 } save_field_t;
 
 typedef struct {
@@ -43,6 +43,8 @@ typedef struct {
 typedef struct {
     uint64_t id;
     const void *value;
+    bool on;
+    uint8_t pad[7];
 } save_row_t;
 
 typedef struct {
@@ -64,6 +66,7 @@ typedef struct {
     uint64_t (*spawn)(void *ud, uint64_t id);
     bool (*attach)(void *ud, uint64_t id, uint32_t type, const void *value);
     bool (*put_text)(void *ud, void *cell, const char *text, uint32_t len);
+    bool (*set_on)(void *ud, uint64_t id, uint32_t type, bool on);
     void *ud;
 } save_target_t;
 

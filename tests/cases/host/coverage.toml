@@ -235,6 +235,7 @@ has = [
     "not stated: table_growth",
     "not stated: table_hash_fill",
     "not stated: table_retry",
+    "not stated: table_keep",
     "not stated: live",
     "not stated: checks.profile",
     "not stated: checks.validate",

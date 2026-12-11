@@ -6,7 +6,8 @@ This file reads the head and the types of a save, and checks its hash.
 
 The hash comes first: a damaged save stops before a read of its head.
 A count of types or of fields above what the bytes can hold sets `bad` before the memory is taken.
-`read_field` refuses a field kind that is not one of `enum bridge_field_kind`.
+`read_field` refuses a field kind that is not one of `enum bridge_field_kind`, and a width that the kind cannot have.
+A field takes at least 24 bytes, and a type at least 20.
 
 ## Functions
 

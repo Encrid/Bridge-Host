@@ -258,7 +258,7 @@ name = "inspector"
 part = "inspector"
 kind = "archive"
 sources = ["src/inspector/**/*.c"]
-include = ["{bridge}/include", "include/inspector", "src/inspector/query"]
+include = ["{bridge}/include", "include/inspector", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http"]
 
 [[artifact]]
 name = "inspector-unit"
@@ -274,8 +274,15 @@ link = ["{out}/inspector.a"]
 name = "net"
 part = "net"
 kind = "archive"
-sources = ["src/net/**/*.c"]
-include = ["include/net", "src/net/lockstep"]
+sources = ["src/net/lockstep/*.c", "src/net/replication/*.c"]
+include = ["include/net", "src/net/lockstep", "src/net/replication"]
+
+[[artifact]]
+name = "net_udp"
+part = "net"
+kind = "archive"
+sources = ["src/net/udp/*.c"]
+include = ["include/net", "src/net/udp", "{bridge_os}/include"]
 
 [[artifact]]
 name = "net-unit"
@@ -286,6 +293,26 @@ sources = ["tests/net/*.c"]
 include = ["include/net", "tests/net", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/net.a"]
+
+[[artifact]]
+name = "net-replication-unit"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/replication/*.c"]
+include = ["include/net", "tests/net/replication", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net.a"]
+
+[[artifact]]
+name = "net-udp-unit"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/udp/*.c"]
+include = ["include/net", "tests/net/udp", "{bridge_os}/include", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net_udp.a", "{out}/net.a", "{bridge_os}/os.a"]
 
 [[artifact]]
 name = "save"

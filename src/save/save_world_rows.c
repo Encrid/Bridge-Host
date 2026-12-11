@@ -78,15 +78,16 @@ static bool walk_cells(save_world_t *w, uint32_t type)
 
 bool save_walk_world(save_world_t *w)
 {
-    const save_type_t *t = w->types;
+    const bridge_declaration_t *d = nullptr;
     bool good = true;
 
     for (uint32_t i = 0; good && i < w->table_count; i++)
         good = walk_table(w, &w->tables[i]);
-    for (uint32_t i = 0; good && i < w->type_count; i++, t++) {
-        if (t->kind == BRIDGE_ENUM || t->kind == BRIDGE_BITMASK)
+    for (uint32_t i = 0; good && i < w->type_count; i++) {
+        d = w->described[i].at;
+        if (d->kind == BRIDGE_ENUM || d->kind == BRIDGE_BITMASK)
             continue;
-        if (t->storage != BRIDGE_TABLE && t->storage != BRIDGE_TOGGLE)
+        if (d->storage != BRIDGE_TABLE && d->storage != BRIDGE_TOGGLE)
             good = walk_cells(w, i);
     }
     return (good);

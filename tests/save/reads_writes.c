@@ -53,11 +53,6 @@ static int write_list(void *ud, const char *, const bridge_edit_t *edits,
 
 save_writes_t writer_get_writes(writer_t *wr, uint32_t changes)
 {
-    return ((save_writes_t){ spawn, alloc, write_list, wr, "game", changes,
-        0 });
-}
-
-bool mirror_finish(void *)
-{
-    return (true);
+    return ((save_writes_t){ spawn, alloc, write_list, mirror_relay, wr,
+        "game", changes, 0 });
 }

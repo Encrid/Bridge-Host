@@ -12,8 +12,8 @@ uint32_t world_find_type(void *ud, const char *name, uint32_t len)
     world_t *w = ud;
 
     for (uint32_t i = 0; i < w->type_count; i++)
-        if (strlen(w->types[i]->name) == len
-            && !memcmp(w->types[i]->name, name, len))
+        if (strlen(show_name(&w->types[i])) == len
+            && !memcmp(show_name(&w->types[i]), name, len))
             return (i);
     return (SAVE_NONE);
 }
@@ -48,7 +48,8 @@ bool world_attach(void *ud, uint64_t id, uint32_t type, const void *value)
         return (false);
     row->id = id;
     row->on = true;
-    memcpy(row->cell, value, w->types[type]->size);
+    memcpy(row->cell, value,
+        ((const bridge_declaration_t *)w->types[type].described[0].at)->size);
     w->counts[type]++;
     return (true);
 }
@@ -56,12 +57,12 @@ bool world_attach(void *ud, uint64_t id, uint32_t type, const void *value)
 bool world_put_text(void *ud, void *cell, const char *text, uint32_t len)
 {
     world_t *w = ud;
-    world_text_t *t = cell;
+    bridge_text_t t = { w->arena_used, len };
 
     if (w->refuse == 3 || len > WORLD_ARENA - w->arena_used)
         return (false);
     memcpy(w->arena + w->arena_used, text, len);
-    *t = (world_text_t){ w->arena + w->arena_used, len, 0 };
+    memcpy(cell, &t, sizeof(t));
     w->arena_used += len;
     return (true);
 }

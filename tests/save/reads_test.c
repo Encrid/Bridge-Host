@@ -13,18 +13,21 @@ static void show_types(save_world_t *w)
 {
     save_source_t source = save_world_source(w);
     const save_source_t *s = &source;
+    const bridge_declaration_t *d = nullptr;
     const save_type_t *t = nullptr;
-    const save_field_t *f = nullptr;
+    save_type_t one = {};
 
     for (uint32_t i = 0; i < s->count_types(s->ud); i++) {
         t = s->get_type(s->ud, i);
-        printf("type %s: kind %u, storage %u, size %u, rows %u\n", t->name,
-            t->kind, t->storage, t->size, s->count_rows(s->ud, i));
-        f = t->fields;
-        for (uint32_t k = 0; k < t->field_count; k++, f++)
-            printf("  %s: kind %u, width %u, at %u, count %u, type %s\n",
-                f->path, f->kind, f->width, f->offset, f->count,
-                f->type ? f->type : "-");
+        d = t->described[0].at;
+        printf("type %s: kind %u, storage %u, size %u, rows %u, set",
+            show_name(t), d->kind, d->storage, d->size,
+            s->count_rows(s->ud, i));
+        for (uint32_t k = 0; k < t->described_count; k++) {
+            one = (save_type_t){ &t->described[k], 1, 0 };
+            printf(" %s", show_name(&one));
+        }
+        printf("\n");
     }
 }
 

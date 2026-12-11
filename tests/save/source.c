@@ -3,6 +3,8 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <string.h>
+
 #include "world.h"
 
 static uint32_t count_types(void *ud)
@@ -22,12 +24,13 @@ static save_row_t get_row(void *ud, uint32_t type, uint32_t row)
     return ((save_row_t){ r->id, r->cell, r->on, {} });
 }
 
-static uint32_t get_text(void *, const void *cell, const char **text)
+static uint32_t get_text(void *ud, const void *cell, const char **text)
 {
-    const world_text_t *t = cell;
+    bridge_text_t t = {};
 
-    *text = t->text;
-    return (t->len);
+    memcpy(&t, cell, sizeof(t));
+    *text = ((world_t *)ud)->arena + t.at;
+    return (t.len);
 }
 
 save_source_t world_get_source(world_t *w)

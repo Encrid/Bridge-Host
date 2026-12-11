@@ -19,21 +19,12 @@ static void put_head(const save_plan_t *p, save_out_t *out, uint64_t total)
 
 static void put_type(const save_type_t *type, save_out_t *out)
 {
-    const save_field_t *f;
+    const bridge_buffer_t *b = type->described;
 
-    save_put_name(out, type->name);
-    save_put_u32(out, type->kind);
-    save_put_u32(out, type->storage);
-    save_put_u32(out, type->size);
-    save_put_u32(out, type->field_count);
-    for (uint32_t i = 0; i < type->field_count; i++) {
-        f = &type->fields[i];
-        save_put_name(out, f->path);
-        save_put_name(out, f->type);
-        save_put_u32(out, f->offset);
-        save_put_u32(out, f->count);
-        save_put_u32(out, f->kind);
-        save_put_u32(out, save_get_width(f));
+    save_put_u32(out, type->described_count);
+    for (uint32_t i = 0; i < type->described_count; i++, b++) {
+        save_put_u32(out, (uint32_t)b->len);
+        save_put(out, b->at, b->len);
     }
 }
 

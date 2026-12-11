@@ -28,7 +28,7 @@ static int64_t describe(void *ud, const char *name, uint32_t index,
     uint32_t size = 0;
 
     f->describes++;
-    size = fake_build(f, name, index, room);
+    size = name ? 0 : fake_build(f, index, room);
     if (f->fault == FAKE_DESCRIBE)
         return (-1);
     if (size <= out.len)

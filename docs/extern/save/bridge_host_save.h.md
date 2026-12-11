@@ -128,6 +128,60 @@ The host writes as the module that it names for the load, so Bridge checks the g
 
 After a refusal, the counts tell what the load did before it.
 
+## save_reads_t
+
+`save_reads_t` holds the reads of a world of Bridge. Each call takes and gives what its namesake in Bridge does.
+A host gives `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bridge_table_types`, `bridge_read_column`, `bridge_read_cells` and `bridge_read_text`.
+
+| Field | Content |
+| --- | --- |
+| `count_types` | Gives the count of the types, or a negative value. |
+| `describe` | Writes the description of a type, by name or by index. Gives its size, 0 for no type, or a negative value. |
+| `list_tables` | Writes at most `max` tables. Gives the count of all of them, or a negative value. |
+| `table_types` | Writes at most `max` types of a table. Gives the count of all of them, or a negative value. |
+| `read_column` | Writes the column of a type in a table. Gives 1, or another value when it refuses. |
+| `read_cells` | Writes at most `max` cells of a type outside the tables. Gives the count of all of them, or a negative value. |
+| `read_text` | Points at the bytes of a text. Gives 1, or another value when the arena does not hold them. |
+| `ud` | The value that each call gets. |
+
+## save_world_t
+
+`save_world_t` holds what `save_world_open` read of a world. Its fields are private.
+
+## save_world_open
+
+`save_world_open` reads each type and each row of the world, and gives a world to save. It gives null when a read fails, and `why` tells the reason.
+A field of a nested struct becomes a field of its own, on its whole path: `pos.x`, or `pts[1].y` for an item of an array.
+An item of an array of texts becomes a field too: `tags[0]`. An enum or a bitmask takes the size of its type as its width.
+
+The rows point into the memory of the world. Open, save and close between 2 phases, with no write between them.
+
+## save_world_source
+
+`save_world_source` gives the source of a world that `save_world_open` read, for `save_size` and `save_write`. Set `only` to save chosen ids.
+
+## save_world_close
+
+`save_world_close` frees a world. It takes null.
+
+## Messages of the open
+
+`save_world_open` writes these reasons into `why`:
+
+- `no memory`
+- `the source refused the count of the types`
+- `the source refused a description, or gave a bad one`
+- `a type nests more than 8 types deep`
+- `a path passes 255 bytes`
+- `the source refused the list of the tables`
+- `the source refused the types of a table`
+- `the source gave a type past the count`
+- `the source refused a column`
+- `the source refused the cells of a type`
+- `the source changed while it was read`
+- `the world holds more than 2^32 rows`
+- `a text lies outside the arena, or the source refused it`
+
 ## save_size
 
 `save_size` gives the bytes of the save of `s`, or 0 when no memory is left.

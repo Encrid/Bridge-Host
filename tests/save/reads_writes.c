@@ -15,7 +15,7 @@ static int spawn(void *ud, const char *identity, uint64_t *ids,
 
     wr->spawns++;
     if (wr->fault & WRITE_SPAWN
-        || (wr->fault & WRITE_SPAWN_ONCE && wr->spawns == 2))
+        || (wr->fault & WRITE_SPAWN_SECOND && wr->spawns == 2))
         return (1);
     ids[0] = 100 + wr->next++;
     printf("spawn %s %u: %llu\n", identity, count,
@@ -37,17 +37,27 @@ static int64_t alloc(void *ud, const char *, const void *bytes,
     return (at);
 }
 
+static void apply(writer_t *wr, const bridge_edit_t *e)
+{
+    if (e->kind == BRIDGE_EDIT_TOGGLE)
+        printf("toggle %llu type %u: %s\n", (unsigned long long)e->id,
+            e->type, e->value ? "on" : "off");
+    else
+        mirror_attach(&wr->mirror, e->id, e->type, e->value);
+}
+
 static int write_list(void *ud, const char *, const bridge_edit_t *edits,
     uint32_t count)
 {
     writer_t *wr = ud;
 
     printf("write %u edits\n", count);
-    if (wr->fault & WRITE_LIST)
+    wr->lists++;
+    if (wr->fault & WRITE_LIST
+        || (wr->fault & WRITE_LIST_FIFTH && wr->lists == 5))
         return (1);
     for (uint32_t i = 0; i < count; i++)
-        mirror_attach(&wr->mirror, edits[i].id, edits[i].type,
-            edits[i].value);
+        apply(wr, &edits[i]);
     return (0);
 }
 

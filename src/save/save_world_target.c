@@ -3,7 +3,6 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -32,17 +31,10 @@ static bool is_free(void *ud, uint64_t)
         "Bridge picks the id of each spawn: load with SAVE_NEW_IDS"));
 }
 
-static bool set_on(void *ud, uint64_t, uint32_t type, bool on)
+static bool set_on(void *ud, uint64_t id, uint32_t type, bool on)
 {
-    save_world_t *w = ud;
-    const bridge_description_t *d = w->described[type].at;
-
-    if (on)
-        return (true);
-    snprintf(w->why, SAVE_WHY_MOST, "a row of %.*s is off, and Bridge "
-        "writes no bit of a toggle yet", (int)d->declaration.name_len,
-        (const char *)d + d->declaration.name);
-    return (false);
+    return (on || save_world_queue(ud, (bridge_edit_t){ BRIDGE_EDIT_TOGGLE,
+        type, id, nullptr }));
 }
 
 bool save_world_target(save_world_t *w, const save_writes_t *wr,

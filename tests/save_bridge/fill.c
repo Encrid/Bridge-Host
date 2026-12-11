@@ -19,6 +19,16 @@ static bool put_body(const save_target_t *t, uint64_t id, float x,
         && t->attach(t->ud, id, type, &body));
 }
 
+static bool put_lit(const save_target_t *t, uint64_t id, uint8_t level,
+    bool on)
+{
+    uint32_t type = t->find_type(t->ud, "save:lit_t", 10);
+    lit_t lit = { level };
+
+    return (t->attach(t->ud, id, type, &lit) && t->set_on(t->ud, id, type,
+        on));
+}
+
 static bool fill_target(const save_target_t *t)
 {
     uint32_t mark = t->find_type(t->ud, "save:body", 9);
@@ -27,6 +37,7 @@ static bool fill_target(const save_target_t *t)
 
     return (second && put_body(t, first, 1.5f, "hero")
         && put_body(t, second, 4, "") && t->attach(t->ud, second, mark, "")
+        && put_lit(t, first, 1, true) && put_lit(t, second, 2, false)
         && t->finish(t->ud));
 }
 

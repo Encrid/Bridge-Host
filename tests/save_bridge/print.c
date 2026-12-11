@@ -16,7 +16,7 @@ static void print_type(const save_source_t *s, uint32_t type)
         row = s->get_row(s->ud, type, r);
         printf("%s %llu:", show_name(t), (unsigned long long)row.id);
         show_value(t, row.value, s->get_text, s->ud);
-        printf("\n");
+        printf("%s\n", row.on ? "" : " off");
     }
 }
 

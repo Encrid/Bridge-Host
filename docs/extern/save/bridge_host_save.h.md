@@ -184,7 +184,7 @@ The target finds each saved type among the types that the open read, and relays 
 
 The target spawns an id of Bridge for each entity, so a load through it takes `SAVE_NEW_IDS`.
 It copies each value, and sends at most `changes` edits in each list: a barrier, with its observers.
-When the reserve of ids of the module is empty, it writes its list, and asks again.
+A row of a toggle that is off is an attach, then a toggle edit that turns it off.
 
 Bridge checks each list whole. A refused list writes nothing of it, but the lists before it stay.
 After a refusal of the target, the `why` of the open tells its reason, and the sink of Bridge tells the reason of Bridge.
@@ -219,10 +219,9 @@ The writes change the world under the rows of the open. Save first, then load, o
 - `no memory`
 - `changes is 0, and a list holds 1 edit or more`
 - `Bridge picks the id of each spawn: load with SAVE_NEW_IDS`
-- `Bridge gave no id to spawn, even after a barrier`
+- `Bridge gave no id to spawn: its sink tells why`
 - `Bridge refused a list of edits: its sink tells why`
 - `Bridge refused the copy of a text: its sink tells why`
-- `a row of <type> is off, and Bridge writes no bit of a toggle yet`
 
 ## save_size
 

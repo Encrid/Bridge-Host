@@ -135,17 +135,9 @@ After a refusal, the counts tell what the load did before it.
 
 `save_reads_t` holds the reads of a world of Bridge. Each call takes and gives what its namesake in Bridge does.
 A host gives `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bridge_table_types`, `bridge_read_column`, `bridge_read_cells` and `bridge_read_text`.
-
-| Field | Content |
-| --- | --- |
-| `count_types` | Gives the count of the types, or a negative value. |
-| `describe` | Writes the description of a type, by name or by index. Gives its size, 0 for no type, or a negative value. |
-| `list_tables` | Writes at most `max` tables. Gives the count of all of them, or a negative value. |
-| `table_types` | Writes at most `max` types of a table. Gives the count of all of them, or a negative value. |
-| `read_column` | Writes the column of a type in a table. Gives 1, or another value when it refuses. |
-| `read_cells` | Writes at most `max` cells of a type outside the tables. Gives the count of all of them, or a negative value. |
-| `read_text` | Points at the bytes of a text. Gives 1, or another value when the arena does not hold them. |
-| `ud` | The value that each call gets. |
+Its fields `count_types`, `describe`, `list_tables`, `table_types`, `read_column`, `read_cells` and `read_text` match the inspector.
+Each is the call of the same name in `docs/extern/inspector/bridge_host_inspector.h.md`, *inspector_source_t*.
+`ud` is the value that each call gets.
 
 ## save_writes_t
 
@@ -197,13 +189,10 @@ The writes change the world under the rows of the open. Save first, then load, o
 
 ## Messages of the open
 
-`save_world_open` writes these reasons into `why`:
+For 4 faults, `save_world_open` writes the reasons of the inspector. They name the count of the types, a description, the depth and the tables.
+They are in `docs/extern/inspector/bridge_host_inspector.h.md`, *Messages of the protocol*. It writes these other reasons into `why`:
 
 - `no memory`
-- `the source refused the count of the types`
-- `the source refused a description, or gave a bad one`
-- `a type nests more than 8 types deep`
-- `the source refused the list of the tables`
 - `the source refused the types of a table`
 - `the source gave a type past the count`
 - `the source refused a column`

@@ -6,7 +6,7 @@ This file checks the buffers of `bridge_describe` that a save or a world gives, 
 
 | Function | Result |
 | --- | --- |
-| `in_room(at, len, size)` | Tells if `len` bytes from `at` end inside `size`, with no overflow. |
+| `in_room(at, len, size)` | Tells if the range of `len` bytes at `at` stays within `size`. The sum cannot overflow. |
 | `check_fields(d, size)` | Tells if the name and the type name of each field lie inside the buffer, and its kind is a field kind. |
 | `save_view(b)` | Gives the description of a buffer, or null. It needs the head, a start at a multiple of 8, aligned fields, and a name of 1 to 255 bytes. |
 | `save_check_type(t)` | Tells if each buffer of a type is a description, and the first one fits in 4 bytes of length. |

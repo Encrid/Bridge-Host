@@ -167,7 +167,7 @@ A host gives `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge
 | `usage` | Writes the budget in use and the largest budget. Gives 0, or a negative value. |
 | `module_usage` | Writes at most `max` rows of the usage of the modules. Gives their count, or a negative value. |
 | `count_types` | Gives the count of the types, or a negative value. |
-| `describe` | Writes the description of a type, by name or by index, as `bridge_describe`. |
+| `describe` | Writes the description of a type, by name or by index, as `bridge_describe`. Gives its size, 0 for no type, or a negative value. |
 | `list_tables` | Writes at most `max` tables with their ids. Gives their count, or a negative value. |
 | `table_types` | Writes at most `max` types of a table. Gives their count, or a negative value. |
 | `read_column` | Writes the column of a type in a table. Gives 1, 0 when the table lacks the type, or -1. |

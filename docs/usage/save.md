@@ -18,7 +18,7 @@ The header includes `bridge_abi.h` of Bridge for the kinds of the fields. The li
 
 1. Give a `save_source_t`: the types of the world, their rows, and the bytes of a text.
 2. `save_size` tells the bytes of the save. Write it with `save_write` into a buffer of the caller.
-3. To load, give a `save_target_t`: the types of the world, a spawn, an attach and a write of a text.
+3. To load, give a `save_target_t`: the types, a spawn, an attach, a text write and a toggle bit.
 4. Call `save_load` with the bytes, the losses that the load may make, and the mode of the ids.
 
 The host builds the types from `describe` of each module. A reference field keeps its saved id until Bridge gives the kinds of a reference.

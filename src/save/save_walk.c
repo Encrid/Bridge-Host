@@ -10,7 +10,7 @@
 static void read_value(save_load_t *l, const save_field_in_t *f, bool write,
     const save_type_t *w)
 {
-    uint32_t width = save_get_width(f->kind);
+    uint32_t width = f->width;
     uint32_t len = f->count * width;
     const save_field_t *wf = nullptr;
     const uint8_t *bytes;
@@ -30,13 +30,32 @@ static void read_value(save_load_t *l, const save_field_in_t *f, bool write,
             (size_t)(f->count < wf->count ? f->count : wf->count) * width);
 }
 
+static bool attach_row(save_load_t *l, const save_type_in_t *t,
+    const save_type_t *w, uint32_t place)
+{
+    uint64_t id = place == SAVE_SINGLETON ? 0 : l->map[place];
+
+    if (!l->t->attach(l->t->ud, id, t->world, l->value))
+        return (false);
+    if (w->storage == BRIDGE_TOGGLE
+        && !l->t->set_on(l->t->ud, id, t->world, l->on))
+        return (false);
+    l->r->values++;
+    return (true);
+}
+
 static bool read_row(save_load_t *l, const save_type_in_t *t, bool write)
 {
     uint32_t place = save_get_u32(&l->in);
+    const uint8_t *on = t->storage == BRIDGE_TOGGLE ? save_get(&l->in, 1)
+        : nullptr;
     const save_type_t *w = nullptr;
 
-    l->in.bad = l->in.bad || (place != SAVE_SINGLETON
-        && place >= l->entity_count);
+    if (place != SAVE_SINGLETON && place >= l->entity_count)
+        l->in.bad = true;
+    if (on && *on > 1)
+        l->in.bad = true;
+    l->on = !on || *on;
     if (t->world != SAVE_NONE)
         w = l->t->get_type(l->t->ud, t->world);
     if (w)
@@ -45,11 +64,7 @@ static bool read_row(save_load_t *l, const save_type_in_t *t, bool write)
         read_value(l, &l->fields[t->first + i], write, w);
     if (l->in.bad || !write || !w)
         return (!l->in.bad);
-    if (!l->t->attach(l->t->ud, place == SAVE_SINGLETON ? 0 : l->map[place],
-        t->world, l->value))
-        return (false);
-    l->r->values++;
-    return (true);
+    return (attach_row(l, t, w, place));
 }
 
 static bool read_column(save_load_t *l, const save_type_in_t *t, bool write)

@@ -10,18 +10,20 @@ Each number is little endian, of a fixed width. A name is a count of 4 bytes, th
 | Part | Content |
 | --- | --- |
 | Head | The magic `BHSAVE` and 2 zero bytes. The version, the flags 0, the count of the types and the count of the entities. The bytes of the whole save, in 8 bytes. |
-| Types | For each type, by name: its name, kind, storage, size and count of fields. Then for each field: its path, the name of its type, its offset, count and kind. |
+| Types | For each type, by name: its name, kind, storage, size and count of fields. Then for each field: its path, the name of its type, its offset, count, kind and width. |
 | Entities | Each saved id, in 8 bytes, from the smallest. |
-| Columns | For each type, the count of its rows. Then for each row, by id: the place of its entity in the list, and the value of each field. |
+| Columns | For each type, the count of its rows. Then for each row, by id: the place of its entity in the list, the bit of a toggle, and the value of each field. |
 | End | FNV-1a of 64 bits, of each byte before it. |
 
-A field holds `count` items of the width of its kind. A text holds its count of bytes in 4 bytes, then its bytes.
+A field holds `count` items of its width. A text holds its count of bytes in 4 bytes, then its bytes.
+The bit of a toggle is 1 byte, 0 or 1. A row of another storage has no bit.
+
 The place of the singleton entity, id 0, is `UINT32_MAX`. A tag holds no field: its row tells only that the entity has it.
 The order is fixed, so a world saved 2 times gives equal bytes.
 
 ## SAVE_VERSION
 
-`SAVE_VERSION`, 1, is the version that this library writes and reads.
+`SAVE_VERSION`, 2, is the version that this library writes and reads. A load refuses version 1, which had no widths and no bits.
 
 ## SAVE_WHY_MOST
 
@@ -55,7 +57,7 @@ The order is fixed, so a world saved 2 times gives equal bytes.
 | `offset` | The place of the field in a value. |
 | `count` | The items of an array, or 1. |
 | `kind` | A kind of `enum bridge_field_kind`. A text has a count of 1. |
-| `pad` | Unused. |
+| `width` | For an enum or a bitmask, the bytes of one item: 1, 2 or 4, as its type. 0 gives 4. Other kinds ignore it. |
 
 ## save_type_t
 
@@ -64,6 +66,7 @@ The order is fixed, so a world saved 2 times gives equal bytes.
 ## save_row_t
 
 `save_row_t` gives one row of a type: the `id` of its entity, and its `value`, `size` bytes.
+For a toggle, `on` tells if the component is on. Other storages ignore it. `pad` is unused.
 
 ## save_source_t
 
@@ -95,6 +98,7 @@ A save of chosen ids holds no singleton.
 | `spawn` | Gets an id to spawn at, or 0 for any id. Gives the id, or 0 when it refuses. |
 | `attach` | Attaches a value to an entity. The singleton has id 0. Gives false when it refuses. |
 | `put_text` | Writes the bytes of a text into a text field of a value. Gives false when it refuses. |
+| `set_on` | Sets the bit of a toggle on an entity, after its `attach`. Gives false when it refuses. |
 | `ud` | The value that each call gets. |
 
 The host writes as the module that it names for the load, so Bridge checks the grants of that module.
@@ -141,7 +145,7 @@ The load follows the rule of a reload of a module:
 - A field is found by its path. A field of the world that the save lacks is zero.
 - A saved field that the world lacks is a loss, named `<type>.<path>`. So is a saved array longer than the array of the world: the load keeps its first items.
 - A saved type that the world lacks is a loss, named `<type>`. The load reads past its rows.
-- A field of another kind, or of another enum or bitmask type, refuses the load. So does a type of another kind.
+- A field of another kind, or of another enum or bitmask type, refuses the load. So do another width and a type of another kind.
 - Each loss must be in `losses`, and each name of `losses` must be a loss.
 
 The load checks the whole save, the types, the losses and the ids before its first spawn. Thus each fault of the save writes nothing.
@@ -162,6 +166,7 @@ A refusal of the target stops the load: the spawns and the values before it stay
 - `a loss that the list lacks: <name>`
 - `<type>.<path>: kind <n> of '<type>' in the save, kind <n> of '<type>' in the world`
 - `<type>: kind <n> in the save, kind <n> in the world`
+- `<type>.<path>: width <n> in the save, width <n> in the world`
 - `the list names <name>, which the load does not lose`
 - `the columns of the save do not fit its bytes`
 - `the ids of the save are not in order`

@@ -53,8 +53,10 @@ static void read_field(save_in_t *in, save_field_in_t *f)
     f->offset = save_get_u32(in);
     f->count = save_get_u32(in);
     f->kind = save_get_u32(in);
+    f->width = save_get_u32(in);
     f->world = SAVE_NONE;
-    if (f->kind == 0 || f->kind >= SAVE_KINDS)
+    if (f->kind == 0 || f->kind >= SAVE_KINDS
+        || !save_is_width(f->kind, f->width))
         in->bad = true;
 }
 
@@ -70,7 +72,7 @@ static bool read_type(save_load_t *l, save_type_in_t *t, uint32_t *fields)
     t->field_count = save_get_u32(in);
     t->first = *fields;
     t->world = SAVE_NONE;
-    in->bad = in->bad || t->field_count > (in->len - in->at) / 20;
+    in->bad = in->bad || t->field_count > (in->len - in->at) / 24;
     if (in->bad)
         return (true);
     grown = realloc(l->fields, ((size_t)*fields + t->field_count + 1)

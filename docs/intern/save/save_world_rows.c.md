@@ -15,4 +15,4 @@ The second walk writes each row: its id, the place of its value, and the bit of 
 | `put_column(w, t, type)` | Counts or writes the rows of one type of a table. A tag has no value. |
 | `walk_table(w, t)` | Reads the types of a table, and walks each column. |
 | `walk_cells(w, type)` | Counts or writes the cells of a type outside the tables. |
-| `save_walk_world(w)` | Walks each table, then each type of a sparse set, a direct index or a singleton. An enum or a bitmask has no rows. |
+| `save_walk_world(w)` | Walks each table, then each type of a sparse set, a direct index or a singleton. An enum or a bitmask, by the kind of its description, has no rows. |

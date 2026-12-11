@@ -7,18 +7,16 @@
 
 #include "save.h"
 
-static bool check_row(save_world_t *w, const save_type_t *t,
-    const save_row_t *row)
+static bool check_row(save_world_t *w, uint32_t count, const save_row_t *row)
 {
     const char *bytes = nullptr;
     bridge_text_t text = {};
 
-    for (uint32_t i = 0; i < t->field_count; i++) {
-        if (t->fields[i].kind != BRIDGE_FIELD_TEXT)
-            continue;
-        memcpy(&text, (const uint8_t *)row->value + t->fields[i].offset,
+    for (uint32_t i = 0; i < count; i++) {
+        memcpy(&text, (const uint8_t *)row->value + w->texts[i],
             sizeof(text));
-        if (w->r.read_text(w->r.ud, text.at, text.len, &bytes) != 1)
+        if (text.len
+            && w->r.read_text(w->r.ud, text.at, text.len, &bytes) != 1)
             return (save_world_fail(w,
                 "a text lies outside the arena, or the source refused it"));
     }
@@ -27,11 +25,15 @@ static bool check_row(save_world_t *w, const save_type_t *t,
 
 bool save_check_texts(save_world_t *w)
 {
+    uint32_t count = 0;
     bool good = true;
+    bool deep = false;
 
-    for (uint32_t i = 0; good && i < w->type_count; i++)
+    for (uint32_t i = 0; good && i < w->type_count; i++) {
+        count = save_list_texts(&w->types[i], w->texts, &deep);
         for (uint32_t r = 0; good && r < w->counts[i]; r++)
-            good = check_row(w, &w->types[i], &w->rows[w->first[i] + r]);
+            good = check_row(w, count, &w->rows[w->first[i] + r]);
+    }
     return (good);
 }
 
@@ -41,6 +43,8 @@ uint32_t save_world_get_text(void *ud, const void *cell, const char **text)
     bridge_text_t t = {};
 
     memcpy(&t, cell, sizeof(t));
-    w->r.read_text(w->r.ud, t.at, t.len, text);
+    *text = "";
+    if (t.len)
+        w->r.read_text(w->r.ud, t.at, t.len, text);
     return (t.len);
 }

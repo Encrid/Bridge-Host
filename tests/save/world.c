@@ -13,6 +13,7 @@ static void add_row(world_t *w, uint32_t type, uint64_t id, const void *cell)
     world_row_t *row = &w->rows[type][w->counts[type]++];
 
     row->id = id;
+    row->on = id != 5 || type != 0;
     memcpy(row->cell, cell, w->types[type]->size);
 }
 
@@ -31,7 +32,7 @@ void world_fill(world_t *w)
     add_row(w, 1, 12, cell);
     add_row(w, 1, 5, cell);
     memcpy(cell, &names[1], sizeof(names[1]));
-    memcpy(cell + 16, &(int32_t){ 1 }, 4);
+    memcpy(cell + 16, &(uint64_t){ 0x0102'5A03'0000'0001 }, 8);
     add_row(w, 2, 12, cell);
     memcpy(cell, &names[0], sizeof(names[0]));
     memcpy(cell + 16, &(int32_t){ 2 }, 4);
@@ -42,8 +43,11 @@ void world_fill(world_t *w)
 
 static void print_field(const save_field_t *f, const uint8_t *cell)
 {
+    static const uint8_t widths[] = { 0, 1, 1, 1, 1, 2, 2, 4, 4, 8, 8, 4, 8,
+        4, 4, 0, 0 };
     const world_text_t *text = (const world_text_t *)cell;
-    const char *join = "";
+    uint32_t width = f->width ? f->width : widths[f->kind];
+    unsigned long long item = 0;
     float real;
 
     memcpy(&real, cell, sizeof(real));
@@ -52,14 +56,12 @@ static void print_field(const save_field_t *f, const uint8_t *cell)
         printf("'%.*s'", (int)text->len, text->text);
     else if (f->kind == BRIDGE_FIELD_FLOAT)
         printf("%g", real);
-    else if (f->kind == BRIDGE_FIELD_UINT64)
-        printf("%llu", *(const unsigned long long *)cell);
-    for (uint32_t i = 0; f->kind < BRIDGE_FIELD_INT64 && i < f->count; i++) {
-        printf("%s%d", join, ((const int32_t *)cell)[i]);
-        join = ",";
+    for (uint32_t i = 0; f->kind != BRIDGE_FIELD_TEXT
+        && f->kind != BRIDGE_FIELD_FLOAT && i < f->count; i++) {
+        item = 0;
+        memcpy(&item, cell + (size_t)i * width, width);
+        printf("%s%llu", i ? "," : "", item);
     }
-    if (f->kind == BRIDGE_FIELD_ENUM)
-        printf("%d", *(const int32_t *)cell);
 }
 
 static void print_row(const save_type_t *t, const world_row_t *row)
@@ -67,7 +69,7 @@ static void print_row(const save_type_t *t, const world_row_t *row)
     printf("%s %llu:", t->name, (unsigned long long)row->id);
     for (uint32_t f = 0; f < t->field_count; f++)
         print_field(&t->fields[f], row->cell + t->fields[f].offset);
-    printf("\n");
+    printf("%s\n", t->storage == BRIDGE_TOGGLE && !row->on ? " off" : "");
 }
 
 void world_print(const world_t *w)

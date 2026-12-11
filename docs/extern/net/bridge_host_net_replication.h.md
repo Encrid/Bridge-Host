@@ -100,6 +100,12 @@ The rounding uses only `floor`, `fmod` and exact operations, so each target give
 `net_layout_check` gives 0 for a layout that the deltas can use. Else it gives `NET_REFUSED`, and writes the fault into `why`, which has `NET_WHY_MOST` bytes.
 `net_delta_most`, `net_delta_encode` and `net_delta_decode` take only a layout that this check took.
 
+| Fault | `why` |
+| --- | --- |
+| No field, or more than `NET_FIELDS_MOST`. | `count is <count>: from 1 to <most>` |
+| A field of an unknown kind or of a size that its kind does not take. A float whose scale is not finite and above 0. | `field <index>: kind <kind> of <size> bytes, scale <scale>` |
+| A field that starts before the end of the field before it, or ends past the size. | `field <index>: bytes <start> to <end>, out of order or past <size>` |
+
 ## net_delta_most
 
 `net_delta_most` gives the most bytes of one delta of the layout. A varint takes at most 10 bytes, and a field of bytes takes its size.

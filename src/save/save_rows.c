@@ -26,7 +26,7 @@ static void put_value(const save_source_t *s, const save_type_t *type,
         f = &type->fields[i];
         if (f->kind != BRIDGE_FIELD_TEXT) {
             save_put(out, value + f->offset,
-                (size_t)f->count * save_get_width(f->kind));
+                (size_t)f->count * save_get_width(f));
             continue;
         }
         len = s->get_text(s->ud, value + f->offset, &text);
@@ -57,10 +57,16 @@ void save_put_column(const save_plan_t *p, uint32_t type, save_out_t *out)
     const save_type_t *t = s->get_type(s->ud, type);
     save_pair_t *pairs = p->pairs;
     uint32_t kept = take_pairs(s, type, pairs);
+    save_row_t row;
+    uint8_t on = 0;
 
     save_put_u32(out, kept);
     for (uint32_t i = 0; i < kept; i++) {
+        row = s->get_row(s->ud, type, pairs[i].row);
+        on = row.on;
         save_put_u32(out, save_get_place(p, pairs[i].id));
-        put_value(s, t, s->get_row(s->ud, type, pairs[i].row).value, out);
+        if (t->storage == BRIDGE_TOGGLE)
+            save_put(out, &on, sizeof(on));
+        put_value(s, t, row.value, out);
     }
 }

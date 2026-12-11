@@ -19,7 +19,7 @@ static save_row_t get_row(void *ud, uint32_t type, uint32_t row)
 {
     world_row_t *r = &((world_t *)ud)->rows[type][row];
 
-    return ((save_row_t){ r->id, r->cell });
+    return ((save_row_t){ r->id, r->cell, r->on, {} });
 }
 
 static uint32_t get_text(void *, const void *cell, const char **text)

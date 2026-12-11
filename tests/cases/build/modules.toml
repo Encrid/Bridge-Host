@@ -1,0 +1,33 @@
+code = [".toolchain/config/kinds.toml", ".toolchain/config/wasm_kinds.toml", "tests/build/rebuild.py"]
+
+[[case]]
+name = "a native module whose header changes"
+run = ["{python}", "{root}/tests/build/rebuild.py", "{root}", "{case}", "{target}"]
+claims = { status = 0 }
+rows = [
+    { name = "a native module is built again when only a header that it includes changes", in = "host_native said two", claims = { order = ["built after said one: one", "built after said two: two"] }, false = "host_native said one" },
+]
+
+[[case]]
+name = "a wasm module whose header changes"
+run = ["{python}", "{root}/tests/build/rebuild.py", "{root}", "{case}", "{target}"]
+claims = { status = 0 }
+rows = [
+    { name = "a wasm module is built again when only a header that it includes changes", in = "wasm_module said two", claims = { order = ["built after said one: one", "built after said two: two"] }, false = "wasm_module said one" },
+]
+
+[[case]]
+name = "a native module whose artifact gives a flag"
+run = ["{python}", "{root}/tests/build/rebuild.py", "{root}", "{case}", "{target}"]
+claims = { status = 0 }
+rows = [
+    { name = "the flags of a native module reach the compile of each source", in = "host_native -DFLAGGED said two", claims = { order = ["built after said one: flagged", "built after said two: flagged"] }, false = "host_native said two" },
+]
+
+[[case]]
+name = "a wasm module whose artifact gives a flag"
+run = ["{python}", "{root}/tests/build/rebuild.py", "{root}", "{case}", "{target}"]
+claims = { status = 0 }
+rows = [
+    { name = "the flags of a wasm module reach the compile of each source", in = "wasm_module -DFLAGGED said two", claims = { order = ["built after said one: flagged", "built after said two: flagged"] }, false = "wasm_module said two" },
+]

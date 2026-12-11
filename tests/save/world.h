@@ -23,6 +23,8 @@ typedef struct {
 typedef struct {
     uint64_t id;
     uint8_t cell[WORLD_CELL];
+    bool on;
+    uint8_t pad[7];
 } world_row_t;
 
 typedef struct {
@@ -89,5 +91,7 @@ uint64_t world_spawn(void *ud, uint64_t id);
 bool world_attach(void *ud, uint64_t id, uint32_t type, const void *value);
 
 bool world_put_text(void *ud, void *cell, const char *text, uint32_t len);
+
+bool world_set_on(void *ud, uint64_t id, uint32_t type, bool on);
 
 #endif

@@ -8,6 +8,13 @@
 
 #include "http.h"
 
+static char to_lower(char c)
+{
+    if (c >= 'A' && c <= 'Z')
+        return ((char)(c - 'A' + 'a'));
+    return (c);
+}
+
 bool http_has_word(const char *bytes, size_t len, const char *word)
 {
     size_t n = strlen(word);
@@ -15,7 +22,7 @@ bool http_has_word(const char *bytes, size_t len, const char *word)
     if (len < n)
         return (false);
     for (size_t i = 0; i < n; i++)
-        if (tolower((unsigned char)bytes[i]) != word[i])
+        if (to_lower(bytes[i]) != word[i])
             return (false);
     return (true);
 }

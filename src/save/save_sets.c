@@ -36,7 +36,8 @@ static int take_type(save_load_t *l, save_type_in_t *t)
 
     t->text_count = SAVE_NONE;
     if (save_check_type(&t->type))
-        t->text_count = save_list_texts(&t->type, nullptr, &deep);
+        t->text_count = save_list_fields(&t->type, nullptr, &deep,
+            SAVE_TEXTS);
     if (t->text_count == SAVE_NONE)
         return (save_fail(l, "type %u of the save has a bad description",
             index));

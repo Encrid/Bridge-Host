@@ -35,13 +35,17 @@ static void fill_names(world_t *w)
 
 void world_fill(world_t *w)
 {
-    float bodies[2][4] = { { 1.5f, 2.5f, 3.5f, 0 }, { 0.25f, -1, 8, 0 } };
+    float bodies[2][8] = { { 1.5f, 2.5f, 3.5f }, { 0.25f, -1, 8 } };
     uint32_t inv[4] = { 1, 2, 3, 4 };
     uint64_t tick = 42;
     uint8_t cell[WORLD_CELL] = {};
 
     memcpy(&bodies[0][3], &(int32_t){ 100 }, 4);
     memcpy(&bodies[1][3], &(int32_t){ 7 }, 4);
+    memcpy(&bodies[0][4], &(uint64_t){ 5 }, 8);
+    memcpy(&bodies[1][4], &(uint64_t){ 77 }, 8);
+    memcpy(&bodies[0][6], &(uint64_t){ 78 }, 8);
+    memcpy(&bodies[1][6], &(uint64_t){ 9 }, 8);
     add_row(w, 0, 9, bodies[0]);
     add_row(w, 0, 5, bodies[1]);
     add_row(w, 1, 12, cell);

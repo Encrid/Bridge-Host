@@ -13,7 +13,8 @@ static void say_result(const save_result_t *r, int refused)
         printf("refused: %s\n", r->why);
     printf("loaded: types %u, entities %u, values %u, losses %u\n", r->types,
         r->entities, r->values, r->losses);
-    printf("lost: %s\n", r->lost);
+    printf("lost: %s\ncut: %u %s\n", r->lost, r->cuts,
+        r->cut);
 }
 
 int bridge_save_load(bridge_world_t *w, const save_load_config_t *c)

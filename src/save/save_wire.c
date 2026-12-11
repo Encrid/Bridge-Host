@@ -7,15 +7,6 @@
 
 #include "save.h"
 
-static const uint8_t WIDTHS[SAVE_KINDS] = {
-    0, 1, 1, 1, 1, 2, 2, 4, 4, 8, 8, 4, 8, 4, 4, 0, 0
-};
-
-uint32_t save_get_width(enum bridge_field_kind kind)
-{
-    return (WIDTHS[kind]);
-}
-
 void save_put(save_out_t *out, const void *bytes, size_t len)
 {
     if (out->bytes && len)

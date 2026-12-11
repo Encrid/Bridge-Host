@@ -51,7 +51,8 @@ static const setup_t SETUPS[] = {
     { "noattach", "same", 2, false }, { "notext", "same", 3, false },
     { "otherid", "same", 4, false }, { "moodlen", "moodlen", 0, false },
     { "moodname", "moodname", 0, false }, { "long", "long", 0, false },
-    { "noinv", "noinv", 0, false }
+    { "noinv", "noinv", 0, false }, { "nobit", "same", 5, false },
+    { "smallwide", "smallwide", 0, false }
 };
 constexpr uint32_t SETUP_COUNT = sizeof(SETUPS) / sizeof(SETUPS[0]);
 

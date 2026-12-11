@@ -33,6 +33,7 @@ static void put_type(const save_type_t *type, save_out_t *out)
         save_put_u32(out, f->offset);
         save_put_u32(out, f->count);
         save_put_u32(out, f->kind);
+        save_put_u32(out, save_get_width(f));
     }
 }
 

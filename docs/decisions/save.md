@@ -115,6 +115,7 @@ Option D is the base. The rows give the forks. Each one names the need that deci
 | All or nothing | The load checks each type, each loss and each grant before its first write. A refusal writes nothing. | Explicit |
 | The damage | The save ends with a hash of its bytes: FNV-1a of 64 bits. A load refuses a save whose hash differs. | Explicit |
 | The version | A magic of 8 bytes and the number of the format. A load refuses a number that it does not know. Version 2 added the widths and the bits. Version 1 had no users, so no reader keeps it. | Future-proof, Minimal |
+| The reads of Bridge | `save_world_open` reads each description and each row once, into a source. A nested struct becomes fields on their paths. | Modular, Explicit |
 | The memory | The caller gives the buffer. `save_size` tells how many bytes the save needs. The part opens no file. | Control, Portable |
 
 ### The format
@@ -131,13 +132,12 @@ end      : FNV-1a 64 of each byte before it
 
 ### What Bridge must give
 
-The host seam reads no world, and writes none. The main agent has the list of what the save part needs:
+The save reads a world through the host API of Bridge: `bridge_describe`, the tables, their columns and the cells.
+`save_world_open` turns them into the types and the rows of a source. The load needs 3 more things, and the main agent has the list:
 
-- the description of a type;
-- the tables and their columns, and the cells of the other layouts;
 - a write as a module, and a spawn at an id;
+- the kinds of a reference, for the remap;
 - the rule of a reload as a call.
-The part builds its format, its checks and its remap first, against a world of its tests. The calls of Bridge come when Bridge gives them.
 
 ## 8. Conclusion
 

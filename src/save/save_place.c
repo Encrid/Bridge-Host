@@ -44,9 +44,30 @@ uint32_t save_get_place(const save_plan_t *p, uint64_t id)
     return (low);
 }
 
+bool save_plan_check(save_plan_t *p)
+{
+    const save_source_t *s = p->s;
+    const save_type_t *t = nullptr;
+    uint32_t most = 0;
+    uint32_t count = 0;
+    bool deep = false;
+
+    for (uint32_t i = 0; i < p->types; i++) {
+        t = s->get_type(s->ud, i);
+        count = save_check_type(t) ? save_list_texts(t, nullptr, &deep)
+            : SAVE_NONE;
+        if (count == SAVE_NONE)
+            return (false);
+        most = count > most ? count : most;
+    }
+    p->texts = malloc(((size_t)most + 2) * sizeof(*p->texts));
+    return (p->texts != nullptr);
+}
+
 void save_plan_free(save_plan_t *p)
 {
     free(p->order);
     free(p->ids);
     free(p->pairs);
+    free(p->texts);
 }

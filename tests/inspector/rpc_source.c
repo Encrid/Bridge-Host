@@ -61,11 +61,11 @@ static int module_usage(void *ud, bridge_module_usage_row_t *out, int max)
 
 inspector_source_t rpc_get_source(int *refuse, const char *kind)
 {
-    inspector_source_t s = { list_modules, profile, usage, module_usage,
-        refuse };
+    inspector_source_t s = { .list_modules = list_modules, .profile = profile,
+        .usage = usage, .module_usage = module_usage, .ud = refuse };
 
     if (!strcmp(kind, "none"))
-        s = (inspector_source_t){ nullptr, nullptr, nullptr, nullptr, refuse };
+        s = (inspector_source_t){ .ud = refuse };
     if (!strcmp(kind, "nomodules"))
         s.module_usage = nullptr;
     return (s);

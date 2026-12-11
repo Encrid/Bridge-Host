@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "rpc_test.h"
+#include "world_fake.h"
 
 static int read_request(int count, char **words)
 {
@@ -63,5 +63,5 @@ int http_test_run(int count, char **words)
         return (read_long(words));
     if (count == 5 && !strcmp(words[1], "head"))
         return (write_head(words));
-    return (2);
+    return (world_test_run(count, words));
 }

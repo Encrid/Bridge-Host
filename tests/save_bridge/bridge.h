@@ -1,0 +1,48 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+#ifndef SAVE_BRIDGE_H
+    #define SAVE_BRIDGE_H
+
+    #include "fake.h"
+
+constexpr uint32_t BRIDGE_SAVE_ROOM = 4096;
+constexpr uint32_t BRIDGE_SAVE_PATH = 512;
+
+typedef struct {
+    const char *backend;
+    const char *copies;
+    char from[BRIDGE_SAVE_PATH];
+    char into[BRIDGE_SAVE_PATH];
+    const char *const *losses;
+    uint32_t loss_count;
+    enum save_ids ids;
+    bridge_backend_t backends[1];
+    bridge_setting_t settings[1];
+    const char *phases[1];
+    uint8_t bytes[BRIDGE_SAVE_ROOM];
+    size_t len;
+} bridge_save_t;
+
+bridge_world_t *bridge_save_open(bridge_save_t *b, const char *module);
+
+int bridge_save_column(void *ud, uint32_t table, uint32_t type,
+    bridge_column_t *out);
+
+int bridge_save_cells(void *ud, uint32_t type, bridge_cell_t *out, int max);
+
+int bridge_save_text(void *ud, uint32_t at, uint32_t len, const char **bytes);
+
+save_reads_t bridge_save_reads(bridge_world_t *w);
+
+save_writes_t bridge_save_writes(bridge_world_t *w);
+
+bool bridge_save_fill(bridge_world_t *w);
+
+void bridge_save_print(bridge_world_t *w);
+
+int bridge_save_load(bridge_world_t *w, const save_load_config_t *c);
+
+#endif

@@ -11,14 +11,13 @@ static const forge_t FORGES[] = {
     { "damage", 0, 45, 7, false, 0, 0 }, { "short", 0, 0, 'B', false, -1, 0 },
     { "magic", 0, 0, 'X', true, 0, 0 }, { "version", 0, 8, 3, true, 0, 0 },
     { "stated", 0, 25, 0xFF, true, 0, 0 }, { "types", 0, 17, 0x10, true, 0, 0 },
-    { "name", 0, 33, 1, true, 0, 0 }, { "kind", 0, 81, 99, true, 0, 0 },
     { "order", 1, 0, 10, true, 0, 0 }, { "place", 2, 4, 99, true, 0, 0 },
     { "rows", 2, 1, 0x10, true, 0, 0 }, { "tail", 0, 0, 'B', true, 1, 0 },
-    { "fields", 0, 58, 0x10, true, 0, 0 },
     { "entities", 0, 21, 0x10, true, 0, 0 },
     { "zero", 1, 0, 0, true, 0, 0 }, { "cut", 0, 0, 'B', true, -14, 0 },
-    { "one", 0, 8, 1, true, 0, 0 }, { "width", 0, 85, 3, true, 0, 0 },
-    { "on", 2, 8, 2, true, 0, 0 }, { "wide", 0, 376, 3, true, 0, 0 }
+    { "one", 0, 8, 1, true, 0, 0 }, { "on", 2, 8, 2, true, 0, 0 },
+    { "desc", 0, 80, 2, true, 0, 0 }, { "count", 0, 32, 0, true, 0, 0 },
+    { "set", 0, 39, 0x7F, true, 0, 0 }, { "many", 0, 33, 0x10, true, 0, 0 }
 };
 constexpr uint32_t FORGE_COUNT = sizeof(FORGES) / sizeof(FORGES[0]);
 

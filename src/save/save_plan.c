@@ -11,9 +11,16 @@
 static bool is_after(const save_plan_t *p, uint32_t a, uint32_t b)
 {
     const save_source_t *s = p->s;
+    const bridge_description_t *x = s->get_type(s->ud, a)->described[0].at;
+    const bridge_description_t *y = s->get_type(s->ud, b)->described[0].at;
+    uint32_t len = x->declaration.name_len < y->declaration.name_len
+        ? x->declaration.name_len : y->declaration.name_len;
+    int order = memcmp((const char *)x + x->declaration.name,
+        (const char *)y + y->declaration.name, len);
 
-    return (strcmp(s->get_type(s->ud, a)->name,
-        s->get_type(s->ud, b)->name) > 0);
+    if (order)
+        return (order > 0);
+    return (x->declaration.name_len > y->declaration.name_len);
 }
 
 static void order_types(save_plan_t *p)
@@ -63,8 +70,10 @@ static bool take_ids(save_plan_t *p, const save_source_t *s)
 
 bool save_plan_take(save_plan_t *p, const save_source_t *s)
 {
-    *p = (save_plan_t){ s, nullptr, nullptr, nullptr, s->count_types(s->ud),
-        0 };
+    *p = (save_plan_t){ s, nullptr, nullptr, nullptr, nullptr,
+        s->count_types(s->ud), 0 };
+    if (!save_plan_check(p))
+        return (false);
     p->order = malloc(((size_t)p->types + 1) * sizeof(*p->order));
     if (!p->order || !take_ids(p, s))
         return (false);

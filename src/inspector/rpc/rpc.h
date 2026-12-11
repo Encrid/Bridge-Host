@@ -14,18 +14,19 @@ constexpr uint32_t RPC_TOKENS_LEAST = 16;
 constexpr uint32_t RPC_PAGE_DEFAULT = 64;
 constexpr uint32_t RPC_BYTES_DEFAULT = 65'536;
 constexpr uint32_t RPC_ROOM_DEFAULT = 65'536;
+constexpr uint32_t RPC_DESCRIBE_DEFAULT = 16'384;
 
 struct inspector {
     inspector_source_t source;
     json_token_t *tokens;
     void *rows;
-    char *answer;
+    uint8_t *described;
     uint32_t tokens_most;
     uint32_t rows_most;
     uint32_t page;
     uint32_t bytes;
     uint32_t room;
-    uint32_t pad;
+    uint32_t describe;
 };
 
 typedef struct {
@@ -65,6 +66,18 @@ void rpc_put_rows(rpc_call_t *call, const rpc_page_t *page,
 void rpc_put_budget(json_writer_t *w, const char *name,
     const bridge_budget_t *b);
 
+void rpc_put_next(rpc_call_t *call, const rpc_page_t *page);
+
 int32_t rpc_run_usage(rpc_call_t *call);
+
+bool world_can_read(const inspector_source_t *s);
+
+int32_t world_run_types(rpc_call_t *call);
+
+int32_t world_run_type(rpc_call_t *call);
+
+int32_t world_run_entities(rpc_call_t *call);
+
+int32_t world_run_entity(rpc_call_t *call);
 
 #endif

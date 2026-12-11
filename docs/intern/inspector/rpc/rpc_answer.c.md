@@ -20,4 +20,4 @@ The id is checked before `jsonrpc`. Thus an error of `jsonrpc` repeats a valid i
 | `put_error(call, code, message)` | Writes an error answer from the start of the room. Gives its bytes, or 0 when it does not fit. |
 | `check_request(call)` | Gives the message of an invalid request, or null. Sets `id` and `params`. |
 | `run_request(call)` | Gives the bytes of the answer of a valid JSON text. |
-| `inspector_answer(in, request, len, answer)` | Points `*answer` at the room, and gives the size of the answer, or 0. |
+| `inspector_answer(in, request, len, answer)` | Points `*answer` at the room of the answer, after the room of the descriptions, and gives the size of the answer, or 0. |

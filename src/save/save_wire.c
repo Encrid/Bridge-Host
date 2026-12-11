@@ -19,14 +19,6 @@ void save_put_u32(save_out_t *out, uint32_t value)
     save_put(out, &value, sizeof(value));
 }
 
-void save_put_name(save_out_t *out, const char *name)
-{
-    uint32_t len = name ? (uint32_t)strlen(name) : 0;
-
-    save_put_u32(out, len);
-    save_put(out, name, len);
-}
-
 uint64_t save_hash(const uint8_t *bytes, size_t len)
 {
     uint64_t hash = 14'695'981'039'346'656'037u;

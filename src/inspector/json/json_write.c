@@ -23,35 +23,29 @@ void json_put_text(json_writer_t *w, const char *text)
     json_put(w, text, strlen(text));
 }
 
-static void put_char(json_writer_t *w, unsigned char c)
-{
-    char escaped[8] = "";
-
-    if (c == '"' || c == '\\')
-        snprintf(escaped, sizeof(escaped), "\\%c", c);
-    else if (c < 0x20)
-        snprintf(escaped, sizeof(escaped), "\\u%04x", c);
-    else
-        escaped[0] = (char)c;
-    json_put_text(w, escaped);
-}
-
-void json_put_string(json_writer_t *w, const char *text)
-{
-    if (!text) {
-        json_put_text(w, "null");
-        return;
-    }
-    json_put(w, "\"", 1);
-    for (size_t i = 0; text[i]; i++)
-        put_char(w, (unsigned char)text[i]);
-    json_put(w, "\"", 1);
-}
-
 void json_put_int(json_writer_t *w, int64_t value)
 {
     char digits[24] = "";
     int n = snprintf(digits, sizeof(digits), "%lld", (long long)value);
 
     json_put(w, digits, (size_t)n);
+}
+
+void json_put_uint(json_writer_t *w, uint64_t value)
+{
+    char digits[24] = "";
+    int n = snprintf(digits, sizeof(digits), "%llu", (unsigned long long)value);
+
+    json_put(w, digits, (size_t)n);
+}
+
+void json_put_float(json_writer_t *w, double value, int digits)
+{
+    char text[40] = "";
+    int n = snprintf(text, sizeof(text), "%.*g", digits, value);
+
+    if (!(value - value == 0.0))
+        json_put_text(w, "null");
+    else
+        json_put(w, text, (size_t)n);
 }

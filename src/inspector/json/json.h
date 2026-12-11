@@ -70,6 +70,8 @@ int32_t json_find(const json_reader_t *r, int32_t object, const char *key);
 
 bool json_is(const json_reader_t *r, int32_t token, const char *text);
 
+int json_get_u64(const json_reader_t *r, int32_t token, uint64_t *value);
+
 int json_get_uint(const json_reader_t *r, int32_t token, uint32_t *value);
 
 void json_put(json_writer_t *w, const char *bytes, size_t len);
@@ -78,6 +80,12 @@ void json_put_text(json_writer_t *w, const char *text);
 
 void json_put_string(json_writer_t *w, const char *text);
 
+void json_put_bytes(json_writer_t *w, const char *bytes, size_t len);
+
 void json_put_int(json_writer_t *w, int64_t value);
+
+void json_put_uint(json_writer_t *w, uint64_t value);
+
+void json_put_float(json_writer_t *w, double value, int digits);
 
 #endif

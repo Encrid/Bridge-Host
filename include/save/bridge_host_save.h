@@ -10,12 +10,14 @@
     #include <stddef.h>
     #include <stdint.h>
 
+    #include "bridge.h"
     #include "bridge_abi.h"
 
 constexpr uint32_t SAVE_VERSION = 2;
 constexpr uint32_t SAVE_WHY_MOST = 192;
 constexpr uint32_t SAVE_NAME_MOST = 255;
 constexpr uint32_t SAVE_NONE = UINT32_MAX;
+constexpr uint32_t SAVE_LOST_MOST = 240;
 
 enum save_ids : uint32_t {
     SAVE_KEEP_IDS = 1,
@@ -23,21 +25,9 @@ enum save_ids : uint32_t {
 };
 
 typedef struct {
-    const char *path;
-    const char *type;
-    uint32_t offset;
-    uint32_t count;
-    enum bridge_field_kind kind;
-    uint32_t width;
-} save_field_t;
-
-typedef struct {
-    const char *name;
-    const save_field_t *fields;
-    enum bridge_kind kind;
-    enum bridge_storage storage;
-    uint32_t size;
-    uint32_t field_count;
+    const bridge_buffer_t *described;
+    uint32_t described_count;
+    uint32_t pad;
 } save_type_t;
 
 typedef struct {
@@ -62,11 +52,13 @@ typedef struct {
 typedef struct {
     uint32_t (*find_type)(void *ud, const char *name, uint32_t len);
     const save_type_t *(*get_type)(void *ud, uint32_t type);
+    int64_t (*relay)(void *ud, const bridge_relay_t *r);
     bool (*is_free)(void *ud, uint64_t id);
     uint64_t (*spawn)(void *ud, uint64_t id);
     bool (*attach)(void *ud, uint64_t id, uint32_t type, const void *value);
     bool (*put_text)(void *ud, void *cell, const char *text, uint32_t len);
     bool (*set_on)(void *ud, uint64_t id, uint32_t type, bool on);
+    bool (*finish)(void *ud);
     void *ud;
 } save_target_t;
 
@@ -84,7 +76,37 @@ typedef struct {
     uint32_t values;
     uint32_t losses;
     char why[SAVE_WHY_MOST];
+    char lost[SAVE_WHY_MOST];
 } save_result_t;
+
+typedef struct {
+    int (*count_types)(void *ud);
+    int64_t (*describe)(void *ud, const char *name, uint32_t index,
+        bridge_buffer_t out);
+    int (*list_tables)(void *ud, bridge_table_row_t *out, int max);
+    int (*table_types)(void *ud, uint32_t table, uint32_t *out, int max);
+    int (*read_column)(void *ud, uint32_t table, uint32_t type,
+        bridge_column_t *out);
+    int (*read_cells)(void *ud, uint32_t type, bridge_cell_t *out, int max);
+    int (*read_text)(void *ud, uint32_t at, uint32_t len, const char **bytes);
+    void *ud;
+} save_reads_t;
+
+typedef struct {
+    int (*spawn)(void *ud, const char *identity, uint64_t *ids,
+        uint32_t count);
+    int64_t (*alloc)(void *ud, const char *identity, const void *bytes,
+        uint32_t len);
+    int (*write)(void *ud, const char *identity, const bridge_edit_t *edits,
+        uint32_t count);
+    int64_t (*relay)(void *ud, const bridge_relay_t *r);
+    void *ud;
+    const char *identity;
+    uint32_t changes;
+    uint32_t pad;
+} save_writes_t;
+
+typedef struct save_world save_world_t;
 
 [[nodiscard]] size_t save_size(const save_source_t *s);
 
@@ -93,5 +115,14 @@ typedef struct {
 
 [[nodiscard]] int save_load(const save_target_t *t,
     const save_load_config_t *c, save_result_t *r);
+
+[[nodiscard]] save_world_t *save_world_open(const save_reads_t *r, char *why);
+
+[[nodiscard]] save_source_t save_world_source(save_world_t *w);
+
+[[nodiscard]] bool save_world_target(save_world_t *w,
+    const save_writes_t *wr, save_target_t *t);
+
+void save_world_close(save_world_t *w);
 
 #endif

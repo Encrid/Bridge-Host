@@ -11,6 +11,6 @@ This file writes the parts of a save in their order.
 | Function | Result |
 | --- | --- |
 | `put_head(p, out, total)` | Writes the head. |
-| `put_type(type, out)` | Writes a type and its fields. |
+| `put_type(type, out)` | Writes a type and its fields, each with the width of one item. |
 | `put_body(p, out)` | Writes the types, the ids and the columns. |
 | `save_put_all(p, out)` | Gives the bytes of the save. With a buffer in `out`, it writes them too. |

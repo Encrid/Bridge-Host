@@ -53,6 +53,8 @@ static int match_field(save_load_t *l, const save_type_in_t *t,
             "%u of '%s' in the world", (int)t->name_len, t->name,
             (int)f->path_len, f->path, f->kind, (int)f->type_len, f->type,
             wf->kind, type));
+    if (save_check_width(l, t, wf, f))
+        return (1);
     f->world = at;
     if (wf->count < f->count)
         return (take_loss(l, t, f));

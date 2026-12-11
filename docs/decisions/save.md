@@ -104,7 +104,8 @@ Option D is the base. The rows give the forks. Each one names the need that deci
 | The order | The types by name. The entities by id. Thus 2 saves of one world are the same bytes. | Deterministic |
 | The scope | The whole world, or a list of ids that the caller gives. | Control |
 | A singleton | Saved with the world, on id 0, and never with a group. | Explicit |
-| A toggle | The value and its bit. | Explicit |
+| A toggle | The value and its bit, 1 byte after the place of the row. The load sets the bit with `set_on` of the target. | Explicit |
+| The width of an enum | Each field states the bytes of one item. Bridge lays an enum or a bitmask out in 1, 2 or 4 bytes. A load refuses another width. | Explicit |
 | A tag | Its presence only: no bytes. | Minimal |
 | A text | Its bytes in the save. The load writes them into the arena of the module that loads: `alloc` of that module. | Explicit |
 | The ids at the load | 2 modes. `SAVE_KEEP_IDS` spawns each entity at its saved id, in a range of Bridge, and fails if the id is taken. `SAVE_NEW_IDS` spawns new ids, and remaps. | Control |
@@ -113,7 +114,7 @@ Option D is the base. The rows give the forks. Each one names the need that deci
 | Who writes | The load writes as a module that the caller names, between 2 phases. Bridge checks the grants of that module, as for its own attach. | Modular |
 | All or nothing | The load checks each type, each loss and each grant before its first write. A refusal writes nothing. | Explicit |
 | The damage | The save ends with a hash of its bytes: FNV-1a of 64 bits. A load refuses a save whose hash differs. | Explicit |
-| The version | A magic of 8 bytes and the number of the format. A load refuses a number that it does not know. | Future-proof |
+| The version | A magic of 8 bytes and the number of the format. A load refuses a number that it does not know. Version 2 added the widths and the bits. Version 1 had no users, so no reader keeps it. | Future-proof, Minimal |
 | The memory | The caller gives the buffer. `save_size` tells how many bytes the save needs. The part opens no file. | Control, Portable |
 
 ### The format
@@ -121,9 +122,10 @@ Option D is the base. The rows give the forks. Each one names the need that deci
 ```text
 header   : magic "BHSAVE\0\0", version U32, flags U32, types U32, entities U32, singletons U32, bytes U64
 types    : for each type, by name: name, kind, storage, size, field count, then each field:
-           path, offset, count, kind, type name
+           path, type name, offset, count, kind, width
 entities : each saved id, as U64, in the order of the ids
-columns  : for each type: the count of rows, then each row: the place of its entity, the value, the text bytes
+columns  : for each type: the count of rows, then each row: the place of its entity, the bit of a toggle,
+           the value, the text bytes
 end      : FNV-1a 64 of each byte before it
 ```
 

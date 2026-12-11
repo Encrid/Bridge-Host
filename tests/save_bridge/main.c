@@ -73,6 +73,8 @@ static int run(int count, char **words)
         LIBRARY_SUFFIX);
     snprintf(b.into, BRIDGE_SAVE_PATH, "%s/%s%s", base[3], words[2],
         LIBRARY_SUFFIX);
+    if (!strcmp(words[3], "inspect"))
+        return (bridge_save_inspect(&b, words[4]));
     if (!(strstr(words[1], ".save") ? bridge_save_read(&b, words[1])
         : save_from(&b)))
         return (1);

@@ -258,7 +258,7 @@ name = "inspector"
 part = "inspector"
 kind = "archive"
 sources = ["src/inspector/**/*.c"]
-include = ["{bridge}/include", "include/inspector", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http"]
+include = ["{bridge}/include", "include/inspector", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
 
 [[artifact]]
 name = "inspector-unit"

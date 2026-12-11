@@ -1,0 +1,65 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+#include <string.h>
+
+#include "world.h"
+
+static const char *const KINDS[] = { "", "struct", "enum", "bitmask", "tag" };
+static const char *const STORAGES[] = { "", "table", "sparse_set", "toggle",
+    "direct_indexed", "singleton" };
+
+bool world_can_read(const inspector_source_t *s)
+{
+    const bool calls[] = { s->count_types, s->describe, s->list_tables,
+        s->table_types, s->read_column, s->read_cells, s->read_text };
+    bool all = true;
+
+    for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); i++)
+        all &= calls[i];
+    return (all);
+}
+
+int32_t world_get_name(rpc_call_t *call, char *name)
+{
+    int32_t token = json_find(call->r, call->params, "name");
+    const json_token_t *t = token < 0 ? nullptr : &call->r->tokens[token];
+    const char *text = t ? call->r->text + t->start : nullptr;
+    bool good = t && t->kind == JSON_STRING
+        && t->len - 1 < WORLD_NAME_MOST - 1;
+
+    if (!good || memchr(text, '\\', t->len))
+        return (rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
+            "name is a string of 1 to 127 bytes, with no escape"));
+    memcpy(name, text, t->len);
+    name[t->len] = '\0';
+    return (0);
+}
+
+int32_t world_get_id(rpc_call_t *call, uint64_t *id)
+{
+    int32_t token = json_find(call->r, call->params, "id");
+
+    if (token < 0 || json_get_u64(call->r, token, id))
+        return (rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
+            "id is a whole number of 64 bits"));
+    return (0);
+}
+
+void world_put_head(json_writer_t *w, const world_type_t *t)
+{
+    const bridge_declaration_t *d = &t->d->declaration;
+
+    json_put_text(w, "\"name\":");
+    json_put_bytes(w, world_text(t, d->name, d->name_len), d->name_len);
+    json_put_text(w, ",\"kind\":");
+    json_put_string(w, d->kind < 5 ? KINDS[d->kind] : nullptr);
+    json_put_text(w, ",\"size\":");
+    json_put_uint(w, d->size);
+    json_put_text(w, ",\"align\":");
+    json_put_uint(w, d->align);
+    json_put_text(w, ",\"storage\":");
+    json_put_string(w, d->storage < 6 ? STORAGES[d->storage] : nullptr);
+}

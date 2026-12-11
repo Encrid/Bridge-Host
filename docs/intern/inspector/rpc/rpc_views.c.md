@@ -16,4 +16,4 @@ This file gives the methods of the modules and of the profile, and finds a metho
 | `run_modules(call)` | Writes `world.modules`. |
 | `put_profile_row(w, row, first)` | Writes the name, the calls and the nanoseconds of one row of the profile. |
 | `run_profile(call)` | Writes `world.profile`. |
-| `rpc_find_method(call)` | Gives the method whose name the request gives, or null. A method whose call of the source is null is not found. |
+| `rpc_find_method(call)` | Gives the method whose name the request gives, or null. A method whose call of the source is null is not found. The 4 methods of the world need each call of `world_can_read`. |

@@ -50,6 +50,15 @@ typedef struct {
     int (*profile)(void *ud, bridge_profile_row_t *out, int max);
     int (*usage)(void *ud, bridge_budget_t *used, bridge_budget_t *most);
     int (*module_usage)(void *ud, bridge_module_usage_row_t *out, int max);
+    int (*count_types)(void *ud);
+    int64_t (*describe)(void *ud, const char *name, uint32_t index,
+        bridge_buffer_t out);
+    int (*list_tables)(void *ud, bridge_table_row_t *out, int max);
+    int (*table_types)(void *ud, uint32_t table, uint32_t *out, int max);
+    int (*read_column)(void *ud, uint32_t table, uint32_t type,
+        bridge_column_t *out);
+    int (*read_cells)(void *ud, uint32_t type, bridge_cell_t *out, int max);
+    int (*read_text)(void *ud, uint32_t at, uint32_t len, const char **bytes);
     void *ud;
 } inspector_source_t;
 
@@ -60,7 +69,7 @@ typedef struct {
     uint32_t page;
     uint32_t bytes;
     uint32_t room;
-    uint32_t pad;
+    uint32_t describe;
 } inspector_config_t;
 
 typedef struct inspector inspector_t;

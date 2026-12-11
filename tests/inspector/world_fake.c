@@ -25,7 +25,10 @@ static const fake_field_t BODY[] = {
     { "name", BRIDGE_FIELD_TEXT, 56, 2, nullptr },
     { "pos", BRIDGE_FIELD_STRUCT, 72, 0, "game:Vec" },
     { "label", BRIDGE_FIELD_CHAR, 80, 6, nullptr },
-    { "pair", BRIDGE_FIELD_INT16, 86, 2, nullptr }
+    { "pair", BRIDGE_FIELD_INT16, 86, 2, nullptr },
+    { "keep", BRIDGE_FIELD_REF_KEEP, 96, 0, nullptr },
+    { "clear", BRIDGE_FIELD_REF_CLEAR, 104, 0, nullptr },
+    { "cascade", BRIDGE_FIELD_REF_CASCADE, 112, 0, nullptr }
 };
 static const fake_field_t VEC[] = {
     { "x", BRIDGE_FIELD_FLOAT, 0, 0, nullptr },
@@ -42,7 +45,8 @@ static const fake_constant_t FLAGS[] = { { "fast", 1 }, { "hidden", 4 },
 static const fake_constant_t MODES[] = { { "idle", 0 }, { "walk", 1 },
     { "run", 2 }, { "max", 4294967295 } };
 static const fake_type_t TYPES[FAKE_TYPES] = {
-    { "game:Body", BRIDGE_STRUCT, 96, 8, BRIDGE_TABLE, BODY, 18, nullptr, 0 },
+    { "game:Body", BRIDGE_STRUCT, 120, 8, BRIDGE_TABLE, BODY, 21, nullptr,
+        0 },
     { "game:Dead", BRIDGE_TAG, 0, 1, BRIDGE_TABLE, nullptr, 0, nullptr, 0 },
     { "game:Flags", BRIDGE_BITMASK, 4, 4, BRIDGE_TABLE, nullptr, 0, FLAGS, 3 },
     { "game:Lit", BRIDGE_STRUCT, 1, 1, BRIDGE_TOGGLE, ONE_BYTE, 1, nullptr, 0 },

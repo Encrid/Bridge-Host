@@ -114,8 +114,11 @@ typedef struct {
     char label[6];
     int16_t pair[2];
     uint8_t pad1[6];
+    bridge_ref_keep_t keep;
+    bridge_ref_clear_t clear;
+    bridge_ref_cascade_t cascade;
 } fake_body_t;
-static_assert(sizeof(fake_body_t) == 96);
+static_assert(sizeof(fake_body_t) == 120);
 
 const fake_type_t *fake_find(const char *name, uint32_t index, int fault);
 

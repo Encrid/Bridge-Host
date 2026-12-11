@@ -19,6 +19,14 @@ bool save_world_flush(void *ud)
         "Bridge refused a list of edits: its sink tells why"));
 }
 
+bool save_world_queue(save_world_t *w, bridge_edit_t e)
+{
+    if (w->edit_count == w->wr.changes && !save_world_flush(w))
+        return (false);
+    w->edits[w->edit_count++] = e;
+    return (true);
+}
+
 uint64_t save_world_spawn(void *ud, uint64_t)
 {
     save_world_t *w = ud;
@@ -26,11 +34,7 @@ uint64_t save_world_spawn(void *ud, uint64_t)
 
     if (!w->wr.spawn(w->wr.ud, w->wr.identity, &id, 1))
         return (id);
-    if (!save_world_flush(w))
-        return (0);
-    if (!w->wr.spawn(w->wr.ud, w->wr.identity, &id, 1))
-        return (id);
-    save_world_fail(w, "Bridge gave no id to spawn, even after a barrier");
+    save_world_fail(w, "Bridge gave no id to spawn: its sink tells why");
     return (0);
 }
 
@@ -41,14 +45,12 @@ bool save_world_attach(void *ud, uint64_t id, uint32_t type,
     uint32_t size = ((const bridge_declaration_t *)w->described[type].at)->size;
     uint8_t *room = nullptr;
 
-    if (w->edit_count == w->wr.changes && !save_world_flush(w))
+    if (!save_world_queue(w, (bridge_edit_t){ BRIDGE_EDIT_ATTACH, type, id,
+        nullptr }))
         return (false);
+    room = w->values + (size_t)(w->edit_count - 1) * w->size_most;
     if (size)
-        room = w->values + (size_t)w->edit_count * w->size_most;
-    if (size)
-        memcpy(room, value, size);
-    w->edits[w->edit_count++] = (bridge_edit_t){ BRIDGE_EDIT_ATTACH, type,
-        id, room };
+        w->edits[w->edit_count - 1].value = memcpy(room, value, size);
     return (true);
 }
 

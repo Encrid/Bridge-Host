@@ -57,5 +57,7 @@ BRIDGE_SCHEMA_ENUM_DESC(team_t, uint8_t, TEAM_VALUES);
     #endif
 BRIDGE_SCHEMA_STRUCT_TYPE(body_t, BODY_FIELDS);
 BRIDGE_SCHEMA_STRUCT_DESC(body_t, BODY_FIELDS);
+BRIDGE_SCHEMA_STRUCT_TYPE(lit_t, { uint8_t level; });
+BRIDGE_SCHEMA_STRUCT_DESC(lit_t, { uint8_t level; });
 
 #endif

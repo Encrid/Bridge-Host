@@ -8,7 +8,7 @@
 #include "world.h"
 
 static const uint8_t SIZES[] = { 0, 1, 1, 1, 1, 2, 2, 4, 4, 8, 8, 4, 8, 0, 0,
-    8, 0 };
+    8, 0, 8, 8, 8 };
 
 static int32_t take_type(world_t *wd, const world_type_t *t,
     const bridge_field_t *f, world_type_t *sub)
@@ -69,7 +69,7 @@ int32_t world_put_field(world_t *wd, const world_type_t *t,
     uint32_t used = wd->used;
     int32_t code = 0;
 
-    if ((uint32_t)f->kind - 1 >= BRIDGE_FIELD_STRUCT)
+    if ((uint32_t)f->kind - 1 >= BRIDGE_FIELD_REF_CASCADE)
         return (world_bad(wd));
     if (is_declared(f->kind))
         code = take_type(wd, t, f, &item.sub);

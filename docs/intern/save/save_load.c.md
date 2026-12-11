@@ -10,6 +10,7 @@ This file runs a load.
 4. Walk the columns with no write.
 5. Check the ids: each nonzero, rising, and free when the load keeps them.
 6. Spawn each entity, then walk the columns again and attach each value.
+7. Call `finish` of the target, which writes what it still holds.
 
 Step 6 is the first write. `take_memory` runs 2 times: before the match for the lists, and after it for the value, whose size the match tells.
 

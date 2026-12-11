@@ -104,15 +104,16 @@ Option D is the base. The rows give the forks. Each one names the need that deci
 | The order | The types by name. The entities by id. Thus 2 saves of one world are the same bytes. | Deterministic |
 | The scope | The whole world, or a list of ids that the caller gives. | Control |
 | A singleton | Saved with the world, on id 0, and never with a group. | Explicit |
-| A toggle | The value and its bit, 1 byte after the place of the row. The load sets the bit with `set_on` of the target. | Explicit |
+| A toggle | The value and its bit, 1 byte after the place of the row. The load sets the bit with `set_on` of the target. Bridge has no write of the bit yet, so the target of the world refuses a row that is off. | Explicit |
 | The width of an enum | Each field states the bytes of one item. Bridge lays an enum or a bitmask out in 1, 2 or 4 bytes. A load refuses another width. | Explicit |
 | A tag | Its presence only: no bytes. | Minimal |
 | A text | Its bytes in the save. The load writes them into the arena of the module that loads: `alloc` of that module. | Explicit |
-| The ids at the load | 2 modes. `SAVE_KEEP_IDS` spawns each entity at its saved id, in a range of Bridge, and fails if the id is taken. `SAVE_NEW_IDS` spawns new ids, and remaps. | Control |
+| The ids at the load | 2 modes. `SAVE_KEEP_IDS` spawns each entity at its saved id, in a range of Bridge, and fails if the id is taken. `SAVE_NEW_IDS` spawns new ids, and remaps. Over Bridge, a spawn takes the id that Bridge gives: the target of the world refuses `SAVE_KEEP_IDS`. | Control |
 | A reference | Only a field of the kinds keep, clear or cascade. The load maps its id to the new id. A plain `uint64_t` stays as it is. | Explicit |
 | A reference out of the save | Loads as 0, for each kind. The result counts them. | Explicit |
 | Who writes | The load writes as a module that the caller names, between 2 phases. Bridge checks the grants of that module, as for its own attach. | Modular |
-| All or nothing | The load checks each type, each loss and each grant before its first write. A refusal writes nothing. | Explicit |
+| The lists | The target of the world queues the values, and writes `changes` of them in one list: one barrier for each list. | Fast |
+| All or nothing | The load checks each type, each loss and the ids before its first write, so a fault of the save writes nothing. Bridge checks each list whole, and the lists before a refused one stay. | Explicit |
 | The damage | The save ends with a hash of its bytes: FNV-1a of 64 bits. A load refuses a save whose hash differs. | Explicit |
 | The version | A magic of 8 bytes and the number of the format. A load refuses a number that it does not know. Version 2 added the widths and the bits. Version 1 had no users, so no reader keeps it. | Future-proof, Minimal |
 | The reads of Bridge | `save_world_open` reads each description and each row once, into a source. A nested struct becomes fields on their paths. | Modular, Explicit |
@@ -133,11 +134,11 @@ end      : FNV-1a 64 of each byte before it
 ### What Bridge must give
 
 The save reads a world through the host API of Bridge: `bridge_describe`, the tables, their columns and the cells.
-`save_world_open` turns them into the types and the rows of a source. The load needs 3 more things, and the main agent has the list:
+`save_world_open` turns them into the types and the rows of a source.
+`save_world_target` loads through `bridge_spawn`, `bridge_alloc` and `bridge_write`. The load needs 2 more things, and the main agent has the list:
 
-- a write as a module, and a spawn at an id;
-- the kinds of a reference, for the remap;
-- the rule of a reload as a call.
+- a write of the bit of a toggle;
+- the kinds of a reference, for the remap.
 
 ## 8. Conclusion
 

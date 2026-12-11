@@ -15,6 +15,7 @@ static const fake_body_t BODIES[] = {
 };
 static const uint8_t LIT[] = { 1, 2 };
 static const uint64_t LIT_BITS[] = { 1 };
+static const uint64_t ALL_ON[] = { 3 };
 static const float VECS[] = { 3.0F, 4.0F };
 static const uint64_t IDS_ONE[] = { 5, 7 };
 static const uint64_t IDS_TWO[] = { 9 };
@@ -78,6 +79,8 @@ static int read_column(void *ud, uint32_t table, uint32_t type,
     if (((fake_t *)ud)->fault == FAKE_COLUMN)
         return (0);
     *out = columns[(table - 1) * 2 + (type == 3 || type == 6)];
+    if (out->bits && ((fake_t *)ud)->fault == FAKE_ALL_ON)
+        out->bits = ALL_ON;
     return (1);
 }
 

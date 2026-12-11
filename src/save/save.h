@@ -203,7 +203,8 @@ bool save_world_flush(void *ud);
 
 bool save_world_queue(save_world_t *w, bridge_edit_t e);
 
-uint64_t save_world_spawn(void *ud, uint64_t id);
+uint32_t save_world_spawn(void *ud, uint64_t *ids, uint32_t count,
+    bool keep);
 
 bool save_world_attach(void *ud, uint64_t id, uint32_t type,
     const void *value);

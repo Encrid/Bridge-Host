@@ -7,6 +7,11 @@
 
 #include "bridge.h"
 
+int bridge_save_spawn_at(void *ud, const uint64_t *ids, uint32_t count)
+{
+    return (bridge_spawn_at(ud, ids, count));
+}
+
 bool bridge_save_read(bridge_save_t *b, const char *path)
 {
     FILE *f = fopen(path, "rb");

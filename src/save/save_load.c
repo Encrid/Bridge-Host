@@ -18,24 +18,20 @@ static int check_ids(save_load_t *l)
         l->map[i] = id;
         if (!id || (i && id <= l->map[i - 1]))
             return (save_fail(l, "the ids of the save are not in order"));
-        if (l->c->ids == SAVE_KEEP_IDS && !l->t->is_free(l->t->ud, id))
-            return (save_fail(l, "id %llu is taken", (unsigned long long)id));
     }
     return (0);
 }
 
 int save_spawn(save_load_t *l)
 {
-    uint64_t want;
+    bool keep = l->c->ids == SAVE_KEEP_IDS;
 
-    for (uint32_t i = 0; i < l->entity_count; i++) {
-        want = l->c->ids == SAVE_KEEP_IDS ? l->map[i] : 0;
-        l->map[i] = l->t->spawn(l->t->ud, want);
-        if (!l->map[i] || (want && l->map[i] != want))
-            return (save_fail(l, "the target refused the spawn of entity %u",
-                i));
-        l->r->entities++;
-    }
+    if (l->entity_count)
+        l->r->entities = l->t->spawn(l->t->ud, l->map, l->entity_count,
+            keep);
+    if (l->r->entities < l->entity_count)
+        return (save_fail(l, "the target made %u of the %u entities",
+            l->r->entities, l->entity_count));
     return (0);
 }
 

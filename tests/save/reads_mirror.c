@@ -27,19 +27,13 @@ static const save_type_t *get_type(void *ud, uint32_t type)
     return (s->get_type(s->ud, type));
 }
 
-static bool is_free(void *, uint64_t)
+static uint32_t spawn(void *, uint64_t *, uint32_t count, bool keep)
 {
-    return (true);
-}
-
-static uint64_t spawn_at(void *, uint64_t id)
-{
-    return (id);
+    return (keep ? count : 0);
 }
 
 save_target_t mirror_get_target(mirror_t *m)
 {
-    return ((save_target_t){ find_type, get_type, mirror_relay, is_free,
-        spawn_at,
+    return ((save_target_t){ find_type, get_type, mirror_relay, spawn,
         mirror_attach, mirror_put_text, mirror_set_on, mirror_finish, m });
 }

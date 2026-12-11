@@ -30,6 +30,6 @@ static int64_t relay(void *ud, const bridge_relay_t *r)
 
 save_writes_t bridge_save_writes(bridge_world_t *w)
 {
-    return ((save_writes_t){ spawn, alloc, write, relay, w,
-        "save:nsave@1.0.0", 64, 0 });
+    return ((save_writes_t){ spawn, bridge_save_spawn_at, alloc, write,
+        relay, w, "save:nsave@1.0.0", 64, 0 });
 }

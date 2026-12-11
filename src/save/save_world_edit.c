@@ -38,12 +38,15 @@ bool save_world_attach(void *ud, uint64_t id, uint32_t type,
     const void *value)
 {
     save_world_t *w = ud;
+    uint32_t size = ((const bridge_declaration_t *)w->described[type].at)->size;
     uint8_t *room = nullptr;
 
     if (w->edit_count == w->wr.changes && !save_world_flush(w))
         return (false);
-    room = w->values + (size_t)w->edit_count * w->size_most;
-    memcpy(room, value, w->types[type].size);
+    if (size)
+        room = w->values + (size_t)w->edit_count * w->size_most;
+    if (size)
+        memcpy(room, value, size);
     w->edits[w->edit_count++] = (bridge_edit_t){ BRIDGE_EDIT_ATTACH, type,
         id, room };
     return (true);

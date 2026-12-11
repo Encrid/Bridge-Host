@@ -330,3 +330,30 @@ sources = ["tests/save/*.c"]
 include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/save.a"]
+
+[[artifact]]
+name = "save-bridge"
+part = "save"
+kind = "program"
+test = true
+sources = ["tests/save_bridge/*.c", "tests/save/show.c", "tests/save/build.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "tests/save_bridge", "tests/modules", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"']
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/save.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "nsave"
+part = "save"
+kind = "host_native"
+test = true
+folder = "fixtures"
+sources = ["tests/modules/nsave.c"]
+include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
+manifest = ["save:nsave@1.0.0", "{own}"]
+variants = [
+    { name = "nsave_less", defines = ["LESS"], manifest = ["save:nsave@1.0.0", "{own}"] },
+    { name = "nsave_renamed", defines = ["RENAMED"], manifest = ["save:nsave@1.0.0", "{own}"] },
+    { name = "nsave_wide", defines = ["WIDE"], manifest = ["save:nsave@1.0.0", "{own}"] },
+    { name = "nsave_team", defines = ["WIDE_TEAM"], manifest = ["save:nsave@1.0.0", "{own}"] },
+]

@@ -34,9 +34,13 @@ void save_world_close(save_world_t *w)
 {
     if (!w)
         return;
+    for (uint32_t i = 0; w->described && i < w->type_count; i++)
+        free(w->described[i].at);
+    free(w->described);
+    free(w->sets);
+    free(w->marks);
     free(w->types);
-    free(w->fields);
-    free(w->names);
+    free(w->texts);
     free(w->rows);
     free(w->first);
     free(w->counts);

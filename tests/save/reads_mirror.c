@@ -14,7 +14,7 @@ static uint32_t find_type(void *ud, const char *name, uint32_t len)
 
     for (uint32_t i = 0; i < s->count_types(s->ud); i++) {
         t = s->get_type(s->ud, i);
-        if (strlen(t->name) == len && !memcmp(t->name, name, len))
+        if (strlen(show_name(t)) == len && !memcmp(show_name(t), name, len))
             return (i);
     }
     return (SAVE_NONE);
@@ -39,6 +39,7 @@ static uint64_t spawn_at(void *, uint64_t id)
 
 save_target_t mirror_get_target(mirror_t *m)
 {
-    return ((save_target_t){ find_type, get_type, is_free, spawn_at,
+    return ((save_target_t){ find_type, get_type, mirror_relay, is_free,
+        spawn_at,
         mirror_attach, mirror_put_text, mirror_set_on, mirror_finish, m });
 }

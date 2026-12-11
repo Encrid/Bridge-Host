@@ -271,6 +271,7 @@ order = [
     "usage systems: 1 now, 1 at most",
     "usage modules: 1 now, 1 at most",
     "usage direct_indexed: 0 now, 0 at most",
+    "usage references: 0 now, 0 at most",
     "usage bridge-host:knock@1.0.0: 0 persistent, 1 systems, 0 observers, 0 entities",
     "destroyed: 0",
 ]
@@ -340,7 +341,7 @@ library = "{bb_native}/bridge_native"
 name = "the list of the modules that stay finds no memory, and its line says so"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { malloc = 221 }
+fail = { malloc = 224 }
 
 [case.claims]
 status = 0

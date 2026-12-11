@@ -10,6 +10,8 @@
 
 constexpr uint32_t BRIDGE_SAVE_ROOM = 4096;
 constexpr uint32_t BRIDGE_SAVE_PATH = 512;
+constexpr uint32_t BRIDGE_SAVE_RANGE = 1000;
+constexpr uint64_t BRIDGE_SAVE_FIRST = (1ULL << 32) | BRIDGE_SAVE_RANGE;
 
 typedef struct {
     const char *backend;
@@ -24,6 +26,8 @@ typedef struct {
     const char *phases[1];
     uint8_t bytes[BRIDGE_SAVE_ROOM];
     size_t len;
+    bool twice;
+    uint8_t pad[7];
 } bridge_save_t;
 
 bridge_world_t *bridge_save_open(bridge_save_t *b, const char *module);
@@ -44,6 +48,8 @@ bool bridge_save_fill(bridge_world_t *w);
 int bridge_save_usage(void *ud, bridge_budget_t *used, bridge_budget_t *most);
 
 int bridge_save_inspect(bridge_save_t *b, const char *request);
+
+int bridge_save_spawn_at(void *ud, const uint64_t *ids, uint32_t count);
 
 bool bridge_save_read(bridge_save_t *b, const char *path);
 

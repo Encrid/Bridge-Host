@@ -109,7 +109,7 @@ Option D is the base. The rows give the forks. Each one names the need that deci
 | A toggle | The value and its bit, 1 byte after the place of the row. The load sets the bit with `set_on` of the target. The target of the world turns a row off with a toggle edit after its attach. A row off of a type that the world no longer stores as a toggle is a loss of the type. | Explicit |
 | A tag | Its presence only: no bytes. | Minimal |
 | A text | Its bytes in the save. The load writes them into the arena of the module that loads: `alloc` of that module. | Explicit |
-| The ids at the load | 2 modes. `SAVE_KEEP_IDS` spawns each entity at its saved id, in a range of Bridge, and fails if the id is taken. `SAVE_NEW_IDS` spawns new ids, and remaps. Over Bridge, a spawn takes the id that Bridge gives: the target of the world refuses `SAVE_KEEP_IDS`. | Control |
+| The ids at the load | 2 modes. `SAVE_KEEP_IDS` spawns each entity at its saved id, in a range of Bridge, and fails if the id is taken. `SAVE_NEW_IDS` spawns new ids, and remaps. The target makes all the kept ids or none, as `bridge_spawn_at` does, since Bridge has no read that tells a free id. | Control, Explicit |
 | A reference | Only a field of the kinds keep, clear or cascade. The load maps its id to the new id. A plain `uint64_t` stays as it is. | Explicit |
 | A reference out of the save | Loads as 0, for each kind. The result counts them. | Explicit |
 | Who writes | The load writes as a module that the caller names, between 2 phases. Bridge checks the grants of that module, as for its own attach. | Modular |
@@ -137,7 +137,7 @@ end      : FNV-1a 64 of each byte before it
 
 The save reads a world through the host API of Bridge: `bridge_describe`, the tables, their columns and the cells.
 `save_world_open` turns them into the types and the rows of a source.
-`save_world_target` loads through `bridge_relay`, `bridge_spawn`, `bridge_alloc` and `bridge_write`, with its toggle edit.
+`save_world_target` loads through `bridge_relay`, `bridge_spawn`, `bridge_spawn_at`, `bridge_alloc` and `bridge_write`, with its toggle edit.
 The load needs one more thing, and the main agent has it: the kinds of a reference, for the remap.
 
 ## 8. Conclusion

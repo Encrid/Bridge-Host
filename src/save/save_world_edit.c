@@ -27,15 +27,20 @@ bool save_world_queue(save_world_t *w, bridge_edit_t e)
     return (true);
 }
 
-uint64_t save_world_spawn(void *ud, uint64_t)
+uint32_t save_world_spawn(void *ud, uint64_t *ids, uint32_t count,
+    bool keep)
 {
     save_world_t *w = ud;
-    uint64_t id = 0;
+    uint32_t made = 0;
 
-    if (!w->wr.spawn(w->wr.ud, w->wr.identity, &id, 1))
-        return (id);
-    save_world_fail(w, "Bridge gave no id to spawn: its sink tells why");
-    return (0);
+    if (keep && !w->wr.spawn_at(w->wr.ud, ids, count))
+        made = count;
+    while (!keep && made < count
+        && !w->wr.spawn(w->wr.ud, w->wr.identity, &ids[made], 1))
+        made++;
+    if (made < count)
+        save_world_fail(w, "Bridge refused a spawn: its sink tells why");
+    return (made);
 }
 
 bool save_world_attach(void *ud, uint64_t id, uint32_t type,

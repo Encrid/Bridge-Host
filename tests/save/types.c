@@ -96,7 +96,7 @@ bool world_shape(world_t *w, const char *variant)
 save_target_t world_get_target(world_t *w)
 {
     return ((save_target_t){ world_find_type, world_get_type, world_relay,
-        world_is_free, world_spawn, world_attach, world_put_text,
+        world_spawn, world_attach, world_put_text,
         world_set_on, world_finish, w });
 }
 

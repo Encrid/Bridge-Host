@@ -19,7 +19,7 @@ Step 6 is the first write. `take_memory` runs 2 times: the size of a value of th
 | Function | Result |
 | --- | --- |
 | `check_ids(l)` | Copies the ids, and checks them. |
-| `save_spawn(l)` | Spawns each entity, and keeps its new id. Refuses an id that differs from a kept one. |
+| `save_spawn(l)` | Asks the target for every entity in one call, and keeps the id of each. Refuses when the target makes fewer, and counts those that it made. |
 | `take_memory(l)` | Takes the lists and the saved value on the first call, and the value of the world on the second. |
 | `run(l)` | Runs the steps. |
 | `save_load(t, c, r)` | Checks the mode of the ids, runs the load, and frees its memory. |

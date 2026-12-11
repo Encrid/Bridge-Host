@@ -18,25 +18,27 @@ uint32_t world_find_type(void *ud, const char *name, uint32_t len)
     return (SAVE_NONE);
 }
 
-bool world_is_free(void *ud, uint64_t id)
+static bool is_taken(const world_t *w, const uint64_t *ids, uint32_t count)
 {
-    world_t *w = ud;
-
-    for (uint32_t i = 0; i < w->spawn_count; i++)
-        if (w->spawned[i] == id)
-            return (false);
-    return (true);
+    for (uint32_t n = 0; n < count * w->spawn_count; n++)
+        if (w->spawned[n % w->spawn_count] == ids[n / w->spawn_count])
+            return (true);
+    return (false);
 }
 
-uint64_t world_spawn(void *ud, uint64_t id)
+uint32_t world_spawn(void *ud, uint64_t *ids, uint32_t count, bool keep)
 {
     world_t *w = ud;
+    uint32_t made = 0;
+    uint32_t most = w->refuse == 4 ? 2 : count;
 
-    if (w->refuse == 1 || !world_is_free(ud, id))
+    if (w->refuse == 1 || (keep && is_taken(w, ids, count)))
         return (0);
-    w->spawned[w->spawn_count] = id ? id + (w->refuse == 4) * 1000
-        : 100 + w->spawn_count;
-    return (w->spawned[w->spawn_count++]);
+    while (made < count && made < most) {
+        ids[made] = keep ? ids[made] : 100 + w->spawn_count;
+        w->spawned[w->spawn_count++] = ids[made++];
+    }
+    return (made);
 }
 
 bool world_attach(void *ud, uint64_t id, uint32_t type, const void *value)

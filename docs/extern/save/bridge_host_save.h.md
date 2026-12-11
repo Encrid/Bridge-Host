@@ -51,7 +51,7 @@ The order is fixed, so a world saved 2 times gives equal bytes.
 
 | Value | The load |
 | --- | --- |
-| `SAVE_KEEP_IDS` | Spawns each entity at its saved id. A saved id that the world holds refuses the load. |
+| `SAVE_KEEP_IDS` | Spawns each entity at its saved id. A saved id that the world cannot place refuses the load, and the target makes no entity. |
 | `SAVE_NEW_IDS` | Spawns each entity at an id of the world. |
 
 ## save_type_t
@@ -98,8 +98,7 @@ A save of chosen ids holds no singleton.
 | `find_type` | Gets a name and its length. Gives the index of the type, or `SAVE_NONE`. |
 | `get_type` | Gives a type by its index. |
 | `relay` | Writes a saved value in the layout of the world, as `bridge_relay` does, and gives the same results. |
-| `is_free` | Tells if no entity holds an id. |
-| `spawn` | Gets an id to spawn at, or 0 for any id. Gives the id, or 0 when it refuses. |
+| `spawn` | Makes `count` entities. With `keep`, `ids` holds the saved ids, and the target makes each one at its id, or none. Without it, the target writes a new id into each item of `ids`. Gives how many it made: `count`, or fewer when it refuses. |
 | `attach` | Attaches a value to an entity. The singleton has id 0. Gives false when it refuses. |
 | `put_text` | Writes the bytes of a text into a text field of a value. Gives false when it refuses. |
 | `set_on` | Sets the bit of a toggle on an entity, after its `attach`. Gives false when it refuses. |
@@ -145,13 +144,14 @@ Each is the call of the same name in `docs/extern/inspector/bridge_host_inspecto
 ## save_writes_t
 
 `save_writes_t` holds the writes of a world of Bridge, for a load. Each call takes and gives what its namesake in Bridge does.
-A host gives `bridge_spawn`, `bridge_alloc`, `bridge_write` and `bridge_relay`.
+A host gives `bridge_spawn`, `bridge_spawn_at`, `bridge_alloc`, `bridge_write` and `bridge_relay`.
 
 | Field | Content |
 | --- | --- |
 | `spawn` | Writes `count` new ids. Gives 0, or 1 when it refuses. |
 | `alloc` | Copies bytes into the arena of the module. Gives their place, or -1 when it refuses. |
 | `write` | Applies a list of edits in one barrier. Gives 0, or 1 when it refuses the whole list. |
+| `spawn_at` | Makes an entity at each of `count` ids, each in a range of the world, or none. Gives 0, or 1 when it refuses. |
 | `relay` | Writes an old value in the layout of now. Gives the bytes of the text of the losses, or -1 when it refuses. |
 | `ud` | The value that each call gets. |
 | `identity` | The identity of the running module that the load writes as. |
@@ -177,7 +177,8 @@ The rows point into the memory of the world. Open, save and close between 2 phas
 `save_world_target` gives in `t` a target that loads into the world of `w` through the writes of `wr`. It gives false when it refuses, and the `why` of the open tells the reason.
 The target finds each saved type among the types that the open read, and relays each value through `relay`. A call again replaces the target before it.
 
-The target spawns an id of Bridge for each entity, so a load through it takes `SAVE_NEW_IDS`.
+With `SAVE_NEW_IDS`, the target spawns each entity as the module of `identity`, one id at a time.
+With `SAVE_KEEP_IDS`, it makes every entity at its saved id in one `spawn_at`, which needs each id in a range: `docs/usage/host.md`, *The world*.
 It copies each value, and sends at most `changes` edits in each list: a barrier, with its observers.
 A row of a toggle that is off is an attach, then a toggle edit that turns it off.
 
@@ -210,8 +211,7 @@ They are in `docs/extern/inspector/bridge_host_inspector.h.md`, *Messages of the
 
 - `no memory`
 - `changes is 0, and a list holds 1 edit or more`
-- `Bridge picks the id of each spawn: load with SAVE_NEW_IDS`
-- `Bridge gave no id to spawn: its sink tells why`
+- `Bridge refused a spawn: its sink tells why`
 - `Bridge refused a list of edits: its sink tells why`
 - `Bridge refused the copy of a text: its sink tells why`
 
@@ -262,7 +262,6 @@ A refusal of the target stops the load: the spawns and the values before it stay
 - `the list names <name>, which the load does not lose`
 - `the columns of the save do not fit its bytes`
 - `the ids of the save are not in order`
-- `id <n> is taken`
-- `the target refused the spawn of entity <n>`, with the place of the entity in the save
+- `the target made <n> of the <n> entities`
 - `the target refused a value`
 - `the target refused the end of the load`

@@ -70,7 +70,7 @@ static const setup_t SETUPS[] = {
     { "nospawn", "same", "same", 1, false, {} },
     { "noattach", "same", "same", 2, false, {} },
     { "notext", "same", "same", 3, false, {} },
-    { "otherid", "same", "same", 4, false, {} },
+    { "partspawn", "same", "same", 4, false, {} },
     { "nobit", "same", "same", 5, false, {} }
 };
 constexpr uint32_t SETUP_COUNT = sizeof(SETUPS) / sizeof(SETUPS[0]);

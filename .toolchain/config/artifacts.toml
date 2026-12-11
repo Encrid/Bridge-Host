@@ -337,10 +337,10 @@ part = "save"
 kind = "program"
 test = true
 sources = ["tests/save_bridge/*.c", "tests/save/show.c", "tests/save/build.c"]
-include = ["{bridge}/include", "include/save", "tests/save", "tests/save_bridge", "tests/modules", "{toolchain}/runtime"]
+include = ["{bridge}/include", "include/save", "include/inspector", "tests/save", "tests/save_bridge", "tests/modules", "{toolchain}/runtime"]
 defines = ['LIBRARY_SUFFIX="{library}"']
 flags = ["{system_defines}", "{system_libraries}"]
-link = ["{out}/save.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+link = ["{out}/save.a", "{out}/inspector.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
 
 [[artifact]]
 name = "nchanged"

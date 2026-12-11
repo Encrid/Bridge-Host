@@ -11,12 +11,13 @@ static int32_t put_enum(world_t *wd, const world_type_t *t,
     const bridge_constant_t *c = (const void *)(t->at + t->d->constants);
     const char *name = nullptr;
     int64_t v = world_read_int(value, t->d->declaration.size, true);
+    int64_t u = world_read_int(value, t->d->declaration.size, false);
 
     for (uint32_t i = 0; i < t->d->constant_count; i++, c++) {
         name = world_text(t, c->name, c->name_len);
         if (!name)
             return (world_bad(wd));
-        if (c->value == v) {
+        if (c->value == v || c->value == u) {
             json_put_bytes(wd->call->w, name, c->name_len);
             return (0);
         }

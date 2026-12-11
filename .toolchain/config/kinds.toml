@@ -1,7 +1,8 @@
 [kinds.host_native]
 output = "{name}{library}"
+each = { run = ["{zig}", "cc", "-c", "-target", "{triple}", "-mcpu={cpu}", "-O2", "-DNDEBUG", "-g0", "{language}", "{pic}", "-Wno-unused-command-line-argument", "{include}", "-fvisibility=hidden", '-DMANIFEST="{manifest:\0}"', '-DMANIFEST_SECTION="{section}"', "{defines}", "{source}", "-MD", "-MF", "{deps}", "-o", "{object}"] }
 steps = [
-    { run = ["{zig}", "cc", "-target", "{triple}", "-mcpu={cpu}", "-O2", "-DNDEBUG", "-g0", "-s", "{language}", "{pic}", "{include}", "-fvisibility=hidden", '-DMANIFEST="{manifest:\0}"', '-DMANIFEST_SECTION="{section}"', "-shared", "{defines}", "{sources}", "{runtime}", "-o", "{output}"] },
+    { run = ["{zig}", "cc", "-target", "{triple}", "-mcpu={cpu}", "-O2", "-g0", "-s", "{language}", "{pic}", "-Wno-unused-command-line-argument", "-shared", "{objects}", "{runtime}", "-o", "{output}"] },
     { contains = "{manifest:\u0000}" },
 ]
 

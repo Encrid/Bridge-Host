@@ -1,0 +1,17 @@
+code = [".toolchain/config/kinds.toml", ".toolchain/config/wasm_kinds.toml", "tests/build/rebuild.py"]
+
+[[case]]
+name = "a native module whose header changes"
+run = ["{python}", "{root}/tests/build/rebuild.py", "{root}", "{case}", "{target}"]
+claims = { status = 0 }
+rows = [
+    { name = "a native module is built again when only a header that it includes changes", in = "host_native said two", claims = { order = ["built after said one: one", "built after said two: two"] }, false = "host_native said one" },
+]
+
+[[case]]
+name = "a wasm module whose header changes"
+run = ["{python}", "{root}/tests/build/rebuild.py", "{root}", "{case}", "{target}"]
+claims = { status = 0 }
+rows = [
+    { name = "a wasm module is built again when only a header that it includes changes", in = "wasm_module said two", claims = { order = ["built after said one: one", "built after said two: two"] }, false = "wasm_module said one" },
+]

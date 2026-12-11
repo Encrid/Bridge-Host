@@ -218,6 +218,15 @@ After a refusal, the host sends the head of the status with no body. The inspect
 
 `inspector_http_write_head` writes the head of an answer: the status and its reason, the type `application/json`, the length, and `Connection: close`.
 It gives the bytes of the head, or 0 when the head does not fit `cap`. The head has a zero after it.
+Each line of the head ends with a carriage return, written `\r` here, and a line feed:
+
+```text
+HTTP/1.1 <status> <reason>\r
+Content-Type: application/json\r
+Content-Length: <length>\r
+Connection: close\r
+\r
+```
 
 ## Messages of the open
 

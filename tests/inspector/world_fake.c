@@ -40,14 +40,14 @@ static const fake_field_t LOOP[] = { { "next", BRIDGE_FIELD_STRUCT, 0, 0,
 static const fake_constant_t FLAGS[] = { { "fast", 1 }, { "hidden", 4 },
     { "none", 0 } };
 static const fake_constant_t MODES[] = { { "idle", 0 }, { "walk", 1 },
-    { "run", 2 } };
+    { "run", 2 }, { "max", 4294967295 } };
 static const fake_type_t TYPES[FAKE_TYPES] = {
     { "game:Body", BRIDGE_STRUCT, 96, 8, BRIDGE_TABLE, BODY, 18, nullptr, 0 },
     { "game:Dead", BRIDGE_TAG, 0, 1, BRIDGE_TABLE, nullptr, 0, nullptr, 0 },
     { "game:Flags", BRIDGE_BITMASK, 4, 4, BRIDGE_TABLE, nullptr, 0, FLAGS, 3 },
     { "game:Lit", BRIDGE_STRUCT, 1, 1, BRIDGE_TOGGLE, ONE_BYTE, 1, nullptr, 0 },
     { "game:Loop", BRIDGE_STRUCT, 8, 8, BRIDGE_TABLE, LOOP, 1, nullptr, 0 },
-    { "game:Mode", BRIDGE_ENUM, 4, 4, BRIDGE_TABLE, nullptr, 0, MODES, 3 },
+    { "game:Mode", BRIDGE_ENUM, 4, 4, BRIDGE_TABLE, nullptr, 0, MODES, 4 },
     { "game:Score", BRIDGE_STRUCT, 4, 4, BRIDGE_SPARSE_SET, ONE_INT, 1,
         nullptr, 0 },
     { "game:Vec", BRIDGE_STRUCT, 8, 4, BRIDGE_TABLE, VEC, 2, nullptr, 0 },

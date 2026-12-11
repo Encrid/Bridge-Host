@@ -354,6 +354,7 @@ manifest = ["save:nsave@1.0.0", "{own}"]
 variants = [
     { name = "nsave_less", defines = ["LESS"], manifest = ["save:nsave@1.0.0", "{own}"] },
     { name = "nsave_renamed", defines = ["RENAMED"], manifest = ["save:nsave@1.0.0", "{own}"] },
+    { name = "nsave_bare", defines = ["RENAMED", "BARE"], manifest = ["save:nsave@1.0.0", "{own}"] },
     { name = "nsave_wide", defines = ["WIDE"], manifest = ["save:nsave@1.0.0", "{own}"] },
     { name = "nsave_team", defines = ["WIDE_TEAM"], manifest = ["save:nsave@1.0.0", "{own}"] },
 ]

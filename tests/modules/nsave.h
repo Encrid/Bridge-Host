@@ -56,7 +56,11 @@ BRIDGE_SCHEMA_ENUM_TYPE(team_t, uint8_t, TEAM_VALUES);
 BRIDGE_SCHEMA_ENUM_DESC(team_t, uint8_t, TEAM_VALUES);
     #endif
 BRIDGE_SCHEMA_STRUCT_TYPE(body_t, BODY_FIELDS);
+    #if defined(RENAMED) && !defined(BARE)
+BRIDGE_SCHEMA_STRUCT_DESC_WAS(body_t, { health hp; }, BODY_FIELDS);
+    #else
 BRIDGE_SCHEMA_STRUCT_DESC(body_t, BODY_FIELDS);
+    #endif
 BRIDGE_SCHEMA_STRUCT_TYPE(lit_t, { uint8_t level; });
 BRIDGE_SCHEMA_STRUCT_DESC(lit_t, { uint8_t level; });
 

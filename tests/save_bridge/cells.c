@@ -20,3 +20,8 @@ int bridge_save_text(void *ud, uint32_t at, uint32_t len, const char **bytes)
 {
     return (bridge_read_text(ud, at, len, bytes));
 }
+
+int bridge_save_usage(void *ud, bridge_budget_t *used, bridge_budget_t *most)
+{
+    return (bridge_usage(ud, used, most));
+}

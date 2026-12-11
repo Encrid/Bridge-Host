@@ -27,6 +27,7 @@ observer_passes = 1
 table_growth = 150
 table_hash_fill = 50
 table_retry = 50
+table_keep = 1
 phases = ["update"]
 again = {}
 rounds = 8
@@ -172,6 +173,7 @@ observer_passes = 1
 table_growth = 150
 table_hash_fill = 50
 table_retry = 50
+table_keep = 1
 phases = ["update"]
 again = {}
 rounds = 8
@@ -237,6 +239,7 @@ observer_passes = 1
 table_growth = 150
 table_hash_fill = 50
 table_retry = 50
+table_keep = 1
 phases = ["update"]
 again = {}
 rounds = 8
@@ -689,7 +692,7 @@ library = "{bb_native}/bridge_native"
 name = "a module whose phases find no memory is not loaded, with its line"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { realloc = 256 }
+fail = { realloc = 259 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]
@@ -722,7 +725,7 @@ fail = {}
 name = "a module whose read grant finds no memory is not loaded, with its line"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { realloc = 249 }
+fail = { realloc = 252 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]

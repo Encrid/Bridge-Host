@@ -25,6 +25,8 @@ const key_rule_t WORLD_KEYS[] = {
         offsetof(deployment_t, world.table_hash_fill), 0, nullptr, true },
     { "table_retry", CHECK_COUNT, 4,
         offsetof(deployment_t, world.table_retry), 0, nullptr, true },
+    { "table_keep", CHECK_COUNT, 4,
+        offsetof(deployment_t, world.table_keep), 0, nullptr, true },
     { "rounds", CHECK_ROUNDS, 4, offsetof(deployment_t, rounds), 0, nullptr,
         true },
     { "live", CHECK_FLAG, 1, offsetof(deployment_t, live), 0, nullptr, true },

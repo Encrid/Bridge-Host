@@ -58,7 +58,7 @@ run = ["{out}/bridge-host{exe}", "--show-config", "{case}/over.toml"]
 
 [case.claims]
 status = 1
-line = ["  scratch = 200  over.toml:40"]
+line = ["  scratch = 200  over.toml:41"]
 
 [case.folders]
 "{case}/mods" = ["owns"]
@@ -72,6 +72,7 @@ observer_passes = 1
 table_growth = 150
 table_hash_fill = 50
 table_retry = 50
+table_keep = 1
 phases = ["update"]
 again = {}
 rounds = 8
@@ -118,6 +119,7 @@ observer_passes = 1
 table_growth = 150
 table_hash_fill = 50
 table_retry = 50
+table_keep = 1
 phases = ["update"]
 again = {}
 rounds = 8
@@ -368,6 +370,82 @@ presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml"
 phases = ["update"]
 again = {}
 rounds = 4294967296
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
+name = "a deployment that states a table_keep of 0 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["refused: k.toml:5: table_keep: a whole number, from 1"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+table_keep = 0
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+table_keep = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
+name = "the least table_keep that a deployment can state is 1"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 0
+has = ["table_keep = 1  k.toml:5, over"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+table_keep = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+table_keep = 0
 [content]
 paths = ["mods"]
 [backend.native]

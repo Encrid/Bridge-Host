@@ -7,7 +7,7 @@ run = ["{out}/bridge-host{exe}", "{case}/mt.toml"]
 
 [case.claims]
 status = 1
-has = ["refused: scratch: 65536 in {root}/tests/presets/world.toml:42, 1024 in ma.toml:2"]
+has = ["refused: scratch: 65536 in {root}/tests/presets/world.toml:43, 1024 in ma.toml:2"]
 
 [case.folders]
 "{case}/mods" = ["knock"]

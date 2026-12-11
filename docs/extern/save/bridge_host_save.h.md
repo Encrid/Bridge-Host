@@ -128,8 +128,10 @@ The host writes as the module that it names for the load, so Bridge checks the g
 | `entities` | The entities that the load spawned. |
 | `values` | The values that the load gave to `attach`. |
 | `losses` | The losses that the load took from the list. |
+| `cuts` | The references that pointed outside the save, and that the load set to 0. |
 | `why` | The reason of a refusal. |
 | `lost` | The losses of the load, each in quotes, with a comma between two. A text past 191 bytes is cut. |
+| `cut` | The fields whose reference was cut, each one time, named as a loss is: `'game:Body.aim.at'`. A text past 191 bytes is cut. |
 
 After a refusal, the counts tell what the load did before it.
 
@@ -149,9 +151,9 @@ A host gives `bridge_spawn`, `bridge_spawn_at`, `bridge_alloc`, `bridge_write` a
 | Field | Content |
 | --- | --- |
 | `spawn` | Writes `count` new ids. Gives 0, or 1 when it refuses. |
+| `spawn_at` | Makes an entity at each of `count` ids, each in a range of the world, or none. Gives 0, or 1 when it refuses. |
 | `alloc` | Copies bytes into the arena of the module. Gives their place, or -1 when it refuses. |
 | `write` | Applies a list of edits in one barrier. Gives 0, or 1 when it refuses the whole list. |
-| `spawn_at` | Makes an entity at each of `count` ids, each in a range of the world, or none. Gives 0, or 1 when it refuses. |
 | `relay` | Writes an old value in the layout of now. Gives the bytes of the text of the losses, or -1 when it refuses. |
 | `ud` | The value that each call gets. |
 | `identity` | The identity of the running module that the load writes as. |
@@ -236,6 +238,13 @@ The load meets a changed type through `relay`, the rule of a reload of a module:
 - An enum or a bitmask keeps its value when each of its constants keeps its value, even on a wider integer.
 - A saved type missing from the world is a loss, by its name. A toggle saved with a row off also is, when the world stores it otherwise.
 - Each loss must be in `losses`, and each name of `losses` must be a loss. `lost` gives each loss of the load.
+
+A field of a reference kind holds an entity id, which the load sets after the relay:
+
+- A reference to an entity of the save takes the id that the load gave that entity. With `SAVE_KEEP_IDS`, it is the saved id.
+- A reference to an entity outside the save loads as 0, as a reference to a destroyed entity does. `cuts` counts it, and `cut` names its field.
+- 0 stays 0.
+- A cut is not a loss: `losses` does not name it, as the load knows it only when it writes the value.
 
 The load calls the relay on a zero value of each saved type with rows, before its first spawn. It thus knows each loss before it writes.
 The load checks the whole save, the types, the losses and the ids before its first spawn. Thus each fault of the save writes nothing.

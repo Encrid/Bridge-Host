@@ -17,7 +17,7 @@ rows = [
     { name = "a type name past the description refuses the open", in = "world 7", claims = { line = ["open: the source refused a description, or gave a bad one", "status 1"] }, false = "world 0" },
     { name = "a field name past the description refuses the open", in = "world 8", claims = { line = ["open: the source refused a description, or gave a bad one", "status 1"] }, false = "world 0" },
     { name = "a field type past the description refuses the open", in = "world 9", claims = { line = ["open: the source refused a description, or gave a bad one", "status 1"] }, false = "world 0" },
-    { name = "a field kind past struct refuses the open", in = "world 10", claims = { line = ["open: the source refused a description, or gave a bad one", "status 1"] }, false = "world 0" },
+    { name = "a field kind past ref_cascade refuses the open", in = "world 10", claims = { line = ["open: the source refused a description, or gave a bad one", "status 1"] }, false = "world 0" },
     { name = "an empty type name refuses the open", in = "world 11", claims = { line = ["open: the source refused a description, or gave a bad one", "status 1"] }, false = "world 0" },
     { name = "a type name past 255 bytes refuses the open", in = "world 12", claims = { line = ["open: the source refused a description, or gave a bad one", "status 1"] }, false = "world 0" },
     { name = "a struct field with no type name refuses the open", in = "world 13", claims = { line = ["open: the source refused a description, or gave a bad one", "status 1"] }, false = "world 0" },

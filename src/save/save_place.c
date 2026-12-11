@@ -54,8 +54,8 @@ bool save_plan_check(save_plan_t *p)
 
     for (uint32_t i = 0; i < p->types; i++) {
         t = s->get_type(s->ud, i);
-        count = save_check_type(t) ? save_list_texts(t, nullptr, &deep)
-            : SAVE_NONE;
+        count = save_check_type(t)
+            ? save_list_fields(t, nullptr, &deep, SAVE_TEXTS) : SAVE_NONE;
         if (count == SAVE_NONE)
             return (false);
         most = count > most ? count : most;

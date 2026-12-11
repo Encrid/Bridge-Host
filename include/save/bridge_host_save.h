@@ -74,8 +74,10 @@ typedef struct {
     uint32_t entities;
     uint32_t values;
     uint32_t losses;
+    uint32_t cuts;
     char why[SAVE_WHY_MOST];
     char lost[SAVE_WHY_MOST];
+    char cut[SAVE_WHY_MOST];
 } save_result_t;
 
 typedef struct {
@@ -94,9 +96,9 @@ typedef struct {
 typedef struct {
     int (*spawn)(void *ud, const char *identity, uint64_t *ids,
         uint32_t count);
+    int (*spawn_at)(void *ud, const uint64_t *ids, uint32_t count);
     int64_t (*alloc)(void *ud, const char *identity, const void *bytes,
         uint32_t len);
-    int (*spawn_at)(void *ud, const uint64_t *ids, uint32_t count);
     int (*write)(void *ud, const char *identity, const bridge_edit_t *edits,
         uint32_t count);
     int64_t (*relay)(void *ud, const bridge_relay_t *r);

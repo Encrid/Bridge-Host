@@ -42,9 +42,13 @@ static int take_memory(save_load_t *l)
         l->used = calloc((size_t)l->c->loss_count + 1, sizeof(*l->used));
         l->texts = calloc((size_t)l->text_most + 1, sizeof(*l->texts));
         l->old = calloc((size_t)l->old_most + 1, 1);
-    } else
+    } else {
         l->value = calloc((size_t)l->value_most + 1, 1);
+        l->refs = calloc((size_t)l->ref_most + 1, sizeof(*l->refs));
+    }
     if (!l->map || !l->used || !l->texts || !l->old)
+        return (save_fail(l, "no memory"));
+    if (l->value && !l->refs)
         return (save_fail(l, "no memory"));
     if (l->value_most && !l->value)
         return (save_fail(l, "no memory"));
@@ -87,5 +91,6 @@ int save_load(const save_target_t *t, const save_load_config_t *c,
     free(l.used);
     free(l.old);
     free(l.value);
+    free(l.refs);
     return (failed);
 }

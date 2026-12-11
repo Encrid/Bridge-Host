@@ -56,6 +56,9 @@ int save_find(save_load_t *l)
     for (uint32_t i = 0; i < l->type_count && !failed; i++)
         if (l->types[i].rows)
             failed = find_world(l, &l->types[i]);
+    for (uint32_t i = 0; i < l->type_count && !failed; i++)
+        if (l->types[i].rows && l->types[i].world != SAVE_NONE)
+            failed = save_count_refs(l, &l->types[i]);
     return (failed);
 }
 

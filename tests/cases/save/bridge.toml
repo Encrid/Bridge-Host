@@ -16,3 +16,13 @@ rows = [
     { name = "an enum whose integer widens keeps its value", in = "nsave nsave_team new", claims = { line = ["loaded: types 5, entities 2, values 5, losses 0", "save:body_t 4294967297: at.x=1.5 at.y=3 hp=-3 team=7 label='hero'", "status 0"] }, false = "nsave nsave_wide new" },
     { name = "a loss that the list names and Bridge does not make refuses the load", in = "nsave nsave new save:body_t.hp", claims = { line = ["refused: the list names save:body_t.hp, which the load does not lose", "loaded: types 0, entities 0, values 0, losses 0", "status 1"] }, false = "nsave nsave new" },
 ]
+
+[[case]]
+name = "saves whose descriptions have another size"
+run = ["{out}/save-bridge{exe}", "{bb_native}/bridge_native{library}", "{case}", "{out}/fixtures"]
+claims = { status = 0 }
+rows = [
+    { name = "a save that Bridge v0.13.0 wrote, kept frozen, loads each value on each later Bridge", in = "{root}/tests/save_bridge/fixtures/v0.13.0.save nsave new", claims = { line = ["read: 1270 bytes", "loaded: types 5, entities 2, values 5, losses 0", "save:body_t 4294967297: at.x=1.5 at.y=3 hp=-3 team=7 label='hero'", "save:body_t 4294967298: at.x=4 at.y=8 hp=-12 team=7 label=''", "save:body 4294967298:", "save:lit_t 4294967297: level=1", "save:lit_t 4294967298: level=2 off", "status 0"] }, false = "{root}/tests/save_bridge/fixtures/v0.13.0.save nsave_wide new" },
+    { name = "a description of 32 bytes, the least that Bridge reads, loads each value, with its later fields at their defaults", in = "nsave nsave new forge=save:body_t=32", claims = { line = ["forged: save:body_t with a struct_size of 32", "loaded: types 5, entities 2, values 5, losses 0", "save:body_t 4294967297: at.x=1.5 at.y=3 hp=-3 team=7 label='hero'", "save:body_t 4294967298: at.x=4 at.y=8 hp=-12 team=7 label=''", "save:body 4294967298:", "save:lit_t 4294967297: level=1", "save:lit_t 4294967298: level=2 off", "status 0"] }, false = "nsave nsave new forge=save:body_t=28" },
+    { name = "a description larger than this Bridge knows refuses the load, and Bridge tells both sizes", in = "nsave nsave new forge=save:body_t=64", claims = { line = ["record: no value relays: description 0 has 64 bytes, and this Bridge reads 60 at most", "refused: save:body_t does not carry to the layout of the world", "loaded: types 0, entities 0, values 0, losses 0", "status 1"] }, false = "nsave nsave new forge=save:body_t=60" },
+]

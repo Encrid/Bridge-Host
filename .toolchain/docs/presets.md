@@ -55,7 +55,7 @@ An artifact of the kind `wasm_module` names the accessors in `link`, for example
 
 The kind `wasm_module` makes a module in 6 steps, after its step `each`:
 
-0. The step `each` compiles each source with `wasm_compile`, `{defines}` and `{include}`, and passes `-MD -MF {deps}`. Thus a change of a header builds the module again.
+0. The step `each` compiles each source with `wasm_compile`, `{flags}`, `{defines}` and `{include}`, and passes `-MD -MF {deps}`. Thus a change of a header builds the module again.
 1. zig links the objects for `wasm32-freestanding`, with no library of C, into `<name>.raw.wasm`, with `{flags}`. It links the files of `archives`.
 2. `.toolchain/tools/wasm_guard.py` checks the imports of that module: `.toolchain/docs/wasm_guard.py.md`.
 3. `wasm-opt` optimizes the code of the module with `-O3`.
@@ -67,7 +67,7 @@ The kind `wasm_module` makes a module in 6 steps, after its step `each`:
 With `{debug_info}`, the module or library of a release holds no debug information, so no folder of the machine that built it.
 The step `each` and the command `dump` of the kind both use it. Thus the syntax tree of a changed copy sees the code as the module compiles it, also the code under `__wasm__`.
 
-In the build of the tree of a run, the key `probed` adds 2 flags to step 1, which compiles the area: `.toolchain/docs/toolchain.toml.md`, *[kinds.\<kind\>]*.
+In the tree of a run, `probed` adds 2 items to step 1 by `{probed}`, and none to the step `each`: `.toolchain/docs/toolchain.toml.md`, *[kinds.\<kind\>]*.
 
 - `{tree}/c23b_area.c` holds the area of the probes: `.toolchain/docs/rewrite.py.md`, *The area*.
 - `-Wl,--export=c23b_outcomes` exports the address of the area as a global, for the host: `.toolchain/docs/outcomes.h.md`, *A host of wasm modules*.
@@ -75,12 +75,11 @@ In the build of the tree of a run, the key `probed` adds 2 flags to step 1, whic
 A normal build gets neither, so a module of a normal build has no export of the probes. zig refuses `--export-if-defined`, so the area comes with the flag that exports it.
 
 The kind `wasm_library` makes a static library `<name>.a` for `wasm32-freestanding`, which a wasm module links.
-Its step `each` compiles each source with `wasm_compile`, `{flags}`, `{defines}` and `{include}`, as step 1 of `wasm_module` does.
+Its step `each` compiles each source with `wasm_compile`, `{flags}`, `{defines}` and `{include}`, as the step `each` of `wasm_module` does.
 Then `zig build-lib -static` makes the library from the objects, with `{strip}`. The library has its own command `dump`, the same as the one of `wasm_module`.
 A module names the library in `archives`, for example `archives = ["{out}/convex.a"]`.
 
 With `{float}`, the code of a library or of a module joins no product and no sum. Each command of a library has `{flags}` after `wasm_compile`, so an artifact can override that: `.toolchain/docs/toolchain.toml.md`, *The rules of floating point*.
-The step `each` of a module has no `{flags}`, since `probed` names a source of the area. So the `flags` of a module reach only step 1.
 
 The kind `wasm_text` makes a module from wasm text with `wasm-as`. It holds no accessor, so it is for a test or for the accessors themselves.
 

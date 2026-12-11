@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "rows.h"
+#include "reads.h"
 #include "world.h"
 
 static void write_save(test_t *t, uint32_t only_count)
@@ -80,7 +81,7 @@ static int run(int count, char **words)
     while (count >= 4 && s < SETUPS + SETUP_COUNT && strcmp(s->name, words[1]))
         s++;
     if (count < 4 || s == SETUPS + SETUP_COUNT)
-        return (2);
+        return (reads_run(count, words));
     t = (test_t){};
     if (!world_shape(&t.from, "same") || !world_shape(&t.into, s->shape))
         return (2);

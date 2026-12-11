@@ -10,6 +10,7 @@
     #include <stddef.h>
     #include <stdint.h>
 
+    #include "bridge.h"
     #include "bridge_abi.h"
 
 constexpr uint32_t SAVE_VERSION = 2;
@@ -86,6 +87,21 @@ typedef struct {
     char why[SAVE_WHY_MOST];
 } save_result_t;
 
+typedef struct {
+    int (*count_types)(void *ud);
+    int64_t (*describe)(void *ud, const char *name, uint32_t index,
+        bridge_buffer_t out);
+    int (*list_tables)(void *ud, bridge_table_row_t *out, int max);
+    int (*table_types)(void *ud, uint32_t table, uint32_t *out, int max);
+    int (*read_column)(void *ud, uint32_t table, uint32_t type,
+        bridge_column_t *out);
+    int (*read_cells)(void *ud, uint32_t type, bridge_cell_t *out, int max);
+    int (*read_text)(void *ud, uint32_t at, uint32_t len, const char **bytes);
+    void *ud;
+} save_reads_t;
+
+typedef struct save_world save_world_t;
+
 [[nodiscard]] size_t save_size(const save_source_t *s);
 
 [[nodiscard]] size_t save_write(const save_source_t *s, void *bytes,
@@ -93,5 +109,11 @@ typedef struct {
 
 [[nodiscard]] int save_load(const save_target_t *t,
     const save_load_config_t *c, save_result_t *r);
+
+[[nodiscard]] save_world_t *save_world_open(const save_reads_t *r, char *why);
+
+[[nodiscard]] save_source_t save_world_source(save_world_t *w);
+
+void save_world_close(save_world_t *w);
 
 #endif

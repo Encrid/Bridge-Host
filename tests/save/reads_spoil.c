@@ -10,19 +10,23 @@
 
 constexpr uint32_t FIELDS = sizeof(bridge_description_t);
 constexpr uint32_t ROW = sizeof(bridge_field_t);
+constexpr uint32_t NAME = offsetof(bridge_description_t,
+    declaration.name);
+constexpr uint32_t NAME_LEN = offsetof(bridge_description_t,
+    declaration.name_len);
 
 static const fake_spoil_t SPOILS[] = {
     { FAKE_FIELDS_ALIGN, offsetof(bridge_description_t, fields), nullptr,
         FIELDS + 2, 0 },
     { FAKE_FIELDS_OUT, offsetof(bridge_description_t, field_count), nullptr,
         FAKE_BIG, 0 },
-    { FAKE_NAME_OUT, 0, nullptr, FAKE_BIG, 0 },
+    { FAKE_NAME_OUT, NAME, nullptr, FAKE_BIG, 0 },
     { FAKE_FIELD_NAME, FIELDS, "game:Body", FAKE_BIG, 0 },
     { FAKE_FIELD_TYPE, FIELDS + ROW + 20, "game:Body", FAKE_BIG, 0 },
     { FAKE_FIELD_KIND, FIELDS + 16, "game:Body", 17, 0 },
-    { FAKE_NAME_EMPTY, 4, "game:Body", 0, 0 },
-    { FAKE_NAME_LONG, 0, "game:Body", 0, 0 },
-    { FAKE_NAME_LONG, 4, "game:Body", 300, 0 },
+    { FAKE_NAME_EMPTY, NAME_LEN, "game:Body", 0, 0 },
+    { FAKE_NAME_LONG, NAME, "game:Body", 0, 0 },
+    { FAKE_NAME_LONG, NAME_LEN, "game:Body", 300, 0 },
     { FAKE_STRUCT_EMPTY, FIELDS + ROW + 24, "game:Body", 0, 0 },
     { FAKE_PTS_PAST, FIELDS + 6 * ROW + 8, "game:Body", 60, 0 },
     { FAKE_MODE_EMPTY, FIELDS + 2 * ROW + 24, "game:Body", 0, 0 },

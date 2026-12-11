@@ -59,6 +59,7 @@ A deployment is a TOML file. The document of the header `bridge.h` of Bridge tel
 | `table_hash_fill` | The most fill of the hash of the tables of storage, in percent. |
 | `table_retry` | The rows that a table of storage asks for again, in percent of its last ask. |
 | `table_keep` | How many barriers in a row a table of storage stays with no row before storage frees it. At 1, the barrier that empties it frees it. |
+| `track_changes` | `true`: Bridge keeps a number for each column, for the terms of `BRIDGE_CHANGED`. `false`: it keeps none, and refuses those terms. |
 | `rounds` | The most rounds of the run, from 0 to 4294967295. 0 is no limit. |
 | `live` | `false`: a quiet round ends the run. `true`: a quiet round does not end it. |
 

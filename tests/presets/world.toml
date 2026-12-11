@@ -6,6 +6,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+track_changes = false
 
 [budget]
 entities = 8192

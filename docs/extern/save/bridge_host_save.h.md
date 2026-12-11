@@ -16,6 +16,9 @@ Each number is little endian, of a fixed width. A name is a count of 4 bytes, th
 | End | FNV-1a of 64 bits, of each byte before it. |
 
 The first description of a type is its own. The others describe each struct, enum and bitmask that its fields hold, at any depth.
+
+A description keeps its size in `struct_size`, so a later Bridge relays it: from 32 bytes to the size that Bridge knows. A larger one refuses the load.
+
 The value is the bytes of the row, in the layout of its description. Its texts follow it in the order of its fields: a count of bytes in 4 bytes, then the bytes.
 The bit of a toggle is 1 byte, 0 or 1. A row of another storage has no bit.
 

@@ -77,7 +77,7 @@ run = ["{out}/host-sweep{exe}", "{case}/none.toml", "malloc"]
 name = "the path of the folder of the copies finds no memory, and the host stops before it runs"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { malloc = 217 }
+fail = { malloc = 219 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]
@@ -113,7 +113,7 @@ fail = {}
 name = "the path of the lock finds no memory, and the host stops before it runs"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { malloc = 221 }
+fail = { malloc = 223 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]

@@ -35,9 +35,10 @@ static void put_rows(const fake_type_t *t, uint8_t *out, uint32_t *end)
 
 uint32_t fake_describe(const fake_type_t *t, uint8_t *out)
 {
-    bridge_description_t d = (bridge_description_t){ { 0,
-        (uint32_t)strlen(t->name), t->kind, t->size, 4, 0, 0, 0, t->storage,
-        BRIDGE_ON_DESTROY_REMOVE }, sizeof(d), t->field_count, 0, 0 };
+    bridge_description_t d = (bridge_description_t){ {
+        sizeof(bridge_declaration_t), 0, (uint32_t)strlen(t->name), t->kind,
+        t->size, 4, 0, 0, 0, t->storage, BRIDGE_ON_DESTROY_REMOVE },
+        sizeof(d), t->field_count, 0, 0 };
     uint32_t end = (uint32_t)(sizeof(d) + t->field_count
         * sizeof(bridge_field_t));
 

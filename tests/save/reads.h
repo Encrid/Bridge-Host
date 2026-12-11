@@ -54,10 +54,11 @@ enum fake_fault : int {
 enum write_fault : int {
     WRITE_OFF = 1,
     WRITE_SPAWN = 2,
-    WRITE_SPAWN_ONCE = 4,
+    WRITE_SPAWN_SECOND = 4,
     WRITE_ALLOC = 8,
     WRITE_LIST = 16,
-    WRITE_KEEP = 32
+    WRITE_KEEP = 32,
+    WRITE_LIST_FIFTH = 64
 };
 
 typedef struct {
@@ -101,6 +102,8 @@ typedef struct {
     int fault;
     uint32_t spawns;
     uint64_t next;
+    uint32_t lists;
+    uint32_t pad;
 } writer_t;
 
 uint32_t fake_build(const fake_t *f, uint32_t index, uint8_t *out);

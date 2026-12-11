@@ -8,6 +8,9 @@
 
 #include "rpc.h"
 
+static_assert(sizeof(bridge_module_usage_row_t) >= sizeof(bridge_table_row_t));
+static_assert(sizeof(bridge_module_usage_row_t) >= sizeof(bridge_cell_t));
+
 static bool check_config(const inspector_config_t *c, char *why)
 {
     if (!c->source) {
@@ -32,10 +35,11 @@ static bool take_memory(inspector_t *in, const inspector_config_t *c)
     in->page = c->page ? c->page : RPC_PAGE_DEFAULT;
     in->bytes = c->bytes ? c->bytes : RPC_BYTES_DEFAULT;
     in->room = c->room ? c->room : RPC_ROOM_DEFAULT;
+    in->describe = (c->describe ? c->describe : RPC_DESCRIBE_DEFAULT) & ~7U;
     in->tokens = calloc(c->tokens, sizeof(*in->tokens));
     in->rows = calloc(c->rows, sizeof(bridge_module_usage_row_t));
-    in->answer = malloc(in->room);
-    return (in->tokens && in->rows && in->answer);
+    in->described = malloc((size_t)in->describe + in->room);
+    return (in->tokens && in->rows && in->described);
 }
 
 inspector_t *inspector_open(const inspector_config_t *c, char *why)
@@ -58,6 +62,6 @@ void inspector_close(inspector_t *in)
         return;
     free(in->tokens);
     free(in->rows);
-    free(in->answer);
+    free(in->described);
     free(in);
 }

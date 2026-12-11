@@ -39,11 +39,17 @@ void rpc_put_rows(rpc_call_t *call, const rpc_page_t *page,
     rpc_put_row_t put)
 {
     const char *rows = call->in->rows;
-    uint64_t next = (uint64_t)page->from + page->most;
 
     for (uint32_t i = page->from; i < page->count && i - page->from
         < page->most; i++)
         put(call->w, rows + (size_t)i * page->size, i == page->from);
+    rpc_put_next(call, page);
+}
+
+void rpc_put_next(rpc_call_t *call, const rpc_page_t *page)
+{
+    uint64_t next = (uint64_t)page->from + page->most;
+
     json_put_text(call->w, "],\"count\":");
     json_put_int(call->w, page->count);
     json_put_text(call->w, ",\"next\":");

@@ -32,6 +32,8 @@ Bridge docs/intern/abi/abi_relay_fields.c.md, *A field matched*
   "Find the field of that name in what the struct becomes. If there is none, record a loss."
 Bridge docs/extern/bridge.h.md, *The losses*
   "A reload fails for a loss that is not in losses, and for a name in losses that it does not lose."
+Bridge docs/extern/bridge.h.md, *bridge_relay_t*
+  "A struct with no old description here is read in its layout of now. So a save passes each struct whose layout it cannot vouch for."
 Bridge docs/decisions/reflection.md, *1. The problem*
   "The host has 11 functions in include/bridge.h, and none reads a type or a component."
 ```
@@ -62,13 +64,13 @@ What the references teach:
 | A. No save in Bridge-Host: each game writes its own | No work here. | Each game writes the same code, and each one meets the change of a layout alone. |
 | B. An image of the storage, as Unity | The fastest load: a copy. | A change of a field breaks each save. It also saves the free rows and the order of the tables. |
 | C. A text format, as flecs and Bevy | A person reads it and merges it. | A parse of each number. A float needs 17 digits to come back the same. Larger. |
-| D. A binary format that names each field, and a load by the rule of a reload | A copy for each field that did not change. It survives a change, by the rule that Bridge already applies. | It needs the description of each type in the save. |
+| D. A binary format that keeps the description of each type, and a load through the relay of Bridge | It survives a change, by the rule that Bridge already applies at a reload. | It needs the descriptions of each type in the save. |
 | E. B and C, both | Each use gets its form. | Two formats, two readers, and two sets of cases. |
 
 ## 5. Overlap
 
-- Bridge already matches the fields of a type that changed, at a hot reload. The load reuses that rule, and does not invent a second one.
-- `describe` already gives the name, the offset, the count and the kind of each field. The save writes them, and needs no other schema.
+- Bridge already matches the fields of a type that changed, at a hot reload, and gives that match as `bridge_relay`. The load calls it, and keeps no match of its own.
+- `describe` already gives each type, with the name, the offset, the count and the kind of each field. The save keeps its bytes, and needs no other schema.
 - The inspector of Bridge-Host prints a value as text: `docs/decisions/inspector.md`. Thus the save needs no text format to show a save to a person.
 - The snapshot of Bridge for the network restores a world in the same process, with the same layouts. It is no save: it does not survive a change.
 
@@ -76,13 +78,13 @@ What the references teach:
 
 | Need | A | B | C | D | E |
 | --- | --- | --- | --- | --- | --- |
-| Fast | Partly | Yes | No: a parse of each value | Yes: a copy for each unchanged type | Partly |
+| Fast | Partly | Yes | No: a parse of each value | Yes: a relay of each value, with no parse | Partly |
 | Scalable | Partly | Yes | Partly | Yes: the cost grows with the saved rows | Partly |
 | Future-proof | No | No: a change breaks it | Yes | Yes | Partly |
 | Modular | Yes | Yes | Yes | Yes | Yes |
 | Composable | No | Yes | Yes | Yes | Yes |
 | Extensible | Yes | No | Yes | Yes: a new kind of field is a new item | Yes |
-| Minimal | No: the same work in each game | Yes | Partly | Yes: one format | No: two formats |
+| Minimal | No: the same work in each game | Yes | Partly | Yes: one format, and the match of Bridge | No: two formats |
 | Explicit | Partly | No: the meaning of a byte is in the build | Yes | Yes: each field has its name | Yes |
 | Portable | Partly | No: free rows and padding | Yes | Yes: little endian, fixed widths | Yes |
 | Deterministic | Partly | No: the order of the tables is history | Partly: the round trip of a float | Yes: entities by id, types by name | Partly |
@@ -96,33 +98,34 @@ Option D is the base. The rows give the forks. Each one names the need that deci
 | --- | --- | --- |
 | Binary or text | Binary only. A person reads a save through the inspector of a loaded world. | Fast, Minimal |
 | The byte order | Little endian, with fixed widths. Each target of the project is little endian, and the part refuses to build on another. | Portable |
-| The schema | Each saved type has its name, kind, storage layout, size and the fields of `describe`. A field of a nested struct is a field of its own, with its whole path, as the rule of a reload meets it. | Explicit |
-| A type that did not change | Its fields and those of the world are the same: the load copies each value whole. | Fast |
-| A type that changed | The rule of a reload: the fields by path, an added field at zero, a shorter array or a missing field a loss. A field of another kind refuses the load. | Future-proof, Explicit |
-| The losses | The load takes a list of the losses that it accepts, as `losses` of a reload. A loss that is not in the list fails the load. So does a name of the list that it does not lose. | Explicit |
+| The schema | Each saved type keeps the buffers of `bridge_describe`: its own, and one for each struct, enum and bitmask that it holds. | Explicit |
+| A type that changed | `bridge_relay`, the rule of a reload: the fields by name, an added field at zero, a shorter array or a missing field a loss. A field of another type refuses the load. | Future-proof, Minimal |
+| A renamed field | The relay of Bridge carries the value from a former name that `was` states. Without `was`, the former name is lost, and the new field starts at zero. | Explicit |
+| The losses | The load takes a list of the losses that it accepts, as `losses` of a reload. A loss that is not in the list fails the load. So does a name of the list that it does not lose. `lost` of the result gives the text of the relay. | Explicit |
 | A type that the world lacks | A loss of the whole type, by its name. With its name in the list, the load skips it. Else it fails. | Explicit |
 | The order | The types by name. The entities by id. Thus 2 saves of one world are the same bytes. | Deterministic |
 | The scope | The whole world, or a list of ids that the caller gives. | Control |
 | A singleton | Saved with the world, on id 0, and never with a group. | Explicit |
-| A toggle | The value and its bit, 1 byte after the place of the row. The load sets the bit with `set_on` of the target. | Explicit |
-| The width of an enum | Each field states the bytes of one item. Bridge lays an enum or a bitmask out in 1, 2 or 4 bytes. A load refuses another width. | Explicit |
+| A toggle | The value and its bit, 1 byte after the place of the row. The load sets the bit with `set_on` of the target. The target of the world turns a row off with a toggle edit after its attach. A row off of a type that the world no longer stores as a toggle is a loss of the type. | Explicit |
 | A tag | Its presence only: no bytes. | Minimal |
 | A text | Its bytes in the save. The load writes them into the arena of the module that loads: `alloc` of that module. | Explicit |
-| The ids at the load | 2 modes. `SAVE_KEEP_IDS` spawns each entity at its saved id, in a range of Bridge, and fails if the id is taken. `SAVE_NEW_IDS` spawns new ids, and remaps. | Control |
+| The ids at the load | 2 modes. `SAVE_KEEP_IDS` spawns each entity at its saved id, in a range of Bridge, and fails if the id is taken. `SAVE_NEW_IDS` spawns new ids, and remaps. Over Bridge, a spawn takes the id that Bridge gives: the target of the world refuses `SAVE_KEEP_IDS`. | Control |
 | A reference | Only a field of the kinds keep, clear or cascade. The load maps its id to the new id. A plain `uint64_t` stays as it is. | Explicit |
 | A reference out of the save | Loads as 0, for each kind. The result counts them. | Explicit |
 | Who writes | The load writes as a module that the caller names, between 2 phases. Bridge checks the grants of that module, as for its own attach. | Modular |
-| All or nothing | The load checks each type, each loss and each grant before its first write. A refusal writes nothing. | Explicit |
+| The lists | The target of the world queues the values, and writes `changes` of them in one list: one barrier for each list. | Fast |
+| All or nothing | The load checks each type, relays a zero value of each to learn its losses, and checks the ids before its first write. A fault of the save writes nothing. Bridge checks each list whole, and the lists before a refused one stay. | Explicit |
 | The damage | The save ends with a hash of its bytes: FNV-1a of 64 bits. A load refuses a save whose hash differs. | Explicit |
-| The version | A magic of 8 bytes and the number of the format. A load refuses a number that it does not know. Version 2 added the widths and the bits. Version 1 had no users, so no reader keeps it. | Future-proof, Minimal |
+| The version | A magic of 8 bytes and the number of the format. A load refuses a number that it does not know. Version 2 holds the descriptions of Bridge and the bits. Version 1 had no users, so no reader keeps it. | Future-proof, Minimal |
+| The reads of Bridge | `save_world_open` reads each description and each row once, into a source. Each type keeps the descriptions of the types that it holds. | Modular, Explicit |
 | The memory | The caller gives the buffer. `save_size` tells how many bytes the save needs. The part opens no file. | Control, Portable |
 
 ### The format
 
 ```text
 header   : magic "BHSAVE\0\0", version U32, flags U32, types U32, entities U32, singletons U32, bytes U64
-types    : for each type, by name: name, kind, storage, size, field count, then each field:
-           path, type name, offset, count, kind, width
+types    : for each type, by name: the count of its descriptions, then each one:
+           its bytes U32, then the bytes that bridge_describe wrote
 entities : each saved id, as U64, in the order of the ids
 columns  : for each type: the count of rows, then each row: the place of its entity, the bit of a toggle,
            the value, the text bytes
@@ -131,17 +134,14 @@ end      : FNV-1a 64 of each byte before it
 
 ### What Bridge must give
 
-The host seam reads no world, and writes none. The main agent has the list of what the save part needs:
-
-- the description of a type;
-- the tables and their columns, and the cells of the other layouts;
-- a write as a module, and a spawn at an id;
-- the rule of a reload as a call.
-The part builds its format, its checks and its remap first, against a world of its tests. The calls of Bridge come when Bridge gives them.
+The save reads a world through the host API of Bridge: `bridge_describe`, the tables, their columns and the cells.
+`save_world_open` turns them into the types and the rows of a source.
+`save_world_target` loads through `bridge_relay`, `bridge_spawn`, `bridge_alloc` and `bridge_write`, with its toggle edit.
+The load needs one more thing, and the main agent has it: the kinds of a reference, for the remap.
 
 ## 8. Conclusion
 
-Option D is chosen, as *7. Tailor* shapes it: one binary format that names each field, and a load by the rule of a reload.
+Option D is chosen, as *7. Tailor* shapes it: one binary format that keeps the descriptions of Bridge, and a load through its relay.
 
 | Option | Rejected because | It comes back if |
 | --- | --- | --- |

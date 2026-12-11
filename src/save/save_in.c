@@ -31,14 +31,6 @@ uint32_t save_get_u32(save_in_t *in)
     return (value);
 }
 
-const char *save_get_name(save_in_t *in, uint32_t *len)
-{
-    *len = save_get_u32(in);
-    if (*len > SAVE_NAME_MOST)
-        in->bad = true;
-    return ((const char *)save_get(in, *len));
-}
-
 int save_fail(save_load_t *l, const char *format, ...)
 {
     va_list args;

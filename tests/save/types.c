@@ -7,107 +7,97 @@
 
 #include "world.h"
 
-static const save_field_t BODY[] = {
-    { "at.x", nullptr, 0, 1, BRIDGE_FIELD_FLOAT, 0 },
-    { "at.y", nullptr, 4, 1, BRIDGE_FIELD_FLOAT, 0 },
-    { "at.z", nullptr, 8, 1, BRIDGE_FIELD_FLOAT, 0 },
-    { "hp", nullptr, 12, 1, BRIDGE_FIELD_INT32, 0 }
+static const fake_field_t VEC3[] = {
+    { "x", BRIDGE_FIELD_FLOAT, 0, 0, nullptr },
+    { "y", BRIDGE_FIELD_FLOAT, 4, 0, nullptr },
+    { "z", BRIDGE_FIELD_FLOAT, 8, 0, nullptr }
 };
-static const save_field_t BODY_LESS[] = {
-    { "hp", nullptr, 0, 1, BRIDGE_FIELD_INT32, 0 },
-    { "at.y", nullptr, 4, 1, BRIDGE_FIELD_FLOAT, 0 },
-    { "mp", nullptr, 8, 1, BRIDGE_FIELD_INT32, 0 },
-    { "at.x", nullptr, 12, 1, BRIDGE_FIELD_FLOAT, 0 }
+static const fake_field_t BODY[] = {
+    { "at", BRIDGE_FIELD_STRUCT, 0, 0, "game:Vec3" },
+    { "hp", BRIDGE_FIELD_INT32, 12, 0, nullptr }
 };
-static const save_field_t BODY_FLOAT[] = {
-    { "at.x", nullptr, 0, 1, BRIDGE_FIELD_FLOAT, 0 },
-    { "hp", nullptr, 4, 1, BRIDGE_FIELD_FLOAT, 0 }
+static const fake_field_t NAME[] = {
+    { "text", BRIDGE_FIELD_TEXT, 0, 0, nullptr },
+    { "mood", BRIDGE_FIELD_ENUM, 8, 0, "game:Mood" },
+    { "small", BRIDGE_FIELD_ENUM, 12, 0, "game:Small" },
+    { "flag", BRIDGE_FIELD_UINT8, 13, 0, nullptr },
+    { "mid", BRIDGE_FIELD_BITMASK, 14, 0, "game:Mid" }
 };
-static const save_field_t NAME[] = {
-    { "text", nullptr, 0, 1, BRIDGE_FIELD_TEXT, 0 },
-    { "mood", "game:Mood", 16, 1, BRIDGE_FIELD_ENUM, 0 },
-    { "flag", nullptr, 21, 1, BRIDGE_FIELD_UINT8, 0 },
-    { "small", "game:Small", 20, 1, BRIDGE_FIELD_ENUM, 1 },
-    { "mid", "game:Mid", 22, 1, BRIDGE_FIELD_BITMASK, 2 }
+static const fake_field_t INV[] = {
+    { "slots", BRIDGE_FIELD_UINT32, 0, 4, nullptr }
 };
-static const save_field_t NAME_FEEL[] = {
-    { "text", nullptr, 0, 1, BRIDGE_FIELD_TEXT, 0 },
-    { "mood", "game:Feeling", 16, 1, BRIDGE_FIELD_ENUM, 0 },
-    { "flag", nullptr, 21, 1, BRIDGE_FIELD_UINT8, 0 },
-    { "small", "game:Small", 20, 1, BRIDGE_FIELD_ENUM, 1 },
-    { "mid", "game:Mid", 22, 1, BRIDGE_FIELD_BITMASK, 2 }
+static const fake_field_t CLOCK[] = {
+    { "tick", BRIDGE_FIELD_UINT64, 0, 0, nullptr }
 };
-static const save_field_t NAME_MOOX[] = {
-    { "text", nullptr, 0, 1, BRIDGE_FIELD_TEXT, 0 },
-    { "mood", "game:Moox", 16, 1, BRIDGE_FIELD_ENUM, 0 },
-    { "flag", nullptr, 21, 1, BRIDGE_FIELD_UINT8, 0 },
-    { "small", "game:Small", 20, 1, BRIDGE_FIELD_ENUM, 1 },
-    { "mid", "game:Mid", 22, 1, BRIDGE_FIELD_BITMASK, 2 }
+static const fake_field_t DEEP[] = {
+    { "next", BRIDGE_FIELD_STRUCT, 0, 0, "game:Deep" },
+    { "tail", BRIDGE_FIELD_UINT32, 12, 0, nullptr }
 };
-static const save_field_t NAME_WIDE[] = {
-    { "text", nullptr, 0, 1, BRIDGE_FIELD_TEXT, 0 },
-    { "mood", "game:Mood", 16, 1, BRIDGE_FIELD_ENUM, 0 },
-    { "flag", nullptr, 22, 1, BRIDGE_FIELD_UINT8, 0 },
-    { "small", "game:Small", 20, 1, BRIDGE_FIELD_ENUM, 2 },
-    { "mid", "game:Mid", 24, 1, BRIDGE_FIELD_BITMASK, 2 }
+static const fake_type_t TYPES[] = {
+    { "game:Body", BRIDGE_STRUCT, 16, BRIDGE_TOGGLE, BODY, 2, 0 },
+    { "game:Tag", BRIDGE_TAG, 0, BRIDGE_TABLE, nullptr, 0, 0 },
+    { "game:Name", BRIDGE_STRUCT, 16, BRIDGE_SPARSE_SET, NAME, 5, 0 },
+    { "game:Inv", BRIDGE_STRUCT, 16, BRIDGE_TABLE, INV, 1, 0 },
+    { "game:Clock", BRIDGE_STRUCT, 8, BRIDGE_SINGLETON, CLOCK, 1, 0 },
+    { "game:Vec3", BRIDGE_STRUCT, 12, BRIDGE_TABLE, VEC3, 3, 0 },
+    { "game:Mood", BRIDGE_ENUM, 4, BRIDGE_TABLE, nullptr, 0, 0 },
+    { "game:Small", BRIDGE_ENUM, 1, BRIDGE_TABLE, nullptr, 0, 0 },
+    { "game:Mid", BRIDGE_BITMASK, 2, BRIDGE_TABLE, nullptr, 0, 0 },
+    { "game:Body", BRIDGE_STRUCT, 16, BRIDGE_TABLE, BODY, 2, 0 },
+    { "game:Deep", BRIDGE_STRUCT, 16, BRIDGE_TABLE, DEEP, 2, 0 }
 };
-static const save_field_t INV_LONG[] = {
-    { "slots", nullptr, 0, 6, BRIDGE_FIELD_UINT32, 0 }
+static const uint8_t SETS[][WORLD_SET + 1] = {
+    { 2, 0, 5 }, { 1, 1 }, { 4, 2, 6, 7, 8 }, { 1, 3 }, { 1, 4 },
+    { 2, 9, 5 }, { 1, 10 }, { 0 }, { 1, 0 }
 };
-static const save_field_t INV[] = {
-    { "slots", nullptr, 0, 4, BRIDGE_FIELD_UINT32, 0 }
+static const shape_t SHAPES[] = {
+    { "same", { 0, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
+    { "less", { 0, 1, 2, 3, 4 }, 5, RELAY_LOSS, 0 },
+    { "refuse", { 0, 1, 2, 3, 4 }, 5, RELAY_REFUSE, 0 },
+    { "longloss", { 0, 1, 2, 3, 4 }, 5, RELAY_LONG, 0 },
+    { "badloss", { 0, 1, 2, 3, 4 }, 5, RELAY_BAD, 0 },
+    { "rowfail", { 0, 1, 2, 3, 4 }, 5, RELAY_ROW, 0 },
+    { "notag", { 0, 2, 3, 4 }, 4, RELAY_SAME, 0 },
+    { "noinv", { 0, 1, 2, 4 }, 4, RELAY_SAME, 0 },
+    { "untoggle", { 5, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
+    { "bad", { 7, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
+    { "deep", { 6, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
+    { "noset", { 8, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
+    { "openloss", { 0, 1, 2, 3, 4 }, 5, RELAY_OPEN, 0 },
+    { "nonames", { 0, 2, 4 }, 3, RELAY_SAME, 0 }
 };
-static const save_field_t INV_SHORT[] = {
-    { "slots", nullptr, 0, 2, BRIDGE_FIELD_UINT32, 0 }
-};
-static const save_field_t CLOCK[] = {
-    { "tick", nullptr, 0, 1, BRIDGE_FIELD_UINT64, 0 }
-};
-static const save_type_t TYPES[] = {
-    { "game:Body", BODY, BRIDGE_STRUCT, BRIDGE_TOGGLE, 16, 4 },
-    { "game:Tag", nullptr, BRIDGE_TAG, BRIDGE_TABLE, 0, 0 },
-    { "game:Name", NAME, BRIDGE_STRUCT, BRIDGE_SPARSE_SET, 24, 5 },
-    { "game:Inv", INV, BRIDGE_STRUCT, BRIDGE_TABLE, 16, 1 },
-    { "game:Clock", CLOCK, BRIDGE_STRUCT, BRIDGE_SINGLETON, 8, 1 },
-    { "game:Body", BODY_LESS, BRIDGE_STRUCT, BRIDGE_TOGGLE, 16, 4 },
-    { "game:Body", BODY_FLOAT, BRIDGE_STRUCT, BRIDGE_TABLE, 8, 2 },
-    { "game:Inv", INV_SHORT, BRIDGE_STRUCT, BRIDGE_TABLE, 8, 1 },
-    { "game:Tag", nullptr, BRIDGE_STRUCT, BRIDGE_TABLE, 0, 0 },
-    { "game:Name", NAME_FEEL, BRIDGE_STRUCT, BRIDGE_SPARSE_SET, 24, 5 },
-    { "game:Name", NAME_MOOX, BRIDGE_STRUCT, BRIDGE_SPARSE_SET, 24, 5 },
-    { "game:Inv", INV_LONG, BRIDGE_STRUCT, BRIDGE_TABLE, 24, 1 },
-    { "game:Name", NAME_WIDE, BRIDGE_STRUCT, BRIDGE_SPARSE_SET, 28, 5 }
-};
-static const char *const VARIANTS[] = {
-    "same", "less", "float", "short", "notag", "tagstruct", "moodlen",
-    "moodname", "long", "noinv", "smallwide"
-};
-constexpr uint32_t VARIANT_COUNT = sizeof(VARIANTS) / sizeof(VARIANTS[0]);
-static const uint8_t SHAPES[][WORLD_TYPES] = {
-    { 0, 1, 2, 3, 4 }, { 5, 1, 2, 3, 4 }, { 6, 1, 2, 3, 4 },
-    { 0, 1, 2, 7, 4 }, { 0, 2, 3, 4, 9 }, { 0, 8, 2, 3, 4 },
-    { 0, 1, 9, 3, 4 }, { 0, 1, 10, 3, 4 }, { 0, 1, 2, 11, 4 },
-    { 0, 1, 2, 4, 99 }, { 0, 1, 12, 3, 4 }
-};
+constexpr uint32_t SHAPE_COUNT = sizeof(SHAPES) / sizeof(SHAPES[0]);
+
+static void put_type(world_t *w, uint32_t i, uint32_t key)
+{
+    const uint8_t *set = SETS[key];
+
+    for (uint32_t k = 0; k < set[0]; k++)
+        w->sets[i][k] = (bridge_buffer_t){ w->room[i][k],
+            fake_describe(&TYPES[set[k + 1]], w->room[i][k]) };
+    w->types[i] = (save_type_t){ w->sets[i], set[0], 0 };
+}
 
 bool world_shape(world_t *w, const char *variant)
 {
-    uint32_t v = 0;
+    const shape_t *s = SHAPES;
 
-    while (v < VARIANT_COUNT && strcmp(VARIANTS[v], variant))
-        v++;
-    if (v == VARIANT_COUNT)
+    while (s < SHAPES + SHAPE_COUNT && strcmp(s->name, variant))
+        s++;
+    if (s == SHAPES + SHAPE_COUNT)
         return (false);
-    w->type_count = WORLD_TYPES - (SHAPES[v][4] > 8);
+    w->type_count = s->count;
+    w->relay = s->relay;
     for (uint32_t i = 0; i < w->type_count; i++)
-        w->types[i] = &TYPES[SHAPES[v][i]];
+        put_type(w, i, s->keys[i]);
     return (true);
 }
 
 save_target_t world_get_target(world_t *w)
 {
-    return ((save_target_t){ world_find_type, world_get_type, world_is_free,
-        world_spawn, world_attach, world_put_text, world_set_on, w });
+    return ((save_target_t){ world_find_type, world_get_type, world_relay,
+        world_is_free, world_spawn, world_attach, world_put_text,
+        world_set_on, world_finish, w });
 }
 
 bool world_set_on(void *ud, uint64_t id, uint32_t type, bool on)
@@ -121,9 +111,4 @@ bool world_set_on(void *ud, uint64_t id, uint32_t type, bool on)
         return (false);
     w->rows[type][r].on = on;
     return (true);
-}
-
-const save_type_t *world_get_type(void *ud, uint32_t type)
-{
-    return (((world_t *)ud)->types[type]);
 }

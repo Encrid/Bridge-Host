@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "rows.h"
+#include "reads.h"
 #include "world.h"
 
 static void write_save(test_t *t, uint32_t only_count)
@@ -39,20 +40,38 @@ static int load_save(test_t *t)
         printf("refused: %s\n", r.why);
     printf("loaded: types %u, entities %u, values %u, losses %u\n", r.types,
         r.entities, r.values, r.losses);
+    printf("lost: %s\n", r.lost);
     world_print(&t->into);
     return (failed);
 }
 
 static const setup_t SETUPS[] = {
-    { "same", "same", 0, false }, { "less", "less", 0, false },
-    { "float", "float", 0, false }, { "short", "short", 0, false },
-    { "notag", "notag", 0, false }, { "tagstruct", "tagstruct", 0, false },
-    { "taken", "same", 0, true }, { "nospawn", "same", 1, false },
-    { "noattach", "same", 2, false }, { "notext", "same", 3, false },
-    { "otherid", "same", 4, false }, { "moodlen", "moodlen", 0, false },
-    { "moodname", "moodname", 0, false }, { "long", "long", 0, false },
-    { "noinv", "noinv", 0, false }, { "nobit", "same", 5, false },
-    { "smallwide", "smallwide", 0, false }
+    { "same", "same", "same", 0, false, {} },
+    { "less", "same", "less", 0, false, {} },
+    { "refuse", "same", "refuse", 0, false, {} },
+    { "longloss", "same", "longloss", 0, false, {} },
+    { "badloss", "same", "badloss", 0, false, {} },
+    { "rowfail", "same", "rowfail", 0, false, {} },
+    { "notag", "same", "notag", 0, false, {} },
+    { "noinv", "same", "noinv", 0, false, {} },
+    { "untoggle", "same", "untoggle", 0, false, {} },
+    { "baddesc", "same", "same", 6, false, {} },
+    { "badsource", "bad", "same", 0, false, {} },
+    { "deep", "deep", "same", 0, false, {} },
+    { "noset", "noset", "same", 0, false, {} },
+    { "openloss", "same", "openloss", 0, false, {} },
+    { "nonames", "same", "nonames", 0, false, {} },
+    { "tiny", "same", "same", 7, false, {} },
+    { "huge", "same", "same", 8, false, {} },
+    { "null", "same", "same", 9, false, {} },
+    { "empty", "same", "same", 10, false, {} },
+    { "odd", "same", "same", 11, false, {} },
+    { "taken", "same", "same", 0, true, {} },
+    { "nospawn", "same", "same", 1, false, {} },
+    { "noattach", "same", "same", 2, false, {} },
+    { "notext", "same", "same", 3, false, {} },
+    { "otherid", "same", "same", 4, false, {} },
+    { "nobit", "same", "same", 5, false, {} }
 };
 constexpr uint32_t SETUP_COUNT = sizeof(SETUPS) / sizeof(SETUPS[0]);
 
@@ -80,9 +99,9 @@ static int run(int count, char **words)
     while (count >= 4 && s < SETUPS + SETUP_COUNT && strcmp(s->name, words[1]))
         s++;
     if (count < 4 || s == SETUPS + SETUP_COUNT)
-        return (2);
+        return (reads_run(count, words));
     t = (test_t){};
-    if (!world_shape(&t.from, "same") || !world_shape(&t.into, s->shape))
+    if (!world_shape(&t.from, s->from) || !world_shape(&t.into, s->shape))
         return (2);
     t.into.refuse = s->refuse;
     if (s->taken)

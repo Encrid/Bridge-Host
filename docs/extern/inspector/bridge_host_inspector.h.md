@@ -95,10 +95,40 @@ The inspector reads the world only through `inspector_source_t`. Thus the host c
 | `world.modules` | `from`, `most` | `modules`: an object for each module, with `identity` and `state`, `running` or `stopped`. |
 | `world.profile` | `from`, `most` | `rows`: an object for each row of the profile, with `name`, `calls` and `nanos`. |
 | `world.usage` | `from`, `most` | `used` and `most`: the 2 budgets of the world. `modules`: the usage of each module. |
+| `world.types` | `from`, `most` | `types`: the head of each type, with its `index`. |
+| `world.type` | `name` | The head of the type, then `fields` and `constants`. |
+| `world.entities` | `from`, `most` | `entities`: an object for each entity in a table, with `id` and `table`. |
+| `world.entity` | `id` | `id`, `table`, and `components`: the head and the `value` of each component of the entity. |
 
 A list gives at most `most` items, from the item `from`. `from` is 0 when it is absent, and `most` is the page of the config.
 Each list also gives `count`, the items that the source gave, and `next`, the `from` of the next page, or null after the last page.
 A budget and a row of usage hold each field of `bridge_budget_t` and of `bridge_module_usage_row_t`, by name, except `pad`.
+
+## The types and the values
+
+The head of a type holds `name`, `kind`, `size`, `align` and `storage`, as `bridge_describe` gives them.
+`kind` is `struct`, `enum`, `bitmask` or `tag`. `storage` is `table`, `sparse_set`, `toggle`, `direct_indexed` or `singleton`.
+A kind or a storage that the inspector does not know gives null.
+A field holds `name`, `kind`, `offset`, `count` and `type`, the name of its declared type or null. A constant holds `name` and `value`.
+
+A value follows its description:
+
+| Kind | JSON |
+| --- | --- |
+| Struct | An object, by field name. |
+| Enum | The name of its constant, or its number when no constant has it. |
+| Bitmask | An array of the names of its constants, then the number of the bits that no name holds. |
+| Tag | `true`. |
+| `bool` | `true` or `false`. |
+| `char` | A string of 1 byte. An array of `char` is a string up to its first zero. |
+| Whole number | The number, with its sign. |
+| `float`, `double` | 9 digits, or 17. A value that is not finite gives null. |
+| Text | Its string, or null when its bytes lie outside the arena. |
+| Array | An array of the items. |
+
+The entities of `world.entities` come table by table, in the order of `list_tables`. An entity with no table is not in the list.
+`world.entity` gives the columns of the table of the entity first, then the cells of the other types. The `table` of an entity with only cells is null.
+A component of a toggle also gives `on`, true or false. A reference gives its id as a number, since it is a field of 64 bits.
 
 ## The rules of a request
 
@@ -115,9 +145,9 @@ A budget and a row of usage hold each field of `bridge_budget_t` and of `bridge_
 | `INSPECTOR_PARSE_ERROR` | -32700 | The text is no JSON, it nests more than 32 levels, or it holds more tokens than `tokens` of the config. |
 | `INSPECTOR_INVALID_REQUEST` | -32600 | The text is larger than `bytes` of the config, or the JSON is no request: *Messages of the protocol*. |
 | `INSPECTOR_NO_METHOD` | -32601 | No method has the name, or the source gives no call for it. |
-| `INSPECTOR_INVALID_PARAMS` | -32602 | `params` is no object, or `from` or `most` is wrong. |
-| `INSPECTOR_INTERNAL` | -32603 | The answer is larger than the room. |
-| `INSPECTOR_SOURCE_REFUSED` | -32000 | A call of the source gave a negative value. |
+| `INSPECTOR_INVALID_PARAMS` | -32602 | `params` is no object, or a param is wrong, or the world holds no such type or entity. |
+| `INSPECTOR_INTERNAL` | -32603 | The answer is larger than the room, or a room of the config is too small. |
+| `INSPECTOR_SOURCE_REFUSED` | -32000 | A call of the source gave a negative value, or a description that does not hold together. |
 
 The `id` of an error is null when the inspector cannot read it.
 
@@ -136,9 +166,18 @@ A host gives `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge
 | `profile` | Writes at most `max` rows of the profile. Gives their count, or a negative value. |
 | `usage` | Writes the budget in use and the largest budget. Gives 0, or a negative value. |
 | `module_usage` | Writes at most `max` rows of the usage of the modules. Gives their count, or a negative value. |
+| `count_types` | Gives the count of the types, or a negative value. |
+| `describe` | Writes the description of a type, by name or by index, as `bridge_describe`. Gives its size, 0 for no type, or a negative value. |
+| `list_tables` | Writes at most `max` tables with their ids. Gives their count, or a negative value. |
+| `table_types` | Writes at most `max` types of a table. Gives their count, or a negative value. |
+| `read_column` | Writes the column of a type in a table. Gives 1, 0 when the table lacks the type, or -1. |
+| `read_cells` | Writes at most `max` cells of a type outside the tables. Gives their count, or a negative value. |
+| `read_text` | Points at the bytes of a text of the arena. Gives 1, 0 when they lie outside it, or -1. |
 | `ud` | The value that each call gets. |
 
 A null call removes its method: `world.usage` needs both `usage` and `module_usage`.
+The 4 methods of the types and of the entities need each of the 7 calls from `count_types` to `read_text`.
+A count larger than `max` gives an error, since the inspector reads no part of a list.
 
 ## inspector_config_t
 
@@ -152,11 +191,11 @@ A null call removes its method: `world.usage` needs both `usage` and `module_usa
 | `page` | The default and the largest `most` of a list. 0 gives 64. |
 | `bytes` | The most bytes of a request. 0 gives 65536. A larger request gets `INSPECTOR_INVALID_REQUEST`. |
 | `room` | The bytes of the room for an answer. 0 gives 65536. |
-| `pad` | Unused. |
+| `describe` | The bytes of the room for the descriptions of one answer, cut down to a multiple of 8. 0 gives 16384. |
 
 ## inspector_t
 
-`inspector_t` holds the config, and the rooms for the tokens, the rows and the answer. Its fields are private.
+`inspector_t` holds the config, and the rooms for the tokens, the rows, the descriptions and the answer. Its fields are private.
 
 ## inspector_open
 
@@ -254,3 +293,17 @@ Connection: close\r
 - `most is a whole number, from 1 to the page of the inspector`
 - `the answer is larger than the room`
 - `the source refused the list of the modules`, `the source refused the profile`, `the source refused the usage`
+- `name is a string of 1 to 127 bytes, with no escape`
+- `id is a whole number of 64 bits`
+- `the world holds no type of this name`
+- `the world shows no entity with this id`
+- `the source refused the count of the types`
+- `the source refused a description, or gave a bad one`
+- `a description passes the room of describe`
+- `a type nests more than 8 types deep`
+- `the source refused the list of the tables`
+- `the world holds more tables than rows`
+- `the source refused the types of a table, or gave more than rows`
+- `the source refused a column of the table`
+- `the source refused the cells of a type, or gave more than rows`
+- `the source refused a text`

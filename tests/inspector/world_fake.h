@@ -1,0 +1,136 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+
+#ifndef WORLD_FAKE_H
+    #define WORLD_FAKE_H
+
+    #include "rpc_test.h"
+
+constexpr uint32_t FAKE_TYPES = 9;
+constexpr uint32_t FAKE_ROOM = 4096;
+constexpr uint32_t FAKE_BIG = 1 << 20;
+
+enum fake_fault : int {
+    FAKE_NONE = 0,
+    FAKE_COUNT = 10,
+    FAKE_COUNT_MORE = 11,
+    FAKE_DESCRIBE = 12,
+    FAKE_SIZE_CHANGE = 13,
+    FAKE_SHORT = 14,
+    FAKE_FIELDS_ALIGN = 15,
+    FAKE_CONSTANTS_ALIGN = 16,
+    FAKE_FIELDS_OUT = 17,
+    FAKE_CONSTANTS_OUT = 18,
+    FAKE_NAME_AT = 19,
+    FAKE_NAME_LEN = 20,
+    FAKE_FIELD_KIND = 21,
+    FAKE_FIELD_NAME = 22,
+    FAKE_FIELD_TYPE_OUT = 23,
+    FAKE_TYPE_EMPTY = 24,
+    FAKE_TYPE_LONG = 25,
+    FAKE_UNKNOWN_TYPE = 26,
+    FAKE_FIELD_PAST = 27,
+    FAKE_ENUM_SIZE = 28,
+    FAKE_CONSTANT_NAME = 29,
+    FAKE_BITMASK_NAME = 30,
+    FAKE_DECLARED_KIND = 31,
+    FAKE_TABLES = 32,
+    FAKE_TABLES_MANY = 33,
+    FAKE_HUGE = 34,
+    FAKE_TABLE_TYPES = 35,
+    FAKE_TYPES_MANY = 36,
+    FAKE_TABLE_TYPE_UNKNOWN = 37,
+    FAKE_COLUMN = 38,
+    FAKE_CELLS = 39,
+    FAKE_CELLS_MANY = 40,
+    FAKE_TEXT = 41,
+    FAKE_LOOP = 42,
+    FAKE_STORAGE = 43
+};
+
+typedef struct {
+    int fault;
+    uint32_t at;
+    const char *type;
+    uint32_t value;
+    uint32_t pad;
+} fake_spoil_t;
+
+typedef struct {
+    uint32_t table;
+    uint32_t type;
+    const void *base;
+    const uint64_t *bits;
+    uint32_t stride;
+    uint32_t pad;
+} fake_column_t;
+
+typedef struct {
+    const char *name;
+    enum bridge_field_kind kind;
+    uint32_t offset;
+    uint32_t count;
+    const char *type;
+} fake_field_t;
+
+typedef struct {
+    const char *name;
+    int64_t value;
+} fake_constant_t;
+
+typedef struct {
+    const char *name;
+    enum bridge_kind kind;
+    uint32_t size;
+    uint32_t align;
+    enum bridge_storage storage;
+    const fake_field_t *fields;
+    uint32_t field_count;
+    const fake_constant_t *constants;
+    uint32_t constant_count;
+} fake_type_t;
+
+typedef struct {
+    bool alive;
+    char c;
+    int8_t i8;
+    uint8_t u8;
+    int16_t i16;
+    uint16_t u16;
+    int32_t i32;
+    uint32_t u32;
+    int64_t i64;
+    uint64_t u64;
+    float f;
+    uint8_t pad0[4];
+    double d;
+    int32_t mode;
+    uint32_t flags;
+    bridge_text_t name[2];
+    float pos[2];
+    char label[6];
+    int16_t pair[2];
+    uint8_t pad1[6];
+} fake_body_t;
+static_assert(sizeof(fake_body_t) == 96);
+
+const fake_type_t *fake_find(const char *name, uint32_t index, int fault);
+
+uint32_t fake_build(const fake_type_t *t, int fault, uint8_t *out);
+
+void fake_spoil(const fake_type_t *t, int fault, uint8_t *out, uint32_t *end);
+
+void fake_add_world(inspector_source_t *s);
+
+int fake_count_types(void *ud);
+
+int fake_read_cells(void *ud, uint32_t type, bridge_cell_t *out, int max);
+
+int fake_read_text(void *ud, uint32_t at, uint32_t len, const char **bytes);
+
+int world_test_run(int count, char **words);
+
+#endif

@@ -1,0 +1,50 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+#include <stddef.h>
+#include <string.h>
+
+#include "world_fake.h"
+
+constexpr uint32_t FIELDS = sizeof(bridge_description_t);
+constexpr uint32_t ROW = sizeof(bridge_field_t);
+constexpr uint32_t MODE = FIELDS + 12 * ROW;
+
+static const fake_spoil_t SPOILS[] = {
+    { FAKE_FIELDS_ALIGN, offsetof(bridge_description_t, fields), nullptr,
+        FIELDS + 2, 0 },
+    { FAKE_CONSTANTS_ALIGN, offsetof(bridge_description_t, constants),
+        nullptr, 4, 0 },
+    { FAKE_FIELDS_OUT, offsetof(bridge_description_t, field_count), nullptr,
+        FAKE_BIG, 0 },
+    { FAKE_CONSTANTS_OUT, offsetof(bridge_description_t, constant_count),
+        nullptr, FAKE_BIG, 0 },
+    { FAKE_NAME_AT, 0, nullptr, FAKE_BIG, 0 },
+    { FAKE_NAME_LEN, 4, nullptr, FAKE_BIG, 0 },
+    { FAKE_FIELD_KIND, FIELDS + 16, "game:Body", 17, 0 },
+    { FAKE_FIELD_NAME, FIELDS, "game:Body", FAKE_BIG, 0 },
+    { FAKE_FIELD_PAST, FIELDS + 8, "game:Body", 200, 0 },
+    { FAKE_FIELD_TYPE_OUT, MODE + 20, "game:Body", FAKE_BIG, 0 },
+    { FAKE_TYPE_EMPTY, MODE + 24, "game:Body", 0, 0 },
+    { FAKE_TYPE_LONG, MODE + 20, "game:Body", 0, 0 },
+    { FAKE_TYPE_LONG, MODE + 24, "game:Body", 130, 0 },
+    { FAKE_ENUM_SIZE, 12, "game:Mode", 0, 0 },
+    { FAKE_CONSTANT_NAME, FIELDS + 8, "game:Mode", FAKE_BIG, 0 },
+    { FAKE_BITMASK_NAME, FIELDS + 8, "game:Flags", FAKE_BIG, 0 },
+    { FAKE_DECLARED_KIND, 8, "game:Vec", 9, 0 },
+    { FAKE_STORAGE, 32, "game:Vec", 9, 0 }
+};
+constexpr size_t SPOIL_COUNT = sizeof(SPOILS) / sizeof(SPOILS[0]);
+
+void fake_spoil(const fake_type_t *t, int fault, uint8_t *out, uint32_t *end)
+{
+    const fake_spoil_t *s = SPOILS;
+
+    for (size_t i = 0; i < SPOIL_COUNT; i++, s++)
+        if (s->fault == fault && (!s->type || !strcmp(s->type, t->name)))
+            memcpy(out + s->at, &s->value, sizeof(s->value));
+    if (fault == FAKE_SHORT)
+        *end = 8;
+}

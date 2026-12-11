@@ -87,11 +87,12 @@ size_t inspector_answer(inspector_t *in, const char *request, size_t len,
 {
     json_reader_t r = { request, in->tokens, (uint32_t)len, 0, 0,
         in->tokens_most, 0, 0 };
-    json_writer_t w = { in->answer, in->room, 0, false, {} };
+    json_writer_t w = { (char *)in->described + in->describe, in->room, 0,
+        false, {} };
     rpc_call_t call = { in, &r, &w, -1, -1, nullptr };
     size_t n = 0;
 
-    *answer = in->answer;
+    *answer = w.out;
     if (len > in->bytes)
         return (put_error(&call, INSPECTOR_INVALID_REQUEST, "the request is "
             "larger than the bytes of the inspector"));

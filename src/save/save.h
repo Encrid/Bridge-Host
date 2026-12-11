@@ -16,6 +16,10 @@ constexpr uint32_t SAVE_HEAD = 32;
 constexpr uint32_t SAVE_HASH = 8;
 constexpr uint32_t SAVE_SINGLETON = UINT32_MAX;
 constexpr uint32_t SAVE_KINDS = 17;
+constexpr uint32_t SAVE_DEPTH_MOST = 8;
+constexpr char SAVE_BAD[] =
+    "the source refused a description, or gave a bad one";
+constexpr uint32_t SAVE_TEXT_WIDTH = sizeof(bridge_text_t);
 
 typedef struct {
     uint8_t *bytes;
@@ -88,6 +92,36 @@ typedef struct {
     uint8_t pad[3];
 } save_load_t;
 
+struct save_world {
+    save_reads_t r;
+    char *why;
+    save_type_t *types;
+    save_field_t *fields;
+    char *names;
+    save_row_t *rows;
+    uint32_t *first;
+    uint32_t *counts;
+    bridge_table_row_t *tables;
+    size_t name_used;
+    size_t name_most;
+    uint32_t type_count;
+    uint32_t field_count;
+    uint32_t field_most;
+    uint32_t table_count;
+    bool over;
+    uint8_t pad[7];
+};
+
+typedef struct {
+    save_world_t *w;
+    uint64_t base;
+    uint64_t size;
+    uint32_t depth;
+    uint32_t len;
+    char path[SAVE_NAME_MOST + 1];
+    char type[SAVE_NAME_MOST + 1];
+} save_flat_t;
+
 uint32_t save_get_width(const save_field_t *f);
 
 bool save_is_width(enum bridge_field_kind kind, uint32_t width);
@@ -134,5 +168,33 @@ int save_check_width(save_load_t *l, const save_type_in_t *t,
 int save_walk(save_load_t *l, bool write);
 
 int save_spawn(save_load_t *l);
+
+bool save_world_fail(save_world_t *w, const char *why);
+
+const bridge_description_t *save_describe(save_world_t *w, const char *name,
+    uint32_t index);
+
+bool save_copy_text(const bridge_description_t *d, uint32_t at, uint32_t len,
+    char *out);
+
+const char *save_keep(save_world_t *w, const char *text);
+
+void save_put_field(save_world_t *w, const save_field_t *f, const char *path,
+    const char *type);
+
+bool save_flatten(save_flat_t *fl, const bridge_description_t *d);
+
+bool save_put_items(save_flat_t *fl, const bridge_description_t *d,
+    const bridge_field_t *f);
+
+bool save_take_types(save_world_t *w);
+
+bool save_walk_world(save_world_t *w);
+
+bool save_take_rows(save_world_t *w);
+
+bool save_check_texts(save_world_t *w);
+
+uint32_t save_world_get_text(void *ud, const void *cell, const char **text);
 
 #endif

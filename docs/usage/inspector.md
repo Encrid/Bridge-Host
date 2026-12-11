@@ -8,7 +8,8 @@ A developer must see the entities of a world, their values, and the systems that
 This library holds that view, so each host of Bridge shows a world with the same protocol.
 `docs/decisions/inspector.md` tells why the view has this form.
 This release gives the query language, which turns a text into the terms of a query of Bridge.
-It also gives the protocol: requests of JSON-RPC 2.0 for the modules, the profile and the usage, served in the process or over HTTP.
+It also gives the protocol: requests of JSON-RPC 2.0, served in the process or over HTTP.
+The requests read the modules, the profile, the usage, the types, and the components of each entity.
 
 ## Install
 
@@ -22,7 +23,7 @@ Give `inspector_compile` the text of a query, a function that finds the slot of 
 
 To serve the protocol:
 
-1. Open an inspector with `inspector_open`. Give it a source that wraps `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage` of the world.
+1. Open an inspector with `inspector_open`. Give it a source that wraps the functions of Bridge with the same names, for the world.
 2. Between 2 phases, give each request that came to `inspector_answer`, and send the answer that it points to.
 3. Over HTTP, read the bytes of a connection with `inspector_http_read` first, and send the head of `inspector_http_write_head` before the answer.
 

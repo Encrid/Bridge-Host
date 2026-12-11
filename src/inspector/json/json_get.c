@@ -30,20 +30,33 @@ int32_t json_find(const json_reader_t *r, int32_t object, const char *key)
     return (-1);
 }
 
-int json_get_uint(const json_reader_t *r, int32_t token, uint32_t *value)
+int json_get_u64(const json_reader_t *r, int32_t token, uint64_t *value)
 {
     const json_token_t *t = &r->tokens[token];
     uint64_t v = 0;
+    uint64_t digit = 0;
+    bool over = false;
     char c = '0';
 
     if (t->kind != JSON_NUMBER)
         return (-1);
     for (uint32_t i = 0; i < t->len && c >= '0' && c <= '9'; i++) {
         c = r->text[t->start + i];
-        v = v * 10 + (uint64_t)(c - '0');
-        v = v > UINT32_MAX ? (uint64_t)UINT32_MAX + 1 : v;
+        digit = (uint64_t)(c - '0');
+        over |= v > (UINT64_MAX - digit) / 10;
+        v = v * 10 + digit;
     }
-    if (c < '0' || c > '9' || v > UINT32_MAX)
+    if (c < '0' || c > '9' || over)
+        return (-1);
+    *value = v;
+    return (0);
+}
+
+int json_get_uint(const json_reader_t *r, int32_t token, uint32_t *value)
+{
+    uint64_t v = 0;
+
+    if (json_get_u64(r, token, &v) || v > UINT32_MAX)
         return (-1);
     *value = (uint32_t)v;
     return (0);

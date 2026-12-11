@@ -1,6 +1,6 @@
 # src/inspector/world/world_cells.c
 
-This file writes the components of an entity that live outside the tables: a sparse set, a direct index or a singleton.
+This file writes the components of an entity that live outside the tables: in sparse sets, in direct indexes, or as singletons.
 
 ## Functions
 

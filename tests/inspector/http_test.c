@@ -49,9 +49,9 @@ static int write_head(char **words)
     size_t n = inspector_http_write_head(atoi(words[2]), strtoul(words[3],
         nullptr, 10), out, cap < sizeof(out) ? cap : sizeof(out));
 
+    printf("head: %s", n ? "" : "none\n");
     for (size_t i = 0; i < n; i++)
-        out[i] = out[i] == '\r' || out[i] == '\n' ? '|' : out[i];
-    printf("head: %s\n", n ? out : "none");
+        printf("%s", out[i] == '\r' ? "\\r" : (char [2]){ out[i], 0 });
     return (0);
 }
 

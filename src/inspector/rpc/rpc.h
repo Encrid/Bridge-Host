@@ -1,0 +1,70 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+
+#ifndef RPC_H
+    #define RPC_H
+
+    #include "bridge_host_inspector.h"
+    #include "json.h"
+
+constexpr uint32_t RPC_TOKENS_LEAST = 16;
+constexpr uint32_t RPC_PAGE_DEFAULT = 64;
+constexpr uint32_t RPC_BYTES_DEFAULT = 65'536;
+constexpr uint32_t RPC_ROOM_DEFAULT = 65'536;
+
+struct inspector {
+    inspector_source_t source;
+    json_token_t *tokens;
+    void *rows;
+    char *answer;
+    uint32_t tokens_most;
+    uint32_t rows_most;
+    uint32_t page;
+    uint32_t bytes;
+    uint32_t room;
+    uint32_t pad;
+};
+
+typedef struct {
+    inspector_t *in;
+    const json_reader_t *r;
+    json_writer_t *w;
+    int32_t id;
+    int32_t params;
+    const char *error;
+} rpc_call_t;
+
+typedef struct {
+    uint32_t from;
+    uint32_t most;
+    uint32_t count;
+    uint32_t size;
+} rpc_page_t;
+
+typedef void (*rpc_put_row_t)(json_writer_t *w, const void *row, bool first);
+
+typedef int32_t (*rpc_run_t)(rpc_call_t *call);
+
+typedef struct {
+    const char *name;
+    rpc_run_t run;
+} rpc_method_t;
+
+rpc_run_t rpc_find_method(const rpc_call_t *call);
+
+int32_t rpc_refuse(rpc_call_t *call, int32_t code, const char *why);
+
+int32_t rpc_get_page(rpc_call_t *call, rpc_page_t *page);
+
+void rpc_put_rows(rpc_call_t *call, const rpc_page_t *page,
+    rpc_put_row_t put);
+
+void rpc_put_budget(json_writer_t *w, const char *name,
+    const bridge_budget_t *b);
+
+int32_t rpc_run_usage(rpc_call_t *call);
+
+#endif

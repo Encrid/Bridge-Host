@@ -16,7 +16,7 @@ static const forge_t FORGES[] = {
     { "entities", 0, 21, 0x10, true, 0, 0 },
     { "zero", 1, 0, 0, true, 0, 0 }, { "cut", 0, 0, 'B', true, -14, 0 },
     { "one", 0, 8, 1, true, 0, 0 }, { "on", 2, 8, 2, true, 0, 0 },
-    { "desc", 0, 80, 2, true, 0, 0 }, { "count", 0, 32, 0, true, 0, 0 },
+    { "desc", 0, 84, 2, true, 0, 0 }, { "count", 0, 32, 0, true, 0, 0 },
     { "set", 0, 39, 0x7F, true, 0, 0 }, { "many", 0, 33, 0x10, true, 0, 0 }
 };
 constexpr uint32_t FORGE_COUNT = sizeof(FORGES) / sizeof(FORGES[0]);

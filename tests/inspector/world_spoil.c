@@ -11,6 +11,17 @@
 constexpr uint32_t FIELDS = sizeof(bridge_description_t);
 constexpr uint32_t ROW = sizeof(bridge_field_t);
 constexpr uint32_t MODE = FIELDS + 12 * ROW;
+constexpr uint32_t CONSTANTS = (FIELDS + 7) & ~7U;
+constexpr uint32_t NAME = offsetof(bridge_description_t,
+    declaration.name);
+constexpr uint32_t NAME_LEN = offsetof(bridge_description_t,
+    declaration.name_len);
+constexpr uint32_t KIND = offsetof(bridge_description_t,
+    declaration.kind);
+constexpr uint32_t SIZE = offsetof(bridge_description_t,
+    declaration.size);
+constexpr uint32_t STORAGE = offsetof(bridge_description_t,
+    declaration.storage);
 
 static const fake_spoil_t SPOILS[] = {
     { FAKE_FIELDS_ALIGN, offsetof(bridge_description_t, fields), nullptr,
@@ -21,8 +32,8 @@ static const fake_spoil_t SPOILS[] = {
         FAKE_BIG, 0 },
     { FAKE_CONSTANTS_OUT, offsetof(bridge_description_t, constant_count),
         nullptr, FAKE_BIG, 0 },
-    { FAKE_NAME_AT, 0, nullptr, FAKE_BIG, 0 },
-    { FAKE_NAME_LEN, 4, nullptr, FAKE_BIG, 0 },
+    { FAKE_NAME_AT, NAME, nullptr, FAKE_BIG, 0 },
+    { FAKE_NAME_LEN, NAME_LEN, nullptr, FAKE_BIG, 0 },
     { FAKE_FIELD_KIND, FIELDS + 16, "game:Body", 17, 0 },
     { FAKE_FIELD_NAME, FIELDS, "game:Body", FAKE_BIG, 0 },
     { FAKE_FIELD_PAST, FIELDS + 8, "game:Body", 200, 0 },
@@ -30,11 +41,11 @@ static const fake_spoil_t SPOILS[] = {
     { FAKE_TYPE_EMPTY, MODE + 24, "game:Body", 0, 0 },
     { FAKE_TYPE_LONG, MODE + 20, "game:Body", 0, 0 },
     { FAKE_TYPE_LONG, MODE + 24, "game:Body", 130, 0 },
-    { FAKE_ENUM_SIZE, 12, "game:Mode", 0, 0 },
-    { FAKE_CONSTANT_NAME, FIELDS + 8, "game:Mode", FAKE_BIG, 0 },
-    { FAKE_BITMASK_NAME, FIELDS + 8, "game:Flags", FAKE_BIG, 0 },
-    { FAKE_DECLARED_KIND, 8, "game:Vec", 9, 0 },
-    { FAKE_STORAGE, 32, "game:Vec", 9, 0 }
+    { FAKE_ENUM_SIZE, SIZE, "game:Mode", 0, 0 },
+    { FAKE_CONSTANT_NAME, CONSTANTS + 8, "game:Mode", FAKE_BIG, 0 },
+    { FAKE_BITMASK_NAME, CONSTANTS + 8, "game:Flags", FAKE_BIG, 0 },
+    { FAKE_DECLARED_KIND, KIND, "game:Vec", 9, 0 },
+    { FAKE_STORAGE, STORAGE, "game:Vec", 9, 0 }
 };
 constexpr size_t SPOIL_COUNT = sizeof(SPOILS) / sizeof(SPOILS[0]);
 

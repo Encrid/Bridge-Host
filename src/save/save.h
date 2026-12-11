@@ -19,6 +19,12 @@ constexpr uint32_t SAVE_DEPTH_MOST = 8;
 constexpr char SAVE_BAD[] =
     "the source refused a description, or gave a bad one";
 constexpr uint32_t SAVE_TEXT_WIDTH = sizeof(bridge_text_t);
+constexpr uint32_t SAVE_REF_WIDTH = sizeof(uint64_t);
+
+enum save_list : uint8_t {
+    SAVE_TEXTS,
+    SAVE_REFS
+};
 
 typedef struct {
     uint8_t *bytes;
@@ -60,7 +66,7 @@ typedef struct {
     uint32_t world;
     uint32_t world_size;
     enum bridge_storage world_storage;
-    uint32_t pad;
+    uint32_t ref_count;
 } save_type_in_t;
 
 typedef struct {
@@ -72,6 +78,7 @@ typedef struct {
     bridge_buffer_t *sets;
     uint8_t *arena;
     uint32_t *texts;
+    uint32_t *refs;
     uint64_t *map;
     bool *used;
     uint8_t *old;
@@ -86,8 +93,9 @@ typedef struct {
     uint32_t text_most;
     uint32_t old_most;
     uint32_t value_most;
+    uint32_t ref_most;
     bool on;
-    uint8_t pad[7];
+    uint8_t pad[3];
 } save_load_t;
 
 typedef struct {
@@ -98,7 +106,8 @@ typedef struct {
     uint32_t depth;
     bool bad;
     bool deep;
-    uint8_t pad[2];
+    bool refs;
+    uint8_t pad;
 } save_texts_t;
 
 struct save_world {
@@ -134,7 +143,16 @@ bool save_is_named(const bridge_description_t *d, const char *name,
 void save_walk_texts(save_texts_t *x, const bridge_description_t *d,
     uint64_t base);
 
-uint32_t save_list_texts(const save_type_t *t, uint32_t *out, bool *deep);
+uint32_t save_list_fields(const save_type_t *t, uint32_t *out, bool *deep,
+    enum save_list list);
+
+int save_count_refs(save_load_t *l, save_type_in_t *t);
+
+void save_take_refs(save_load_t *l, save_type_in_t *t);
+
+void save_remap(save_load_t *l, const save_type_in_t *t);
+
+void save_name_ref(const save_type_t *t, uint64_t at, char *out);
 
 void save_put(save_out_t *out, const void *bytes, size_t len);
 

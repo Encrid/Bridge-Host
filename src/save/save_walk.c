@@ -28,8 +28,10 @@ static bool carry_row(save_load_t *l, const save_type_in_t *t,
     bridge_relay_t r = { t->type.described, t->type.described_count,
         t->size, l->old, { l->value, t->world_size }, {} };
 
-    if (l->t->relay(l->t->ud, &r) < 0
-        || !l->t->attach(l->t->ud, id, t->world, l->value))
+    if (l->t->relay(l->t->ud, &r) < 0)
+        return (false);
+    save_remap(l, t);
+    if (!l->t->attach(l->t->ud, id, t->world, l->value))
         return (false);
     if (t->world_storage == BRIDGE_TOGGLE
         && !l->t->set_on(l->t->ud, id, t->world, l->on))
@@ -69,7 +71,10 @@ static bool read_column(save_load_t *l, save_type_in_t *t, bool write)
 
     t->rows = rows;
     t->off = 0;
-    save_list_texts(&t->type, l->texts, &deep);
+    save_list_fields(&t->type, l->texts, &deep, SAVE_TEXTS);
+    t->ref_count = 0;
+    if (write && t->world != SAVE_NONE)
+        save_take_refs(l, t);
     for (uint32_t r = 0; r < rows && good; r++)
         good = read_row(l, t, write);
     return (good);

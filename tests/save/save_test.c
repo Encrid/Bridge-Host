@@ -40,7 +40,8 @@ static int load_save(test_t *t)
         printf("refused: %s\n", r.why);
     printf("loaded: types %u, entities %u, values %u, losses %u\n", r.types,
         r.entities, r.values, r.losses);
-    printf("lost: %s\n", r.lost);
+    printf("lost: %s\ncut: %u %s\n", r.lost, r.cuts,
+        r.cut);
     world_print(&t->into);
     return (failed);
 }
@@ -71,7 +72,10 @@ static const setup_t SETUPS[] = {
     { "noattach", "same", "same", 2, false, {} },
     { "notext", "same", "same", 3, false, {} },
     { "partspawn", "same", "same", 4, false, {} },
-    { "nobit", "same", "same", 5, false, {} }
+    { "nobit", "same", "same", 5, false, {} },
+    { "refs", "refs", "refs", 0, false, {} },
+    { "overlap", "same", "overlap", 0, false, {} },
+    { "lostsub", "same", "noset", 0, false, {} }
 };
 constexpr uint32_t SETUP_COUNT = sizeof(SETUPS) / sizeof(SETUPS[0]);
 

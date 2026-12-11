@@ -100,7 +100,7 @@ Option D is the base. The rows give the forks. Each one names the need that deci
 | The byte order | Little endian, with fixed widths. Each target of the project is little endian, and the part refuses to build on another. | Portable |
 | The schema | Each saved type keeps the buffers of `bridge_describe`: its own, and one for each struct, enum and bitmask that it holds. | Explicit |
 | A type that changed | `bridge_relay`, the rule of a reload: the fields by name, an added field at zero, a shorter array or a missing field a loss. A field of another type refuses the load. | Future-proof, Minimal |
-| A renamed field | A loss of its old name, and a zero in its new field. Bridge matches no field by a former name. | Explicit |
+| A renamed field | The relay of Bridge carries the value from a former name that `was` states. Without `was`, the former name is lost, and the new field starts at zero. | Explicit |
 | The losses | The load takes a list of the losses that it accepts, as `losses` of a reload. A loss that is not in the list fails the load. So does a name of the list that it does not lose. `lost` of the result gives the text of the relay. | Explicit |
 | A type that the world lacks | A loss of the whole type, by its name. With its name in the list, the load skips it. Else it fails. | Explicit |
 | The order | The types by name. The entities by id. Thus 2 saves of one world are the same bytes. | Deterministic |

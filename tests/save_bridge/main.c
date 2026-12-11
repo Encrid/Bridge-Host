@@ -35,12 +35,14 @@ static bool save_from(bridge_save_t *b)
 static int load_into(bridge_save_t *b)
 {
     bridge_world_t *w = bridge_save_open(b, b->into);
-    save_load_config_t c = { b->bytes, b->len, b->losses, b->loss_count,
-        b->ids };
+    save_load_config_t c = {};
     int refused = 1;
 
     if (!w)
         return (1);
+    bridge_save_forge(b);
+    c = (save_load_config_t){ b->bytes, b->len, b->losses, b->loss_count,
+        b->ids };
     refused = bridge_save_load(w, &c);
     bridge_save_print(w);
     (void)bridge_destroy(w);
@@ -71,7 +73,8 @@ static int run(int count, char **words)
         LIBRARY_SUFFIX);
     snprintf(b.into, BRIDGE_SAVE_PATH, "%s/%s%s", base[3], words[2],
         LIBRARY_SUFFIX);
-    if (!save_from(&b))
+    if (!(strstr(words[1], ".save") ? bridge_save_read(&b, words[1])
+        : save_from(&b)))
         return (1);
     return (load_into(&b));
 }

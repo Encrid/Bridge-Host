@@ -116,6 +116,7 @@ Option D is the base. The rows give the forks. Each one names the need that deci
 | The lists | The target of the world queues the values, and writes `changes` of them in one list: one barrier for each list. | Fast |
 | All or nothing | The load checks each type, relays a zero value of each to learn its losses, and checks the ids before its first write. A fault of the save writes nothing. Bridge checks each list whole, and the lists before a refused one stay. | Explicit |
 | The damage | The save ends with a hash of its bytes: FNV-1a of 64 bits. A load refuses a save whose hash differs. | Explicit |
+| The upgrades | The descriptions stay as Bridge wrote them, each with its size. A later Bridge relays each size that a Bridge wrote. A save of Bridge v0.13.0 is a fixture that each later Bridge must load. | Future-proof |
 | The version | A magic of 8 bytes and the number of the format. A load refuses a number that it does not know. Version 2 holds the descriptions of Bridge and the bits. Version 1 had no users, so no reader keeps it. | Future-proof, Minimal |
 | The reads of Bridge | `save_world_open` reads each description and each row once, into a source. Each type keeps the descriptions of the types that it holds. | Modular, Explicit |
 | The memory | The caller gives the buffer. `save_size` tells how many bytes the save needs. The part opens no file. | Control, Portable |

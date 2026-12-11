@@ -55,7 +55,17 @@ enum fake_fault : int {
     FAKE_HUGE = 36,
     FAKE_TEXT = 37,
     FAKE_INDEX_LONG = 38,
-    FAKE_TYPES_TWICE = 39
+    FAKE_TYPES_TWICE = 39,
+    FAKE_ALL_ON = 40
+};
+
+enum write_fault : int {
+    WRITE_OFF = 1,
+    WRITE_SPAWN = 2,
+    WRITE_SPAWN_ONCE = 4,
+    WRITE_ALLOC = 8,
+    WRITE_LIST = 16,
+    WRITE_KEEP = 32
 };
 
 typedef struct {
@@ -112,6 +122,13 @@ typedef struct {
     uint32_t pad;
 } mirror_t;
 
+typedef struct {
+    mirror_t mirror;
+    int fault;
+    uint32_t spawns;
+    uint64_t next;
+} writer_t;
+
 uint32_t fake_build(fake_t *f, const char *name, uint32_t index,
     uint8_t *out);
 
@@ -132,6 +149,12 @@ bool mirror_attach(void *ud, uint64_t id, uint32_t type, const void *value);
 bool mirror_put_text(void *ud, void *cell, const char *text, uint32_t len);
 
 bool mirror_set_on(void *ud, uint64_t id, uint32_t type, bool on);
+
+bool mirror_finish(void *ud);
+
+save_writes_t writer_get_writes(writer_t *wr, uint32_t changes);
+
+int writes_run(char **words);
 
 int reads_run(int count, char **words);
 

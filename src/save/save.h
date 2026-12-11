@@ -102,12 +102,17 @@ struct save_world {
     uint32_t *first;
     uint32_t *counts;
     bridge_table_row_t *tables;
+    save_writes_t wr;
+    bridge_edit_t *edits;
+    uint8_t *values;
     size_t name_used;
     size_t name_most;
     uint32_t type_count;
     uint32_t field_count;
     uint32_t field_most;
     uint32_t table_count;
+    uint32_t edit_count;
+    uint32_t size_most;
     bool over;
     uint8_t pad[7];
 };
@@ -196,5 +201,17 @@ bool save_take_rows(save_world_t *w);
 bool save_check_texts(save_world_t *w);
 
 uint32_t save_world_get_text(void *ud, const void *cell, const char **text);
+
+const save_type_t *save_world_get_type(void *ud, uint32_t type);
+
+bool save_world_flush(void *ud);
+
+uint64_t save_world_spawn(void *ud, uint64_t id);
+
+bool save_world_attach(void *ud, uint64_t id, uint32_t type,
+    const void *value);
+
+bool save_world_put_text(void *ud, void *cell, const char *text,
+    uint32_t len);
 
 #endif

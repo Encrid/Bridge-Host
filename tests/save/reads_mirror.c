@@ -40,5 +40,5 @@ static uint64_t spawn_at(void *, uint64_t id)
 save_target_t mirror_get_target(mirror_t *m)
 {
     return ((save_target_t){ find_type, get_type, is_free, spawn_at,
-        mirror_attach, mirror_put_text, mirror_set_on, m });
+        mirror_attach, mirror_put_text, mirror_set_on, mirror_finish, m });
 }

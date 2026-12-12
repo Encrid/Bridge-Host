@@ -125,11 +125,16 @@ Option D is the base. Each row states a fork, what the part does, and the need t
 
 ### What Bridge must give
 
+Bridge now gives these calls, which the net part needs to read and write a world:
+
+- the reads of the storage: `bridge_list_tables`, `bridge_table_types`, `bridge_read_column` and `bridge_read_cells`;
+- a write as a module: `bridge_write`;
+- a range of ids: `bridge_spawn_in` for the entities that a client makes, and `bridge_spawn_at` for the ids that the server gives.
+
 The net part needs calls that Bridge does not give yet. The main agent has the list:
 
 - the checksum, the snapshot and the restore;
-- the changed columns, and the reads of the storage;
-- a write as a module, and a range of ids.
+- the changed columns.
 
 The sockets of `net_udp` come from mosl v0.9.0, in the archive `net_udp.a`. Thus `net.a` stays free of mosl.
 Lockstep needs only the checksum, which the host gives as a number. Thus its cases run before Bridge gives the rest.

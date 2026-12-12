@@ -14,7 +14,7 @@ static bool check_texts(save_world_t *w)
 
     for (uint32_t i = 0; i < w->type_count; i++) {
         count = save_list_fields(&w->types[i], nullptr, &deep,
-            SAVE_TEXTS);
+            SAVE_LISTS);
         if (deep)
             return (save_world_fail(w, "a type nests more than 8 types deep"));
         if (count == SAVE_NONE)
@@ -22,7 +22,8 @@ static bool check_texts(save_world_t *w)
         if (count > w->text_most)
             w->text_most = count;
     }
-    w->texts = calloc((size_t)w->text_most + 1, sizeof(*w->texts));
+    w->texts = calloc((size_t)w->text_most * SAVE_HEAD_WORDS + 1,
+        sizeof(*w->texts));
     if (!w->texts)
         return (save_world_fail(w, "no memory"));
     return (true);

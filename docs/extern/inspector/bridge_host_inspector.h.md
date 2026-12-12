@@ -102,7 +102,7 @@ After a fault, `q->count` tells the terms before it, which the call wrote. The c
 
 The inspector answers requests of JSON-RPC 2.0. One request names its `method`, and gives its `params` as an object by name.
 `inspector_answer` serves one request in the process. HTTP carries the same requests: *The HTTP framing*.
-The inspector reads the world only through `inspector_source_t`. Thus the host chooses when a request runs, between 2 phases.
+The inspector reads and writes the world only through `inspector_source_t`. Thus the host chooses when a request runs, between 2 phases.
 
 | Method | Params | Result |
 | --- | --- | --- |
@@ -113,6 +113,20 @@ The inspector reads the world only through `inspector_source_t`. Thus the host c
 | `world.type` | `name` | The head of the type, then `fields` and `constants`. |
 | `world.entities` | `from`, `most` | `entities`: an object for each entity in a table, with `id` and `table`. |
 | `world.entity` | `id` | `id`, `table`, and `components`: the head and the `value` of each component of the entity. |
+| `world.messages` | `name`, `from`, `most` | `messages`: the value of each message of the type, from the batch of the last call of the world, in the order of the sends. |
+| `world.send` | `name`, `value` | `sent`: true. Sends a message of the type, with the value, as the module of `identity` of the config. |
+| `world.spawn` | `count` | `ids`: the id of each new entity. `count` is 1 when it is absent, and at most the rows of the config. |
+| `world.attach` | `id`, `name`, `value` | `attached`: true. Attaches a component of the type, with the value, to the entity. A tag takes no value. |
+| `world.set` | `id`, `name`, `value` | `set`: true. Writes the value over the value of the component that the entity carries. |
+| `world.detach` | `id`, `name` | `detached`: true. Detaches the component of the type from the entity. |
+| `world.destroy` | `id` | `destroyed`: true. Destroys the entity. |
+| `world.systems` | `from`, `most` | `systems`: the head of each system that runs in a phase, and its count of `terms`. |
+| `world.observers` | `from`, `most` | `observers`: the head of each observer, and its count of `terms`. |
+| `world.system` | `index` | The head of the system or the observer at the index. Then `terms`, and `after`: the index of each system that it runs after. |
+
+The head of a system gives `index`, its place in the list of Bridge, and `module`, `name`, `phase`, `level` and `events`.
+An observer has the `phase` null and the `level` 0. A system has no `events`. Each event is `enter`, `attach`, `leave` or `message`.
+A term gives `type` by its name, `access`, `read` or `write`, and `oper`. The operator is `and`, `not`, `optional`, `changed`, `or`, `target_and` or `target_not`.
 
 A list gives at most `most` items, from the item `from`. `from` is 0 when it is absent, and `most` is the page of the config.
 Each list also gives `count`, the items that the source gave, and `next`, the `from` of the next page, or null after the last page.
@@ -126,6 +140,7 @@ A kind or a storage that the inspector does not know gives null.
 
 A field holds `name`, `kind`, `offset`, `count` and `type`, the name of its declared type or null. A constant holds `name` and `value`.
 The `kind` of a field is the name of its field kind of Bridge, such as `int32`, `text` or `struct`. The 3 kinds of a reference are `ref_keep`, `ref_clear` and `ref_cascade`.
+A field of the kind `list` gives the type of its items in `type`, and their room in the row in `count`. A scalar item has its given name, such as `uint16_t`.
 
 A value follows its description:
 
@@ -139,12 +154,35 @@ A value follows its description:
 | `char` | A string of 1 byte. An array of `char` is a string up to its first zero. |
 | Whole number | The number, with its sign. |
 | `float`, `double` | 9 digits, or 17. A value that is not finite gives null. |
-| Text | Its string, or null when its bytes lie outside the arena. |
+| Text | Its string. |
+| List | An object of 3 keys. `count` is the count of the items, and `room` how many fit where they lie, in the row or in the heap. `items` is an array of the items, by the rules of their type. |
 | Array | An array of the items. |
 
 The entities of `world.entities` come table by table, in the order of `list_tables`. An entity with no table is not in the list.
 `world.entity` gives the columns of the table of the entity first, then the cells of the other types. The `table` of an entity with only cells is null.
 A component of a toggle also gives `on`, true or false. A reference gives the id of its entity as a number, 0 for none.
+
+## A change
+
+`world.send` and the 5 methods from `world.spawn` to `world.destroy` change the world, as the module of `identity` of the config. Each change is one call of `write` or of `spawn`, so Bridge checks the grants of the module.
+A message is sent with `world.send` alone: the other changes refuse its type.
+Bridge does not refuse a change to an id that is not alive: it changes nothing, and the answer is still true.
+A value in a request has the form that a value of an answer has, with these rules:
+
+- A struct is an object, by field name. A field that it does not name is 0. A name that is no field refuses the request.
+- An enum is the name of a constant, or a whole number in the range of its size, of either sign.
+- A bitmask is an array of the names of its constants and of whole numbers. The inspector joins their bits.
+- A whole number is in the range of its kind. A `float` or a `double` is finite in its kind. A `bool` is `true` or `false`.
+- A `char` is a string of 1 byte. An array of `char` is a string of at most its count, with no escape. Another array holds at most its count.
+- A reference that keeps is the id of an entity. A text, a list, and a reference that clears or cascades take no value.
+- Null, and a value that is absent, give zeros.
+
+`world.set` starts from the value that the entity carries, so a field that the value does not name keeps its value.
+It takes no tag. It takes no type with a list or a text at any depth, since each one is a handle into the heap of the world.
+
+A value that breaks a rule gives `INSPECTOR_INVALID_PARAMS`: `value does not fit the type`.
+The value lies at the top of the room of the descriptions, so it takes room from them: `describe` of the config.
+With no `identity` in the config, the inspector is read only, and a change gives `INSPECTOR_NO_METHOD`.
 
 ## The rules of a request
 
@@ -174,7 +212,14 @@ The `id` of an error is null when the inspector cannot read it.
 ## inspector_source_t
 
 `inspector_source_t` holds the calls that read the world. Each one has the form and the results of the function of Bridge with the same name.
-A host gives `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage` of its world, through a short wrapper.
+A host gives these 17 functions of its world, each through a short wrapper:
+
+- the views of the run: `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage`;
+- the reads of the world: `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bridge_table_types`, `bridge_read_column`, `bridge_read_cells`, `bridge_read_list` and `bridge_read_messages`;
+- the changes: `bridge_write` and `bridge_spawn`;
+- the systems: `bridge_list_systems`, `bridge_system_terms` and `bridge_system_after`.
+
+The host part gives them all: `src/host/inspect`.
 
 | Field | Content |
 | --- | --- |
@@ -188,11 +233,22 @@ A host gives `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge
 | `table_types` | Writes at most `max` types of a table. Gives their count, or a negative value. |
 | `read_column` | Writes the column of a type in a table. Gives 1, 0 when the table lacks the type, or -1. |
 | `read_cells` | Writes at most `max` cells of a type outside the tables. Gives their count, or a negative value. |
-| `read_text` | Points at the bytes of a text of the arena. Gives 1, 0 when they lie outside it, or -1. |
+| `read_list` | Finds where the items of a list or text field lie, by `ref`, which names the entity, the type and the head. Gives their count, and writes their room when `room` is not null. Gives -1 when it refuses. |
+| `read_messages` | Copies the values of the messages of a type from the batch of the last call, at most `len` bytes. Gives their count, or a negative value. |
+| `write` | Applies a list of edits as the module of `identity`, in one barrier. Gives 0, or 1 when it refuses. |
+| `spawn` | Spawns `count` entities as the module of `identity`, and writes their ids, as `bridge_spawn`. Gives 0, or 1 when it refuses. |
+| `list_systems` | Writes at most `max` rows of the systems and the observers, as `bridge_list_systems`. Gives their count, or a negative value. |
+| `system_terms` | Writes at most `max` terms of the system at an index, as `bridge_system_terms`. Gives their count, or a negative value. |
+| `system_after` | Writes at most `max` indexes of the systems that the system runs after, as `bridge_system_after`. Gives their count, or a negative value. |
 | `ud` | The value that each call gets. |
 
 A null call removes its method: `world.usage` needs both `usage` and `module_usage`.
-The 4 methods of the types and of the entities need each of the 7 calls from `count_types` to `read_text`.
+`world.messages` needs `count_types`, `describe` and `read_messages`. `world.send` needs `count_types`, `describe` and `write`.
+`world.attach` and `world.detach` need the 3 calls of `world.send`, and `world.destroy` needs `write`. `world.spawn` needs `spawn`.
+`world.set` needs `count_types`, `describe`, `list_tables`, `read_column`, `read_cells` and `write`.
+
+`world.systems` and `world.observers` need `list_systems`. `world.system` needs `list_systems`, `system_terms`, `system_after`, `count_types` and `describe`.
+The 4 methods of the types and of the entities need each of the 7 calls from `count_types` to `read_list`.
 A count larger than `max` gives an error, since the inspector reads no part of a list.
 
 ## inspector_config_t
@@ -207,7 +263,8 @@ A count larger than `max` gives an error, since the inspector reads no part of a
 | `page` | The default and the largest `most` of a list. 0 gives 64. |
 | `bytes` | The most bytes of a request. 0 gives 65536. A larger request gets `INSPECTOR_INVALID_REQUEST`. |
 | `room` | The bytes of the room for an answer. 0 gives 65536. |
-| `describe` | The bytes of the room for the descriptions of one answer, cut down to a multiple of 8. 0 gives 16384. |
+| `describe` | The bytes of the room for the descriptions of one answer, cut down to a multiple of 8. 0 gives 16384. The messages of `world.messages` and the value of `world.send` take room from it. |
+| `identity` | The identity of the running module that each change writes as, or null for an inspector that is read only. The open keeps the pointer. |
 
 ## inspector_t
 
@@ -324,3 +381,27 @@ Connection: close\r
 - `the source refused a column of the table`
 - `the source refused the cells of a type, or gave more than rows`
 - `the source refused a text`
+- `the source refused a list`
+- `the type is no message`
+- `the source refused the messages`
+- `the source changed while it was read`
+- `the values pass the room of describe`
+- `the inspector is read only: the host names no module`
+- `value does not fit the type`
+- `Bridge refused the send: its sink tells why`
+- `count is a whole number, from 1 to the rows of the inspector`
+- `Bridge refused the spawn: its sink tells why`
+- `the type is a message: send it with world.send`
+- `Bridge refused the change: its sink tells why`
+- `world.set takes no type with a list or a text`
+- `a tag holds no value: attach it with world.attach`
+- `the entity does not carry the type`
+- `the source refused the list of the systems`
+- `the systems pass the room of the rows`
+- `index is a whole number of 32 bits`
+- `the world holds no system at this index`
+- `the source refused the terms of the system`
+- `the terms pass the room of the rows`
+- `the source gave a term of no known access or operator`
+- `the source refused the systems before the system`
+- `the systems before the system pass the room of the rows`

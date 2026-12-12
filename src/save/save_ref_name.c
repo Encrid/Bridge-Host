@@ -25,7 +25,9 @@ static uint64_t width_of(const save_type_t *t, const bridge_description_t *d,
     *sub = f->kind == BRIDGE_FIELD_STRUCT ? find_sub(t, d, f) : nullptr;
     if (*sub)
         return ((*sub)->declaration.size);
-    return (f->kind >= BRIDGE_FIELD_REF_KEEP ? SAVE_REF_WIDTH : 0);
+    return ((uint32_t)f->kind - BRIDGE_FIELD_REF_KEEP
+        <= BRIDGE_FIELD_REF_CASCADE - BRIDGE_FIELD_REF_KEEP ? SAVE_REF_WIDTH
+        : 0);
 }
 
 static bool holds(const bridge_field_t *f, uint64_t width, uint64_t at,

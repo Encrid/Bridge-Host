@@ -98,9 +98,10 @@ Option C is the base. A row gives each fork, its choice, and the need behind the
 | A batch | One error. A tool sends one request at a time. | Minimal |
 | A notification | A request with no `id` gets no answer, also for an error, as JSON-RPC 2.0 states. | Explicit |
 | The transport | HTTP/1.1 POST on one path, `/`, with `Content-Length`. The part serves no other method or path. | Minimal |
-| The socket | A setting of the host: off by default, `127.0.0.1` by default, and a port. | Control |
-| When it serves | The host calls `inspector_serve` between 2 phases. A request never runs during a phase. | Deterministic |
-| The views | `world.types`, `world.type`, `world.entities`, `world.entity`, `world.query`, `world.systems`, `world.profile`, `world.usage`, `world.modules`, `world.messages`. | Explicit |
+| The socket | A setting of the host: off by default, `127.0.0.1` by default, and a port. An address off the loopback needs `remote`. | Control |
+| When it serves | The host calls `inspector_serve` between 2 phases. A request never runs during a phase. The call never waits, answers at most `requests`, and writes at most `write` bytes to a connection. | Deterministic, Fast |
+| The server | In its own archive, `inspector_serve.a`, over the sockets of mosl. `inspector.a` stays free of the system. | Modular |
+| The views | `world.types`, `world.type`, `world.entities`, `world.entity`, `world.query`, `world.systems`, `world.observers`, `world.system`, `world.profile`, `world.usage`, `world.modules`, `world.messages`. | Explicit |
 | A page | Each list takes `from` and `most`, and answers `next`. A setting bounds the bytes of an answer. | Scalable, Control |
 | A value | A JSON object by field name. An enum gives the name of its constant, a bitmask the list of its names, a text its string. | Explicit |
 | A float | 9 digits for a `float`, 17 for a `double`. The text reads back to the same bits. | Deterministic |
@@ -108,8 +109,8 @@ Option C is the base. A row gives each fork, its choice, and the need behind the
 | The room of the descriptions | A setting, `describe`, bounds the bytes of the descriptions that one answer holds at once. | Control |
 | A toggle | The component gives `on`, and its value also when it is off. | Explicit |
 | A bad description | The inspector checks each offset of a description against its size, and refuses the call. A source never makes it read outside. | Deterministic |
-| A change | `world.set`, `world.attach`, `world.detach`, `world.spawn` and `world.destroy`. They write as a module that the host names, and Bridge checks its grants. Bridge applies them at once, between 2 phases. | Modular |
-| Read only | A setting. With it on, each method of a change answers an error. It is on by default. | Control |
+| A change | `world.send`, `world.set`, `world.attach`, `world.detach`, `world.spawn` and `world.destroy`. They write as a module that the host names: `identity` of the config, and Bridge checks its grants. Bridge applies them at once, between 2 phases. | Modular |
+| Read only | A setting. With it on, each method of a change answers an error. It is on by default: a config with no `identity`. The host gives `identity` from `[inspector] identity`, which is unset by default. | Control |
 | The text of a query | *The query language*. It compiles to `bridge_term_t`, and a call of the caller gives the slot of each name. | Minimal |
 
 ### The query language
@@ -137,13 +138,10 @@ A target takes the word `up` of flecs, and the number of the reference, as Bridg
 ### What Bridge must give
 
 The views of the types and of the entities read the host API of Bridge: `bridge_describe` and the reads of the storage.
-The inspector needs 4 calls that Bridge does not give yet. The main agent has the list:
+The inspector needs 1 call that Bridge does not give yet: the match of the terms. The main agent asks for it. `world.query` comes with it.
 
-- the match of the terms;
-- a write as a module;
-- the list of the systems;
-- a read of the messages.
-The other views come when Bridge gives these calls.
+`bridge_write` and `bridge_spawn` write as a module: the 6 methods of a change use them. `bridge_read_messages` reads the messages for `world.messages`.
+`bridge_list_systems`, `bridge_system_terms` and `bridge_system_after` give the systems, the observers and their order.
 
 ## 8. Conclusion
 

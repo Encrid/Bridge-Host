@@ -32,6 +32,7 @@ static int run_round(host_t *h, int *did)
     for (uint32_t p = 0; p < h->dp.phase_count && !refused; p++) {
         result = run_phase(h, p);
         refused = result == 1;
+        inspector_serve(h->serve);
     }
     h->round++;
     return (refused);
@@ -68,6 +69,8 @@ static void end_run(host_t *h, int refused, int left)
         say("ended after %u rounds, as many as it was given\n", h->dp.d.rounds);
     say_end(h);
     content_unload_all(&h->ct);
+    say("destroyed: %d\n", bridge_destroy(h->w));
+    host_inspect_close(h);
 }
 
 int run(host_t *h)
@@ -79,6 +82,7 @@ int run(host_t *h)
 
     if (!make_world(h))
         return (1);
+    refused = !host_inspect_open(h);
     while (!refused && !h->ended && !os_signal_is_caught()
         && (d->live == BRIDGE_TRUE || did || h->counts.said)
         && (!d->rounds || left--)) {
@@ -89,6 +93,5 @@ int run(host_t *h)
         }
     }
     end_run(h, refused, left);
-    say("destroyed: %d\n", bridge_destroy(h->w));
     return (refused || h->counts.failed || h->ct.failed ? 1 : 0);
 }

@@ -4,7 +4,8 @@ This file builds the set of each type of the world: its own description, then th
 
 ## The sets
 
-The set of a type follows each struct, enum and bitmask field, at each depth, and holds each type once.
+The set of a type follows each struct, enum and bitmask field at each depth. It also follows each list whose items are a declared type. It holds each type once.
+
 `marks` holds a stamp for each type and a list after it. A stamp of `type + 1` tells that the set holds it.
 A walk first counts the sets, then a second walk writes them into the memory that it took.
 A named field whose type the world lacks refuses the open.

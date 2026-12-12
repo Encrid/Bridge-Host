@@ -38,11 +38,16 @@ typedef struct {
 } save_row_t;
 
 typedef struct {
+    const void *at;
+    size_t len;
+} save_bytes_t;
+
+typedef struct {
     uint32_t (*count_types)(void *ud);
     const save_type_t *(*get_type)(void *ud, uint32_t type);
     uint32_t (*count_rows)(void *ud, uint32_t type);
     save_row_t (*get_row)(void *ud, uint32_t type, uint32_t row);
-    uint32_t (*get_text)(void *ud, const void *cell, const char **text);
+    uint32_t (*get_list)(void *ud, bridge_list_ref_t ref, const void **items);
     void *ud;
     const uint64_t *only;
     uint32_t only_count;
@@ -54,8 +59,7 @@ typedef struct {
     const save_type_t *(*get_type)(void *ud, uint32_t type);
     int64_t (*relay)(void *ud, const bridge_relay_t *r);
     uint32_t (*spawn)(void *ud, uint64_t *ids, uint32_t count, bool keep);
-    bool (*attach)(void *ud, uint64_t id, uint32_t type, const void *value);
-    bool (*put_text)(void *ud, void *cell, const char *text, uint32_t len);
+    bool (*attach)(void *ud, uint64_t id, uint32_t type, save_bytes_t value);
     bool (*set_on)(void *ud, uint64_t id, uint32_t type, bool on);
     bool (*finish)(void *ud);
     void *ud;
@@ -89,7 +93,8 @@ typedef struct {
     int (*read_column)(void *ud, uint32_t table, uint32_t type,
         bridge_column_t *out);
     int (*read_cells)(void *ud, uint32_t type, bridge_cell_t *out, int max);
-    int (*read_text)(void *ud, uint32_t at, uint32_t len, const char **bytes);
+    int64_t (*read_list)(void *ud, bridge_list_ref_t ref, const void **items,
+        uint32_t *room);
     void *ud;
 } save_reads_t;
 
@@ -97,8 +102,6 @@ typedef struct {
     int (*spawn)(void *ud, const char *identity, uint64_t *ids,
         uint32_t count);
     int (*spawn_at)(void *ud, const uint64_t *ids, uint32_t count);
-    int64_t (*alloc)(void *ud, const char *identity, const void *bytes,
-        uint32_t len);
     int (*write)(void *ud, const char *identity, const bridge_edit_t *edits,
         uint32_t count);
     int64_t (*relay)(void *ud, const bridge_relay_t *r);

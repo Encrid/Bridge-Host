@@ -66,7 +66,18 @@ enum fake_fault : int {
     FAKE_LIST_TEXT = 57,
     FAKE_LIST_UNNAMED = 58,
     FAKE_LIST_LONG = 59,
-    FAKE_VEC_KIND = 60
+    FAKE_VEC_KIND = 60,
+    FAKE_SYSTEMS = 61,
+    FAKE_SYSTEMS_MANY = 62,
+    FAKE_TERMS = 63,
+    FAKE_TERMS_MANY = 64,
+    FAKE_TERM_OPER = 65,
+    FAKE_TERM_ACCESS = 66,
+    FAKE_TERM_TYPE = 67,
+    FAKE_AFTER = 68,
+    FAKE_AFTER_MANY = 69,
+    FAKE_NO_SYSTEMS = 70,
+    FAKE_NO_TERMS = 71
 };
 
 typedef struct {
@@ -175,5 +186,7 @@ int fake_write(void *ud, const char *identity, const bridge_edit_t *edits,
     uint32_t count);
 
 int world_test_run(int count, char **words);
+
+void fake_add_systems(inspector_source_t *s);
 
 #endif

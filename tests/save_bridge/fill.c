@@ -52,7 +52,7 @@ static bool fill_target(const save_target_t *t)
         && put_body(t, ids[1], 4, "")
         && t->attach(t->ud, ids[1], mark, (save_bytes_t){})
         && put_lit(t, ids[0], 1, true) && put_lit(t, ids[1], 2, false)
-        && put_bag(t, ids[0])
+        && put_bag(t, ids[0]) && bridge_save_fill_cells(t, ids)
         && t->finish(t->ud));
 }
 

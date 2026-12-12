@@ -87,5 +87,11 @@ BRIDGE_SCHEMA_STRUCT_DESC(spot_t, SPOT_FIELDS);
     #endif
 BRIDGE_SCHEMA_STRUCT_TYPE(bag_t, BAG_FIELDS);
 BRIDGE_SCHEMA_STRUCT_DESC(bag_t, BAG_FIELDS);
+BRIDGE_SCHEMA_STRUCT_TYPE(pin_t, { int32_t n; });
+BRIDGE_SCHEMA_STRUCT_DESC(pin_t, { int32_t n; });
+BRIDGE_SCHEMA_STRUCT_TYPE(slot_t, { int32_t n; });
+BRIDGE_SCHEMA_STRUCT_DESC(slot_t, { int32_t n; });
+BRIDGE_SCHEMA_STRUCT_TYPE(tick_t, { int32_t n; });
+BRIDGE_SCHEMA_STRUCT_DESC(tick_t, { int32_t n; });
 
 #endif

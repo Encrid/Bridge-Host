@@ -9,7 +9,7 @@
 
 static bool is_name(const world_type_t *t, const char *name)
 {
-    const bridge_declaration_t *d = &t->d->declaration;
+    const bridge_declared_t *d = &t->d->declaration;
 
     return (strlen(name) == d->name_len
         && !memcmp(world_text(t, d->name, d->name_len), name, d->name_len));

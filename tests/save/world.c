@@ -9,7 +9,7 @@
 
 static void add_row(world_t *w, uint32_t type, uint64_t id, const void *cell)
 {
-    const bridge_declaration_t *d = w->types[type].described[0].at;
+    const bridge_declared_t *d = w->types[type].described[0].at;
     world_row_t *row = &w->rows[type][w->counts[type]++];
 
     row->id = id;

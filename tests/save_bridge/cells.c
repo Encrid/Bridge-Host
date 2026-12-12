@@ -16,9 +16,15 @@ int bridge_save_cells(void *ud, uint32_t type, bridge_cell_t *out, int max)
     return (bridge_read_cells(ud, type, out, max));
 }
 
-int bridge_save_text(void *ud, uint32_t at, uint32_t len, const char **bytes)
+int64_t bridge_save_list(void *ud, bridge_list_ref_t ref, const void **items,
+    uint32_t *room)
 {
-    return (bridge_read_text(ud, at, len, bytes));
+    return (bridge_read_list(ud, ref, items, room));
+}
+
+int bridge_save_messages(void *ud, uint32_t type, void *out, uint32_t len)
+{
+    return (bridge_read_messages(ud, type, out, len));
 }
 
 int bridge_save_usage(void *ud, bridge_budget_t *used, bridge_budget_t *most)

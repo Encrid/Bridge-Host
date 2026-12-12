@@ -87,5 +87,5 @@ static int read_column(void *ud, uint32_t table, uint32_t type,
 save_reads_t fake_get_reads(fake_t *f)
 {
     return ((save_reads_t){ fake_count_types, describe, list_tables,
-        table_types, read_column, fake_read_cells, fake_read_text, f });
+        table_types, read_column, fake_read_cells, fake_read_list, f });
 }

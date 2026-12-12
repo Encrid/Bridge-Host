@@ -54,6 +54,32 @@ static const fake_field_t DEEP[] = {
     { "next", BRIDGE_FIELD_STRUCT, 0, 0, "game:Deep" },
     { "tail", BRIDGE_FIELD_UINT32, 12, 0, nullptr }
 };
+static const fake_field_t BAG[] = {
+    { "steps", BRIDGE_FIELD_LIST, 0, 2, "uint16_t" },
+    { "spots", BRIDGE_FIELD_LIST, 12, 1, "game:Vec3" },
+    { "label", BRIDGE_FIELD_TEXT, 32, 0, nullptr }
+};
+static const fake_field_t BAG_WIDE[] = {
+    { "steps", BRIDGE_FIELD_LIST, 0, 1, "uint32_t" },
+    { "spots", BRIDGE_FIELD_LIST, 12, 1, "game:Vec3" },
+    { "label", BRIDGE_FIELD_TEXT, 32, 0, nullptr }
+};
+static const fake_field_t BAG_LOST[] = {
+    { "spots", BRIDGE_FIELD_LIST, 12, 1, "game:Vec3" }
+};
+static const fake_field_t BAG_ROOMLESS[] = {
+    { "steps", BRIDGE_FIELD_LIST, 0, 0, "uint16_t" }
+};
+static const fake_field_t BAG_PAST[] = {
+    { "steps", BRIDGE_FIELD_LIST, 36, 2, "uint16_t" }
+};
+static const fake_field_t BAG_SHIFT[] = {
+    { "steps", BRIDGE_FIELD_LIST, 10, 1, "uint8_t" },
+    { "more", BRIDGE_FIELD_LIST, 20, 1, "uint8_t" }
+};
+static const fake_field_t BAD_KIND[] = {
+    { "hp", (enum bridge_field_kind)(BRIDGE_FIELD_LIST + 1), 0, 0, nullptr }
+};
 static const fake_type_t TYPES[] = {
     { "game:Body", BRIDGE_STRUCT, 16, BRIDGE_TOGGLE, BODY, 2, 0 },
     { "game:Tag", BRIDGE_TAG, 0, BRIDGE_TABLE, nullptr, 0, 0 },
@@ -69,31 +95,46 @@ static const fake_type_t TYPES[] = {
     { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, AIMED, 4, 0 },
     { "game:Aim", BRIDGE_STRUCT, 8, BRIDGE_TABLE, AIM, 1, 0 },
     { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, OVER, 5, 0 },
+    { "game:Bag", BRIDGE_STRUCT, 40, BRIDGE_TABLE, BAG, 3, 0 },
+    { "game:Bag", BRIDGE_STRUCT, 40, BRIDGE_TABLE, BAG_WIDE, 3, 0 },
+    { "game:Bag", BRIDGE_STRUCT, 40, BRIDGE_TABLE, BAG_LOST, 1, 0 },
+    { "game:Bag", BRIDGE_STRUCT, 40, BRIDGE_TABLE, BAG_ROOMLESS, 1, 0 },
+    { "game:Bag", BRIDGE_STRUCT, 40, BRIDGE_TABLE, BAG_PAST, 1, 0 },
+    { "game:Bag", BRIDGE_STRUCT, 40, BRIDGE_TABLE, BAG_SHIFT, 2, 0 },
+    { "game:Body", BRIDGE_STRUCT, 16, BRIDGE_TOGGLE, BAD_KIND, 1, 0 },
     { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, LINKED, 3, 0 }
 };
 static const uint8_t SETS[][WORLD_SET + 1] = {
     { 2, 0, 5 }, { 1, 1 }, { 4, 2, 6, 7, 8 }, { 1, 3 }, { 1, 4 },
     { 2, 9, 5 }, { 1, 10 }, { 0 }, { 1, 0 }, { 3, 11, 5, 12 },
-    { 2, 13, 5 }, { 2, 14, 5 }
+    { 2, 13, 5 }, { 2, 14, 5 }, { 2, 15, 5 }, { 1, 16 }, { 1, 17 },
+    { 1, 18 }, { 1, 19 }, { 1, 20 }, { 2, 21, 5 }
 };
 static const shape_t SHAPES[] = {
-    { "same", { 0, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
-    { "less", { 0, 1, 2, 3, 4 }, 5, RELAY_LOSS, 0 },
-    { "refuse", { 0, 1, 2, 3, 4 }, 5, RELAY_REFUSE, 0 },
-    { "longloss", { 0, 1, 2, 3, 4 }, 5, RELAY_LONG, 0 },
-    { "badloss", { 0, 1, 2, 3, 4 }, 5, RELAY_BAD, 0 },
-    { "rowfail", { 0, 1, 2, 3, 4 }, 5, RELAY_ROW, 0 },
-    { "notag", { 0, 2, 3, 4 }, 4, RELAY_SAME, 0 },
-    { "noinv", { 0, 1, 2, 4 }, 4, RELAY_SAME, 0 },
-    { "untoggle", { 5, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
-    { "bad", { 7, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
-    { "deep", { 6, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
-    { "noset", { 8, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
-    { "openloss", { 0, 1, 2, 3, 4 }, 5, RELAY_OPEN, 0 },
-    { "nonames", { 0, 2, 4 }, 3, RELAY_SAME, 0 },
-    { "refs", { 9, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
-    { "overlap", { 10, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
-    { "links", { 11, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 }
+    { "same", { 0, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
+    { "less", { 0, 1, 2, 3, 4 }, 5, RELAY_LOSS, {} },
+    { "refuse", { 0, 1, 2, 3, 4 }, 5, RELAY_REFUSE, {} },
+    { "longloss", { 0, 1, 2, 3, 4 }, 5, RELAY_LONG, {} },
+    { "badloss", { 0, 1, 2, 3, 4 }, 5, RELAY_BAD, {} },
+    { "rowfail", { 0, 1, 2, 3, 4 }, 5, RELAY_ROW, {} },
+    { "notag", { 0, 2, 3, 4 }, 4, RELAY_SAME, {} },
+    { "noinv", { 0, 1, 2, 4 }, 4, RELAY_SAME, {} },
+    { "untoggle", { 5, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
+    { "bad", { 7, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
+    { "deep", { 6, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
+    { "noset", { 8, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
+    { "openloss", { 0, 1, 2, 3, 4 }, 5, RELAY_OPEN, {} },
+    { "nonames", { 0, 2, 4 }, 3, RELAY_SAME, {} },
+    { "refs", { 9, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
+    { "overlap", { 10, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
+    { "lists", { 0, 1, 2, 3, 4, 11 }, 6, RELAY_SAME, {} },
+    { "widelists", { 0, 1, 2, 3, 4, 12 }, 6, RELAY_SAME, {} },
+    { "lostitem", { 0, 1, 2, 3, 4, 13 }, 6, RELAY_SAME, {} },
+    { "roomless", { 0, 1, 2, 3, 4, 14 }, 6, RELAY_SAME, {} },
+    { "pastlist", { 0, 1, 2, 3, 4, 15 }, 6, RELAY_SAME, {} },
+    { "shiftlists", { 0, 1, 2, 3, 4, 16 }, 6, RELAY_SAME, {} },
+    { "badkind", { 17, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
+    { "links", { 18, 1, 2, 3, 4 }, 5, RELAY_SAME, {} }
 };
 constexpr uint32_t SHAPE_COUNT = sizeof(SHAPES) / sizeof(SHAPES[0]);
 
@@ -125,7 +166,7 @@ bool world_shape(world_t *w, const char *variant)
 save_target_t world_get_target(world_t *w)
 {
     return ((save_target_t){ world_find_type, world_get_type, world_relay,
-        world_spawn, world_attach, world_put_text,
+        world_spawn, world_attach,
         world_set_on, world_finish, w });
 }
 

@@ -34,7 +34,7 @@ static void show_types(save_world_t *w)
 static int load(save_world_t *w)
 {
     static uint8_t bytes[4096];
-    mirror_t m = { save_world_source(w), "", 0, 0 };
+    mirror_t m = { save_world_source(w) };
     save_target_t t = mirror_get_target(&m);
     save_load_config_t c = { bytes, 0, nullptr, 0, SAVE_KEEP_IDS };
     save_result_t r = {};
@@ -66,6 +66,7 @@ int reads_run(int count, char **words)
         return (1);
     }
     show_types(w);
+    f.fault = f.fault == FAKE_TEXT_LATE ? FAKE_TEXT : f.fault;
     load(w);
     save_world_close(w);
     return (0);

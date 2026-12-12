@@ -3,7 +3,6 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include <stdio.h>
 #include <string.h>
 
 #include "world.h"
@@ -33,6 +32,25 @@ static void fill_names(world_t *w)
     add_row(w, 2, 9, cell);
 }
 
+static void fill_bags(world_t *w)
+{
+    const uint16_t steps[] = { 3, 4, 5 };
+    const float spot[] = { 1, 2, 3 };
+    bridge_items_t heads[3] = { { 8, 3 }, { 16, 1 }, { 28, 3 } };
+    uint8_t cell[WORLD_CELL] = {};
+
+    memcpy(w->arena + 8, steps, sizeof(steps));
+    memcpy(w->arena + 16, spot, sizeof(spot));
+    memcpy(w->arena + 28, "bag", 3);
+    w->arena_used = 32;
+    memcpy(cell, &heads[0], sizeof(heads[0]));
+    memcpy(cell + 12, &heads[1], sizeof(heads[1]));
+    memcpy(cell + 32, &heads[2], sizeof(heads[2]));
+    add_row(w, 5, 9, cell);
+    memset(cell, 0, sizeof(cell));
+    add_row(w, 5, 12, cell);
+}
+
 void world_fill(world_t *w)
 {
     float bodies[2][8] = { { 1.5f, 2.5f, 3.5f }, { 0.25f, -1, 8 } };
@@ -53,22 +71,6 @@ void world_fill(world_t *w)
     fill_names(w);
     add_row(w, 3, 12, inv);
     add_row(w, 4, 0, &tick);
-}
-
-static void print_row(const world_t *w, const save_type_t *t,
-    const world_row_t *row)
-{
-    const bridge_declaration_t *d = t->described[0].at;
-    save_source_t s = world_get_source((world_t *)w);
-
-    printf("%s %llu:", show_name(t), (unsigned long long)row->id);
-    show_value(t, row->cell, s.get_text, s.ud);
-    printf("%s\n", d->storage == BRIDGE_TOGGLE && !row->on ? " off" : "");
-}
-
-void world_print(const world_t *w)
-{
-    for (uint32_t i = 0; i < w->type_count; i++)
-        for (uint32_t r = 0; r < w->counts[i]; r++)
-            print_row(w, &w->types[i], &w->rows[i][r]);
+    if (w->type_count > 5)
+        fill_bags(w);
 }

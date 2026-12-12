@@ -12,7 +12,7 @@ static void find_row(const bridge_table_row_t *t, world_place_t *p)
             *p = (world_place_t){ p->id, t->table, r, true, {} };
 }
 
-static int32_t find(rpc_call_t *call, world_place_t *p)
+int32_t world_find_place(rpc_call_t *call, world_place_t *p)
 {
     const bridge_table_row_t *tables = call->in->rows;
     int32_t count = world_take_tables(call);
@@ -72,7 +72,7 @@ int32_t world_run_entity(rpc_call_t *call)
     world_place_t p = {};
     int32_t code = world_get_id(call, &p.id);
 
-    code = code ? code : find(call, &p);
+    code = code ? code : world_find_place(call, &p);
     if (code)
         return (code);
     json_put_text(call->w, "{\"id\":");

@@ -6,5 +6,4 @@ This file serves `world.send`. The value takes its room as the messages do: `doc
 
 | Function | Result |
 | --- | --- |
-| `send(wd, t, value)` | Writes the value into zeros, then sends it in one edit, as the module of `identity`. |
-| `world_run_send(call)` | Refuses a read-only inspector, then reads the name, and sends the value of the params. |
+| `world_run_send(call)` | Refuses a read-only inspector, then reads the name, builds the value of the params into zeros, and sends it in one edit. |

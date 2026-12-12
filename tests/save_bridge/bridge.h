@@ -72,7 +72,7 @@ int bridge_save_after(void *ud, uint32_t system, uint32_t *out, int max);
 
 int bridge_save_usage(void *ud, bridge_budget_t *used, bridge_budget_t *most);
 
-int bridge_save_inspect(bridge_save_t *b, const char *request);
+int bridge_save_inspect(bridge_save_t *b);
 
 int bridge_save_spawn_at(void *ud, const uint64_t *ids, uint32_t count);
 

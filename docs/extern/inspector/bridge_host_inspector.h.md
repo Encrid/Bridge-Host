@@ -212,7 +212,14 @@ The `id` of an error is null when the inspector cannot read it.
 ## inspector_source_t
 
 `inspector_source_t` holds the calls that read the world. Each one has the form and the results of the function of Bridge with the same name.
-A host gives `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage` of its world, through a short wrapper.
+A host gives these 17 functions of its world, each through a short wrapper:
+
+- the views of the run: `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage`;
+- the reads of the world: `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bridge_table_types`, `bridge_read_column`, `bridge_read_cells`, `bridge_read_list` and `bridge_read_messages`;
+- the changes: `bridge_write` and `bridge_spawn`;
+- the systems: `bridge_list_systems`, `bridge_system_terms` and `bridge_system_after`.
+
+The host part gives them all: `src/host/inspect`.
 
 | Field | Content |
 | --- | --- |

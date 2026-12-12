@@ -13,6 +13,8 @@ static int get_refuse(const char *word)
 {
     if (!strcmp(word, "refuse"))
         return (1);
+    if (!strcmp(word, "many"))
+        return (3);
     return (strcmp(word, "nousage") ? 0 : 2);
 }
 

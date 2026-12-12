@@ -59,13 +59,13 @@ What the references teach:
 
 ## 4. The options
 
-| Option | Pros | Cons |
-| --- | --- | --- |
-| A. No save in Bridge-Host: each game writes its own | No work here. | Each game writes the same code, and each one meets the change of a layout alone. |
-| B. An image of the storage, as Unity | The fastest load: a copy. | A change of a field breaks each save. It also saves the free rows and the order of the tables. |
-| C. A text format, as flecs and Bevy | A person reads it and merges it. | A parse of each number. A float needs 17 digits to come back the same. Larger. |
-| D. A binary format that keeps the description of each type, and a load through the relay of Bridge | It survives a change, by the rule that Bridge already applies at a reload. | It needs the descriptions of each type in the save. |
-| E. B and C, both | Each use gets its form. | Two formats, two readers, and two sets of cases. |
+| Option | Pros | Cons | In the end |
+| --- | --- | --- | --- |
+| A. No save in Bridge-Host: each game writes its own | No work here. | Each game writes the same code, and each one meets the change of a layout alone. | Each game keeps its own save, and meets each change of Bridge alone. |
+| B. An image of the storage, as Unity | The fastest load: a copy. | A change of a field breaks each save. It also saves the free rows and the order of the tables. | A save loads only into the build that wrote it. |
+| C. A text format, as flecs and Bevy | A person reads it and merges it. | A parse of each number. A float needs 17 digits to come back the same. Larger. | A save that a person reads and that loads slowly, and 2 printers of a value. |
+| D. A binary format that keeps the description of each type, and a load through the relay of Bridge | It survives a change, by the rule that Bridge already applies at a reload. | It needs the descriptions of each type in the save. | One format that each later build of the game loads, by the rules of a reload. |
+| E. B and C, both | Each use gets its form. | Two formats, two readers, and two sets of cases. | 2 formats to keep in step with each change of Bridge. |
 
 ## 5. Overlap
 
@@ -150,3 +150,17 @@ Option D is chosen, as *7. Tailor* shapes it: one binary format that keeps the d
 | B | A change of a field breaks each save. | A profile shows that the copy of each field costs more than a load of the same layout. Then the load of a type that did not change becomes one copy of a column. |
 | C | A parse of each value, and two formats with the inspector. | A game needs saves that a person merges, as a source of content. That is a format of content, not a save. |
 | E | Two formats, two readers. | The condition of C. |
+
+### The answers to the references
+
+| Reference | What it does | Here | It comes back if |
+| --- | --- | --- | --- |
+| flecs | JSON of the world, of an entity or of a value | Out: the save is binary. The inspector gives an entity and a value as JSON. | The condition of C. |
+| flecs | The binary snapshot went in v4 | In: D is binary, and keeps the description of each type, so a change of a layout does not break it. | - |
+| flecs | Members by name | In: the relay of Bridge matches each field by its name. | - |
+| flecs | `strict` refuses an unknown member | In: a field that the world no longer has is a loss. The load fails unless the list of losses names it. | - |
+| flecs | The reader remaps the anonymous ids | In: `SAVE_NEW_IDS` gives new ids, and maps each reference field. | - |
+| EnTT | No format: the user gives an archive | Out: one format. `save_write` writes into the memory of the caller, so a game puts the bytes into any archive. | A platform needs its own format for the values, not only a container. |
+| EnTT | The archive of the user meets a change of a layout | Out: the relay of Bridge carries each layout. | Never: the relay serves each game, and an archive repeats it. |
+| EnTT | `snapshot_loader` keeps the ids | In: `SAVE_KEEP_IDS`. | - |
+| EnTT | `continuous_loader` maps the remote ids to local ids, and keeps the map across loads | Out for the map across loads: each load makes its own map. | A game loads parts of one world again and again, such as the sections of a level, and needs one map for all of them. |

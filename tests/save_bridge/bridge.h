@@ -11,6 +11,8 @@
 constexpr uint32_t BRIDGE_SAVE_ROOM = 4096;
 constexpr uint32_t BRIDGE_SAVE_PATH = 512;
 constexpr uint32_t BRIDGE_SAVE_RANGE = 1000;
+constexpr char BRIDGE_SAVE_OWNER[] = "save:nsave@1.0.0";
+constexpr char BRIDGE_SAVE_SPY[] = "spy:nsave@1.0.0";
 constexpr uint64_t BRIDGE_SAVE_FIRST = (1ULL << 32) | BRIDGE_SAVE_RANGE;
 
 typedef struct {
@@ -27,10 +29,16 @@ typedef struct {
     uint8_t bytes[BRIDGE_SAVE_ROOM];
     size_t len;
     bool twice;
-    uint8_t pad[7];
+    uint8_t grants;
+    uint8_t pad[6];
 } bridge_save_t;
 
 bridge_world_t *bridge_save_open(bridge_save_t *b, const char *module);
+
+bridge_artifact_t bridge_save_artifact(const char *module,
+    const char *identity);
+
+bool bridge_save_spy(const bridge_save_t *b, bridge_world_t *w);
 
 int bridge_save_column(void *ud, uint32_t table, uint32_t type,
     bridge_column_t *out);
@@ -41,7 +49,7 @@ int bridge_save_text(void *ud, uint32_t at, uint32_t len, const char **bytes);
 
 save_reads_t bridge_save_reads(bridge_world_t *w);
 
-save_writes_t bridge_save_writes(bridge_world_t *w);
+save_writes_t bridge_save_writes(bridge_world_t *w, const char *identity);
 
 bool bridge_save_fill(bridge_world_t *w);
 
@@ -57,6 +65,7 @@ void bridge_save_forge(bridge_save_t *b);
 
 void bridge_save_print(bridge_world_t *w);
 
-int bridge_save_load(bridge_world_t *w, const save_load_config_t *c);
+int bridge_save_load(bridge_world_t *w, const save_load_config_t *c,
+    const char *identity);
 
 #endif

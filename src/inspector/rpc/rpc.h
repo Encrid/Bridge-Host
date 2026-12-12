@@ -60,7 +60,7 @@ int32_t rpc_refuse(rpc_call_t *call, int32_t code, const char *why);
 
 int32_t rpc_get_page(rpc_call_t *call, rpc_page_t *page);
 
-void rpc_put_rows(rpc_call_t *call, const rpc_page_t *page,
+int32_t rpc_put_rows(rpc_call_t *call, const rpc_page_t *page,
     rpc_put_row_t put);
 
 void rpc_put_budget(json_writer_t *w, const char *name,

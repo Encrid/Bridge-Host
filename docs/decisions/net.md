@@ -55,13 +55,13 @@ What the references teach:
 
 ## 4. The options
 
-| Option | Pros | Cons |
-| --- | --- | --- |
-| A. No net in Bridge-Host | No work here. | Each game writes both models again. |
-| B. Lockstep only | Small: inputs and a checksum. | A game whose run is not deterministic, or with many players, cannot use it. |
-| C. Replication only | Each game can use it. | A game of many units sends each unit, where lockstep sends only the inputs. |
-| D. Both models in one part, over one pluggable transport | Each game takes its model. The 2 models share the transport, the stream of inputs and the framing. | The largest part. |
-| E. Both models in 2 parts | Each part is smaller. | The transport, the inputs and the framing are in 2 places, or in a third part. |
+| Option | Pros | Cons | In the end |
+| --- | --- | --- | --- |
+| A. No net in Bridge-Host | No work here. | Each game writes both models again. | Each game writes lockstep or replication itself. |
+| B. Lockstep only | Small: inputs and a checksum. | A game whose run is not deterministic, or with many players, cannot use it. | Net only for a game that is deterministic and has few players. |
+| C. Replication only | Each game can use it. | A game of many units sends each unit, where lockstep sends only the inputs. | Net for each game, at the cost of each unit on the wire. |
+| D. Both models in one part, over one pluggable transport | Each game takes its model. The 2 models share the transport, the stream of inputs and the framing. | The largest part. | Each game takes its model, and both models share one transport. |
+| E. Both models in 2 parts | Each part is smaller. | The transport, the inputs and the framing are in 2 places, or in a third part. | The models of D, with their shared code in 2 parts. |
 
 ## 5. Overlap
 
@@ -153,6 +153,22 @@ Option D is chosen, as *7. Tailor* shapes it: one part with lockstep and replica
 | B | A game that is not deterministic cannot use it. | Never: D holds it. |
 | C | A game of many units sends each unit. | Never: D holds it. |
 | E | The shared code sits in 2 parts. | The 2 models stop sharing the transport or the stream of inputs. |
+
+### The behaviors of the references
+
+| Reference | What it does | Here | It comes back if |
+| --- | --- | --- | --- |
+| Unity Netcode | The server owns the state: ghosts | In: replication. | - |
+| Unity Netcode | A change mask and a delta for each field, against the last snapshot that the client acked | In: *7. Tailor*, the row of the delta. | - |
+| Unity Netcode | A queue by importance, under a snapshot of one MTU | In: *7. Tailor*, the rows of the priority and of `mtu`. | - |
+| Unity Netcode | `MaxSendRate` | In: `budget`, the bytes for each client and step. | - |
+| Unity Netcode | Relevancy | In: the host gives the ids that each client sees. | - |
+| Unity Netcode | `GhostInstance.ghostId` of the server, mapped to a local entity | Out: the client keeps the id of the server, in a range of Bridge, so no table maps the ids. | Bridge stops giving ranges of ids. Then the part keeps a table, as Unity does. |
+| Unity Netcode | `PredictedSimulationSystemGroup`: a rollback and a run again | In: *7. Tailor*, the row of the prediction, for the whole world. | - |
+| Mass | Server to client, experimental | In: replication, from the server to each client. | - |
+| Mass | A FastArray of the bubble of each client | Out: the part sends the deltas of the changed columns, with no array for each client. | A host must speak the replication of Unreal to a server of Unreal. |
+| Mass | A LOD of replication for each viewer | Out: relevancy and priority only. Each entity that a client sees gets the rule of its type. | A profile shows that far entities take the budget that near ones need. Then a rule gives a rate for each band of distance that the host gives. |
+| Mass | `FMassNetworkID` | Out: the id of Bridge is the id on the wire. | The condition of the id of Unity. |
 
 ### The ranges of the deployment
 

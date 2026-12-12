@@ -10,7 +10,7 @@
 
 bool query_is_name_char(char c)
 {
-    return (c && !strchr(" \t,[]!?|", c));
+    return (c && !strchr(" \t,[]!?|~()", c));
 }
 
 static bool fail_name(query_read_t *r, uint32_t len)

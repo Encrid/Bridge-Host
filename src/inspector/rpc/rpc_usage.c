@@ -52,6 +52,5 @@ int32_t rpc_run_usage(rpc_call_t *call)
     json_put_text(call->w, ",");
     rpc_put_budget(call->w, "most", &most);
     json_put_text(call->w, ",\"modules\":[");
-    rpc_put_rows(call, &page, put_usage_row);
-    return (0);
+    return (rpc_put_rows(call, &page, put_usage_row));
 }

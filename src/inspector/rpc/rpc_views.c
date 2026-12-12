@@ -28,8 +28,7 @@ static int32_t run_modules(rpc_call_t *call)
             "the source refused the list of the modules"));
     page.count = (uint32_t)count;
     json_put_text(call->w, "{\"modules\":[");
-    rpc_put_rows(call, &page, put_module);
-    return (0);
+    return (rpc_put_rows(call, &page, put_module));
 }
 
 static void put_profile_row(json_writer_t *w, const void *row, bool first)
@@ -58,8 +57,7 @@ static int32_t run_profile(rpc_call_t *call)
             "the source refused the profile"));
     page.count = (uint32_t)count;
     json_put_text(call->w, "{\"rows\":[");
-    rpc_put_rows(call, &page, put_profile_row);
-    return (0);
+    return (rpc_put_rows(call, &page, put_profile_row));
 }
 
 rpc_run_t rpc_find_method(const rpc_call_t *call)

@@ -295,6 +295,7 @@ Connection: close\r
 - `most is a whole number, from 1 to the page of the inspector`
 - `the answer is larger than the room`
 - `the source refused the list of the modules`, `the source refused the profile`, `the source refused the usage`
+- `the source gave more rows than the rows of the inspector`
 - `name is a string of 1 to 127 bytes, with no escape`
 - `id is a whole number of 64 bits`
 - `the world holds no type of this name`

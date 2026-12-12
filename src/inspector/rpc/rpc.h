@@ -18,6 +18,7 @@ constexpr uint32_t RPC_DESCRIBE_DEFAULT = 16'384;
 
 struct inspector {
     inspector_source_t source;
+    const char *identity;
     json_token_t *tokens;
     void *rows;
     uint8_t *described;
@@ -70,7 +71,7 @@ void rpc_put_next(rpc_call_t *call, const rpc_page_t *page);
 
 int32_t rpc_run_usage(rpc_call_t *call);
 
-bool world_can_read(const inspector_source_t *s);
+rpc_run_t world_find_method(const rpc_call_t *call, int32_t method);
 
 int32_t world_run_types(rpc_call_t *call);
 
@@ -79,5 +80,9 @@ int32_t world_run_type(rpc_call_t *call);
 int32_t world_run_entities(rpc_call_t *call);
 
 int32_t world_run_entity(rpc_call_t *call);
+
+int32_t world_run_messages(rpc_call_t *call);
+
+int32_t world_run_send(rpc_call_t *call);
 
 #endif

@@ -15,7 +15,7 @@ The requests read the modules, the profile, the usage, the types, and the compon
 
 Each release of the part `inspector` holds the archive `inspector.a` and the header `bridge_host_inspector.h` for each target.
 The zip `BL-Bridge-Host-Inspector.zip` of the release holds one folder for each target, and `sha256.txt` holds the digest of the zip.
-The header includes `bridge.h` of Bridge. The library uses no other part, and calls no function of Bridge: the host gives each read of the world.
+The header includes `bridge.h` of Bridge. The library uses no other part, and calls no function of Bridge: the host gives each read and each write of the world.
 
 ## Usage
 
@@ -25,6 +25,7 @@ For example, `game:Item, !game:Gone(up 0), ~game:Body || ~game:Speed` asks for i
 To serve the protocol:
 
 1. Open an inspector with `inspector_open`. Give it a source that wraps the functions of Bridge with the same names, for the world.
+   The inspector is read only, unless `identity` of the config names the module that its changes write as.
 2. Between 2 phases, give each request that came to `inspector_answer`, and send the answer that it points to.
 3. Over HTTP, read the bytes of a connection with `inspector_http_read` first, and send the head of `inspector_http_write_head` before the answer.
 

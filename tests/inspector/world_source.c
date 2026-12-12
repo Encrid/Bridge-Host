@@ -10,10 +10,10 @@
 
 static const fake_body_t BODIES[] = {
     { true, 'k', -5, 250, -300, 60000, -70000, 4000000000U, INT64_MIN,
-        UINT64_MAX, 1.5F, {}, 0.1, 2, 5, { { 0, 9 }, { 100, 4 } },
+        UINT64_MAX, 1.5F, {}, 0.1, 2, 5, { { 0, 9 }, { 0, 1 } },
         { 1.25F, -0.5F }, "hero", { -1, 2 }, {}, 7, 0, UINT64_MAX },
     { false, '"', 0, 0, 0, 0, 0, 0, 0, 0, 0.1F, {}, 1e300, 7, 0x13,
-        { { 4, 2 }, { 0, 0 } }, { 0.0F, 0.0F },
+        { { 0, 2 }, { 0, 0 } }, { 0.0F, 0.0F },
         { 'a', 'b', 'c', 'd', 'e', 'f' }, { 0, 0 }, {}, 0, 0, 0 },
     { false, 'z', 0, 0, 0, 0, 0, 0, 0, 0, NAN, {}, INFINITY, -1, 8,
         { { 0, 0 }, { 0, 0 } }, { 0.0F, 0.0F }, "", { 0, 0 }, {}, 0, 0, 0 }
@@ -24,12 +24,14 @@ static const float VECS[] = { 3.0F, 4.0F };
 static const uint64_t LOOPS[1] = {};
 static const uint64_t IDS_ONE[] = { 5, 7, 8 };
 static const uint64_t IDS_TWO[] = { 9 };
+static const uint8_t ZONES[3][36] = {};
 static const fake_column_t COLUMNS[] = {
     { 1, 0, BODIES, nullptr, sizeof(fake_body_t), 0 },
     { 1, 3, LIT, LIT_BITS, 1, 0 },
     { 2, 1, nullptr, nullptr, 0, 0 },
     { 2, 7, VECS, nullptr, 8, 0 },
-    { 2, 4, LOOPS, nullptr, 8, 0 }
+    { 2, 4, LOOPS, nullptr, 8, 0 },
+    { 1, 9, ZONES, nullptr, 36, 0 }
 };
 
 static int64_t describe(void *ud, const char *name, uint32_t index,
@@ -64,9 +66,9 @@ static int list_tables(void *ud, bridge_table_row_t *out, int max)
 static int table_types(void *ud, uint32_t table, uint32_t *out, int max)
 {
     int fault = *(int *)ud;
-    const uint32_t one[] = { 0, 3 };
+    const uint32_t one[] = { 0, 3, 9 };
     const uint32_t two[] = { 1, 7, fault == FAKE_LOOP ? 4 : 12 };
-    int n = table == 1 ? 2 : 2 + (fault == FAKE_LOOP
+    int n = table == 1 ? 3 : 2 + (fault == FAKE_LOOP
         || fault == FAKE_TABLE_TYPE_UNKNOWN);
 
     if (fault == FAKE_TABLE_TYPES)
@@ -99,5 +101,7 @@ void fake_add_world(inspector_source_t *s)
     s->table_types = table_types;
     s->read_column = read_column;
     s->read_cells = fake_read_cells;
-    s->read_text = fake_read_text;
+    s->read_list = fake_read_list;
+    s->read_messages = fake_read_messages;
+    s->write = fake_write;
 }

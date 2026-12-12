@@ -15,6 +15,6 @@ This file writes `world.entity`: the components of one entity.
 | --- | --- |
 | `find_row(t, p)` | Sets the table and the row of the id, when the table holds it. |
 | `find(call, p)` | Reads the tables, and looks for the id in each one. |
-| `put_column(wd, p, type)` | Writes the head, `on` for a toggle, and the value at the row. A tag has no base, and gives `true`. |
+| `put_column(wd, p, type)` | Writes the head, `on` for a toggle, and the value at the row, which names the lists that it reads. A tag has no base, and gives `true`. |
 | `put_columns(wd, p)` | Reads the types of the table, and writes a component for each one. |
 | `world_run_entity(call)` | Writes the id, the table or null, and the components. |

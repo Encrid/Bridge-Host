@@ -20,7 +20,7 @@ constexpr size_t SERVE_LARGE = 1 << 20;
 constexpr uint32_t SERVE_WRITE = 65'536;
 constexpr size_t SERVE_ANSWER = 1 << 16;
 constexpr size_t SERVE_ASK = 160;
-constexpr uint32_t SERVE_REACH = 6;
+constexpr uint32_t SERVE_REACH = 40;
 constexpr uint64_t SERVE_REACH_NANOS = 500'000'000;
 
 typedef struct {

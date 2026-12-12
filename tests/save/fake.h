@@ -29,13 +29,14 @@ typedef struct {
     uint32_t pad;
 } fake_type_t;
 
-typedef uint32_t (*show_text_fn_t)(void *ud, const void *cell,
-    const char **text);
+typedef uint32_t (*show_list_fn_t)(void *ud, const uint8_t *value,
+    uint32_t at, const void **items);
 
 typedef struct {
     const save_type_t *t;
-    show_text_fn_t get_text;
+    show_list_fn_t get_list;
     void *ud;
+    const uint8_t *value;
     uint32_t len;
     uint32_t pad;
     char path[SHOW_PATH];
@@ -44,7 +45,13 @@ typedef struct {
 uint32_t fake_describe(const fake_type_t *t, uint8_t *out);
 
 void show_value(const save_type_t *t, const void *value,
-    show_text_fn_t get_text, void *ud);
+    show_list_fn_t get_list, void *ud);
+
+void show_list(show_t *s, const bridge_description_t *d,
+    const bridge_field_t *f, const uint8_t *at);
+
+void show_item(const show_t *s, enum bridge_field_kind kind, uint32_t width,
+    const uint8_t *at);
 
 void show_fields(show_t *s, const bridge_description_t *d,
     const uint8_t *at);

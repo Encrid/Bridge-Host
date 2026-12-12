@@ -20,7 +20,7 @@ static bool check_fields(const bridge_description_t *d, uint64_t size)
     for (uint32_t i = 0; good && i < d->field_count; i++, f++)
         good = in_room(f->name, f->name_len, size)
             && in_room(f->type, f->type_len, size)
-            && (uint32_t)f->kind - 1 < BRIDGE_FIELD_REF_CASCADE;
+            && (uint32_t)f->kind - 1 < BRIDGE_FIELD_LIST;
     return (good);
 }
 

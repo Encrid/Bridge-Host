@@ -29,5 +29,5 @@ static int table_types(void *ud, uint32_t table, uint32_t *out, int max)
 save_reads_t bridge_save_reads(bridge_world_t *w)
 {
     return ((save_reads_t){ count_types, describe, list_tables, table_types,
-        bridge_save_column, bridge_save_cells, bridge_save_text, w });
+        bridge_save_column, bridge_save_cells, bridge_save_list, w });
 }

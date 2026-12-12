@@ -21,11 +21,11 @@ static void put_path(show_t *s, const bridge_description_t *d,
             "[%d]", k);
 }
 
-static void show_item(const show_t *s, enum bridge_field_kind kind,
-    uint32_t width, const uint8_t *at)
+void show_item(const show_t *s, enum bridge_field_kind kind, uint32_t width,
+    const uint8_t *at)
 {
     uint32_t shift = 64 - 8 * width;
-    const char *text = nullptr;
+    const void *text = nullptr;
     uint64_t item = 0;
     float real = 0;
     double wide = 0;
@@ -34,8 +34,8 @@ static void show_item(const show_t *s, enum bridge_field_kind kind,
     memcpy(&real, &item, sizeof(real));
     memcpy(&wide, &item, sizeof(wide));
     if (kind == BRIDGE_FIELD_TEXT) {
-        item = s->get_text(s->ud, at, &text);
-        printf("'%.*s'", (int)item, text);
+        item = s->get_list(s->ud, s->value, (uint32_t)(at - s->value), &text);
+        printf("'%.*s'", (int)item, (const char *)text);
         return;
     }
     if (kind == BRIDGE_FIELD_FLOAT || kind == BRIDGE_FIELD_DOUBLE)
@@ -78,16 +78,20 @@ void show_fields(show_t *s, const bridge_description_t *d,
 
     if (len)
         s->path[s->len++] = '.';
-    for (uint32_t i = 0; i < d->field_count; i++)
-        show_field(s, d, &f[i], at);
+    for (uint32_t i = 0; i < d->field_count; i++) {
+        if (f[i].kind == BRIDGE_FIELD_LIST)
+            show_list(s, d, &f[i], at + f[i].offset);
+        else
+            show_field(s, d, &f[i], at);
+    }
     s->len = len;
 }
 
 void show_value(const save_type_t *t, const void *value,
-    show_text_fn_t get_text, void *ud)
+    show_list_fn_t get_list, void *ud)
 {
     static show_t s;
 
-    s = (show_t){ t, get_text, ud, 0, 0, "" };
+    s = (show_t){ t, get_list, ud, value, 0, 0, "" };
     show_fields(&s, t->described[0].at, value);
 }

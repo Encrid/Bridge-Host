@@ -29,8 +29,9 @@ static void answer(bridge_world_t *w, const char *request)
     save_reads_t r = bridge_save_reads(w);
     inspector_source_t s = { list_modules, profile, bridge_save_usage,
         module_usage, r.count_types, r.describe, r.list_tables,
-        r.table_types, r.read_column, r.read_cells, r.read_text, w };
-    inspector_config_t c = { &s, 256, 64, 0, 0, 0, 0 };
+        r.table_types, r.read_column, r.read_cells, r.read_list,
+        bridge_save_messages, nullptr, w };
+    inspector_config_t c = { &s, 256, 64, 0, 0, 0, 0, nullptr };
     char why[INSPECTOR_WHY_MOST] = "";
     inspector_t *in = inspector_open(&c, why);
     const char *out = nullptr;

@@ -9,6 +9,18 @@
 [[gnu::section(MANIFEST_SECTION), gnu::used, gnu::retain]]
 static const char WHO[] = MANIFEST;
 
+static void declare_cells([[maybe_unused]] const bridge_api_t *api)
+{
+#ifdef CELLS
+    BRIDGE_NATIVE_COMPONENT(api, "save:pin_t", pin_t, BRIDGE_DELETE,
+        BRIDGE_SPARSE_SET, BRIDGE_ON_DESTROY_REMOVE);
+    BRIDGE_NATIVE_COMPONENT(api, "save:slot_t", slot_t, BRIDGE_DELETE,
+        BRIDGE_DIRECT_INDEXED, BRIDGE_ON_DESTROY_REMOVE);
+    BRIDGE_NATIVE_COMPONENT(api, "save:tick_t", tick_t, BRIDGE_DELETE,
+        BRIDGE_SINGLETON, BRIDGE_ON_DESTROY_REMOVE);
+#endif
+}
+
 BRIDGE_NATIVE(init)
 {
     BRIDGE_NATIVE_DECLARE(api, BRIDGE_STRUCT, "save:vec2_t", vec2_t,
@@ -25,6 +37,7 @@ BRIDGE_NATIVE(init)
         BRIDGE_STRIP, BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
     BRIDGE_NATIVE_COMPONENT(api, "save:bag_t", bag_t, BRIDGE_DELETE,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
+    declare_cells(api);
     return (0);
 }
 

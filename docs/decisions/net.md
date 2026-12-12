@@ -144,6 +144,9 @@ Thus the quantize, the delta and the schedule are in `net.a` now.
 
 Option D is chosen, as *7. Tailor* shapes it: one part with lockstep and replication, over a transport of the host.
 
+The world binding of replication writes the states into a world of Bridge, as a module. It starts when Bridge gives the net calls: the changed columns and the images.
+Then it uses `bridge_spawn_at` for the ids that the server gives, and `bridge_spawn_in` for the entities that a client makes.
+
 ### The rulings of the owner
 
 | Point | Ruling | The choice that it rejects |

@@ -12,6 +12,7 @@
 
     #include "bridge.h"
     #include "bridge_abi.h"
+    #include "bridge_host_inspector_serve.h"
     #include "deploy.h"
 
 typedef struct {
@@ -27,6 +28,8 @@ typedef struct {
     bridge_world_t *w;
     bool looked;
     counts_t counts;
+    inspector_t *in;
+    inspector_server_t *serve;
 } host_t;
 
 [[nodiscard]] int show_config(host_t *h, bool taken);
@@ -47,6 +50,10 @@ void host_free(host_t *h);
 [[nodiscard]] int run_phase(host_t *h, uint32_t p);
 
 void say_end(const host_t *h);
+
+[[nodiscard]] bool host_inspect_open(host_t *h);
+
+void host_inspect_close(host_t *h);
 
 [[nodiscard]] bool host_ask(void *ud, const char *identity,
     const char *backend, const char *path);

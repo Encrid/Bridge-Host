@@ -1,0 +1,1023 @@
+code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/host/host_inspect.c", "src/host/inspect/**", "include/inspector/**", "src/inspector/**", "tests/inspector/serve/**", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/deployment/say.h", "src/deployment/state/**", "src/manifest/**", "tests/modules/hello.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/word.c", "tests/modules/word.h", "tests/presets/**", "tests/sweep/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
+
+[[case]]
+name = "the host serves the inspector on its socket between 2 phases"
+process = "helper"
+run = ["{out}/bridge-host{exe}", "{case}/on.toml"]
+env = { BRIDGE_HOST_DONE = "{case}/done" }
+
+[case.claims]
+status = 0
+has = ["inspector: listening on 127.0.0.1:", "a module asked for the end"]
+
+[case.helper]
+run = ["{out}/inspector-serve-unit{exe}", "post", "{port}", "{case}/done", '{"jsonrpc":"2.0","id":1,"method":"world.modules"}', '{"jsonrpc":"2.0","id":1,"method":"world.profile"}', '{"jsonrpc":"2.0","id":1,"method":"world.usage"}', '{"jsonrpc":"2.0","id":1,"method":"world.entities"}', "entity", '{"jsonrpc":"2.0","id":1,"method":"world.messages","params":{"name":"bridge-host:ping_t"}}', '{"jsonrpc":"2.0","id":1,"method":"world.systems"}', '{"jsonrpc":"2.0","id":1,"method":"world.system","params":{"index":0}}', '{"jsonrpc":"2.0","id":1,"method":"world.spawn"}']
+wait = "client: ready"
+
+[case.helper.claims]
+status = 0
+line = ['got: {"jsonrpc":"2.0","id":1,"result":{"modules":[{"identity":"bridge-host:awaits@1.0.0","state":"running"}],"count":1,"next":null}}', 'got: {"jsonrpc":"2.0","id":1,"result":{"messages":[{"n":1}],"count":1,"next":null}}']
+has = ['"rows":[{"name":"bridge-host:awaits:wait","calls":', '"modules":[{"identity":"bridge-host:awaits@1.0.0","persistent":0,"systems":1', '"entities":[{"id":', '{"name":"bridge-host:mark_t","kind":"struct","size":4,"align":4,"storage":"sparse_set","value":{"n":7}}', '"systems":[{"index":0,"module":"bridge-host:awaits@1.0.0","name":"wait","phase":"update"', '"result":{"ids":[', '"terms":[],"after":[]}']
+
+[case.folders]
+"{case}/mods" = ["awaits"]
+
+[case.files]
+"{case}/on.toml" = '''
+presets = ["{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 0
+threads = 1
+live = true
+stack = 1048576
+observer_passes = 1
+table_growth = 150
+table_hash_fill = 50
+table_retry = 50
+table_keep = 1
+track_changes = false
+
+[budget]
+entities = 8192
+tables = 8
+types = 16
+systems = 16
+terms = 8
+modules = 8
+persistent = 262144
+columns = 1048576
+sparse_sets = 4
+direct_indexed = "none"
+references = "none"
+heap = 65536
+messages = 4096
+
+[checks]
+profile = true
+validate = false
+usage = false
+
+[records]
+written = 6
+failing = 3
+
+[content]
+paths = ["mods"]
+files = 32
+depth = 1
+
+[content.load]
+all = true
+
+[module.all]
+hot_reload = false
+on_error = "skip"
+max_system_failures = 3
+log_level = 7
+scratch = 65536
+log_ring = 6144
+spans = 16384
+spawns = 4
+persistent = "none"
+changes = 1048576
+losses = "none"
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+socket = true
+address = "127.0.0.1"
+remote = false
+port = {port}
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
+identity = "bridge-host:awaits@1.0.0"
+'''
+
+[case.false.files]
+"{case}/on.toml" = '''
+presets = ["{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 0
+threads = 1
+live = true
+stack = 1048576
+observer_passes = 1
+table_growth = 150
+table_hash_fill = 50
+table_retry = 50
+table_keep = 1
+track_changes = false
+
+[budget]
+entities = 8192
+tables = 8
+types = 16
+systems = 16
+terms = 8
+modules = 8
+persistent = 262144
+columns = 1048576
+sparse_sets = 4
+direct_indexed = "none"
+references = "none"
+heap = 65536
+messages = 4096
+
+[checks]
+profile = true
+validate = false
+usage = false
+
+[records]
+written = 6
+failing = 3
+
+[content]
+paths = ["mods"]
+files = 32
+depth = 1
+
+[content.load]
+all = true
+
+[module.all]
+hot_reload = false
+on_error = "skip"
+max_system_failures = 3
+log_level = 7
+scratch = 65536
+log_ring = 6144
+spans = 16384
+spawns = 4
+persistent = "none"
+changes = 1048576
+losses = "none"
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+socket = false
+address = "127.0.0.1"
+remote = false
+port = {port}
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
+'''
+
+[[case]]
+name = "an inspector address off the loopback is refused without remote"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/i.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector: address 10.0.0.1 is not on the loopback: remote takes it"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+socket = true
+address = "10.0.0.1"
+'''
+
+[case.false.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+socket = true
+address = "127.0.0.1"
+'''
+
+[[case]]
+name = "an inspector socket that the system refuses ends the run"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/i.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector: no socket at 10.0.0.1:0"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+socket = true
+address = "10.0.0.1"
+remote = true
+'''
+
+[case.false.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+socket = true
+address = "127.0.0.1"
+remote = true
+'''
+
+[[case]]
+name = "an inspector config that the inspector refuses ends the run"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/i.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector: tokens is 8: from 16"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+socket = true
+tokens = 8
+'''
+
+[case.false.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+socket = true
+tokens = 16
+'''
+
+[[case]]
+name = "an inspector socket of 1 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.socket: true or false"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+socket = 1
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+socket = false
+'''
+
+[[case]]
+name = "an inspector address of '1.2.3' is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.address: an address of IPv4, such as \"127.0.0.1\""]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "1.2.3"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "1.2.3.4"
+'''
+
+[[case]]
+name = "an inspector address of '1.2.3.256' is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.address: an address of IPv4, such as \"127.0.0.1\""]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "1.2.3.256"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "1.2.3.255"
+'''
+
+[[case]]
+name = "an inspector address of '1.2.3.4.5' is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.address: an address of IPv4, such as \"127.0.0.1\""]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "1.2.3.4.5"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "1.2.3.4"
+'''
+
+[[case]]
+name = "an inspector address of '1..3.4' is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.address: an address of IPv4, such as \"127.0.0.1\""]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "1..3.4"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "1.2.3.4"
+'''
+
+[[case]]
+name = "an inspector address of '1.2.3.1234' is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.address: an address of IPv4, such as \"127.0.0.1\""]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "1.2.3.1234"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "1.2.3.123"
+'''
+
+[[case]]
+name = "an inspector address of '1.2.3.4x' is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.address: an address of IPv4, such as \"127.0.0.1\""]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "1.2.3.4x"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "1.2.3.4"
+'''
+
+[[case]]
+name = "an inspector address of 4 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.address: an address of IPv4, such as \"127.0.0.1\""]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = 4
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+address = "0.0.0.4"
+'''
+
+[[case]]
+name = "an inspector remote of 0 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.remote: true or false"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+remote = 0
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+remote = false
+'''
+
+[[case]]
+name = "an inspector port of 65536 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.port: a port, from 0 to 65535"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+port = 65536
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+port = 65535
+'''
+
+[[case]]
+name = "an inspector connections of 0 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.connections: a whole number, from 1"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+connections = 0
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+connections = 1
+'''
+
+[[case]]
+name = "an inspector requests of 0 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.requests: a whole number, from 1"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+requests = 0
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+requests = 1
+'''
+
+[[case]]
+name = "an inspector write of 0 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.write: a whole number, from 1"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+write = 0
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+write = 1
+'''
+
+[[case]]
+name = "an inspector tokens of 0 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.tokens: a whole number, from 1"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+tokens = 0
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+tokens = 1
+'''
+
+[[case]]
+name = "an inspector rows of 0 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.rows: a whole number, from 1"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+rows = 0
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+rows = 1
+'''
+
+[[case]]
+name = "an inspector page of 0 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.page: a whole number, from 1"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+page = 0
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+page = 1
+'''
+
+[[case]]
+name = "an inspector bytes of 0 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.bytes: a whole number, from 1"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+bytes = 0
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+bytes = 1
+'''
+
+[[case]]
+name = "an inspector room of 0 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.room: a whole number, from 1"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+room = 0
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+room = 1
+'''
+
+[[case]]
+name = "an inspector describe of 0 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.describe: a whole number, from 1"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+describe = 0
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+[inspector]
+describe = 1
+'''
+
+[[case]]
+name = "an inspector with no identity is read only"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/i.toml"]
+
+[case.claims]
+status = 0
+has = [", read only"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+socket = true
+'''
+
+[case.false.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+socket = true
+identity = "bridge-host:knock@1.0.0"
+'''
+
+[[case]]
+name = "an inspector with an identity writes as that module"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/i.toml"]
+
+[case.claims]
+status = 0
+has = ["as bridge-host:knock@1.0.0"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+socket = true
+identity = "bridge-host:knock@1.0.0"
+'''
+
+[case.false.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+socket = true
+'''
+
+[[case]]
+name = "an inspector identity with no version is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/i.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.identity: the identity of a module, with its version"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+identity = "bridge-host:knock"
+'''
+
+[case.false.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+identity = "bridge-host:knock@1.0.0"
+'''
+
+[[case]]
+name = "an inspector identity with no namespace is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/i.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.identity: the identity of a module, with its version"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+identity = "knock@1.0.0"
+'''
+
+[case.false.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+identity = "bridge-host:knock@1.0.0"
+'''
+
+[[case]]
+name = "an inspector identity that is not text is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/i.toml"]
+
+[case.claims]
+status = 1
+has = ["inspector.identity: the identity of a module, with its version"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+identity = 7
+'''
+
+[case.false.files]
+"{case}/i.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[inspector]
+identity = "bridge-host:knock@1.0.0"
+'''

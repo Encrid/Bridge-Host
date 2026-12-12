@@ -7,7 +7,7 @@ It then declares the functions that the other sources of `src` define.
 
 ## The data
 
-`host_t` holds one run: `dp`, the read deployment, and the `bridge_world_t`.
+`host_t` holds one run: `dp`, the read deployment, the `bridge_world_t`, and the inspector with its server, or null.
 It also holds the array of the `file_t` slots, the found files of a look, and a watch for each content path.
 Of the run, it keeps the count `round` of the rounds that ran, and `ended`: whether a module asked for the end.
 It also keeps `full`: whether the last look found a path with no free slot.

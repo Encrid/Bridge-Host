@@ -61,17 +61,6 @@ save_writes_t bridge_save_writes(bridge_world_t *w, const char *identity);
 
 bool bridge_save_fill(bridge_world_t *w);
 
-int bridge_save_messages(void *ud, uint32_t type, void *out, uint32_t len);
-
-int bridge_save_systems(void *ud, bridge_system_row_t *out, int max);
-
-int bridge_save_terms(void *ud, uint32_t system, bridge_system_term_t *out,
-    int max);
-
-int bridge_save_after(void *ud, uint32_t system, uint32_t *out, int max);
-
-int bridge_save_usage(void *ud, bridge_budget_t *used, bridge_budget_t *most);
-
 int bridge_save_inspect(bridge_save_t *b);
 
 int bridge_save_spawn_at(void *ud, const uint64_t *ids, uint32_t count);

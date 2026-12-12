@@ -46,7 +46,34 @@ const key_rule_t WORLD_KEYS[] = {
         false },
     { "depth", CHECK_COUNT, 4, offsetof(deployment_t, depth), 0, "content",
         false },
-    { "settle", CHECK_ROUNDS, 0, 0, 0, "content", false }
+    { "settle", CHECK_ROUNDS, 0, 0, 0, "content", false },
+    { "socket", CHECK_FLAG, 1, offsetof(deployment_t, inspector.socket), 0,
+        "inspector", true },
+    { "address", CHECK_ADDRESS, 4, offsetof(deployment_t, inspector.address),
+        0, "inspector", true },
+    { "remote", CHECK_FLAG, 1, offsetof(deployment_t, inspector.remote), 0,
+        "inspector", true },
+    { "port", CHECK_PORT, 4, offsetof(deployment_t, inspector.port), 0,
+        "inspector", true },
+    { "connections", CHECK_COUNT, 4,
+        offsetof(deployment_t, inspector.connections), 0, "inspector", true },
+    { "requests", CHECK_COUNT, 4, offsetof(deployment_t, inspector.requests),
+        0, "inspector", true },
+    { "write", CHECK_COUNT, 4, offsetof(deployment_t, inspector.write), 0,
+        "inspector", true },
+    { "tokens", CHECK_COUNT, 4, offsetof(deployment_t, inspector.tokens), 0,
+        "inspector", true },
+    { "rows", CHECK_COUNT, 4, offsetof(deployment_t, inspector.rows), 0,
+        "inspector", true },
+    { "page", CHECK_COUNT, 4, offsetof(deployment_t, inspector.page), 0,
+        "inspector", true },
+    { "bytes", CHECK_COUNT, 4, offsetof(deployment_t, inspector.bytes), 0,
+        "inspector", true },
+    { "room", CHECK_COUNT, 4, offsetof(deployment_t, inspector.room), 0,
+        "inspector", true },
+    { "describe", CHECK_COUNT, 4, offsetof(deployment_t, inspector.describe),
+        0, "inspector", true },
+    { "identity", CHECK_IDENTITY, 0, 0, 0, "inspector", true }
 };
 
 const uint32_t WORLD_KEY_COUNT = sizeof(WORLD_KEYS) / sizeof(WORLD_KEYS[0]);
@@ -112,5 +139,7 @@ void config_put(void *into, const key_rule_t *rule, const value_t *v)
 
     if (rule->check == CHECK_FLAG)
         n = v->flag ? BRIDGE_TRUE : BRIDGE_FALSE;
+    if (rule->check == CHECK_ADDRESS)
+        n = config_read_address(v->text);
     memcpy((char *)into + rule->at, &n, rule->width);
 }

@@ -22,12 +22,3 @@ int64_t bridge_save_list(void *ud, bridge_list_ref_t ref, const void **items,
     return (bridge_read_list(ud, ref, items, room));
 }
 
-int bridge_save_messages(void *ud, uint32_t type, void *out, uint32_t len)
-{
-    return (bridge_read_messages(ud, type, out, len));
-}
-
-int bridge_save_usage(void *ud, bridge_budget_t *used, bridge_budget_t *most)
-{
-    return (bridge_usage(ud, used, most));
-}

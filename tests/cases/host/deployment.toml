@@ -112,6 +112,20 @@ wasm = "load"
 scratch = 200
 [backend.wasm]
 library = "{bb_wasm}/bridge_wasm"
+[inspector]
+socket = false
+address = "127.0.0.1"
+remote = false
+port = 0
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
 '''
 
 [case.false.files]
@@ -161,6 +175,20 @@ wasm = "load"
 wasm = "load"
 [backend.wasm]
 library = "{bb_wasm}/bridge_wasm"
+[inspector]
+socket = false
+address = "127.0.0.1"
+remote = false
+port = 0
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
 '''
 
 [[case]]
@@ -868,6 +896,20 @@ changes = 1048576
 losses = "none"
 [backend.native]
 library = "{bb_native}/bridge_native"
+[inspector]
+socket = false
+address = "127.0.0.1"
+remote = false
+port = 0
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
 '''
 
 [case.false.files]
@@ -929,6 +971,20 @@ changes = 1048576
 losses = "none"
 [backend.native]
 library = "{bb_native}/bridge_native"
+[inspector]
+socket = false
+address = "127.0.0.1"
+remote = false
+port = 0
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
 '''
 
 

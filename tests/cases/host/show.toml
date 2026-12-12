@@ -124,6 +124,20 @@ losses = "none"
 library = "{bb_wasm}/bridge_wasm"
 [backend.native]
 library = "{bb_native}/bridge_native"
+[inspector]
+socket = false
+address = "127.0.0.1"
+remote = false
+port = 0
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
 '''
 
 [case.false.files]
@@ -189,6 +203,20 @@ losses = "none"
 library = "{bb_wasm}/bridge_wasm"
 [backend.native]
 library = "{bb_native}/bridge_native"
+[inspector]
+socket = false
+address = "127.0.0.1"
+remote = false
+port = 0
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
 '''
 
 [[case]]

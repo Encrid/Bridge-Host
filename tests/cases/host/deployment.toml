@@ -58,7 +58,7 @@ run = ["{out}/bridge-host{exe}", "--show-config", "{case}/over.toml"]
 
 [case.claims]
 status = 1
-line = ["  scratch = 200  over.toml:43"]
+line = ["  scratch = 200  over.toml:45"]
 
 [case.folders]
 "{case}/mods" = ["owns"]
@@ -89,6 +89,8 @@ columns = 1048576
 sparse_sets = "none"
 direct_indexed = "none"
 references = "none"
+heap = 65536
+messages = "none"
 [checks]
 profile = false
 validate = false
@@ -138,6 +140,8 @@ columns = 1048576
 sparse_sets = "none"
 direct_indexed = "none"
 references = "none"
+heap = 65536
+messages = "none"
 [checks]
 profile = false
 validate = false
@@ -831,6 +835,8 @@ columns = 1048576
 sparse_sets = "none"
 direct_indexed = "none"
 references = "none"
+heap = 65536
+messages = "none"
 [checks]
 profile = false
 validate = false
@@ -890,6 +896,8 @@ columns = 1048576
 sparse_sets = "none"
 direct_indexed = "none"
 references = "none"
+heap = 65536
+messages = "none"
 [checks]
 profile = false
 validate = false

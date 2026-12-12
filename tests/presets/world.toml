@@ -20,6 +20,8 @@ columns = 1048576
 sparse_sets = "none"
 direct_indexed = "none"
 references = "none"
+heap = 65536
+messages = "none"
 
 [checks]
 profile = false

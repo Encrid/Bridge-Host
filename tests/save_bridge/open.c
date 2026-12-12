@@ -21,8 +21,8 @@ static bridge_config_t make_config(bridge_save_t *b)
 {
     bridge_budget_t budget = { .entities = 4096, .tables = 16, .types = 16,
         .systems = 16, .terms = 8, .modules = 4, .persistent = 1 << 16,
-        .columns = 1 << 20, .sparse_sets = BRIDGE_NONE,
-        .direct_indexed = BRIDGE_NONE, .references = BRIDGE_NONE,
+        .columns = 1 << 20, .sparse_sets = 2,
+        .direct_indexed = 2, .references = BRIDGE_NONE,
         .heap = 65536, .messages = BRIDGE_NONE };
 
     b->settings[0] = (bridge_setting_t){ "copies", BRIDGE_STRING, {},

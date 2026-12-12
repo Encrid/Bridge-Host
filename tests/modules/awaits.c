@@ -11,19 +11,12 @@
 [[gnu::section(MANIFEST_SECTION), gnu::used, gnu::retain]]
 static const char WHO[] = MANIFEST;
 
-static uint32_t *get_slots(void)
-{
-    static uint32_t slots[3];
-
-    return (slots);
-}
-
 BRIDGE_NATIVE(wait)
 {
     static bool spawned;
     const char *path = getenv("BRIDGE_HOST_DONE");
     FILE *done = path ? fopen(path, "rb") : nullptr;
-    const uint32_t *slots = get_slots();
+    const uint32_t *slots = awaits_slots();
     mark_t mark = { 7 };
     ping_t ping = { 1 };
     uint64_t id = spawned ? 0 : api->spawn(api);
@@ -42,7 +35,8 @@ BRIDGE_NATIVE(wait)
 
 BRIDGE_NATIVE(init)
 {
-    uint32_t *slots = get_slots();
+    uint32_t *slots = awaits_slots();
+    uint32_t wait = 0;
 
     slots[0] = BRIDGE_NATIVE_COMPONENT(api, "bridge-host:mark_t", mark_t,
         BRIDGE_DELETE, BRIDGE_SPARSE_SET, BRIDGE_ON_DESTROY_REMOVE);
@@ -50,8 +44,9 @@ BRIDGE_NATIVE(init)
         BRIDGE_DELETE, BRIDGE_MESSAGE, BRIDGE_ON_DESTROY_REMOVE);
     slots[2] = BRIDGE_NATIVE_DECLARE_TAG(api, "bridge-host:awaited",
         BRIDGE_DELETE, BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
-    BRIDGE_NATIVE_ADD_SYSTEM(api, "wait", "update", slots, 0, slots, 3,
-        nullptr, 0);
+    wait = BRIDGE_NATIVE_ADD_SYSTEM(api, "wait", "update", slots, 0, slots,
+        3, nullptr, 0);
+    awaits_add(api, wait);
     return (0);
 }
 

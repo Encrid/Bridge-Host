@@ -526,6 +526,456 @@ library = "{bb_native}/bridge_native"
 '''
 
 [[case]]
+name = "budget.heap takes a whole number"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
+
+[case.claims]
+status = 0
+line = ["budget.heap = 3  r.toml:6, over {root}/tests/presets/world.toml:23"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[budget]
+heap = 3
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[budget]
+heap = 4
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
+name = "budget.heap refuses 0"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
+
+[case.claims]
+status = 1
+line = ['refused: r.toml:6: budget.heap: a whole number, from 1, or "none"']
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[budget]
+heap = 0
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[budget]
+heap = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
+name = "budget.heap left unset is not stated"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
+
+[case.claims]
+status = 1
+line = ["not stated: budget.heap"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/w.toml" = '''
+threads = 1
+live = false
+stack = 1048576
+observer_passes = 1
+table_growth = 150
+table_hash_fill = 50
+table_retry = 50
+table_keep = 1
+track_changes = false
+
+[budget]
+entities = 8192
+tables = 8
+types = 16
+systems = 16
+terms = 8
+modules = 8
+persistent = 262144
+columns = 1048576
+sparse_sets = "none"
+direct_indexed = "none"
+references = "none"
+messages = "none"
+
+[checks]
+profile = false
+validate = false
+usage = false
+
+[records]
+written = 6
+failing = 3
+
+[content]
+files = 32
+depth = 1
+
+[content.load]
+all = true
+
+[module.all]
+hot_reload = false
+on_error = "skip"
+max_system_failures = 3
+log_level = 7
+scratch = 65536
+log_ring = 6144
+spans = 16384
+spawns = "none"
+persistent = "none"
+changes = 1048576
+losses = "none"
+'''
+"{case}/r.toml" = '''
+presets = ["{case}/w.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/w.toml" = '''
+threads = 1
+live = false
+stack = 1048576
+observer_passes = 1
+table_growth = 150
+table_hash_fill = 50
+table_retry = 50
+table_keep = 1
+track_changes = false
+
+[budget]
+entities = 8192
+tables = 8
+types = 16
+systems = 16
+terms = 8
+modules = 8
+persistent = 262144
+columns = 1048576
+sparse_sets = "none"
+direct_indexed = "none"
+references = "none"
+messages = "none"
+heap = 65536
+
+[checks]
+profile = false
+validate = false
+usage = false
+
+[records]
+written = 6
+failing = 3
+
+[content]
+files = 32
+depth = 1
+
+[content.load]
+all = true
+
+[module.all]
+hot_reload = false
+on_error = "skip"
+max_system_failures = 3
+log_level = 7
+scratch = 65536
+log_ring = 6144
+spans = 16384
+spawns = "none"
+persistent = "none"
+changes = 1048576
+losses = "none"
+'''
+"{case}/r.toml" = '''
+presets = ["{case}/w.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
+name = "budget.messages takes a whole number"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
+
+[case.claims]
+status = 0
+line = ["budget.messages = 3  r.toml:6, over {root}/tests/presets/world.toml:24"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[budget]
+messages = 3
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[budget]
+messages = 4
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
+name = "budget.messages refuses 0"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
+
+[case.claims]
+status = 1
+line = ['refused: r.toml:6: budget.messages: a whole number, from 1, or "none"']
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[budget]
+messages = 0
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[budget]
+messages = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
+name = "budget.messages left unset is not stated"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
+
+[case.claims]
+status = 1
+line = ["not stated: budget.messages"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/w.toml" = '''
+threads = 1
+live = false
+stack = 1048576
+observer_passes = 1
+table_growth = 150
+table_hash_fill = 50
+table_retry = 50
+table_keep = 1
+track_changes = false
+
+[budget]
+entities = 8192
+tables = 8
+types = 16
+systems = 16
+terms = 8
+modules = 8
+persistent = 262144
+columns = 1048576
+sparse_sets = "none"
+direct_indexed = "none"
+references = "none"
+heap = 65536
+
+[checks]
+profile = false
+validate = false
+usage = false
+
+[records]
+written = 6
+failing = 3
+
+[content]
+files = 32
+depth = 1
+
+[content.load]
+all = true
+
+[module.all]
+hot_reload = false
+on_error = "skip"
+max_system_failures = 3
+log_level = 7
+scratch = 65536
+log_ring = 6144
+spans = 16384
+spawns = "none"
+persistent = "none"
+changes = 1048576
+losses = "none"
+'''
+"{case}/r.toml" = '''
+presets = ["{case}/w.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/w.toml" = '''
+threads = 1
+live = false
+stack = 1048576
+observer_passes = 1
+table_growth = 150
+table_hash_fill = 50
+table_retry = 50
+table_keep = 1
+track_changes = false
+
+[budget]
+entities = 8192
+tables = 8
+types = 16
+systems = 16
+terms = 8
+modules = 8
+persistent = 262144
+columns = 1048576
+sparse_sets = "none"
+direct_indexed = "none"
+references = "none"
+heap = 65536
+messages = 4096
+
+[checks]
+profile = false
+validate = false
+usage = false
+
+[records]
+written = 6
+failing = 3
+
+[content]
+files = 32
+depth = 1
+
+[content.load]
+all = true
+
+[module.all]
+hot_reload = false
+on_error = "skip"
+max_system_failures = 3
+log_level = 7
+scratch = 65536
+log_ring = 6144
+spans = 16384
+spawns = "none"
+persistent = "none"
+changes = 1048576
+losses = "none"
+'''
+"{case}/r.toml" = '''
+presets = ["{case}/w.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
 name = "a value of a wrong form is refused, for each kind of key"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/forms.toml"]

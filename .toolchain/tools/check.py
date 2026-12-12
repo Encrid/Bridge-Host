@@ -8,7 +8,8 @@ from pathlib import Path
 
 from shared import HERE, arguments, base, die, repository
 
-TOOLS = ('layout', 'workflows', 'text', 'prose', 'pseudo', 'xref', 'dup', 'cover', 'licence', 'commits', 'style', 'c23')
+TOOLS = ('layout', 'workflows', 'text', 'prose', 'pseudo', 'xref', 'dup', 'cover', 'licence', 'commits', 'style', 'c23',
+         'parts')
 INTO = 'dev'
 
 

@@ -124,11 +124,15 @@ A query is a list of terms, with a comma between 2 terms.
 | `[out] game:Body` or `[inout] game:Body` | `BRIDGE_AND`, `BRIDGE_WRITE` |
 | `!game:Body` | `BRIDGE_NOT` |
 | `?game:Body` | `BRIDGE_OPTIONAL` |
-| `game:A \|\| game:B` | The OR of Bridge, when Bridge gives it |
+| `~game:Body` | `BRIDGE_CHANGED` |
+| `game:A \|\| game:B` | `BRIDGE_OR`, one group |
+| `game:Owner(up 0)` | `BRIDGE_TARGET_AND`, with `field` 0 |
+| `!game:Owner(up 0)` | `BRIDGE_TARGET_NOT`, with `field` 0 |
 
 A name has 1 to 127 characters: letters, digits, `_`, `:` and `.`.
 Each fault of the text gives its place and its reason, for example `1:7: no name after '!'`.
-The OR, the change and the terms that follow a reference come into the language when Bridge gives their terms.
+flecs writes no change in its language, so `~` is one sign as `!` and `?`. Bevy names the same filter `Changed<T>`.
+A target takes the word `up` of flecs, and the number of the reference, as Bridge counts them.
 
 ### What Bridge must give
 

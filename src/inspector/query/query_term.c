@@ -11,9 +11,11 @@ static void read_oper(query_read_t *r, bridge_term_t *term)
 {
     char c = r->text[r->at];
 
-    if (c != '!' && c != '?')
+    if (c != '!' && c != '?' && c != '~')
         return;
     term->oper = c == '!' ? BRIDGE_NOT : BRIDGE_OPTIONAL;
+    if (c == '~')
+        term->oper = BRIDGE_CHANGED;
     r->at++;
 }
 
@@ -44,6 +46,7 @@ bool query_read_term(query_read_t *r)
         return (true);
     query_skip(r);
     start = r->at;
+    r->start = start;
     read_oper(r, &term);
     if (term.oper == BRIDGE_NOT && term.access == BRIDGE_WRITE) {
         f = query_fault(r, start);
@@ -51,7 +54,7 @@ bool query_read_term(query_read_t *r)
             f->column);
         return (true);
     }
-    if (query_read_name(r, &term))
+    if (query_read_name(r, &term) || query_read_target(r, &term, start))
         return (true);
     return (add_term(r, &term, start));
 }

@@ -1,0 +1,42 @@
+code = ["include/inspector/**", "src/inspector/**", "tests/inspector/serve/**"]
+
+[[case]]
+name = "the inspector over a socket"
+run = ["{out}/inspector-serve-unit{exe}"]
+claims = { status = 0 }
+rows = [
+    { name = "a serve with no connection answers nothing", in = "ask none", claims = { line = ["serve: 0", "status: "] }, false = "ask one" },
+    { name = "a request over HTTP gets the answer of the inspector", in = "ask one", claims = { line = ["serve: 1", "status: HTTP/1.1 200 OK", 'body: {"jsonrpc":"2.0","id":1,"result":{"modules":[{"identity":"game","state":"running"}],"count":1,"next":null}}'] }, false = "ask none" },
+    { name = "a request that comes in 2 parts waits for its end, and is answered at the next serve", in = "ask split", claims = { line = ["serve: 0", "serve: 1", "status: HTTP/1.1 200 OK"] }, false = "ask one" },
+    { name = "a request that the HTTP framing refuses gets the head of its status, with no body", in = "ask get", claims = { line = ["serve: 1", "status: HTTP/1.1 405 Method Not Allowed", "body: "] }, false = "ask one" },
+    { name = "a notification gets a head with no body", in = "ask quiet", claims = { line = ["serve: 1", "status: HTTP/1.1 200 OK", "body: "] }, false = "ask one" },
+    { name = "a serve answers each connection that has its request", in = "ask pair", claims = { line = ["serve: 2", "serve: 0", "status: HTTP/1.1 200 OK"] }, false = "ask bound" },
+    { name = "a serve answers at most requests, and the rest waits for the next serve", in = "ask bound", claims = { line = ["serve: 1", "serve: 1", "status: HTTP/1.1 200 OK"] }, false = "ask pair" },
+    { name = "a connection past connections waits until a slot is free", in = "ask full", claims = { order = ["serve: 1", "serve: 1", "status: HTTP/1.1 200 OK"] }, false = "ask lone" },
+    { name = "a connection that ends before its request frees its slot", in = "ask gone", claims = { order = ["serve: 0", "serve: 1", "status: HTTP/1.1 200 OK"] }, false = "ask lone" },
+    { name = "a connection that sends nothing more is answered once", in = "ask lone", claims = { order = ["serve: 1", "serve: 0", "status: HTTP/1.1 200 OK"] }, false = "ask gone" },
+    { name = "a head that fills the room of a request gets 431", in = "ask flood", claims = { line = ["serve: 1", "status: HTTP/1.1 431 Request Header Fields Too Large"] }, false = "ask one" },
+    { name = "an answer larger than one write goes out over later serves, whole", in = "ask big", claims = { line = ["serve: 1", "answer: large, whole"] }, false = "ask one" },
+    { name = "a serve and a stop take null, and null has no port", in = "null", claims = { line = ["serve: 0, port 0"] }, false = "ask one" },
+    { name = "a socket on the loopback listens at a port that the system gives", in = "listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: taken", "port: given"] }, false = "listen 10 0 0 1 0 1 1 1" },
+    { name = "an address off the loopback is refused without remote", in = "listen 10 0 0 1 0 1 1 1", claims = { line = ["listen: address 10.0.0.1 is not on the loopback: remote takes it"] }, false = "listen 10 0 0 1 1 1 1 1" },
+    { name = "remote takes an address off the loopback, and a socket that the system refuses is told", in = "listen 10 0 0 1 1 1 1 1", claims = { line = ["listen: no socket at 10.0.0.1:0"] }, false = "listen 10 0 0 1 0 1 1 1" },
+    { name = "a socket with no connection is refused", in = "listen 127 0 0 1 0 0 1 1", claims = { line = ["listen: connections is 0: from 1"] }, false = "listen 127 0 0 1 0 1 1 1" },
+    { name = "a socket that answers no request is refused", in = "listen 127 0 0 1 0 1 0 1", claims = { line = ["listen: requests is 0: from 1"] }, false = "listen 127 0 0 1 0 1 1 1" },
+    { name = "a socket that writes no byte is refused", in = "listen 127 0 0 1 0 1 1 0", claims = { line = ["listen: write is 0: from 1"] }, false = "listen 127 0 0 1 0 1 1 1" },
+]
+
+[[case]]
+name = "the inspector over a socket with refused calls"
+run = ["{out}/inspector-serve-unit{exe}"]
+claims = { status = 0 }
+sweep = ["calloc", "malloc", "os_tcp_listen", "os_socket_get_address", "os_tcp_accept", "os_tcp_read", "os_tcp_write"]
+rows = [
+    { name = "each refused call of the socket closes what it took, and frees it", in = "ask one", claims = { line = ["serve: 1"] }, false = "ask none" },
+    { name = "each refused call of the listen refuses it, and frees what it took", in = "listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: taken"] }, false = "listen 127 0 0 1 0 0 1 1" },
+    { name = "no memory for the server refuses the listen", in = "+refuse calloc=4 listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: no memory"] }, false = "listen 127 0 0 1 0 1 1 1" },
+    { name = "no memory for the slots refuses the listen", in = "+refuse calloc=5 listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: no memory"] }, false = "listen 127 0 0 1 0 1 1 1" },
+    { name = "no memory for the rooms of the slots refuses the listen", in = "+refuse calloc=6 listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: no memory"] }, false = "listen 127 0 0 1 0 1 1 1" },
+    { name = "a refused address of the socket refuses the listen", in = "+refuse os_socket_get_address=1 listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: no socket at 127.0.0.1:0"] }, false = "listen 127 0 0 1 0 1 1 1" },
+    { name = "a refused write of the answer closes the connection", in = "+refuse os_tcp_write=1 ask one", claims = { line = ["serve: 1", "status: "] }, false = "ask one" },
+]

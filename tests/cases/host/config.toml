@@ -634,6 +634,20 @@ spawns = "none"
 persistent = "none"
 changes = 1048576
 losses = "none"
+[inspector]
+socket = false
+address = "127.0.0.1"
+remote = false
+port = 0
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
 '''
 "{case}/terse.toml" = '''
 presets = ["{case}/terse-world.toml", "{root}/tests/presets/wasm.toml", "{root}/tests/presets/native.toml"]
@@ -884,7 +898,7 @@ library = "{bb_native}/bridge_native"
 name = "a module that no look finds is refused at each entry when its list finds no memory"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { realloc = 263 }
+fail = { realloc = 305 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]
@@ -974,7 +988,7 @@ fail = {}
 name = "a content path that finds no memory fails the content, and is not taken as not stated"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { malloc = 212 }
+fail = { malloc = 251 }
 
 [case.claims]
 status = 1

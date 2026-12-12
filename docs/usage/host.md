@@ -103,6 +103,24 @@ The table `[records]` tells what the host does with each record of Bridge.
 
 Each one is needed. A lower level is worse, and Bridge gives the level 3 to an error.
 
+The table `[inspector]` sets the inspector of the world, which tools reach over HTTP. Each key but `identity` is needed.
+
+| Key | Value |
+| --- | --- |
+| `socket` | `true`: the host serves the inspector on a socket of TCP. `false`: it opens no socket. |
+| `address` | The IPv4 address of the socket, such as `"127.0.0.1"`. |
+| `remote` | `true`: the address can be off the loopback, so other machines reach the world. `false`: the host refuses such an address. |
+| `port` | The port of the socket, from 0 to 65535. At 0 the system gives a free port. |
+| `connections` | The most connections that the host holds at once. Others wait in the queue of the system. |
+| `requests` | The most requests that the host answers between 2 phases. |
+| `write` | The most bytes that the host writes to one connection between 2 phases. A long answer goes out over several phases. |
+| `identity` | The module, with its version, that each change of the inspector comes from, such as `"game:main@1.0.0"`. Unset, the inspector is read only. |
+| `tokens`, `rows`, `page`, `bytes`, `room`, `describe` | The settings of the inspector, as `docs/extern/inspector/bridge_host_inspector.h.md` tells them. |
+
+Each count takes a whole number from 1. The preset `world.toml` turns the socket off, on `127.0.0.1`.
+With the socket on, the host writes `inspector: listening on <a>.<b>.<c>.<d>:<port>, <identity>`. `<identity>` is `read only`, or `as` and the identity.
+It answers the requests that came after each phase. A refused socket, or a setting that the inspector refuses, ends the run with `inspector: <reason>`.
+
 `[order] before` is a list of pairs of systems, each with its full name `<namespace>:<name>:<system>`.
 In one phase, the first system of a pair runs before the second.
 Two systems of two modules that conflict in one phase need a pair, or Bridge refuses the second module.

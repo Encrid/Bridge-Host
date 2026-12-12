@@ -115,6 +115,11 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 | `world.entity` | `id` | `id`, `table`, and `components`: the head and the `value` of each component of the entity. |
 | `world.messages` | `name`, `from`, `most` | `messages`: the value of each message of the type, from the batch of the last call of the world, in the order of the sends. |
 | `world.send` | `name`, `value` | `sent`: true. Sends a message of the type, with the value, as the module of `identity` of the config. |
+| `world.spawn` | `count` | `ids`: the id of each new entity. `count` is 1 when it is absent, and at most the rows of the config. |
+| `world.attach` | `id`, `name`, `value` | `attached`: true. Attaches a component of the type, with the value, to the entity. A tag takes no value. |
+| `world.set` | `id`, `name`, `value` | `set`: true. Writes the value over the value of the component that the entity carries. |
+| `world.detach` | `id`, `name` | `detached`: true. Detaches the component of the type from the entity. |
+| `world.destroy` | `id` | `destroyed`: true. Destroys the entity. |
 | `world.systems` | `from`, `most` | `systems`: the head of each system that runs in a phase, and its count of `terms`. |
 | `world.observers` | `from`, `most` | `observers`: the head of each observer, and its count of `terms`. |
 | `world.system` | `index` | The head of the system or the observer at the index. Then `terms`, and `after`: the index of each system that it runs after. |
@@ -159,7 +164,10 @@ A component of a toggle also gives `on`, true or false. A reference gives the id
 
 ## A change
 
-`world.send` writes the world. A value in a request has the form that a value of an answer has, with these rules:
+`world.send` and the 5 methods from `world.spawn` to `world.destroy` change the world, as the module of `identity` of the config. Each change is one call of `write` or of `spawn`, so Bridge checks the grants of the module.
+A message is sent with `world.send` alone: the other changes refuse its type.
+Bridge does not refuse a change to an id that is not alive: it changes nothing, and the answer is still true.
+A value in a request has the form that a value of an answer has, with these rules:
 
 - A struct is an object, by field name. A field that it does not name is 0. A name that is no field refuses the request.
 - An enum is the name of a constant, or a whole number in the range of its size, of either sign.
@@ -168,6 +176,9 @@ A component of a toggle also gives `on`, true or false. A reference gives the id
 - A `char` is a string of 1 byte. An array of `char` is a string of at most its count, with no escape. Another array holds at most its count.
 - A reference that keeps is the id of an entity. A text, a list, and a reference that clears or cascades take no value.
 - Null, and a value that is absent, give zeros.
+
+`world.set` starts from the value that the entity carries, so a field that the value does not name keeps its value.
+It takes no tag. It takes no type with a list or a text at any depth, since each one is a handle into the heap of the world.
 
 A value that breaks a rule gives `INSPECTOR_INVALID_PARAMS`: `value does not fit the type`.
 The value lies at the top of the room of the descriptions, so it takes room from them: `describe` of the config.
@@ -218,6 +229,7 @@ A host gives `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge
 | `read_list` | Finds where the items of a list or text field lie, by `ref`, which names the entity, the type and the head. Gives their count, and writes their room when `room` is not null. Gives -1 when it refuses. |
 | `read_messages` | Copies the values of the messages of a type from the batch of the last call, at most `len` bytes. Gives their count, or a negative value. |
 | `write` | Applies a list of edits as the module of `identity`, in one barrier. Gives 0, or 1 when it refuses. |
+| `spawn` | Spawns `count` entities as the module of `identity`, and writes their ids, as `bridge_spawn`. Gives 0, or 1 when it refuses. |
 | `list_systems` | Writes at most `max` rows of the systems and the observers, as `bridge_list_systems`. Gives their count, or a negative value. |
 | `system_terms` | Writes at most `max` terms of the system at an index, as `bridge_system_terms`. Gives their count, or a negative value. |
 | `system_after` | Writes at most `max` indexes of the systems that the system runs after, as `bridge_system_after`. Gives their count, or a negative value. |
@@ -225,6 +237,8 @@ A host gives `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge
 
 A null call removes its method: `world.usage` needs both `usage` and `module_usage`.
 `world.messages` needs `count_types`, `describe` and `read_messages`. `world.send` needs `count_types`, `describe` and `write`.
+`world.attach` and `world.detach` need the 3 calls of `world.send`, and `world.destroy` needs `write`. `world.spawn` needs `spawn`.
+`world.set` needs `count_types`, `describe`, `list_tables`, `read_column`, `read_cells` and `write`.
 
 `world.systems` and `world.observers` need `list_systems`. `world.system` needs `list_systems`, `system_terms`, `system_after`, `count_types` and `describe`.
 The 4 methods of the types and of the entities need each of the 7 calls from `count_types` to `read_list`.
@@ -368,6 +382,13 @@ Connection: close\r
 - `the inspector is read only: the host names no module`
 - `value does not fit the type`
 - `Bridge refused the send: its sink tells why`
+- `count is a whole number, from 1 to the rows of the inspector`
+- `Bridge refused the spawn: its sink tells why`
+- `the type is a message: send it with world.send`
+- `Bridge refused the change: its sink tells why`
+- `world.set takes no type with a list or a text`
+- `a tag holds no value: attach it with world.attach`
+- `the entity does not carry the type`
 - `the source refused the list of the systems`
 - `the systems pass the room of the rows`
 - `index is a whole number of 32 bits`

@@ -63,6 +63,8 @@ typedef struct {
     int (*read_messages)(void *ud, uint32_t type, void *out, uint32_t len);
     int (*write)(void *ud, const char *identity, const bridge_edit_t *edits,
         uint32_t count);
+    int (*spawn)(void *ud, const char *identity, uint64_t *ids,
+        uint32_t count);
     int (*list_systems)(void *ud, bridge_system_row_t *out, int max);
     int (*system_terms)(void *ud, uint32_t system, bridge_system_term_t *out,
         int max);

@@ -56,6 +56,7 @@ static const fake_spoil_t SPOILS[] = {
     { FAKE_HIT_HUGE, SIZE, "game:Hit", FAKE_BIG, 0 },
     { FAKE_LIST_TEXT, FIELDS + 20, "game:Zone", FAKE_BIG, 0 },
     { FAKE_LIST_UNNAMED, FIELDS + 24, "game:Zone", 0, 0 },
+    { FAKE_LOOP_UNNAMED, FIELDS + 24, "game:Loop", 0, 0 },
     { FAKE_LIST_LONG, FIELDS + 24, "game:Zone", 130, 0 },
     { FAKE_VEC_KIND, FIELDS + 15 * ROW + 16, "game:Body", 11, 0 },
     { FAKE_VEC_KIND, FIELDS + 16, "game:Vec", 21, 0 }

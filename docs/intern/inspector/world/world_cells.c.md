@@ -6,7 +6,7 @@ This file writes the components of an entity that live outside the tables: in sp
 
 | Function | Result |
 | --- | --- |
-| `find_cell(wd, type, id, cell)` | Reads the cells of a type into the rows, and points at the cell of the id, or null. |
+| `world_find_cell(wd, type, id, cell)` | Reads the cells of a type into the rows, and points at the cell of the id, or null. |
 | `put_cell(wd, type, id)` | Skips a type of the tables, of a toggle or of a message. Else it writes the cell of the id, when there is one, and names it for the reads of its lists. |
 | `world_put_cells(wd, id)` | Walks each type of the world. |
 

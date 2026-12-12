@@ -86,7 +86,8 @@ static int read_column(void *ud, uint32_t table, uint32_t type,
     for (size_t i = 0; i < sizeof(COLUMNS) / sizeof(*c); i++, c++) {
         if (c->table == table && c->type == type
             && *(int *)ud != FAKE_COLUMN) {
-            *out = (bridge_column_t){ c->base, c->bits, c->stride, 3 };
+            *out = (bridge_column_t){ *(int *)ud == FAKE_COLUMN_EMPTY
+                ? nullptr : c->base, c->bits, c->stride, 3 };
             return (1);
         }
     }
@@ -103,6 +104,6 @@ void fake_add_world(inspector_source_t *s)
     s->read_cells = fake_read_cells;
     s->read_list = fake_read_list;
     s->read_messages = fake_read_messages;
-    s->write = fake_write;
+    s->write = *(int *)s->ud == FAKE_NO_WRITE ? nullptr : fake_write;
     fake_add_systems(s);
 }

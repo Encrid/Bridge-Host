@@ -91,4 +91,14 @@ int32_t world_run_observers(rpc_call_t *call);
 
 int32_t world_run_system(rpc_call_t *call);
 
+int32_t world_run_attach(rpc_call_t *call);
+
+int32_t world_run_detach(rpc_call_t *call);
+
+int32_t world_run_destroy(rpc_call_t *call);
+
+int32_t world_run_spawn(rpc_call_t *call);
+
+int32_t world_run_set(rpc_call_t *call);
+
 #endif

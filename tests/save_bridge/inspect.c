@@ -24,35 +24,39 @@ static int module_usage(void *ud, bridge_module_usage_row_t *out, int max)
     return (bridge_module_usage(ud, out, max));
 }
 
-static void answer(bridge_world_t *w, const char *request)
+static void answer(bridge_world_t *w, const char *const *requests,
+    uint32_t count)
 {
     save_reads_t r = bridge_save_reads(w);
+    save_writes_t wr = bridge_save_writes(w, BRIDGE_SAVE_OWNER);
     inspector_source_t s = { list_modules, profile, bridge_save_usage,
         module_usage, r.count_types, r.describe, r.list_tables,
         r.table_types, r.read_column, r.read_cells, r.read_list,
-        bridge_save_messages, nullptr, bridge_save_systems, bridge_save_terms,
-        bridge_save_after, w };
-    inspector_config_t c = { &s, 256, 64, 0, 0, 0, 0, nullptr };
+        bridge_save_messages, wr.write, wr.spawn, bridge_save_systems,
+        bridge_save_terms, bridge_save_after, w };
+    inspector_config_t c = { &s, 256, 64, 0, 0, 0, 0, wr.identity };
     char why[INSPECTOR_WHY_MOST] = "";
     inspector_t *in = inspector_open(&c, why);
     const char *out = nullptr;
-    size_t len = in ? inspector_answer(in, request, strlen(request), &out)
-        : 0;
+    size_t len = 0;
 
     if (!in)
         printf("open: %s\n", why);
-    printf("answer: %.*s\n", (int)len, out ? out : "");
+    for (uint32_t i = 0; in && i < count; i++) {
+        len = inspector_answer(in, requests[i], strlen(requests[i]), &out);
+        printf("answer: %.*s\n", (int)len, out ? out : "");
+    }
     inspector_close(in);
 }
 
-int bridge_save_inspect(bridge_save_t *b, const char *request)
+int bridge_save_inspect(bridge_save_t *b)
 {
     bridge_world_t *w = bridge_save_open(b, b->from);
 
     if (!w)
         return (1);
     if (bridge_save_fill(w))
-        answer(w, request);
+        answer(w, b->losses, b->loss_count);
     (void)bridge_destroy(w);
     return (0);
 }

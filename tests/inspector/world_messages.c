@@ -26,21 +26,41 @@ int fake_read_messages(void *ud, uint32_t type, void *out, uint32_t len)
     return (count);
 }
 
-int fake_write(void *ud, const char *identity, const bridge_edit_t *edits,
-    uint32_t count)
+static void put_hit(const char *identity, const bridge_edit_t *e)
 {
     fake_hit_t h = {};
 
+    memcpy(&h, e->value, sizeof(h));
+    printf("write as %s: kind %d, type %u, id %llu: target %llu, "
+        "power %g, mode %d, flags %u, at %g %g, code %.4s, steps %d %d, "
+        "ok %d\n", identity, (int)e->kind, e->type,
+        (unsigned long long)e->id, (unsigned long long)h.target,
+        (double)h.power, h.mode, h.flags, (double)h.at[0],
+        (double)h.at[1], h.code, h.steps[0], h.steps[1], (int)h.ok);
+    printf("write more: tier %u, ratio %g, big %llu\n", h.tier, h.ratio,
+        (unsigned long long)h.big);
+}
+
+static void put_bytes(const char *identity, const bridge_edit_t *e)
+{
+    const fake_type_t *t = fake_find(nullptr, e->type, 0);
+    const uint8_t *bytes = e->value;
+
+    printf("write as %s: kind %d, type %u, id %llu:", identity, (int)e->kind,
+        e->type, (unsigned long long)e->id);
+    for (uint32_t i = 0; bytes && t && i < t->size; i++)
+        printf(" %02x", bytes[i]);
+    printf("%s\n", bytes ? "" : " no value");
+}
+
+int fake_write(void *ud, const char *identity, const bridge_edit_t *edits,
+    uint32_t count)
+{
     for (uint32_t i = 0; i < count; i++) {
-        memcpy(&h, edits[i].value, sizeof(h));
-        printf("write as %s: kind %d, type %u, id %llu: target %llu, "
-            "power %g, mode %d, flags %u, at %g %g, code %.4s, steps %d %d, "
-            "ok %d\n", identity, (int)edits[i].kind, edits[i].type,
-            (unsigned long long)edits[i].id, (unsigned long long)h.target,
-            (double)h.power, h.mode, h.flags, (double)h.at[0],
-            (double)h.at[1], h.code, h.steps[0], h.steps[1], (int)h.ok);
-        printf("write more: tier %u, ratio %g, big %llu\n", h.tier, h.ratio,
-            (unsigned long long)h.big);
+        if (edits[i].type == FAKE_HIT && edits[i].value)
+            put_hit(identity, &edits[i]);
+        else
+            put_bytes(identity, &edits[i]);
     }
     return (*(int *)ud == FAKE_WRITE);
 }

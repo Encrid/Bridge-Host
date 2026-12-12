@@ -71,6 +71,25 @@ int32_t world_get_systems(rpc_call_t *call, int *count);
 
 rpc_run_t world_find_systems(const rpc_call_t *call, int32_t method);
 
+int32_t world_find_type(world_t *wd, const char *name, world_type_t *t);
+
+int32_t world_check_writer(rpc_call_t *call);
+
+int32_t world_build(world_t *wd, const world_type_t *t, int32_t value,
+    uint8_t **out);
+
+int32_t world_write(world_t *wd, const bridge_edit_t *e, const char *refused,
+    const char *done);
+
+int32_t world_take_target(world_t *wd, uint64_t *id, world_type_t *t);
+
+rpc_run_t world_find_changes(const rpc_call_t *call, int32_t method);
+
+int32_t world_find_place(rpc_call_t *call, world_place_t *p);
+
+int32_t world_find_cell(world_t *wd, uint32_t type, uint64_t id,
+    const bridge_cell_t **cell);
+
 int32_t world_get_name(rpc_call_t *call, char *name);
 
 int32_t world_get_id(rpc_call_t *call, uint64_t *id);

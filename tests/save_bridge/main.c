@@ -36,6 +36,7 @@ static int load_into(bridge_save_t *b)
 {
     bridge_world_t *w = bridge_save_open(b, b->into);
     save_load_config_t c = {};
+    const char *identity = b->grants ? BRIDGE_SAVE_SPY : BRIDGE_SAVE_OWNER;
     int refused = 1;
 
     if (!w)
@@ -43,9 +44,10 @@ static int load_into(bridge_save_t *b)
     bridge_save_forge(b);
     c = (save_load_config_t){ b->bytes, b->len, b->losses, b->loss_count,
         b->ids };
-    refused = bridge_save_load(w, &c);
+    if (!b->grants || bridge_save_spy(b, w))
+        refused = bridge_save_load(w, &c, identity);
     if (b->twice && !refused)
-        refused = bridge_save_load(w, &c);
+        refused = bridge_save_load(w, &c, identity);
     bridge_save_print(w);
     (void)bridge_destroy(w);
     return (refused);
@@ -69,8 +71,9 @@ static int run(int count, char **words)
         return (2);
     b = (bridge_save_t){ base[1], base[2], {}, {},
         (const char *const *)words + 4, (uint32_t)(count - 4),
-        strcmp(words[3], "new") ? SAVE_KEEP_IDS : SAVE_NEW_IDS, {}, {}, {},
-        {}, 0, !strcmp(words[3], "twice"), {} };
+        strncmp(words[3], "new", 3) ? SAVE_KEEP_IDS : SAVE_NEW_IDS, {}, {},
+        {}, {}, 0, !strcmp(words[3], "twice"), 0, {} };
+    b.grants = !strncmp(words[3], "newspy", 6) + !strcmp(words[3], "newspyall");
     snprintf(b.from, BRIDGE_SAVE_PATH, "%s/%s%s", base[3], words[1],
         LIBRARY_SUFFIX);
     snprintf(b.into, BRIDGE_SAVE_PATH, "%s/%s%s", base[3], words[2],

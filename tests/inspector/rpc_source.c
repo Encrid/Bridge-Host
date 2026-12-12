@@ -16,10 +16,10 @@ static int list_modules(void *ud, bridge_module_info_t *out, int max)
     };
     int n = max < 3 ? max : 3;
 
-    if (*(int *)ud)
+    if (*(int *)ud % 3)
         return (-1);
     memcpy(out, rows, (size_t)n * sizeof(rows[0]));
-    return (n);
+    return (*(int *)ud == 3 ? max + 1 : n);
 }
 
 static int profile(void *ud, bridge_profile_row_t *out, int max)
@@ -31,10 +31,10 @@ static int profile(void *ud, bridge_profile_row_t *out, int max)
     };
     int n = max < 3 ? max : 3;
 
-    if (*(int *)ud)
+    if (*(int *)ud % 3)
         return (-1);
     memcpy(out, rows, (size_t)n * sizeof(rows[0]));
-    return (n);
+    return (*(int *)ud == 3 ? max + 1 : n);
 }
 
 static int usage(void *ud, bridge_budget_t *used, bridge_budget_t *most)
@@ -42,7 +42,7 @@ static int usage(void *ud, bridge_budget_t *used, bridge_budget_t *most)
     *used = (bridge_budget_t){ 12, 3, 4, 5, 6, 2, 0, 4096, 96, -1, 0, 7 };
     *most = (bridge_budget_t){ 1000, 64, 64, 64, 256, 8, 0, 1 << 20, 1024,
         -1, -1, 512 };
-    return (*(int *)ud > 1 ? -1 : 0);
+    return (*(int *)ud == 2 ? -1 : 0);
 }
 
 static int module_usage(void *ud, bridge_module_usage_row_t *out, int max)
@@ -56,7 +56,7 @@ static int module_usage(void *ud, bridge_module_usage_row_t *out, int max)
     if (*(int *)ud == 1)
         return (-1);
     memcpy(out, rows, (size_t)n * sizeof(rows[0]));
-    return (n);
+    return (*(int *)ud == 3 ? max + 1 : n);
 }
 
 inspector_source_t rpc_get_source(int *refuse, const char *kind)

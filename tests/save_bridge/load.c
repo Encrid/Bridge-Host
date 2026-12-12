@@ -17,10 +17,11 @@ static void say_result(const save_result_t *r, int refused)
         r->cut);
 }
 
-int bridge_save_load(bridge_world_t *w, const save_load_config_t *c)
+int bridge_save_load(bridge_world_t *w, const save_load_config_t *c,
+    const char *identity)
 {
     save_reads_t r = bridge_save_reads(w);
-    save_writes_t wr = bridge_save_writes(w);
+    save_writes_t wr = bridge_save_writes(w, identity);
     save_result_t result = {};
     save_world_t *s = save_world_open(&r, result.why);
     save_target_t t = {};

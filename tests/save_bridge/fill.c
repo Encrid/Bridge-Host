@@ -45,7 +45,7 @@ bool bridge_save_fill(bridge_world_t *w)
 {
     char why[SAVE_WHY_MOST] = "";
     save_reads_t r = bridge_save_reads(w);
-    save_writes_t wr = bridge_save_writes(w);
+    save_writes_t wr = bridge_save_writes(w, BRIDGE_SAVE_OWNER);
     save_world_t *s = save_world_open(&r, why);
     save_target_t t = {};
     bool good = s && save_world_target(s, &wr, &t) && fill_target(&t);

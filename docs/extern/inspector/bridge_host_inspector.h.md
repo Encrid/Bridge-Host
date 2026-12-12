@@ -6,7 +6,7 @@ A host, a console or a module links `inspector.a`. The query language compiles a
 ## The query language
 
 The terms of a query come one after the other, and a comma separates each pair. A space or a tab can come before and after each part.
-Each term is an optional access, an optional operator, and the name of a type:
+Each term is an optional access, an optional operator, the name of a type, and an optional target:
 
 | Part | Text | Field of `bridge_term_t` |
 | --- | --- | --- |
@@ -15,11 +15,18 @@ Each term is an optional access, an optional operator, and the name of a type:
 | Operator | none | `oper` is `BRIDGE_AND`. |
 | Operator | `!` | `oper` is `BRIDGE_NOT`. |
 | Operator | `?` | `oper` is `BRIDGE_OPTIONAL`. |
+| Operator | `~` | `oper` is `BRIDGE_CHANGED`: the column changed since the last run. |
 | Name | `game:Body` | `slot` is what `find` gives for the name. |
+| Target | `(up N)` after the name | `oper` is `BRIDGE_TARGET_AND`, or `BRIDGE_TARGET_NOT` with `!`, and `field` is `N`. |
+| Group | `game:A \|\| game:B` | `oper` of each member is `BRIDGE_OR`. |
 
 The symbols are those of the flecs query language, so `[out] game:Body, !game:Tag` has the same meaning there.
 A name ends at the first character that cannot be in a name: `docs/intern/inspector/query/query_name.c.md`. Thus it can hold `:`, `-`, `.` and `_`.
 The terms keep the order of the text.
+
+A target term tests the entity that reference `N` of the term before it names, from 0, as Bridge counts them. That term must be of `BRIDGE_AND`, and the target term must read.
+`\|\|` joins 2 terms or more into one group. A member has no operator and no target, and a comma ends the group.
+Bridge checks the rest when a module registers the terms, as its documentation of `bridge_term_t` tells.
 
 ## INSPECTOR_NO_SLOT
 
@@ -80,6 +87,13 @@ After a fault, `q->count` tells the terms before it, which the call wrote. The c
 - `<column>: no type '<name>'`: `find` gave `INSPECTOR_NO_SLOT`.
 - `<column>: '<character>' after a term: write ',' between 2 terms`: 2 terms with no comma, or a character that ends no term.
 - `<column>: a term of '!' only reads`: `[out]` or `[inout]` before `!`.
+- `<column>: a member of '||' takes no '!', '?', '~' and no target`: a member of a group that is not a plain name.
+- `<column>: a target term follows a term of and`: the nearest term before a target term that is no target term is not of `BRIDGE_AND`, or there is none.
+- `<column>: a target term only reads`: `[out]` or `[inout]` before a target term.
+- `<column>: a target term takes no '?' or '~'`.
+- `<column>: no 'up' after '('`.
+- `<column>: the field of a target is a whole number below 65536`.
+- `<column>: no ')' after the field`.
 - `<column>: no ']' after the access`: a `[` with no `]` after it.
 - `<column>: the access '<word>' is not in, out or inout`.
 - `<column>: more than <most> terms`: the text holds more terms than `most`.
@@ -295,6 +309,7 @@ Connection: close\r
 - `most is a whole number, from 1 to the page of the inspector`
 - `the answer is larger than the room`
 - `the source refused the list of the modules`, `the source refused the profile`, `the source refused the usage`
+- `the source gave more rows than the rows of the inspector`
 - `name is a string of 1 to 127 bytes, with no escape`
 - `id is a whole number of 64 bits`
 - `the world holds no type of this name`

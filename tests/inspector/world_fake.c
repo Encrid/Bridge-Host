@@ -128,7 +128,7 @@ uint32_t fake_build(const fake_type_t *t, int fault, uint8_t *out)
     bridge_description_t d = { { sizeof(bridge_declaration_t), 0,
         (uint32_t)strlen(t->name), t->kind, t->size, t->align, 0, 0, 0,
         t->storage, BRIDGE_ON_DESTROY_REMOVE },
-        sizeof(d), t->field_count, 0, t->constant_count };
+        sizeof(d), t->field_count, 0, t->constant_count, BRIDGE_ON_CLONE_COPY };
     uint32_t end = 0;
 
     d.constants = (uint32_t)(sizeof(d) + t->field_count

@@ -10,7 +10,7 @@
 static void print_row(const world_t *w, const save_type_t *t,
     const world_row_t *row)
 {
-    const bridge_declaration_t *d = t->described[0].at;
+    const bridge_declared_t *d = t->described[0].at;
     save_source_t s = world_get_source((world_t *)w);
 
     printf("%s %llu:", show_name(t), (unsigned long long)row->id);

@@ -45,7 +45,7 @@ bool world_attach(void *ud, uint64_t id, uint32_t type, save_bytes_t value)
 {
     world_t *w = ud;
     world_row_t *row = &w->rows[type][w->counts[type]];
-    const bridge_declaration_t *d = w->types[type].described[0].at;
+    const bridge_declared_t *d = w->types[type].described[0].at;
 
     if (w->refuse == 2 || w->counts[type] == WORLD_ROWS
         || value.len < d->size)

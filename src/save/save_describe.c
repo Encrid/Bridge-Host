@@ -19,7 +19,7 @@ bool save_describe(save_world_t *w, uint32_t index)
     if (w->r.describe(w->r.ud, nullptr, index, room) != size
         || !save_view(&room))
         return (save_world_fail(w, SAVE_BAD));
-    if (((const bridge_declaration_t *)at)->size > w->size_most)
-        w->size_most = ((const bridge_declaration_t *)at)->size;
+    if (((const bridge_declared_t *)at)->size > w->size_most)
+        w->size_most = ((const bridge_declared_t *)at)->size;
     return (true);
 }

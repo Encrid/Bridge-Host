@@ -39,11 +39,12 @@ static bridge_config_t make_config(bridge_save_t *b)
         .table_hash_fill = 50, .table_retry = 50, .table_keep = 1 });
 }
 
-static bridge_artifact_t make_artifact(const char *module)
+bridge_artifact_t bridge_save_artifact(const char *module,
+    const char *identity)
 {
     bridge_artifact_t a = { .backend = "native", .path = module };
 
-    a.cfg = (bridge_module_config_t){ .identity = "save:nsave@1.0.0",
+    a.cfg = (bridge_module_config_t){ .identity = identity,
         .abi = BRIDGE_ABI, .reloadable = BRIDGE_FALSE,
         .hot_reload = BRIDGE_FALSE, .pinned = BRIDGE_FALSE,
         .on_error = BRIDGE_SKIP, .max_system_failures = 3,
@@ -60,7 +61,7 @@ static bridge_artifact_t make_artifact(const char *module)
 bridge_world_t *bridge_save_open(bridge_save_t *b, const char *module)
 {
     bridge_config_t cfg = make_config(b);
-    bridge_artifact_t a = make_artifact(module);
+    bridge_artifact_t a = bridge_save_artifact(module, BRIDGE_SAVE_OWNER);
     bridge_world_t *w = bridge_create(&cfg, say_record, nullptr);
 
     if (!w)

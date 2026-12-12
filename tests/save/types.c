@@ -32,6 +32,11 @@ static const fake_field_t OVER[] = {
     { "far", BRIDGE_FIELD_REF_KEEP, 8, 0, nullptr },
     { "near", BRIDGE_FIELD_REF_CLEAR, 16, 0, nullptr }
 };
+static const fake_field_t LINKED[] = {
+    { "at", BRIDGE_FIELD_STRUCT, 0, 0, "game:Vec3" },
+    { "hp", BRIDGE_FIELD_INT32, 12, 0, nullptr },
+    { "links", BRIDGE_FIELD_REF_CASCADE, 16, 2, nullptr }
+};
 static const fake_field_t NAME[] = {
     { "text", BRIDGE_FIELD_TEXT, 0, 0, nullptr },
     { "mood", BRIDGE_FIELD_ENUM, 8, 0, "game:Mood" },
@@ -63,12 +68,13 @@ static const fake_type_t TYPES[] = {
     { "game:Deep", BRIDGE_STRUCT, 16, BRIDGE_TABLE, DEEP, 2, 0 },
     { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, AIMED, 4, 0 },
     { "game:Aim", BRIDGE_STRUCT, 8, BRIDGE_TABLE, AIM, 1, 0 },
-    { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, OVER, 5, 0 }
+    { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, OVER, 5, 0 },
+    { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, LINKED, 3, 0 }
 };
 static const uint8_t SETS[][WORLD_SET + 1] = {
     { 2, 0, 5 }, { 1, 1 }, { 4, 2, 6, 7, 8 }, { 1, 3 }, { 1, 4 },
     { 2, 9, 5 }, { 1, 10 }, { 0 }, { 1, 0 }, { 3, 11, 5, 12 },
-    { 2, 13, 5 }
+    { 2, 13, 5 }, { 2, 14, 5 }
 };
 static const shape_t SHAPES[] = {
     { "same", { 0, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
@@ -86,7 +92,8 @@ static const shape_t SHAPES[] = {
     { "openloss", { 0, 1, 2, 3, 4 }, 5, RELAY_OPEN, 0 },
     { "nonames", { 0, 2, 4 }, 3, RELAY_SAME, 0 },
     { "refs", { 9, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
-    { "overlap", { 10, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 }
+    { "overlap", { 10, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
+    { "links", { 11, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 }
 };
 constexpr uint32_t SHAPE_COUNT = sizeof(SHAPES) / sizeof(SHAPES[0]);
 

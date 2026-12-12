@@ -15,18 +15,21 @@ static int compare_pairs(const void *a, const void *b)
     return ((x > y) - (x < y));
 }
 
-static void put_value(const save_plan_t *p, const bridge_description_t *d,
-    const uint8_t *value, save_out_t *out)
+static void put_value(const save_plan_t *p, uint32_t type,
+    const save_row_t *row, save_out_t *out)
 {
     const save_source_t *s = p->s;
-    const char *text = nullptr;
-    uint32_t len;
+    const bridge_description_t *d = s->get_type(s->ud, type)->described[0].at;
+    const uint32_t *head = p->texts + 1;
+    const void *items = nullptr;
+    uint32_t count;
 
-    save_put(out, value, d->declaration.size);
-    for (uint32_t i = 0; i < p->texts[0]; i++) {
-        len = s->get_text(s->ud, value + p->texts[i + 1], &text);
-        save_put_u32(out, len);
-        save_put(out, text, len);
+    save_put(out, row->value, d->declaration.size);
+    for (uint32_t i = 0; i < p->texts[0]; i++, head += SAVE_HEAD_WORDS) {
+        count = s->get_list(s->ud, (bridge_list_ref_t){ row->id, type,
+            head[0] }, &items);
+        save_put_u32(out, count);
+        save_put(out, items, (size_t)count * head[1]);
     }
 }
 
@@ -57,7 +60,7 @@ void save_put_column(const save_plan_t *p, uint32_t type, save_out_t *out)
     uint8_t on = 0;
     bool deep = false;
 
-    p->texts[0] = save_list_fields(t, p->texts + 1, &deep, SAVE_TEXTS);
+    p->texts[0] = save_list_fields(t, p->texts + 1, &deep, SAVE_LISTS);
     save_put_u32(out, kept);
     for (uint32_t i = 0; i < kept; i++) {
         row = s->get_row(s->ud, type, pairs[i].row);
@@ -65,6 +68,6 @@ void save_put_column(const save_plan_t *p, uint32_t type, save_out_t *out)
         save_put_u32(out, save_get_place(p, pairs[i].id));
         if (d->declaration.storage == BRIDGE_TOGGLE)
             save_put(out, &on, sizeof(on));
-        put_value(p, d, row.value, out);
+        put_value(p, type, &row, out);
     }
 }

@@ -6,17 +6,19 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "bridge.h"
-#include "nsave.h"
+#include "fill.h"
 
 static bool put_body(const save_target_t *t, uint64_t id, float x,
     const char *label)
 {
     uint32_t type = t->find_type(t->ud, "save:body_t", 11);
-    body_t body = { { x, x * 2 }, (int32_t)x * -3, BLUE, {} };
+    uint32_t len = (uint32_t)strlen(label);
+    fill_body_t queued = { { { x, x * 2 }, (int32_t)x * -3, BLUE,
+        { len ? offsetof(fill_body_t, label) : 0, len } }, {} };
 
-    return (t->put_text(t->ud, &body.label, label, (uint32_t)strlen(label))
-        && t->attach(t->ud, id, type, &body));
+    memcpy(queued.label, label, len);
+    return (t->attach(t->ud, id, type, (save_bytes_t){ &queued,
+        sizeof(queued) }));
 }
 
 static bool put_lit(const save_target_t *t, uint64_t id, uint8_t level,
@@ -25,8 +27,19 @@ static bool put_lit(const save_target_t *t, uint64_t id, uint8_t level,
     uint32_t type = t->find_type(t->ud, "save:lit_t", 10);
     lit_t lit = { level };
 
-    return (t->attach(t->ud, id, type, &lit) && t->set_on(t->ud, id, type,
-        on));
+    return (t->attach(t->ud, id, type, (save_bytes_t){ &lit, sizeof(lit) })
+        && t->set_on(t->ud, id, type, on));
+}
+
+static bool put_bag(const save_target_t *t, uint64_t id)
+{
+    uint32_t type = t->find_type(t->ud, "save:bag_t", 10);
+    fill_bag_t queued = { { { { offsetof(fill_bag_t, spots), 3 }, {} },
+        { { offsetof(fill_bag_t, counts), 1 }, {} } },
+        { { 1, -1 }, { 2, -2 }, { 3, -3 } }, { 9 } };
+
+    return (t->attach(t->ud, id, type, (save_bytes_t){ &queued,
+        sizeof(queued) }));
 }
 
 static bool fill_target(const save_target_t *t)
@@ -36,8 +49,10 @@ static bool fill_target(const save_target_t *t)
 
     return (t->spawn(t->ud, ids, 2, true) == 2
         && put_body(t, ids[0], 1.5f, "hero")
-        && put_body(t, ids[1], 4, "") && t->attach(t->ud, ids[1], mark, "")
+        && put_body(t, ids[1], 4, "")
+        && t->attach(t->ud, ids[1], mark, (save_bytes_t){})
         && put_lit(t, ids[0], 1, true) && put_lit(t, ids[1], 2, false)
+        && put_bag(t, ids[0])
         && t->finish(t->ud));
 }
 

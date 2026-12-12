@@ -35,5 +35,5 @@ static uint32_t spawn(void *, uint64_t *, uint32_t count, bool keep)
 save_target_t mirror_get_target(mirror_t *m)
 {
     return ((save_target_t){ find_type, get_type, mirror_relay, spawn,
-        mirror_attach, mirror_put_text, mirror_set_on, mirror_finish, m });
+        mirror_attach, mirror_set_on, mirror_finish, m });
 }

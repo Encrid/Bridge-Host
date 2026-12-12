@@ -16,6 +16,13 @@ constexpr char BRIDGE_SAVE_SPY[] = "spy:nsave@1.0.0";
 constexpr uint64_t BRIDGE_SAVE_FIRST = (1ULL << 32) | BRIDGE_SAVE_RANGE;
 
 typedef struct {
+    const save_source_t *s;
+    uint64_t id;
+    uint32_t type;
+    uint32_t pad;
+} print_t;
+
+typedef struct {
     const char *backend;
     const char *copies;
     char from[BRIDGE_SAVE_PATH];
@@ -45,13 +52,16 @@ int bridge_save_column(void *ud, uint32_t table, uint32_t type,
 
 int bridge_save_cells(void *ud, uint32_t type, bridge_cell_t *out, int max);
 
-int bridge_save_text(void *ud, uint32_t at, uint32_t len, const char **bytes);
+int64_t bridge_save_list(void *ud, bridge_list_ref_t ref, const void **items,
+    uint32_t *room);
 
 save_reads_t bridge_save_reads(bridge_world_t *w);
 
 save_writes_t bridge_save_writes(bridge_world_t *w, const char *identity);
 
 bool bridge_save_fill(bridge_world_t *w);
+
+int bridge_save_messages(void *ud, uint32_t type, void *out, uint32_t len);
 
 int bridge_save_usage(void *ud, bridge_budget_t *used, bridge_budget_t *most);
 

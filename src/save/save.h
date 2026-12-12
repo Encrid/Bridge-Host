@@ -20,11 +20,18 @@ constexpr char SAVE_BAD[] =
     "the source refused a description, or gave a bad one";
 constexpr uint32_t SAVE_TEXT_WIDTH = sizeof(bridge_text_t);
 constexpr uint32_t SAVE_REF_WIDTH = sizeof(uint64_t);
+constexpr uint32_t SAVE_HEAD_WORDS = 3;
 
 enum save_list : uint8_t {
-    SAVE_TEXTS,
+    SAVE_LISTS,
     SAVE_REFS
 };
+
+typedef struct {
+    const uint8_t *items;
+    uint32_t count;
+    uint32_t pad;
+} save_items_t;
 
 typedef struct {
     uint8_t *bytes;
@@ -67,6 +74,8 @@ typedef struct {
     uint32_t world_size;
     enum bridge_storage world_storage;
     uint32_t ref_count;
+    uint32_t head_count;
+    uint32_t pad;
 } save_type_in_t;
 
 typedef struct {
@@ -79,6 +88,9 @@ typedef struct {
     uint8_t *arena;
     uint32_t *texts;
     uint32_t *refs;
+    uint32_t *heads;
+    save_items_t *found;
+    bridge_buffer_t *was;
     uint64_t *map;
     bool *used;
     uint8_t *old;
@@ -94,8 +106,13 @@ typedef struct {
     uint32_t old_most;
     uint32_t value_most;
     uint32_t ref_most;
+    uint32_t head_most;
+    uint32_t set_most;
+    size_t value_room;
+    size_t tail;
     bool on;
-    uint8_t pad[3];
+    bool short_of;
+    uint8_t pad[6];
 } save_load_t;
 
 typedef struct {
@@ -125,6 +142,8 @@ struct save_world {
     save_writes_t wr;
     bridge_edit_t *edits;
     uint8_t *values;
+    size_t values_used;
+    size_t values_most;
     uint32_t type_count;
     uint32_t set_count;
     uint32_t text_most;
@@ -153,6 +172,36 @@ void save_take_refs(save_load_t *l, save_type_in_t *t);
 void save_remap(save_load_t *l, const save_type_in_t *t);
 
 void save_name_ref(const save_type_t *t, uint64_t at, char *out);
+
+uint32_t save_given_size(const char *name, uint32_t len);
+
+void save_add_head(save_texts_t *x, uint64_t at, uint32_t size,
+    uint32_t item);
+
+void save_add_list(save_texts_t *x, const bridge_description_t *d,
+    const bridge_field_t *f, uint64_t base);
+
+int save_count_heads(save_load_t *l, save_type_in_t *t);
+
+bool save_read_lists(save_load_t *l, const save_type_in_t *t, bool write);
+
+void save_take_heads(save_load_t *l, const save_type_in_t *t);
+
+bool save_put_lists(save_load_t *l, const save_type_in_t *t);
+
+int save_probe(save_load_t *l, const save_type_in_t *t, bridge_relay_t *r,
+    const char *what);
+
+int save_probe_items(save_load_t *l, const save_type_in_t *t);
+
+uint32_t save_take_was(save_load_t *l, const save_type_in_t *t,
+    uint32_t item);
+
+uint32_t save_most_size(const save_type_t *t, uint32_t most);
+
+int save_take_memory(save_load_t *l);
+
+void save_free_load(save_load_t *l);
 
 void save_put(save_out_t *out, const void *bytes, size_t len);
 
@@ -213,7 +262,8 @@ bool save_take_rows(save_world_t *w);
 
 bool save_check_texts(save_world_t *w);
 
-uint32_t save_world_get_text(void *ud, const void *cell, const char **text);
+uint32_t save_world_get_list(void *ud, bridge_list_ref_t ref,
+    const void **items);
 
 const save_type_t *save_world_get_type(void *ud, uint32_t type);
 
@@ -225,9 +275,6 @@ uint32_t save_world_spawn(void *ud, uint64_t *ids, uint32_t count,
     bool keep);
 
 bool save_world_attach(void *ud, uint64_t id, uint32_t type,
-    const void *value);
-
-bool save_world_put_text(void *ud, void *cell, const char *text,
-    uint32_t len);
+    save_bytes_t value);
 
 #endif

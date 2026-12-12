@@ -9,11 +9,11 @@
 
     #include "fake.h"
 
-constexpr uint32_t WORLD_TYPES = 5;
+constexpr uint32_t WORLD_TYPES = 6;
 constexpr uint32_t WORLD_SET = 4;
 constexpr uint32_t WORLD_ROOM = 384;
 constexpr uint32_t WORLD_ROWS = 8;
-constexpr uint32_t WORLD_CELL = 32;
+constexpr uint32_t WORLD_CELL = 40;
 constexpr uint32_t WORLD_ARENA = 256;
 
 enum world_relay : uint8_t {
@@ -56,7 +56,7 @@ typedef struct {
     uint8_t keys[WORLD_TYPES];
     uint8_t count;
     enum world_relay relay;
-    uint8_t pad;
+    uint8_t pad[8];
 } shape_t;
 
 typedef struct {
@@ -107,9 +107,16 @@ uint32_t world_find_type(void *ud, const char *name, uint32_t len);
 
 uint32_t world_spawn(void *ud, uint64_t *ids, uint32_t count, bool keep);
 
-bool world_attach(void *ud, uint64_t id, uint32_t type, const void *value);
+bool world_attach(void *ud, uint64_t id, uint32_t type, save_bytes_t value);
 
-bool world_put_text(void *ud, void *cell, const char *text, uint32_t len);
+bool world_take_lists(world_t *w, const save_type_t *t, uint8_t *cell,
+    save_bytes_t value);
+
+uint32_t world_get_list(void *ud, const uint8_t *value, uint32_t at,
+    const void **items);
+
+uint32_t world_source_list(void *ud, bridge_list_ref_t ref,
+    const void **items);
 
 bool world_set_on(void *ud, uint64_t id, uint32_t type, bool on);
 

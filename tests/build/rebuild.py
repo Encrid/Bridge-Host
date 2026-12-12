@@ -56,9 +56,9 @@ def laid(root, case, target, kind, flags):
 def built(root, case, target, said):
     (case / 'said.h').write_text('#define SAID "%s"\n' % said)
     done = subprocess.run([sys.executable, str(root / '.toolchain' / 'tools' / 'build.py'), '--root', str(case),
-                           '--target', target], capture_output=True, text=True)
+                           '--target', target, '--set', 'jobs=1'], capture_output=True, text=True)
     if done.returncode:
-        sys.exit('the build of %s failed:\n%s%s' % (said, done.stdout, done.stderr))
+        sys.exit('the build of %s ended with %d:\n%s%s' % (said, done.returncode, done.stdout, done.stderr))
     made = [path for path in (case / 'build').rglob('said.*') if path.suffix in ('.dll', '.so', '.dylib', '.wasm')]
     bytes = made[0].read_bytes()
     shown = [word for word in ('flagged', 'one', 'two') if b'said ' + word.encode() in bytes]

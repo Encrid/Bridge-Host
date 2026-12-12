@@ -5,6 +5,8 @@
 */
 #include <string.h>
 
+#include <stdio.h>
+
 #include "world_fake.h"
 
 static const bridge_system_row_t SYSTEMS[] = {
@@ -63,6 +65,15 @@ static int system_after(void *ud, uint32_t system, uint32_t *out, int max)
     return (system == 2);
 }
 
+static int spawn(void *ud, const char *identity, uint64_t *ids,
+    uint32_t count)
+{
+    printf("spawn as %s: %u\n", identity, count);
+    for (uint32_t i = 0; i < count; i++)
+        ids[i] = 100 + i;
+    return (*(int *)ud == FAKE_SPAWN);
+}
+
 void fake_add_systems(inspector_source_t *s)
 {
     int fault = *(int *)s->ud;
@@ -70,4 +81,5 @@ void fake_add_systems(inspector_source_t *s)
     s->list_systems = fault == FAKE_NO_SYSTEMS ? nullptr : list_systems;
     s->system_terms = fault == FAKE_NO_TERMS ? nullptr : system_terms;
     s->system_after = system_after;
+    s->spawn = fault == FAKE_NO_WRITE ? nullptr : spawn;
 }

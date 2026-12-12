@@ -75,6 +75,7 @@ static const setup_t SETUPS[] = {
     { "nobit", "same", "same", 5, false, {} },
     { "refs", "refs", "refs", 0, false, {} },
     { "overlap", "same", "overlap", 0, false, {} },
+    { "links", "links", "links", 0, false, {} },
     { "lostsub", "same", "noset", 0, false, {} }
 };
 constexpr uint32_t SETUP_COUNT = sizeof(SETUPS) / sizeof(SETUPS[0]);

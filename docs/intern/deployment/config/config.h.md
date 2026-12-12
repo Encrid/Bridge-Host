@@ -26,6 +26,8 @@ The library holds the keys of a module: `docs/intern/manifest/manifest_keys.c.md
 
 A `deployment_t` holds what the host takes of the world. It holds the `bridge_config_t` of Bridge, `rounds`, `live` and the check `usage`.
 It also holds the levels `written` and `failing` of the records, and the `files`, the `depth` and the `settle` of the content.
+Its `inspect_t` holds the keys of the table `inspector`, with the address in the order that it is written.
+`identity` of `inspector` has no field: the host reads its text from the files, since it is optional.
 
 ## Functions
 

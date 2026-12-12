@@ -78,7 +78,10 @@ enum check : uint8_t {
     CHECK_SIZE,
     CHECK_VALUE,
     CHECK_RECORD,
-    CHECK_MODULE_PAIRS
+    CHECK_MODULE_PAIRS,
+    CHECK_PORT,
+    CHECK_ADDRESS,
+    CHECK_IDENTITY
 };
 
 typedef struct {
@@ -92,7 +95,25 @@ typedef struct {
 } key_rule_t;
 
 typedef struct {
+    uint8_t address[4];
+    uint32_t port;
+    uint32_t connections;
+    uint32_t requests;
+    uint32_t write;
+    uint32_t tokens;
+    uint32_t rows;
+    uint32_t page;
+    uint32_t bytes;
+    uint32_t room;
+    uint32_t describe;
+    enum bridge_flag socket;
+    enum bridge_flag remote;
+    uint8_t pad[2];
+} inspect_t;
+
+typedef struct {
     bridge_config_t world;
+    inspect_t inspector;
     uint32_t rounds;
     enum bridge_flag live;
     enum bridge_flag usage;
@@ -155,6 +176,8 @@ void config_free_file(cfile_t *f);
 
 [[nodiscard]] const char *config_check_value(const value_t *v,
     enum check check);
+
+[[nodiscard]] int64_t config_read_address(const char *text);
 
 [[nodiscard]] const char *config_check_unloads(const value_t *v);
 

@@ -64,5 +64,5 @@ rpc_run_t world_find_systems(const rpc_call_t *call, int32_t method)
     for (size_t i = 0; i < sizeof(methods) / sizeof(methods[0]); i++)
         if (json_is(call->r, method, methods[i].name))
             return (methods[i].run);
-    return (nullptr);
+    return (world_find_changes(call, method));
 }

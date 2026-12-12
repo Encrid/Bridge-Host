@@ -32,7 +32,7 @@ static int answer(int count, char **words)
     int refuse = get_refuse(words[2]);
     inspector_source_t source = rpc_get_source(&refuse, words[2]);
     inspector_config_t c = { &source, (uint32_t)atoi(words[4]), 8, 2, 256,
-        (uint32_t)atoi(words[3]), 0 };
+        (uint32_t)atoi(words[3]), 0, nullptr };
     char why[INSPECTOR_WHY_MOST] = "";
     inspector_t *in = inspector_open(&c, why);
     const char *out = nullptr;
@@ -54,7 +54,8 @@ static int open_one(char **words)
     int refuse = 0;
     inspector_source_t source = rpc_get_source(&refuse, "full");
     inspector_config_t c = { strcmp(words[2], "null") ? &source : nullptr,
-        (uint32_t)atoi(words[3]), (uint32_t)atoi(words[4]), 0, 0, 0, 0 };
+        (uint32_t)atoi(words[3]), (uint32_t)atoi(words[4]), 0, 0, 0, 0,
+        nullptr };
     char why[INSPECTOR_WHY_MOST] = "";
     inspector_t *in = inspector_open(&c, why);
 

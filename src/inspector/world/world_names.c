@@ -9,18 +9,7 @@
 
 static const char *const KINDS[] = { "", "struct", "enum", "bitmask", "tag" };
 static const char *const STORAGES[] = { "", "table", "sparse_set", "toggle",
-    "direct_indexed", "singleton" };
-
-bool world_can_read(const inspector_source_t *s)
-{
-    const bool calls[] = { s->count_types, s->describe, s->list_tables,
-        s->table_types, s->read_column, s->read_cells, s->read_text };
-    bool all = true;
-
-    for (size_t i = 0; i < sizeof(calls) / sizeof(calls[0]); i++)
-        all &= calls[i];
-    return (all);
-}
+    "direct_indexed", "singleton", "message" };
 
 int32_t world_get_name(rpc_call_t *call, char *name)
 {
@@ -48,6 +37,19 @@ int32_t world_get_id(rpc_call_t *call, uint64_t *id)
     return (0);
 }
 
+bool world_in_cells(enum bridge_storage storage)
+{
+    return (storage != BRIDGE_TABLE && storage != BRIDGE_TOGGLE
+        && storage != BRIDGE_MESSAGE);
+}
+
+void world_put_on(json_writer_t *w, const uint64_t *bits, uint32_t row)
+{
+    if (bits)
+        json_put_text(w, bits[row / 64] >> row % 64 & 1 ? ",\"on\":true"
+            : ",\"on\":false");
+}
+
 void world_put_head(json_writer_t *w, const world_type_t *t)
 {
     const bridge_declaration_t *d = &t->d->declaration;
@@ -61,5 +63,5 @@ void world_put_head(json_writer_t *w, const world_type_t *t)
     json_put_text(w, ",\"align\":");
     json_put_uint(w, d->align);
     json_put_text(w, ",\"storage\":");
-    json_put_string(w, d->storage < 6 ? STORAGES[d->storage] : nullptr);
+    json_put_string(w, d->storage < 7 ? STORAGES[d->storage] : nullptr);
 }

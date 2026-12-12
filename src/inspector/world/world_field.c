@@ -10,7 +10,7 @@
 static const uint8_t SIZES[] = { 0, 1, 1, 1, 1, 2, 2, 4, 4, 8, 8, 4, 8, 0, 0,
     8, 0, 8, 8, 8 };
 
-static int32_t take_type(world_t *wd, const world_type_t *t,
+int32_t world_field_type(world_t *wd, const world_type_t *t,
     const bridge_field_t *f, world_type_t *sub)
 {
     char name[WORLD_NAME_MOST] = "";
@@ -69,10 +69,12 @@ int32_t world_put_field(world_t *wd, const world_type_t *t,
     uint32_t used = wd->used;
     int32_t code = 0;
 
+    if (f->kind == BRIDGE_FIELD_LIST)
+        return (world_put_list(wd, t, f, value));
     if ((uint32_t)f->kind - 1 >= BRIDGE_FIELD_REF_CASCADE)
         return (world_bad(wd));
     if (is_declared(f->kind))
-        code = take_type(wd, t, f, &item.sub);
+        code = world_field_type(wd, t, f, &item.sub);
     item.size = item.sub.d ? item.sub.d->declaration.size : SIZES[f->kind];
     if (!code && (uint64_t)f->offset + (uint64_t)item.size
         * (f->count ? f->count : 1) > t->d->declaration.size)

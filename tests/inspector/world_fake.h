@@ -9,7 +9,8 @@
 
     #include "rpc_test.h"
 
-constexpr uint32_t FAKE_TYPES = 9;
+constexpr uint32_t FAKE_TYPES = 12;
+constexpr uint32_t FAKE_HIT = 10;
 constexpr uint32_t FAKE_ROOM = 4096;
 constexpr uint32_t FAKE_BIG = 1 << 20;
 
@@ -48,7 +49,24 @@ enum fake_fault : int {
     FAKE_CELLS_MANY = 40,
     FAKE_TEXT = 41,
     FAKE_LOOP = 42,
-    FAKE_STORAGE = 43
+    FAKE_STORAGE = 43,
+    FAKE_LIST = 44,
+    FAKE_LIST_TYPE = 45,
+    FAKE_LIST_ROOM = 46,
+    FAKE_LIST_PAST = 47,
+    FAKE_MESSAGES = 48,
+    FAKE_MESSAGES_CHANGE = 49,
+    FAKE_WRITE = 50,
+    FAKE_READ_ONLY = 51,
+    FAKE_HIT_TEXT = 52,
+    FAKE_HIT_KIND = 53,
+    FAKE_HIT_PAST = 54,
+    FAKE_HIT_NAME = 55,
+    FAKE_HIT_HUGE = 56,
+    FAKE_LIST_TEXT = 57,
+    FAKE_LIST_UNNAMED = 58,
+    FAKE_LIST_LONG = 59,
+    FAKE_VEC_KIND = 60
 };
 
 typedef struct {
@@ -120,6 +138,22 @@ typedef struct {
 } fake_body_t;
 static_assert(sizeof(fake_body_t) == 120);
 
+typedef struct {
+    uint64_t target;
+    float power;
+    int32_t mode;
+    uint32_t flags;
+    float at[2];
+    char code[4];
+    int16_t steps[2];
+    bool ok;
+    uint8_t tier;
+    uint8_t pad[2];
+    double ratio;
+    uint64_t big;
+} fake_hit_t;
+static_assert(sizeof(fake_hit_t) == 56);
+
 const fake_type_t *fake_find(const char *name, uint32_t index, int fault);
 
 uint32_t fake_build(const fake_type_t *t, int fault, uint8_t *out);
@@ -132,7 +166,13 @@ int fake_count_types(void *ud);
 
 int fake_read_cells(void *ud, uint32_t type, bridge_cell_t *out, int max);
 
-int fake_read_text(void *ud, uint32_t at, uint32_t len, const char **bytes);
+int64_t fake_read_list(void *ud, bridge_list_ref_t ref, const void **items,
+    uint32_t *room);
+
+int fake_read_messages(void *ud, uint32_t type, void *out, uint32_t len);
+
+int fake_write(void *ud, const char *identity, const bridge_edit_t *edits,
+    uint32_t count);
 
 int world_test_run(int count, char **words);
 

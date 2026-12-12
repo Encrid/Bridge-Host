@@ -65,6 +65,20 @@ wasm = "load"
 wasm = "load"
 [backend.wasm]
 library = "{bb_wasm}/bridge_wasm"
+[inspector]
+socket = false
+address = "127.0.0.1"
+remote = false
+port = 0
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
 '''
 
 [case.false.folders]
@@ -235,6 +249,20 @@ read = []
 write = []
 [backend.wasm]
 library = "{bb_wasm}/bridge_wasm"
+[inspector]
+socket = false
+address = "127.0.0.1"
+remote = false
+port = 0
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
 '''
 
 [case.false.files]
@@ -305,6 +333,20 @@ read = []
 write = []
 [backend.wasm]
 library = "{bb_wasm}/bridge_wasm"
+[inspector]
+socket = false
+address = "127.0.0.1"
+remote = false
+port = 0
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
 '''
 
 [[case]]
@@ -704,7 +746,7 @@ library = "{bb_native}/bridge_native"
 name = "a module whose phases find no memory is not loaded, with its line"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { realloc = 271 }
+fail = { realloc = 313 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]
@@ -737,7 +779,7 @@ fail = {}
 name = "a module whose read grant finds no memory is not loaded, with its line"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { realloc = 264 }
+fail = { realloc = 306 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]

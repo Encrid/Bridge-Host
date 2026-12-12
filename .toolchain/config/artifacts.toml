@@ -18,9 +18,9 @@ name = "bridge-host"
 part = "host"
 kind = "program"
 sources = ["src/host/**/*.c"]
-include = ["{bridge}/include", "include/manifest", "include/deployment", "src/host", "src/host/show", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "src/host", "src/host/show", "src/host/inspect", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include"]
 flags = ["{system_defines}", "{system_libraries}"]
-link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+link = ["{out}/deployment.a", "{out}/manifest.a", "{out}/inspector_serve.a", "{out}/inspector.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
 
 [[artifact]]
 name = "manifest-unit"
@@ -57,11 +57,11 @@ name = "host-sweep"
 part = "host"
 kind = "program"
 test = true
-sources = ["tests/sweep/*.c", "src/host/host_*.c", "src/host/show/*.c", "src/deployment/**/*.c"]
-include = ["{bridge}/include", "include/manifest", "include/deployment", "src/host", "src/host/show", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include", "tests/sweep", "{toolchain}/runtime"]
+sources = ["tests/sweep/*.c", "src/host/host_*.c", "src/host/show/*.c", "src/host/inspect/*.c", "src/deployment/**/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "src/host", "src/host/show", "src/host/inspect", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include", "tests/sweep", "{toolchain}/runtime"]
 defines = ['LIBRARY_SUFFIX="{library}"']
 flags = ["{system_defines}", "{system_libraries}"]
-link = ["{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+link = ["{out}/manifest.a", "{out}/inspector_serve.a", "{out}/inspector.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
 
 [[artifact]]
 name = "hello"
@@ -202,6 +202,16 @@ variants = [
 ]
 
 [[artifact]]
+name = "awaits"
+part = "host"
+kind = "host_native"
+test = true
+folder = "fixtures"
+sources = ["tests/modules/awaits.c"]
+include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
+manifest = ["bridge-host:awaits@1.0.0", "{own}"]
+
+[[artifact]]
 name = "pe_farhdr"
 part = "host"
 kind = "madebin"
@@ -257,8 +267,15 @@ link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_
 name = "inspector"
 part = "inspector"
 kind = "archive"
-sources = ["src/inspector/**/*.c"]
+sources = ["src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
 include = ["{bridge}/include", "include/inspector", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+
+[[artifact]]
+name = "inspector_serve"
+part = "inspector"
+kind = "archive"
+sources = ["src/inspector/serve/*.c"]
+include = ["{bridge}/include", "include/inspector", "src/inspector/serve", "src/inspector/rpc", "src/inspector/json", "{bridge_os}/include"]
 
 [[artifact]]
 name = "inspector-unit"
@@ -269,6 +286,16 @@ sources = ["tests/inspector/*.c"]
 include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/inspector.a"]
+
+[[artifact]]
+name = "inspector-serve-unit"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/serve/*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector/serve", "{bridge_os}/include", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/inspector_serve.a", "{out}/inspector.a", "{bridge_os}/os.a"]
 
 [[artifact]]
 name = "net"
@@ -336,8 +363,8 @@ name = "save-bridge"
 part = "save"
 kind = "program"
 test = true
-sources = ["tests/save_bridge/*.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/build.c"]
-include = ["{bridge}/include", "include/save", "include/inspector", "tests/save", "tests/save_bridge", "tests/modules", "{toolchain}/runtime"]
+sources = ["tests/save_bridge/*.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/build.c", "src/host/inspect/*.c"]
+include = ["{bridge}/include", "include/save", "include/inspector", "src/host/inspect", "tests/save", "tests/save_bridge", "tests/modules", "{toolchain}/runtime"]
 defines = ['LIBRARY_SUFFIX="{library}"']
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/save.a", "{out}/inspector.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]

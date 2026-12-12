@@ -424,7 +424,7 @@ script = [{ wait = "loaded: bridge-host:swap@1.0.0, wasm, d/swap.wasm", signal =
 name = "a path that is a file whose folder finds no memory is read at each round, after one line"
 process = "status"
 run = ["{out}/bridge-host{exe}", "{case}/short.toml"]
-fail = { malloc = 285 }
+fail = { malloc = 324 }
 
 [case.claims]
 status = 0

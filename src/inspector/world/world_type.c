@@ -8,7 +8,7 @@
 static const char *const FIELD_KINDS[] = { "", "bool", "char", "int8",
     "uint8", "int16", "uint16", "int32", "uint32", "int64", "uint64", "float",
     "double", "enum", "bitmask", "text", "struct", "ref_keep", "ref_clear",
-    "ref_cascade" };
+    "ref_cascade", "list" };
 
 static void put_row(json_writer_t *w, const world_type_t *t,
     const bridge_field_t *f)
@@ -37,7 +37,7 @@ static int32_t put_fields(world_t *wd, const world_type_t *t)
     for (uint32_t i = 0; i < t->d->field_count; i++, f++) {
         if (!world_text(t, f->name, f->name_len)
             || !world_text(t, f->type, f->type_len)
-            || f->kind > BRIDGE_FIELD_REF_CASCADE)
+            || f->kind > BRIDGE_FIELD_LIST)
             return (world_bad(wd));
         json_put_text(wd->call->w, i ? "," : "");
         put_row(wd->call->w, t, f);
@@ -66,7 +66,7 @@ static int32_t put_constants(world_t *wd, const world_type_t *t)
 
 int32_t world_run_type(rpc_call_t *call)
 {
-    world_t wd = { call, 0, 0, 0, 0 };
+    world_t wd = { call, {}, nullptr, nullptr, 0, 0, 0, 0 };
     world_type_t t = {};
     char name[WORLD_NAME_MOST] = "";
     int32_t code = world_get_name(call, name);

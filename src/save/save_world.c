@@ -33,5 +33,5 @@ static save_row_t get_row(void *ud, uint32_t type, uint32_t row)
 save_source_t save_world_source(save_world_t *w)
 {
     return ((save_source_t){ count_types, save_world_get_type, count_rows,
-        get_row, save_world_get_text, w, nullptr, 0, 0 });
+        get_row, save_world_get_list, w, nullptr, 0, 0 });
 }

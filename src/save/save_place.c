@@ -55,12 +55,13 @@ bool save_plan_check(save_plan_t *p)
     for (uint32_t i = 0; i < p->types; i++) {
         t = s->get_type(s->ud, i);
         count = save_check_type(t)
-            ? save_list_fields(t, nullptr, &deep, SAVE_TEXTS) : SAVE_NONE;
+            ? save_list_fields(t, nullptr, &deep, SAVE_LISTS) : SAVE_NONE;
         if (count == SAVE_NONE)
             return (false);
         most = count > most ? count : most;
     }
-    p->texts = malloc(((size_t)most + 2) * sizeof(*p->texts));
+    p->texts = malloc(((size_t)most * SAVE_HEAD_WORDS + 2)
+        * sizeof(*p->texts));
     return (p->texts != nullptr);
 }
 

@@ -10,6 +10,10 @@
 #include "world_fake.h"
 
 static const char ARENA[] = "say \"hi\"\n";
+static const uint32_t TEXTS[3][2][2] = { { { 0, 9 }, { 2, 1 } },
+    { { 4, 2 }, { 0, 0 } }, { { 0, 0 }, { 0, 0 } } };
+static const uint32_t ZONE_COUNTS[] = { 3, 1, 2 };
+static const uint32_t ZONE_ROOMS[] = { 4, 1, 2 };
 static const int32_t SCORES[] = { 40, -3 };
 static const int32_t WORLD[] = { 77 };
 
@@ -36,14 +40,26 @@ int fake_read_cells(void *ud, uint32_t type, bridge_cell_t *out, int max)
     return (fault == FAKE_CELLS_MANY ? max + 1 : n);
 }
 
-int fake_read_text(void *ud, uint32_t at, uint32_t len, const char **bytes)
+int64_t fake_read_list(void *ud, bridge_list_ref_t ref, const void **items,
+    uint32_t *room)
 {
-    if (*(int *)ud == FAKE_TEXT)
+    static const uint16_t steps[] = { 3, 4, 5 };
+    static const float spots[] = { 1.0F, 2.0F };
+    const void *zones[] = { steps, spots, "zz" };
+    uint64_t row = ref.id == 5 ? 0 : ref.id - 6;
+    uint32_t k = ref.field == 64;
+    int fault = *(int *)ud;
+
+    if (ref.type == 9 && fault != FAKE_LIST) {
+        *items = zones[ref.field / 12];
+        if (room)
+            *room = ref.id == 5 ? ZONE_ROOMS[ref.field / 12] : 1 + !ref.field;
+        return (ref.id == 5 ? ZONE_COUNTS[ref.field / 12] : 0);
+    }
+    if (ref.type || fault == FAKE_TEXT)
         return (-1);
-    if ((uint64_t)at + len > sizeof(ARENA) - 1)
-        return (0);
-    *bytes = ARENA + at;
-    return (1);
+    *items = ARENA + TEXTS[row][k][0];
+    return (TEXTS[row][k][1]);
 }
 
 int world_test_run(int count, char **words)
@@ -52,7 +68,8 @@ int world_test_run(int count, char **words)
     int fault = count >= 6 ? atoi(words[2]) : 0;
     inspector_source_t source = rpc_get_source(&fault, "full");
     inspector_config_t c = { &source, 256, (uint32_t)atoi(words[3]), 2,
-        RPC_TEXT_MOST, RPC_TEXT_MOST, (uint32_t)atoi(words[4]) };
+        RPC_TEXT_MOST, RPC_TEXT_MOST, (uint32_t)atoi(words[4]),
+        fault == FAKE_READ_ONLY ? nullptr : "game:tools@1.0.0" };
     inspector_t *in = nullptr;
     const char *out = nullptr;
     size_t n = 0;

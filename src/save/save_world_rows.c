@@ -78,7 +78,7 @@ static bool walk_cells(save_world_t *w, uint32_t type)
 
 bool save_walk_world(save_world_t *w)
 {
-    const bridge_declaration_t *d = nullptr;
+    const bridge_declared_t *d = nullptr;
     bool good = true;
 
     for (uint32_t i = 0; good && i < w->table_count; i++)

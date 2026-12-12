@@ -21,6 +21,10 @@ static const bridge_description_t *find_named(const save_texts_t *x,
 static void add_items(save_texts_t *x, const bridge_description_t *sub,
     uint64_t at)
 {
+    if (!sub && !x->refs) {
+        save_add_head(x, at, 1, SAVE_NONE);
+        return;
+    }
     if (!sub) {
         if (x->out)
             x->out[x->found] = (uint32_t)at;
@@ -58,8 +62,11 @@ void save_walk_texts(save_texts_t *x, const bridge_description_t *d,
     bool ref = false;
 
     for (uint32_t i = 0; i < d->field_count && !x->bad && !x->deep; i++) {
-        ref = f[i].kind >= BRIDGE_FIELD_REF_KEEP;
-        if ((x->refs ? ref : f[i].kind == BRIDGE_FIELD_TEXT)
+        ref = f[i].kind >= BRIDGE_FIELD_REF_KEEP
+            && f[i].kind <= BRIDGE_FIELD_REF_CASCADE;
+        if (!x->refs && f[i].kind == BRIDGE_FIELD_LIST)
+            save_add_list(x, d, &f[i], base);
+        else if ((x->refs ? ref : f[i].kind == BRIDGE_FIELD_TEXT)
             || f[i].kind == BRIDGE_FIELD_STRUCT)
             add_field(x, d, &f[i], base);
     }

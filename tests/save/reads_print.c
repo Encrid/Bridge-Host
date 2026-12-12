@@ -8,34 +8,25 @@
 
 #include "reads.h"
 
-static uint32_t get_text(void *ud, const void *cell, const char **text)
+static uint32_t get_list(void *, const uint8_t *value, uint32_t at,
+    const void **items)
 {
-    bridge_text_t at = {};
+    bridge_items_t h = {};
 
-    memcpy(&at, cell, sizeof(at));
-    *text = ((mirror_t *)ud)->arena + at.at;
-    return (at.len);
+    memcpy(&h, value + at, sizeof(h));
+    *items = value + h.at;
+    return (h.count);
 }
 
-bool mirror_attach(void *ud, uint64_t id, uint32_t type, const void *value)
+bool mirror_attach(void *ud, uint64_t id, uint32_t type, save_bytes_t value)
 {
     const mirror_t *m = ud;
     const save_type_t *t = m->source.get_type(m->source.ud, type);
 
-    printf("attach %llu %s:", (unsigned long long)id, show_name(t));
-    show_value(t, value, get_text, ud);
+    printf("attach %llu %s", (unsigned long long)id, show_name(t));
+    printf(value.len ? " (%zu bytes):" : ":", value.len);
+    show_value(t, value.at, get_list, ud);
     printf("\n");
-    return (true);
-}
-
-bool mirror_put_text(void *ud, void *cell, const char *text, uint32_t len)
-{
-    mirror_t *m = ud;
-    bridge_text_t at = { m->used, len };
-
-    memcpy(m->arena + m->used, text, len);
-    m->used += len;
-    memcpy(cell, &at, sizeof(at));
     return (true);
 }
 

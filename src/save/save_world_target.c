@@ -42,11 +42,13 @@ bool save_world_target(save_world_t *w, const save_writes_t *wr,
     w->wr = *wr;
     w->edit_count = 0;
     w->edits = calloc(wr->changes, sizeof(*w->edits));
-    w->values = calloc((size_t)wr->changes * w->size_most + 1, 1);
+    w->values_used = 0;
+    w->values_most = (size_t)wr->changes * ((w->size_most + 7) & ~7u) + 8;
+    w->values = calloc(w->values_most, 1);
     if (!w->edits || !w->values)
         return (save_world_fail(w, "no memory"));
     *t = (save_target_t){ find_type, save_world_get_type, relay,
-        save_world_spawn, save_world_attach, save_world_put_text, set_on,
+        save_world_spawn, save_world_attach, set_on,
         save_world_flush, w };
     return (true);
 }

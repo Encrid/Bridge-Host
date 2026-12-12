@@ -37,17 +37,18 @@ static int take_type(save_load_t *l, save_type_in_t *t)
     t->text_count = SAVE_NONE;
     if (save_check_type(&t->type))
         t->text_count = save_list_fields(&t->type, nullptr, &deep,
-            SAVE_TEXTS);
+            SAVE_LISTS);
     if (t->text_count == SAVE_NONE)
         return (save_fail(l, "type %u of the save has a bad description",
             index));
     *t = (save_type_in_t){ t->type, (const char *)d + d->declaration.name,
         d->declaration.name_len, d->declaration.storage, d->declaration.size,
-        t->text_count, 0, 0, SAVE_NONE, 0, 0, 0 };
+        t->text_count, 0, 0, SAVE_NONE, 0, 0, 0, 0, 0 };
+    if (t->type.described_count > l->set_most)
+        l->set_most = t->type.described_count;
     if (t->text_count > l->text_most)
         l->text_most = t->text_count;
-    if (t->size > l->old_most)
-        l->old_most = t->size;
+    l->old_most = save_most_size(&t->type, l->old_most);
     return (0);
 }
 

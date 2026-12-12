@@ -3,6 +3,7 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <stdlib.h>
 #include <string.h>
 
 #include "save.h"
@@ -13,6 +14,7 @@ bool save_world_flush(void *ud)
     uint32_t count = w->edit_count;
 
     w->edit_count = 0;
+    w->values_used = 0;
     if (!w->wr.write(w->wr.ud, w->wr.identity, w->edits, count))
         return (true);
     return (save_world_fail(w,
@@ -43,32 +45,38 @@ uint32_t save_world_spawn(void *ud, uint64_t *ids, uint32_t count,
     return (made);
 }
 
-bool save_world_attach(void *ud, uint64_t id, uint32_t type,
-    const void *value)
+static uint8_t *take_room(save_world_t *w, size_t len)
 {
-    save_world_t *w = ud;
-    uint32_t size = ((const bridge_declaration_t *)w->described[type].at)->size;
-    uint8_t *room = nullptr;
+    size_t need = (len + 7) & ~(size_t)7;
+    uint8_t *values = nullptr;
 
-    if (!save_world_queue(w, (bridge_edit_t){ BRIDGE_EDIT_ATTACH, type, id,
-        nullptr }))
-        return (false);
-    room = w->values + (size_t)(w->edit_count - 1) * w->size_most;
-    if (size)
-        w->edits[w->edit_count - 1].value = memcpy(room, value, size);
-    return (true);
+    if (w->values_used + need > w->values_most && w->edit_count
+        && !save_world_flush(w))
+        return (nullptr);
+    if (need > w->values_most) {
+        values = realloc(w->values, need);
+        if (!values)
+            return (save_world_fail(w, "no memory"), nullptr);
+        w->values = values;
+        w->values_most = need;
+    }
+    w->values_used += need;
+    return (w->values + w->values_used - need);
 }
 
-bool save_world_put_text(void *ud, void *cell, const char *text,
-    uint32_t len)
+bool save_world_attach(void *ud, uint64_t id, uint32_t type,
+    save_bytes_t value)
 {
     save_world_t *w = ud;
-    int64_t at = len ? w->wr.alloc(w->wr.ud, w->wr.identity, text, len) : 0;
-    bridge_text_t t = { (uint32_t)at, len };
+    uint8_t *room = nullptr;
 
-    if (at < 0)
-        return (save_world_fail(w,
-            "Bridge refused the copy of a text: its sink tells why"));
-    memcpy(cell, &t, sizeof(t));
-    return (true);
+    if (w->edit_count == w->wr.changes && !save_world_flush(w))
+        return (false);
+    room = value.len ? take_room(w, value.len) : nullptr;
+    if (value.len && !room)
+        return (false);
+    if (room)
+        memcpy(room, value.at, value.len);
+    return (save_world_queue(w, (bridge_edit_t){ BRIDGE_EDIT_ATTACH, type,
+        id, room }));
 }

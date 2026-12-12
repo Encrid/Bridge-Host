@@ -24,7 +24,7 @@ static int32_t put_listed(world_t *wd, uint32_t index, bool first)
 
 int32_t world_run_types(rpc_call_t *call)
 {
-    world_t wd = { call, 0, 0, 0, 0 };
+    world_t wd = { call, {}, nullptr, nullptr, 0, 0, 0, 0 };
     rpc_page_t page = {};
     int32_t code = rpc_get_page(call, &page);
     int count = code ? 0 : call->in->source.count_types(call->in->source.ud);

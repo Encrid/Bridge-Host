@@ -74,6 +74,10 @@ const key_rule_t BUDGET_KEYS[] = {
         offsetof(bridge_budget_t, direct_indexed), BRIDGE_NONE, "budget",
         true },
     { "references", CHECK_LIMIT, 8, offsetof(bridge_budget_t, references),
+        BRIDGE_NONE, "budget", true },
+    { "heap", CHECK_LIMIT, 8, offsetof(bridge_budget_t, heap), BRIDGE_NONE,
+        "budget", true },
+    { "messages", CHECK_LIMIT, 8, offsetof(bridge_budget_t, messages),
         BRIDGE_NONE, "budget", true }
 };
 

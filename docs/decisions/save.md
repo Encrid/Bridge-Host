@@ -16,7 +16,7 @@ It matters now, since Bridge adds the kinds of a reference and the ranges of ids
 - The host seam of Bridge reads no component. The module seam has `describe`, but a module cannot attach a type that loads after its `init`.
 - A save outlives the build that made it. A field can come, go or grow between the save and the load.
 - An entity id is good only in the world that gave it. A load into another world gives new ids, and each reference must follow.
-- A component can hold text, which lives in the arena of a module and not in the row.
+- A component can hold a list or a text. Its items live in the row, or in the heap of Bridge past the room of the row. A read gives them by the entity, the type and the field.
 - A save that loads with another result on another machine breaks need Deterministic.
 
 ## 2. What is written
@@ -108,7 +108,7 @@ Option D is the base. The rows give the forks. Each one names the need that deci
 | A singleton | Saved with the world, on id 0, and never with a group. | Explicit |
 | A toggle | The value and its bit, 1 byte after the place of the row. The load sets the bit with `set_on` of the target. The target of the world turns a row off with a toggle edit after its attach. A row off of a type that the world no longer stores as a toggle is a loss of the type. | Explicit |
 | A tag | Its presence only: no bytes. | Minimal |
-| A text | Its bytes in the save. The load writes them into the arena of the module that loads: `alloc` of that module. | Explicit |
+| A list or a text | Its count and its items in the save, after the value. A text is a list of bytes. The load hands them over after the value, in the queued form of Bridge, so each field owns its bytes. An item of a struct goes through the relay, by the description of its type. Its losses are named before the first write, as for a value. | Explicit |
 | The ids at the load | 2 modes. `SAVE_KEEP_IDS` spawns each entity at its saved id, in a range of Bridge, and fails if the id is taken. `SAVE_NEW_IDS` spawns new ids, and remaps. The target makes all the kept ids or none, as `bridge_spawn_at` does, since Bridge has no read that tells a free id. | Control, Explicit |
 | A reference | Only a field of the kinds keep, clear or cascade. The load maps its id to the new id. A plain `uint64_t` stays as it is. | Explicit |
 | A reference out of the save | Loads as 0, for each kind. The result counts them. | Explicit |
@@ -129,7 +129,7 @@ types    : for each type, by name: the count of its descriptions, then each one:
            its bytes U32, then the bytes that bridge_describe wrote
 entities : each saved id, as U64, in the order of the ids
 columns  : for each type: the count of rows, then each row: the place of its entity, the bit of a toggle,
-           the value, the text bytes
+           the value, then each list and text: its count U32, then its items
 end      : FNV-1a 64 of each byte before it
 ```
 
@@ -137,7 +137,7 @@ end      : FNV-1a 64 of each byte before it
 
 The save reads a world through the host API of Bridge: `bridge_describe`, the tables, their columns and the cells.
 `save_world_open` turns them into the types and the rows of a source.
-`save_world_target` loads through `bridge_relay`, `bridge_spawn`, `bridge_spawn_at`, `bridge_alloc` and `bridge_write`, with its toggle edit.
+`save_world_open` reads each list and text with `bridge_read_list`. `save_world_target` loads through `bridge_relay`, `bridge_spawn`, `bridge_spawn_at` and `bridge_write`, with its toggle edit.
 The load needs one more thing, and the main agent has it: the kinds of a reference, for the remap.
 
 ## 8. Conclusion

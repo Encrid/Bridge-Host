@@ -27,7 +27,8 @@ static bool add_fields(save_world_t *w, uint32_t type, uint32_t *len,
 
     for (uint32_t k = 0; k < d->field_count; k++, f++) {
         named = f->kind == BRIDGE_FIELD_ENUM || f->kind == BRIDGE_FIELD_BITMASK
-            || f->kind == BRIDGE_FIELD_STRUCT;
+            || f->kind == BRIDGE_FIELD_STRUCT || (f->kind == BRIDGE_FIELD_LIST
+            && !save_given_size((const char *)d + f->type, f->type_len));
         if (!named)
             continue;
         at = f->type_len ? find_index(w, d, f) : SAVE_NONE;

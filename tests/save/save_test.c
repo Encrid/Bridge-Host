@@ -75,8 +75,18 @@ static const setup_t SETUPS[] = {
     { "nobit", "same", "same", 5, false, {} },
     { "refs", "refs", "refs", 0, false, {} },
     { "overlap", "same", "overlap", 0, false, {} },
-    { "links", "links", "links", 0, false, {} },
-    { "lostsub", "same", "noset", 0, false, {} }
+    { "lostsub", "same", "noset", 0, false, {} },
+    { "lists", "lists", "lists", 0, false, {} },
+    { "widelists", "lists", "widelists", 0, false, {} },
+    { "itemrefuse", "lists", "lists", 12, false, {} },
+    { "itemprobe", "lists", "lists", 13, false, {} },
+    { "nolists", "lists", "same", 0, false, {} },
+    { "lostitem", "lostitem", "same", 0, false, {} },
+    { "roomless", "roomless", "same", 0, false, {} },
+    { "pastlist", "lists", "pastlist", 0, false, {} },
+    { "shiftlists", "lists", "shiftlists", 0, false, {} },
+    { "badkind", "same", "badkind", 0, false, {} },
+    { "links", "links", "links", 0, false, {} }
 };
 constexpr uint32_t SETUP_COUNT = sizeof(SETUPS) / sizeof(SETUPS[0]);
 

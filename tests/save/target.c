@@ -41,30 +41,20 @@ uint32_t world_spawn(void *ud, uint64_t *ids, uint32_t count, bool keep)
     return (made);
 }
 
-bool world_attach(void *ud, uint64_t id, uint32_t type, const void *value)
+bool world_attach(void *ud, uint64_t id, uint32_t type, save_bytes_t value)
 {
     world_t *w = ud;
     world_row_t *row = &w->rows[type][w->counts[type]];
+    const bridge_declared_t *d = w->types[type].described[0].at;
 
-    if (w->refuse == 2 || w->counts[type] == WORLD_ROWS)
+    if (w->refuse == 2 || w->counts[type] == WORLD_ROWS
+        || value.len < d->size)
         return (false);
     row->id = id;
     row->on = true;
-    memcpy(row->cell, value,
-        ((const bridge_declaration_t *)w->types[type].described[0].at)->size);
-    w->counts[type]++;
-    return (true);
-}
-
-bool world_put_text(void *ud, void *cell, const char *text, uint32_t len)
-{
-    world_t *w = ud;
-    bridge_text_t t = { w->arena_used, len };
-
-    if (w->refuse == 3 || len > WORLD_ARENA - w->arena_used)
+    memcpy(row->cell, value.at, d->size);
+    if (!world_take_lists(w, &w->types[type], row->cell, value))
         return (false);
-    memcpy(w->arena + w->arena_used, text, len);
-    memcpy(cell, &t, sizeof(t));
-    w->arena_used += len;
+    w->counts[type]++;
     return (true);
 }

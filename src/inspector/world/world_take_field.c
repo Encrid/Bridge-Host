@@ -3,7 +3,6 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -98,7 +97,8 @@ int32_t world_take_real(world_t *wd, enum bridge_field_kind kind,
     memcpy(text, wd->call->r->text + s->start, s->len);
     wide = strtod(text, nullptr);
     real = (float)wide;
-    if (!isfinite(wide) || (kind == BRIDGE_FIELD_FLOAT && !isfinite(real)))
+    if (!__builtin_isfinite(wide)
+        || (kind == BRIDGE_FIELD_FLOAT && !__builtin_isfinite(real)))
         return (world_misfit(wd));
     if (kind == BRIDGE_FIELD_FLOAT)
         memcpy(out, &real, sizeof(real));

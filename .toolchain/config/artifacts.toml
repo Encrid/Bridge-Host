@@ -207,9 +207,19 @@ part = "host"
 kind = "host_native"
 test = true
 folder = "fixtures"
-sources = ["tests/modules/awaits.c"]
+sources = ["tests/modules/awaits.c", "tests/modules/awaits_hear.c"]
 include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
 manifest = ["bridge-host:awaits@1.0.0", "{own}"]
+
+[[artifact]]
+name = "heaps"
+part = "host"
+kind = "host_native"
+test = true
+folder = "fixtures"
+sources = ["tests/modules/heaps.c"]
+include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
+manifest = ["bridge-host:heaps@1.0.0", "{own}"]
 
 [[artifact]]
 name = "pe_farhdr"
@@ -394,4 +404,5 @@ variants = [
     { name = "nsave_bare", defines = ["RENAMED", "BARE"], manifest = ["save:nsave@1.0.0", "{own}"] },
     { name = "nsave_wide", defines = ["WIDE"], manifest = ["save:nsave@1.0.0", "{own}"] },
     { name = "nsave_team", defines = ["WIDE_TEAM"], manifest = ["save:nsave@1.0.0", "{own}"] },
+    { name = "nsave_cells", defines = ["CELLS"], manifest = ["save:nsave@1.0.0", "{own}"] },
 ]

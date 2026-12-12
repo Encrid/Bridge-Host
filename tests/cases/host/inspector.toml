@@ -8,16 +8,16 @@ env = { BRIDGE_HOST_DONE = "{case}/done" }
 
 [case.claims]
 status = 0
-has = ["inspector: listening on 127.0.0.1:", "a module asked for the end"]
+has = ["inspector: listening on 127.0.0.1:", "a module asked for the end", "bridge-host:awaits@1.0.0/hear: heard 5 0"]
 
 [case.helper]
-run = ["{out}/inspector-serve-unit{exe}", "post", "{port}", "{case}/done", '{"jsonrpc":"2.0","id":1,"method":"world.modules"}', '{"jsonrpc":"2.0","id":1,"method":"world.profile"}', '{"jsonrpc":"2.0","id":1,"method":"world.usage"}', '{"jsonrpc":"2.0","id":1,"method":"world.entities"}', "entity", '{"jsonrpc":"2.0","id":1,"method":"world.messages","params":{"name":"bridge-host:ping_t"}}', '{"jsonrpc":"2.0","id":1,"method":"world.systems"}', '{"jsonrpc":"2.0","id":1,"method":"world.system","params":{"index":0}}', '{"jsonrpc":"2.0","id":1,"method":"world.spawn"}']
+run = ["{out}/inspector-serve-unit{exe}", "post", "{port}", "{case}/done", '{"jsonrpc":"2.0","id":1,"method":"world.modules"}', '{"jsonrpc":"2.0","id":1,"method":"world.profile"}', '{"jsonrpc":"2.0","id":1,"method":"world.usage"}', '{"jsonrpc":"2.0","id":1,"method":"world.entities"}', "entity", '{"jsonrpc":"2.0","id":1,"method":"world.messages","params":{"name":"bridge-host:ping_t"}}', '{"jsonrpc":"2.0","id":1,"method":"world.systems"}', '{"jsonrpc":"2.0","id":1,"method":"world.system","params":{"index":0}}', '{"jsonrpc":"2.0","id":1,"method":"world.system","params":{"index":1}}', '{"jsonrpc":"2.0","id":1,"method":"world.spawn"}', '{"jsonrpc":"2.0","id":1,"method":"world.send","params":{"name":"bridge-host:ping_t","value":{"n":5}}}']
 wait = "client: ready"
 
 [case.helper.claims]
 status = 0
-line = ['got: {"jsonrpc":"2.0","id":1,"result":{"modules":[{"identity":"bridge-host:awaits@1.0.0","state":"running"}],"count":1,"next":null}}', 'got: {"jsonrpc":"2.0","id":1,"result":{"messages":[{"n":1}],"count":1,"next":null}}']
-has = ['"rows":[{"name":"bridge-host:awaits:wait","calls":', '"modules":[{"identity":"bridge-host:awaits@1.0.0","persistent":0,"systems":1', '"entities":[{"id":', '{"name":"bridge-host:mark_t","kind":"struct","size":4,"align":4,"storage":"sparse_set","value":{"n":7}}', '"systems":[{"index":0,"module":"bridge-host:awaits@1.0.0","name":"wait","phase":"update"', '"result":{"ids":[', '"terms":[],"after":[]}']
+line = ['got: {"jsonrpc":"2.0","id":1,"result":{"modules":[{"identity":"bridge-host:awaits@1.0.0","state":"running"}],"count":1,"next":null}}', 'got: {"jsonrpc":"2.0","id":1,"result":{"messages":[{"n":1}],"count":1,"next":null}}', 'got: {"jsonrpc":"2.0","id":1,"result":{"sent":true}}']
+has = ['"rows":[{"name":"bridge-host:awaits:wait","calls":', '"modules":[{"identity":"bridge-host:awaits@1.0.0","persistent":0,"systems":2', '"entities":[{"id":', '{"name":"bridge-host:mark_t","kind":"struct","size":4,"align":4,"storage":"sparse_set","value":{"n":7}}', '"systems":[{"index":0,"module":"bridge-host:awaits@1.0.0","name":"wait","phase":"update"', '"result":{"ids":[', '"terms":[],"after":[]}', '"name":"watch","phase":"update","level":1,"events":[],"terms":[{"type":"bridge-host:mark_t","access":"read","oper":"and"},{"type":"bridge-host:awaited","access":"read","oper":"not"}],"after":[0]}']
 
 [case.folders]
 "{case}/mods" = ["awaits"]

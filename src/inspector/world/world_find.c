@@ -15,7 +15,7 @@ static bool is_name(const world_type_t *t, const char *name)
         && !memcmp(world_text(t, d->name, d->name_len), name, d->name_len));
 }
 
-static int32_t find_type(world_t *wd, const char *name, world_type_t *t)
+int32_t world_find_type(world_t *wd, const char *name, world_type_t *t)
 {
     inspector_t *in = wd->call->in;
     int count = in->source.count_types(in->source.ud);
@@ -38,7 +38,7 @@ static int32_t find_type(world_t *wd, const char *name, world_type_t *t)
 
 int32_t world_find_message(world_t *wd, const char *name, world_type_t *t)
 {
-    int32_t code = find_type(wd, name, t);
+    int32_t code = world_find_type(wd, name, t);
 
     if (!code && t->d->declaration.storage != BRIDGE_MESSAGE)
         code = rpc_refuse(wd->call, INSPECTOR_INVALID_PARAMS,

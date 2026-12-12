@@ -16,4 +16,4 @@ The place of each row in the list of Bridge goes into `pad`, which Bridge leaves
 | `run_list(call, observers)` | Reads the page and the list, keeps the systems or the observers, and writes the page. |
 | `world_run_systems(call)` | Writes `world.systems`. |
 | `world_run_observers(call)` | Writes `world.observers`. |
-| `world_find_systems(call, method)` | Gives the method of the systems of the token `method`, or null. It counts the calls that `world.system` needs with no branch for each. |
+| `world_find_systems(call, method)` | Gives the method of the systems of the token `method`. It counts the calls that `world.system` needs with no branch for each. Any other method goes on to `world_find_changes`. |

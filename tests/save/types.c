@@ -16,6 +16,22 @@ static const fake_field_t BODY[] = {
     { "at", BRIDGE_FIELD_STRUCT, 0, 0, "game:Vec3" },
     { "hp", BRIDGE_FIELD_INT32, 12, 0, nullptr }
 };
+static const fake_field_t AIMED[] = {
+    { "at", BRIDGE_FIELD_STRUCT, 0, 0, "game:Vec3" },
+    { "hp", BRIDGE_FIELD_INT32, 12, 0, nullptr },
+    { "target", BRIDGE_FIELD_REF_KEEP, 16, 0, nullptr },
+    { "aim", BRIDGE_FIELD_STRUCT, 24, 0, "game:Aim" }
+};
+static const fake_field_t AIM[] = {
+    { "at", BRIDGE_FIELD_REF_CLEAR, 0, 0, nullptr }
+};
+static const fake_field_t OVER[] = {
+    { "pair", BRIDGE_FIELD_UINT8, 24, 2, nullptr },
+    { "at", BRIDGE_FIELD_STRUCT, 0, 0, "game:Vec3" },
+    { "hp", BRIDGE_FIELD_INT32, 12, 0, nullptr },
+    { "far", BRIDGE_FIELD_REF_KEEP, 8, 0, nullptr },
+    { "near", BRIDGE_FIELD_REF_CLEAR, 16, 0, nullptr }
+};
 static const fake_field_t NAME[] = {
     { "text", BRIDGE_FIELD_TEXT, 0, 0, nullptr },
     { "mood", BRIDGE_FIELD_ENUM, 8, 0, "game:Mood" },
@@ -44,11 +60,15 @@ static const fake_type_t TYPES[] = {
     { "game:Small", BRIDGE_ENUM, 1, BRIDGE_TABLE, nullptr, 0, 0 },
     { "game:Mid", BRIDGE_BITMASK, 2, BRIDGE_TABLE, nullptr, 0, 0 },
     { "game:Body", BRIDGE_STRUCT, 16, BRIDGE_TABLE, BODY, 2, 0 },
-    { "game:Deep", BRIDGE_STRUCT, 16, BRIDGE_TABLE, DEEP, 2, 0 }
+    { "game:Deep", BRIDGE_STRUCT, 16, BRIDGE_TABLE, DEEP, 2, 0 },
+    { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, AIMED, 4, 0 },
+    { "game:Aim", BRIDGE_STRUCT, 8, BRIDGE_TABLE, AIM, 1, 0 },
+    { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, OVER, 5, 0 }
 };
 static const uint8_t SETS[][WORLD_SET + 1] = {
     { 2, 0, 5 }, { 1, 1 }, { 4, 2, 6, 7, 8 }, { 1, 3 }, { 1, 4 },
-    { 2, 9, 5 }, { 1, 10 }, { 0 }, { 1, 0 }
+    { 2, 9, 5 }, { 1, 10 }, { 0 }, { 1, 0 }, { 3, 11, 5, 12 },
+    { 2, 13, 5 }
 };
 static const shape_t SHAPES[] = {
     { "same", { 0, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
@@ -64,7 +84,9 @@ static const shape_t SHAPES[] = {
     { "deep", { 6, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
     { "noset", { 8, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
     { "openloss", { 0, 1, 2, 3, 4 }, 5, RELAY_OPEN, 0 },
-    { "nonames", { 0, 2, 4 }, 3, RELAY_SAME, 0 }
+    { "nonames", { 0, 2, 4 }, 3, RELAY_SAME, 0 },
+    { "refs", { 9, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 },
+    { "overlap", { 10, 1, 2, 3, 4 }, 5, RELAY_SAME, 0 }
 };
 constexpr uint32_t SHAPE_COUNT = sizeof(SHAPES) / sizeof(SHAPES[0]);
 
@@ -96,7 +118,7 @@ bool world_shape(world_t *w, const char *variant)
 save_target_t world_get_target(world_t *w)
 {
     return ((save_target_t){ world_find_type, world_get_type, world_relay,
-        world_is_free, world_spawn, world_attach, world_put_text,
+        world_spawn, world_attach, world_put_text,
         world_set_on, world_finish, w });
 }
 

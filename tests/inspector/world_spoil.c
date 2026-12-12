@@ -34,7 +34,7 @@ static const fake_spoil_t SPOILS[] = {
         nullptr, FAKE_BIG, 0 },
     { FAKE_NAME_AT, NAME, nullptr, FAKE_BIG, 0 },
     { FAKE_NAME_LEN, NAME_LEN, nullptr, FAKE_BIG, 0 },
-    { FAKE_FIELD_KIND, FIELDS + 16, "game:Body", 17, 0 },
+    { FAKE_FIELD_KIND, FIELDS + 16, "game:Body", 20, 0 },
     { FAKE_FIELD_NAME, FIELDS, "game:Body", FAKE_BIG, 0 },
     { FAKE_FIELD_PAST, FIELDS + 8, "game:Body", 200, 0 },
     { FAKE_FIELD_TYPE_OUT, MODE + 20, "game:Body", FAKE_BIG, 0 },

@@ -39,9 +39,9 @@ static int profile(void *ud, bridge_profile_row_t *out, int max)
 
 static int usage(void *ud, bridge_budget_t *used, bridge_budget_t *most)
 {
-    *used = (bridge_budget_t){ 12, 3, 4, 5, 6, 2, 0, 4096, 96, -1, 0 };
+    *used = (bridge_budget_t){ 12, 3, 4, 5, 6, 2, 0, 4096, 96, -1, 0, 7 };
     *most = (bridge_budget_t){ 1000, 64, 64, 64, 256, 8, 0, 1 << 20, 1024,
-        -1, -1 };
+        -1, -1, 512 };
     return (*(int *)ud > 1 ? -1 : 0);
 }
 

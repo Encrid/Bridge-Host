@@ -74,6 +74,10 @@ int show_config(host_t *h, bool taken)
             say("%s: %s before %s\n", k ? "unload" : "order",
                 h->dp.orders[k].pairs[i].before,
                 h->dp.orders[k].pairs[i].after);
+    for (uint32_t i = 0; i < h->dp.range_count; i++)
+        say("range %u: %s, %u ids from %u\n", i, h->dp.ranges[i].module
+            ? h->dp.ranges[i].module : "host", h->dp.ranges[i].count,
+            h->dp.ranges[i].first);
     for (uint32_t i = 0; i < h->dp.path_count; i++)
         if (walk_path(&h->ct, i, show_module, h) < 0)
             return (1);

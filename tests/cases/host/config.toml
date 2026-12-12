@@ -606,6 +606,7 @@ persistent = 262144
 columns = 1048576
 sparse_sets = "none"
 direct_indexed = "none"
+references = "none"
 [checks]
 profile = false
 validate = false
@@ -806,7 +807,7 @@ run = ["{out}/bridge-host{exe}", "{case}/both.toml"]
 
 [case.claims]
 status = 1
-has = ['refused: checks.profile: false in {root}/tests/presets/world.toml:24, true in ca.toml:2']
+has = ['refused: checks.profile: false in {root}/tests/presets/world.toml:25, true in ca.toml:2']
 
 [case.folders]
 "{case}/config-quiet" = ["quiet"]
@@ -881,7 +882,7 @@ library = "{bb_native}/bridge_native"
 name = "a module that no look finds is refused at each entry when its list finds no memory"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { realloc = 254 }
+fail = { realloc = 257 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]
@@ -971,7 +972,7 @@ fail = {}
 name = "a content path that finds no memory fails the content, and is not taken as not stated"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { malloc = 203 }
+fail = { malloc = 206 }
 
 [case.claims]
 status = 1

@@ -1,0 +1,459 @@
+code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/config.c", "src/deployment/config/config.h", "src/deployment/config/config_again.c", "src/deployment/config/config_ranges.c", "src/deployment/config/config_check_ranges.c", "src/deployment/config/config_backend.c", "src/deployment/config/config_backend_settings.c", "src/deployment/config/config_check.c", "src/deployment/config/config_check_module.c", "src/deployment/config/config_check_world.c", "src/deployment/config/config_content.c", "src/deployment/config/config_file.c", "src/deployment/config/config_find.c", "src/deployment/config/config_free.c", "src/deployment/config/config_keys.c", "src/deployment/config/config_name.c", "src/deployment/config/config_names.c", "src/deployment/config/config_order.c", "src/deployment/config/config_path.c", "src/deployment/config/config_say.c", "src/deployment/config/config_states.c", "src/deployment/config/config_unloads.c", "src/deployment/config/config_value.c", "src/deployment/config/config_world.c", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_path.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/host/main.c", "src/host/say.c", "src/deployment/say.h", "src/host/show/**", "src/deployment/state/**", "tests/modules/hello.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/word.c", "tests/modules/word.h", "tests/presets/grants.toml", "tests/presets/native.toml", "tests/presets/test.toml", "tests/presets/world.toml", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
+
+[[case]]
+name = "the ranges take their places in the order of their first ids, not of the file"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
+
+[case.claims]
+status = 0
+order = ["range 0: host, 200 ids from 1000", "range 1: game:net, 100 ids from 5000"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+"game:net" = { first = 5000, count = 100 }
+host = { first = 1000, count = 200 }
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+"game:net" = { first = 1000, count = 100 }
+host = { first = 5000, count = 200 }
+'''
+
+[[case]]
+name = "two presets that state the range of one module two ways are refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
+
+[case.claims]
+status = 1
+has = ['refused: ranges."game:net".first: 1000 in ']
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml", "{case}/p1.toml", "{case}/p2.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/p1.toml" = '''
+[ranges."game:net"]
+first = 1000
+count = 10
+'''
+"{case}/p2.toml" = '''
+[ranges."game:net"]
+first = 2000
+count = 10
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml", "{case}/p1.toml", "{case}/p2.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/p1.toml" = '''
+[ranges."game:net"]
+first = 1000
+count = 10
+'''
+"{case}/p2.toml" = '''
+[ranges."game:net"]
+first = 1000
+count = 10
+'''
+
+[[case]]
+name = "a range of a bad owner, a count of 0 and a key that is no part of a range are refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
+
+[case.claims]
+status = 1
+has = ["refused: r.toml:10: ranges.net.first: host, or the identity of a module with no version", 'refused: r.toml:11: ranges."game:a".count: a whole number, from 1', 'refused: r.toml:12: ranges."game:b".last: first or count, of a range', 'refused: r.toml:13: ranges."game:c": first or count, of a range']
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+net = { first = 10, count = 5 }
+"game:a" = { first = 20, count = 0 }
+"game:b" = { first = 30, count = 5, last = 40 }
+"game:c" = {}
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+"game:net" = { first = 10, count = 5 }
+"game:a" = { first = 20, count = 1 }
+"game:b" = { first = 30, count = 5 }
+'''
+
+[[case]]
+name = "an owner with no module before its colon, no name after it, a second colon or a version is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
+
+[case.claims]
+status = 1
+has = ['refused: r.toml:10: ranges.":net".first: host, or the identity', 'refused: r.toml:11: ranges."game:".first: host, or the identity', 'refused: r.toml:12: ranges."game:net:a".first: host, or the identity', 'refused: r.toml:13: ranges."game:net@1.0.0".first: host, or the identity']
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+":net" = { first = 10, count = 5 }
+"game:" = { first = 20, count = 5 }
+"game:net:a" = { first = 30, count = 5 }
+"game:net@1.0.0" = { first = 40, count = 5 }
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+"game:a" = { first = 10, count = 5 }
+"game:b" = { first = 20, count = 5 }
+"game:c" = { first = 30, count = 5 }
+"game:d" = { first = 40, count = 5 }
+'''
+
+[[case]]
+name = "a range with no count is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
+
+[case.claims]
+status = 1
+has = ['not stated: ranges."game:net".count']
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+"game:net" = { first = 10 }
+host = { first = 100, count = 5 }
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+"game:net" = { first = 10, count = 5 }
+'''
+
+[[case]]
+name = "ranges = {} states no range"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
+
+[case.claims]
+status = 0
+lacks = ["range 0"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+ranges = {}
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+host = { first = 10, count = 5 }
+'''
+
+[[case]]
+name = "ranges that a table cannot be are refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
+
+[case.claims]
+status = 1
+has = ["refused: r.toml:5: ranges: {} or a table of modules and their ranges"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+ranges = 3
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+ranges = {}
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
+name = "the local file cannot state a range"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
+
+[case.claims]
+status = 1
+has = ["ranges.host.first: fixed when the world is made: not in the local file"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/r.toml.d/local.toml" = '''
+[ranges]
+host = { first = 10, count = 5 }
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/r.toml.d/local.toml" = '''
+[records]
+written = 7
+'''
+
+[[case]]
+name = "two ranges that share an id refuse the world, and Bridge tells which"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
+
+[case.claims]
+status = 1
+has = ["[ranges] ranges 0 and 1 share the id 1050"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+"game:net" = { first = 1000, count = 100 }
+host = { first = 1050, count = 100 }
+'''
+
+[case.false.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+"game:net" = { first = 1000, count = 100 }
+host = { first = 1100, count = 100 }
+'''
+
+[[case]]
+name = "the ranges are refused when their list of names finds no memory"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
+fail = { realloc = 253 }
+fail_parts = ["host", "manifest", "deployment"]
+
+[case.claims]
+status = 1
+has = ["no memory left for a list of names"]
+lacks = ["range 0:"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+"game:net" = { first = 5000, count = 100 }
+host = { first = 1000, count = 200 }
+'''
+
+[case.false]
+fail = {}
+
+[[case]]
+name = "the ranges are refused when their table finds no memory"
+process = "command"
+run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
+fail = { malloc = 219 }
+
+[case.claims]
+status = 1
+has = ["no memory left for 32 bytes"]
+lacks = ["range 0:"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/r.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 8
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+[ranges]
+"game:net" = { first = 5000, count = 100 }
+host = { first = 1000, count = 200 }
+'''
+
+[case.false]
+fail = {}

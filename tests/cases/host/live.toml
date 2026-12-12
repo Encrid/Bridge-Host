@@ -1,4 +1,4 @@
-code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/deployment/content_arrive.c", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/host/main.c", "src/host/say.c", "src/deployment/say.h", "tests/modules/hello.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/word.h", "tests/presets/grants.toml", "tests/presets/native.toml", "tests/presets/test.toml", "tests/presets/world.toml", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/deployment/content_arrive.c", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/host/main.c", "src/host/say.c", "src/deployment/say.h", "tests/modules/hello.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/heaps.c", "tests/modules/awaits.c", "tests/modules/awaits_hear.c", "tests/modules/awaits.h", "tests/modules/word.h", "tests/presets/grants.toml", "tests/presets/native.toml", "tests/presets/test.toml", "tests/presets/world.toml", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
 
 [[case]]
 name = "a native module ends a live run at the round that it chose"
@@ -369,3 +369,199 @@ update = "update"
 
 [case.false]
 fail = {}
+
+[[case]]
+name = "a change past [budget] heap is not applied, and Bridge tells why"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/e.toml"]
+
+[case.claims]
+status = 1
+has = ["module 'bridge-host:heaps@1.0.0': [budget] heap of 16 bytes is used up. Not applied, of the changes it asked: 1 0 0"]
+
+[case.folders]
+"{case}/mods" = ["heaps"]
+
+[case.files]
+"{case}/e.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 3
+[budget]
+heap = 16
+[checks]
+usage = true
+[content]
+paths = ["mods"]
+[module.all]
+spawns = 4
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/e.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 3
+[budget]
+heap = 65536
+[checks]
+usage = true
+[content]
+paths = ["mods"]
+[module.all]
+spawns = 4
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
+name = "the bytes of the heap that the texts of a module take come in the usage"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/e.toml"]
+
+[case.claims]
+status = 0
+has = ["usage heap: 48 now, 48 at most"]
+
+[case.folders]
+"{case}/mods" = ["heaps"]
+
+[case.files]
+"{case}/e.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 3
+[budget]
+heap = 65536
+[checks]
+usage = true
+[content]
+paths = ["mods"]
+[module.all]
+spawns = 4
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/e.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 3
+[budget]
+heap = 16
+[checks]
+usage = true
+[content]
+paths = ["mods"]
+[module.all]
+spawns = 4
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
+name = "a send past [budget] messages is not applied, and Bridge tells why"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/e.toml"]
+
+[case.claims]
+status = 1
+has = ["module 'bridge-host:awaits@1.0.0': [budget] messages of 8 bytes is used up. Not applied, of the changes it asked: 1 0 0"]
+
+[case.folders]
+"{case}/mods" = ["awaits"]
+
+[case.files]
+"{case}/e.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 3
+[budget]
+sparse_sets = 4
+messages = 8
+[checks]
+usage = true
+[content]
+paths = ["mods"]
+[module.all]
+spawns = 4
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/e.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 3
+[budget]
+sparse_sets = 4
+messages = 16
+[checks]
+usage = true
+[content]
+paths = ["mods"]
+[module.all]
+spawns = 4
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
+name = "the bytes of the messages that a module sends come in the usage"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/e.toml"]
+
+[case.claims]
+status = 0
+has = ["usage messages: 16 now, 16 at most"]
+
+[case.folders]
+"{case}/mods" = ["awaits"]
+
+[case.files]
+"{case}/e.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 3
+[budget]
+sparse_sets = 4
+messages = 16
+[checks]
+usage = true
+[content]
+paths = ["mods"]
+[module.all]
+spawns = 4
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/e.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 3
+[budget]
+sparse_sets = 4
+messages = 8
+[checks]
+usage = true
+[content]
+paths = ["mods"]
+[module.all]
+spawns = 4
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''

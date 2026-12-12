@@ -6,6 +6,8 @@
 #ifndef SAVE_BRIDGE_FILL_H
     #define SAVE_BRIDGE_FILL_H
 
+    #include <string.h>
+
     #include "bridge.h"
     #include "nsave.h"
 
@@ -19,5 +21,7 @@ typedef struct {
     alignas(8) spot_t spots[3];
     alignas(8) uint16_t counts[1];
 } fill_bag_t;
+
+bool bridge_save_fill_cells(const save_target_t *t, const uint64_t *ids);
 
 #endif

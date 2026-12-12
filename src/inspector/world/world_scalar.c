@@ -20,20 +20,12 @@ int64_t world_read_int(const uint8_t *at, uint32_t size, bool sign)
 
 static int32_t put_text(world_t *wd, const uint8_t *at)
 {
-    inspector_t *in = wd->call->in;
-    bridge_text_t text = {};
-    const char *bytes = nullptr;
-    int found = 0;
+    world_list_t text = {};
 
-    memcpy(&text, at, sizeof(text));
-    found = in->source.read_text(in->source.ud, text.at, text.len, &bytes);
-    if (found < 0)
+    if (world_read_list(wd, at, &text) < 0)
         return (rpc_refuse(wd->call, INSPECTOR_SOURCE_REFUSED,
             "the source refused a text"));
-    if (found)
-        json_put_bytes(wd->call->w, bytes, text.len);
-    else
-        json_put_text(wd->call->w, "null");
+    json_put_bytes(wd->call->w, text.items, (size_t)text.count);
     return (0);
 }
 

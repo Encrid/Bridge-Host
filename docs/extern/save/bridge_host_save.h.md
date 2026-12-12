@@ -12,14 +12,18 @@ Each number is little endian, of a fixed width. A name is a count of 4 bytes, th
 | Head | The magic `BHSAVE` and 2 zero bytes. The version, the flags 0, the count of the types and the count of the entities. The bytes of the whole save, in 8 bytes. |
 | Types | For each type, by name: the count of its descriptions. Then each one: its count of bytes in 4 bytes, then the bytes of `bridge_describe`. |
 | Entities | Each saved id, in 8 bytes, from the smallest. |
-| Columns | For each type, the count of its rows. Then each row, by id: the place of its entity, the bit of a toggle, the value and its texts. |
+| Columns | For each type, the count of its rows. Then each row, by id: the place of its entity, the bit of a toggle, the value, then the items of its lists and texts. |
 | End | FNV-1a of 64 bits, of each byte before it. |
 
 The first description of a type is its own. The others describe each struct, enum and bitmask that its fields hold, at any depth.
 
 A description keeps its size in `struct_size`, so a later Bridge relays it: from 32 bytes to the size that Bridge knows. A larger one refuses the load.
 
-The value is the bytes of the row, in the layout of its description. Its texts follow it in the order of its fields: a count of bytes in 4 bytes, then the bytes.
+The value is the bytes of the row, in the layout of its description. Its lists follow it in the order of its fields, at any depth: a count of items in 4 bytes, then the items.
+A text is a list of bytes. An item of a list has the size of its type, in the layout of the descriptions of the save.
+The heads of the lists in the value are as Bridge keeps them in a row. A load reads the items after the value, not the heads.
+
+A save of Bridge v0.13.0 or later loads: its texts are in this form, and it has no list field.
 The bit of a toggle is 1 byte, 0 or 1. A row of another storage has no bit.
 
 The place of the singleton entity, id 0, is `UINT32_MAX`. A tag holds no field: its row tells only that the entity has it.
@@ -68,8 +72,12 @@ The kind, the storage, the size and the fields come from the first description.
 
 ## save_row_t
 
-`save_row_t` gives one row of a type: the `id` of its entity, and its `value`, `size` bytes.
+`save_row_t` gives one row of a type: the `id` of its entity, and its `value`, in the size of the type.
 For a toggle, `on` tells if the component is on. Other storages ignore it. `pad` is unused.
+
+## save_bytes_t
+
+`save_bytes_t` gives bytes: `at` points at the first, and `len` is their count.
 
 ## save_source_t
 
@@ -81,13 +89,20 @@ For a toggle, `on` tells if the component is on. Other storages ignore it. `pad`
 | `get_type` | Gives a type by its index. |
 | `count_rows` | Gives the count of the rows of a type. |
 | `get_row` | Gives a row of a type by its index. |
-| `get_text` | Gets the bytes of a text field in a value. Gives their count, and writes their place. |
+| `get_list` | Gets the items of a list field or a text field of a row by `ref`. It names the entity, 0 for the singleton, the index of the type, and the offset of the head. Gives their count, and writes where they lie. |
 | `ud` | The value that each call gets. |
 | `only` | The ids to save, or null for the whole world. |
 | `only_count` | The count of `only`. |
 | `pad` | Unused. |
 
 A save of chosen ids holds no singleton.
+
+The value that `attach` gets holds its lists in the queued form of `bridge_edit_t` of Bridge.
+The items of each list that is not empty follow the value, each list from a multiple of 8. `at` of its head is their distance from the start of the value, and `count` their count.
+An empty list has the head 0 and 0.
+
+Each list keeps the items of the save, carried to the layout of now. The items of a struct type pass through `relay`, and scalars keep their bytes.
+A list whose items now have another size, with no struct to relay them, refuses the load.
 
 ## save_target_t
 
@@ -99,8 +114,7 @@ A save of chosen ids holds no singleton.
 | `get_type` | Gives a type by its index. |
 | `relay` | Writes a saved value in the layout of the world, as `bridge_relay` does, and gives the same results. |
 | `spawn` | Makes `count` entities. With `keep`, `ids` holds the saved ids, and the target makes each one at its id, or none. Without it, the target writes a new id into each item of `ids`. Gives how many it made: `count`, or fewer when it refuses. |
-| `attach` | Attaches a value to an entity. The singleton has id 0. Gives false when it refuses. |
-| `put_text` | Writes the bytes of a text into a text field of a value. Gives false when it refuses. |
+| `attach` | Attaches `value` to an entity, in the queued form of Bridge. The singleton has id 0. Gives false when it refuses. |
 | `set_on` | Sets the bit of a toggle on an entity, after its `attach`. Gives false when it refuses. |
 | `finish` | Ends a load whose values all went to `attach`. A target that queues its values writes the rest here. Gives false when it refuses. |
 | `ud` | The value that each call gets. |
@@ -138,21 +152,20 @@ After a refusal, the counts tell what the load did before it.
 ## save_reads_t
 
 `save_reads_t` holds the reads of a world of Bridge. Each call takes and gives what its namesake in Bridge does.
-A host gives `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bridge_table_types`, `bridge_read_column`, `bridge_read_cells` and `bridge_read_text`.
-Its fields `count_types`, `describe`, `list_tables`, `table_types`, `read_column`, `read_cells` and `read_text` match the inspector.
+A host gives `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bridge_table_types`, `bridge_read_column`, `bridge_read_cells` and `bridge_read_list`.
+Its fields `count_types`, `describe`, `list_tables`, `table_types`, `read_column`, `read_cells` and `read_list` match the inspector.
 Each is the call of the same name in `docs/extern/inspector/bridge_host_inspector.h.md`, *inspector_source_t*.
 `ud` is the value that each call gets.
 
 ## save_writes_t
 
 `save_writes_t` holds the writes of a world of Bridge, for a load. Each call takes and gives what its namesake in Bridge does.
-A host gives `bridge_spawn`, `bridge_spawn_at`, `bridge_alloc`, `bridge_write` and `bridge_relay`.
+A host gives `bridge_spawn`, `bridge_spawn_at`, `bridge_write` and `bridge_relay`.
 
 | Field | Content |
 | --- | --- |
 | `spawn` | Writes `count` new ids. Gives 0, or 1 when it refuses. |
 | `spawn_at` | Makes an entity at each of `count` ids, each in a range of the world, or none. Gives 0, or 1 when it refuses. |
-| `alloc` | Copies bytes into the arena of the module. Gives their place, or -1 when it refuses. |
 | `write` | Applies a list of edits in one barrier. Gives 0, or 1 when it refuses the whole list. |
 | `relay` | Writes an old value in the layout of now. Gives the bytes of the text of the losses, or -1 when it refuses. |
 | `ud` | The value that each call gets. |
@@ -181,7 +194,8 @@ The target finds each saved type among the types that the open read, and relays 
 
 With `SAVE_NEW_IDS`, the target spawns each entity as the module of `identity`, one id at a time.
 With `SAVE_KEEP_IDS`, it makes every entity at its saved id in one `spawn_at`, which needs each id in a range: `docs/usage/host.md`, *The world*.
-It copies each value, and sends at most `changes` edits in each list: a barrier, with its observers.
+It copies each value and the items of its lists that follow it. It sends at most `changes` edits in each list: a barrier, with its observers.
+An edit holds its lists, so a value with long lists takes more room than its size, and the target grows its room for it.
 A row of a toggle that is off is an attach, then a toggle edit that turns it off.
 
 Bridge checks each list whole. A refused list writes nothing of it, but the lists before it stay.
@@ -205,7 +219,7 @@ They are in `docs/extern/inspector/bridge_host_inspector.h.md`, *Messages of the
 - `the source refused the cells of a type`
 - `the source changed while it was read`
 - `the world holds more than 2^32 rows`
-- `a text lies outside the arena, or the source refused it`
+- `the source refused a list or a text of a row`
 
 ## Messages of the target
 
@@ -215,7 +229,6 @@ They are in `docs/extern/inspector/bridge_host_inspector.h.md`, *Messages of the
 - `changes is 0, and a list holds 1 edit or more`
 - `Bridge refused a spawn: its sink tells why`
 - `Bridge refused a list of edits: its sink tells why`
-- `Bridge refused the copy of a text: its sink tells why`
 
 ## save_size
 

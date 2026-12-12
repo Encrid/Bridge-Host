@@ -12,7 +12,7 @@ static void find_row(const bridge_table_row_t *t, world_place_t *p)
             *p = (world_place_t){ p->id, t->table, r, true, {} };
 }
 
-static int32_t find(rpc_call_t *call, world_place_t *p)
+int32_t world_find_place(rpc_call_t *call, world_place_t *p)
 {
     const bridge_table_row_t *tables = call->in->rows;
     int32_t count = world_take_tables(call);
@@ -38,13 +38,12 @@ static int32_t put_column(world_t *wd, const world_place_t *p,
         return (rpc_refuse(wd->call, INSPECTOR_SOURCE_REFUSED,
             "the source refused a column of the table"));
     world_put_head(wd->call->w, &t);
-    json_put_text(wd->call->w, c.bits ? ",\"on\":" : "");
-    if (c.bits)
-        json_put_text(wd->call->w, c.bits[p->row / 64] >> p->row % 64 & 1
-            ? "true" : "false");
+    world_put_on(wd->call->w, c.bits, p->row);
     json_put_text(wd->call->w, ",\"value\":");
-    return (world_put_value(wd, &t, c.base ? (const uint8_t *)c.base
-        + (size_t)p->row * c.stride : nullptr));
+    wd->of = (bridge_list_ref_t){ p->id, type, 0 };
+    wd->base = c.base ? (const uint8_t *)c.base + (size_t)p->row * c.stride
+        : nullptr;
+    return (world_put_value(wd, &t, wd->base));
 }
 
 static int32_t put_columns(world_t *wd, const world_place_t *p)
@@ -69,11 +68,11 @@ static int32_t put_columns(world_t *wd, const world_place_t *p)
 
 int32_t world_run_entity(rpc_call_t *call)
 {
-    world_t wd = { call, 0, 0, 0, 0 };
+    world_t wd = { call, {}, nullptr, nullptr, 0, 0, 0, 0 };
     world_place_t p = {};
     int32_t code = world_get_id(call, &p.id);
 
-    code = code ? code : find(call, &p);
+    code = code ? code : world_find_place(call, &p);
     if (code)
         return (code);
     json_put_text(call->w, "{\"id\":");

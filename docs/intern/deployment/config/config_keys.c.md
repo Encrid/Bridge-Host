@@ -6,7 +6,7 @@ This file defines the tables of the rules of the keys that the host reads, and t
 
 | Table | Keys | `at` is an offset into |
 | --- | --- | --- |
-| `WORLD_KEYS` | The keys of the world at the top of a file, the tables `checks` and `records`, and `files`, `depth` and `settle` of `content`. | `deployment_t`. |
+| `WORLD_KEYS` | The keys of the world at the top of a file, the tables `checks`, `records` and `inspector`, and `files`, `depth` and `settle` of `content`. | `deployment_t`. |
 | `BUDGET_KEYS` | The keys of the table `budget`. | `bridge_budget_t`. |
 
 A rule with a width of 0 is checked, and another source takes its value: `phases`, and `content.settle`, which no file needs to state.
@@ -23,6 +23,7 @@ Thus a check and a statement find a key in one place.
 It copies the first `width` bytes of an `int64_t` with 1 `memcpy`.
 On a little-endian system these bytes are the value cut to the width. A `static_assert` checks the order of the bytes by `__BYTE_ORDER__` of the compiler, and each target is little-endian.
 It writes `BRIDGE_TRUE` or `BRIDGE_FALSE` for a flag, and the `none` of the rule for the word `none`.
+For an address it writes the 4 bytes that `config_read_address` gives.
 
 ## Functions
 

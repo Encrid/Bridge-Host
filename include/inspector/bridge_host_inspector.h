@@ -58,7 +58,17 @@ typedef struct {
     int (*read_column)(void *ud, uint32_t table, uint32_t type,
         bridge_column_t *out);
     int (*read_cells)(void *ud, uint32_t type, bridge_cell_t *out, int max);
-    int (*read_text)(void *ud, uint32_t at, uint32_t len, const char **bytes);
+    int64_t (*read_list)(void *ud, bridge_list_ref_t ref, const void **items,
+        uint32_t *room);
+    int (*read_messages)(void *ud, uint32_t type, void *out, uint32_t len);
+    int (*write)(void *ud, const char *identity, const bridge_edit_t *edits,
+        uint32_t count);
+    int (*spawn)(void *ud, const char *identity, uint64_t *ids,
+        uint32_t count);
+    int (*list_systems)(void *ud, bridge_system_row_t *out, int max);
+    int (*system_terms)(void *ud, uint32_t system, bridge_system_term_t *out,
+        int max);
+    int (*system_after)(void *ud, uint32_t system, uint32_t *out, int max);
     void *ud;
 } inspector_source_t;
 
@@ -70,6 +80,7 @@ typedef struct {
     uint32_t bytes;
     uint32_t room;
     uint32_t describe;
+    const char *identity;
 } inspector_config_t;
 
 typedef struct inspector inspector_t;

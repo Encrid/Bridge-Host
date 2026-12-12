@@ -12,7 +12,6 @@
 constexpr uint32_t FAKE_TYPES = 9;
 constexpr uint32_t FAKE_ROOM = 2048;
 constexpr uint32_t FAKE_BIG = 1 << 20;
-constexpr uint32_t MIRROR_ARENA = 256;
 
 enum fake_fault : int {
     FAKE_NONE = 0,
@@ -47,6 +46,7 @@ enum fake_fault : int {
     FAKE_ROWS_FEWER = 35,
     FAKE_HUGE = 36,
     FAKE_TEXT = 37,
+    FAKE_TEXT_LATE = 38,
     FAKE_TYPES_TWICE = 39,
     FAKE_ALL_ON = 40
 };
@@ -55,7 +55,6 @@ enum write_fault : int {
     WRITE_OFF = 1,
     WRITE_SPAWN = 2,
     WRITE_SPAWN_SECOND = 4,
-    WRITE_ALLOC = 8,
     WRITE_LIST = 16,
     WRITE_KEEP = 32,
     WRITE_LIST_FIFTH = 64
@@ -92,9 +91,6 @@ static_assert(sizeof(fake_body_t) == 64);
 
 typedef struct {
     save_source_t source;
-    char arena[MIRROR_ARENA];
-    uint32_t used;
-    uint32_t pad;
 } mirror_t;
 
 typedef struct {
@@ -116,13 +112,13 @@ int fake_count_types(void *ud);
 
 int fake_read_cells(void *ud, uint32_t type, bridge_cell_t *out, int max);
 
-int fake_read_text(void *ud, uint32_t at, uint32_t len, const char **bytes);
+int64_t fake_read_list(void *ud, bridge_list_ref_t ref, const void **items,
+    uint32_t *room);
+
 
 save_target_t mirror_get_target(mirror_t *m);
 
-bool mirror_attach(void *ud, uint64_t id, uint32_t type, const void *value);
-
-bool mirror_put_text(void *ud, void *cell, const char *text, uint32_t len);
+bool mirror_attach(void *ud, uint64_t id, uint32_t type, save_bytes_t value);
 
 bool mirror_set_on(void *ud, uint64_t id, uint32_t type, bool on);
 

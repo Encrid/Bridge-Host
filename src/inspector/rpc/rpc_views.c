@@ -67,17 +67,12 @@ rpc_run_t rpc_find_method(const rpc_call_t *call)
         { "world.modules", s->list_modules ? run_modules : nullptr },
         { "world.profile", s->profile ? run_profile : nullptr },
         { "world.usage", s->usage && s->module_usage ? rpc_run_usage
-            : nullptr },
-        { "world.types", world_can_read(s) ? world_run_types : nullptr },
-        { "world.type", world_can_read(s) ? world_run_type : nullptr },
-        { "world.entities", world_can_read(s) ? world_run_entities
-            : nullptr },
-        { "world.entity", world_can_read(s) ? world_run_entity : nullptr }
+            : nullptr }
     };
     int32_t method = json_find(call->r, 0, "method");
 
     for (size_t i = 0; i < sizeof(methods) / sizeof(methods[0]); i++)
         if (json_is(call->r, method, methods[i].name))
             return (methods[i].run);
-    return (nullptr);
+    return (world_find_method(call, method));
 }

@@ -68,9 +68,11 @@ Each key but `presets` is needed.
 Each key of `again` is a name of `phases`, and its cap is a whole number from 1 to 4294967295.
 Bridge refuses a value outside the range that it allows.
 
-`[budget]` holds the 11 limits of the world, and each one is needed.
+`[budget]` holds the 13 limits of the world, and each one is needed.
 `entities`, `tables`, `types`, `systems`, `terms`, `modules`, `persistent` and `columns` take a whole number from 1.
-`sparse_sets`, `direct_indexed` and `references` take a whole number from 1, or `"none"`.
+`sparse_sets`, `direct_indexed`, `references`, `heap` and `messages` take a whole number from 1, or `"none"`.
+`heap` holds the items of the lists and the bytes of the strings of the components. A world whose types hold a string needs a number.
+`messages` holds the messages that one call of the host applies, so a world whose types include a message needs a number.
 
 `[ranges]` keeps ranges of entity ids, which the spawns of the modules leave alone. It is optional.
 Each key is `host`, or the identity of a module with no version, such as `"game:net"`.
@@ -100,6 +102,24 @@ The table `[records]` tells what the host does with each record of Bridge.
 | `failing` | The highest level of a record that is a failure, from 0 to 7. |
 
 Each one is needed. A lower level is worse, and Bridge gives the level 3 to an error.
+
+The table `[inspector]` sets the inspector of the world, which tools reach over HTTP. Each key but `identity` is needed.
+
+| Key | Value |
+| --- | --- |
+| `socket` | `true`: the host serves the inspector on a socket of TCP. `false`: it opens no socket. |
+| `address` | The IPv4 address of the socket, such as `"127.0.0.1"`. |
+| `remote` | `true`: the address can be off the loopback, so other machines reach the world. `false`: the host refuses such an address. |
+| `port` | The port of the socket, from 0 to 65535. At 0 the system gives a free port. |
+| `connections` | The most connections that the host holds at once. Others wait in the queue of the system. |
+| `requests` | The most requests that the host answers between 2 phases. |
+| `write` | The most bytes that the host writes to one connection between 2 phases. A long answer goes out over several phases. |
+| `identity` | The module, with its version, that each change of the inspector comes from, such as `"game:main@1.0.0"`. Unset, the inspector is read only. |
+| `tokens`, `rows`, `page`, `bytes`, `room`, `describe` | The settings of the inspector, as `docs/extern/inspector/bridge_host_inspector.h.md` tells them. |
+
+Each count takes a whole number from 1. The preset `world.toml` turns the socket off, on `127.0.0.1`.
+With the socket on, the host writes `inspector: listening on <a>.<b>.<c>.<d>:<port>, <identity>`. `<identity>` is `read only`, or `as` and the identity.
+It answers the requests that came after each phase. A refused socket, or a setting that the inspector refuses, ends the run with `inspector: <reason>`.
 
 `[order] before` is a list of pairs of systems, each with its full name `<namespace>:<name>:<system>`.
 In one phase, the first system of a pair runs before the second.

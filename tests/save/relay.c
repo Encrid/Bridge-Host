@@ -35,6 +35,9 @@ int64_t world_relay(void *ud, const bridge_relay_t *r)
             show_name(&was), r->was_count, r->len,
             (unsigned long long)r->out.len);
     w->relays += !r->lost.at && mode == RELAY_ROW;
+    if ((w->refuse == 12 + !!r->lost.at)
+        && !strcmp(show_name(&was), "game:Vec3"))
+        return (-1);
     if (mode == RELAY_REFUSE || w->relays > 1)
         return (-1);
     memset(r->out.at, 0, r->out.len);

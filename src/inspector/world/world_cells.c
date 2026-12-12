@@ -5,7 +5,7 @@
 */
 #include "world.h"
 
-static int32_t find_cell(world_t *wd, uint32_t type, uint64_t id,
+int32_t world_find_cell(world_t *wd, uint32_t type, uint64_t id,
     const bridge_cell_t **cell)
 {
     inspector_t *in = wd->call->in;
@@ -31,15 +31,16 @@ static int32_t put_cell(world_t *wd, uint32_t type, uint64_t id)
 
     if (code)
         return (code > 0 ? world_bad(wd) : code);
-    if (t.d->declaration.storage == BRIDGE_TABLE
-        || t.d->declaration.storage == BRIDGE_TOGGLE)
+    if (!world_in_cells(t.d->declaration.storage))
         return (0);
-    code = find_cell(wd, type, id, &cell);
+    code = world_find_cell(wd, type, id, &cell);
     if (code || !cell)
         return (code);
     json_put_text(wd->call->w, wd->shown++ ? ",{" : "{");
     world_put_head(wd->call->w, &t);
     json_put_text(wd->call->w, ",\"value\":");
+    wd->of = (bridge_list_ref_t){ id, type, 0 };
+    wd->base = cell->value;
     code = world_put_value(wd, &t, cell->value);
     json_put_text(wd->call->w, "}");
     return (code);

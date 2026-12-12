@@ -63,5 +63,35 @@ BRIDGE_SCHEMA_STRUCT_DESC(body_t, BODY_FIELDS);
     #endif
 BRIDGE_SCHEMA_STRUCT_TYPE(lit_t, { uint8_t level; });
 BRIDGE_SCHEMA_STRUCT_DESC(lit_t, { uint8_t level; });
+    #ifdef RENAMED
+        #define SPOT_FIELDS { \
+            int16_t a; \
+            int16_t c; \
+        }
+    #else
+        #define SPOT_FIELDS { \
+            int16_t a; \
+            int16_t b; \
+        }
+    #endif
+    #define BAG_FIELDS { \
+        BRIDGE_LIST(spot_t, 1) spots; \
+        BRIDGE_LIST(uint16_t, 2) counts; \
+    }
+
+BRIDGE_SCHEMA_STRUCT_TYPE(spot_t, SPOT_FIELDS);
+    #if defined(RENAMED) && !defined(BARE)
+BRIDGE_SCHEMA_STRUCT_DESC_WAS(spot_t, { c b; }, SPOT_FIELDS);
+    #else
+BRIDGE_SCHEMA_STRUCT_DESC(spot_t, SPOT_FIELDS);
+    #endif
+BRIDGE_SCHEMA_STRUCT_TYPE(bag_t, BAG_FIELDS);
+BRIDGE_SCHEMA_STRUCT_DESC(bag_t, BAG_FIELDS);
+BRIDGE_SCHEMA_STRUCT_TYPE(pin_t, { int32_t n; });
+BRIDGE_SCHEMA_STRUCT_DESC(pin_t, { int32_t n; });
+BRIDGE_SCHEMA_STRUCT_TYPE(slot_t, { int32_t n; });
+BRIDGE_SCHEMA_STRUCT_DESC(slot_t, { int32_t n; });
+BRIDGE_SCHEMA_STRUCT_TYPE(tick_t, { int32_t n; });
+BRIDGE_SCHEMA_STRUCT_DESC(tick_t, { int32_t n; });
 
 #endif

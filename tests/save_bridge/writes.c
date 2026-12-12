@@ -11,12 +11,6 @@ static int spawn(void *ud, const char *identity, uint64_t *ids,
     return (bridge_spawn(ud, identity, ids, count));
 }
 
-static int64_t alloc(void *ud, const char *identity, const void *bytes,
-    uint32_t len)
-{
-    return (bridge_alloc(ud, identity, bytes, len));
-}
-
 static int write(void *ud, const char *identity, const bridge_edit_t *edits,
     uint32_t count)
 {
@@ -30,6 +24,6 @@ static int64_t relay(void *ud, const bridge_relay_t *r)
 
 save_writes_t bridge_save_writes(bridge_world_t *w, const char *identity)
 {
-    return ((save_writes_t){ spawn, bridge_save_spawn_at, alloc, write,
-        relay, w, identity, 64, 0 });
+    return ((save_writes_t){ spawn, bridge_save_spawn_at, write, relay, w,
+        identity, 64, 0 });
 }

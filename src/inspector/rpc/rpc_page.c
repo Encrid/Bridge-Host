@@ -35,15 +35,19 @@ int32_t rpc_get_page(rpc_call_t *call, rpc_page_t *page)
     return (0);
 }
 
-void rpc_put_rows(rpc_call_t *call, const rpc_page_t *page,
+int32_t rpc_put_rows(rpc_call_t *call, const rpc_page_t *page,
     rpc_put_row_t put)
 {
     const char *rows = call->in->rows;
 
+    if (page->count > call->in->rows_most)
+        return (rpc_refuse(call, INSPECTOR_INTERNAL,
+            "the source gave more rows than the rows of the inspector"));
     for (uint32_t i = page->from; i < page->count && i - page->from
         < page->most; i++)
         put(call->w, rows + (size_t)i * page->size, i == page->from);
     rpc_put_next(call, page);
+    return (0);
 }
 
 void rpc_put_next(rpc_call_t *call, const rpc_page_t *page)

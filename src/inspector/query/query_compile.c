@@ -24,9 +24,12 @@ static bool read_terms(query_read_t *r)
 {
     bool failed = query_read_term(r);
 
-    while (!failed && query_skip(r) == ',') {
-        r->at++;
-        failed = query_read_term(r);
+    while (!failed && (query_skip(r) == ',' || query_is_join(r))) {
+        if (r->text[r->at] == ',') {
+            r->at++;
+            failed = query_read_term(r);
+        } else
+            failed = query_join(r);
     }
     return (failed);
 }
@@ -42,7 +45,7 @@ static int fail_after(query_read_t *r)
 
 int inspector_compile(const char *text, inspector_query_t *q)
 {
-    query_read_t r = { text, 0, q };
+    query_read_t r = { text, 0, 0, q };
 
     q->count = 0;
     q->fault = (inspector_fault_t){};

@@ -18,7 +18,8 @@ static const char *const TYPES[] = {
 };
 constexpr uint32_t TYPE_COUNT = sizeof(TYPES) / sizeof(TYPES[0]);
 static const char *const ACCESS[] = { "unset", "read", "write" };
-static const char *const OPERS[] = { "unset", "and", "not", "optional" };
+static const char *const OPERS[] = { "unset", "and", "not", "optional",
+    "changed", "or", "target-and", "target-not" };
 
 static uint32_t find_type(void *, const char *name, uint32_t len)
 {
@@ -53,9 +54,13 @@ static int compile(int count, char **words, uint32_t most)
     if (result)
         printf("fault: %s (column %u)\n", q.fault.text, q.fault.column);
     printf("terms: %u\n", q.count);
-    for (uint32_t i = 0; i < q.count; i++)
-        printf("term: %u %s %s\n", terms[i].slot, ACCESS[terms[i].access],
+    for (uint32_t i = 0; i < q.count; i++) {
+        printf("term: %u %s %s", terms[i].slot, ACCESS[terms[i].access],
             OPERS[terms[i].oper]);
+        if (terms[i].oper >= BRIDGE_TARGET_AND)
+            printf(" up %u", terms[i].field);
+        printf("\n");
+    }
     return (result);
 }
 

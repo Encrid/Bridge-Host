@@ -20,6 +20,7 @@ The header includes `bridge.h` of Bridge. The library uses no other part, and ca
 ## Usage
 
 Give `inspector_compile` the text of a query, a function that finds the slot of a type by its name, and room for the terms.
+For example, `game:Item, !game:Gone(up 0), ~game:Body || ~game:Speed` asks for items whose owner is not gone, and whose body or speed changed.
 
 To serve the protocol:
 

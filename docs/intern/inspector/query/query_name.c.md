@@ -12,6 +12,6 @@ The column of each fault is the first character of the name.
 
 | Function | Result |
 | --- | --- |
-| `query_is_name_char(c)` | Gives true for a character of a name: not 0, a space, a tab, a comma, a bracket, `!`, `?` or `\|`. |
+| `query_is_name_char(c)` | Gives true for a character of a name: not 0, a space, a tab, a comma, a bracket, a parenthesis, `!`, `?`, `~` or `\|`. |
 | `fail_name(r, len)` | Writes the fault of an empty name, of a long name, or of a name that is no type. Gives true. |
 | `query_read_name(r, term)` | Reads the name, and writes its slot into `slot`. Gives true for a fault. |

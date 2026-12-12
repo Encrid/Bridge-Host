@@ -64,6 +64,13 @@ const char *world_text(const world_type_t *t, uint32_t at, uint32_t len);
 
 int32_t world_bad(world_t *wd);
 
+void world_put_system(json_writer_t *w, const bridge_system_row_t *row,
+    uint32_t index);
+
+int32_t world_get_systems(rpc_call_t *call, int *count);
+
+rpc_run_t world_find_systems(const rpc_call_t *call, int32_t method);
+
 int32_t world_get_name(rpc_call_t *call, char *name);
 
 int32_t world_get_id(rpc_call_t *call, uint64_t *id);

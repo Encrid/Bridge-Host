@@ -30,7 +30,8 @@ static void answer(bridge_world_t *w, const char *request)
     inspector_source_t s = { list_modules, profile, bridge_save_usage,
         module_usage, r.count_types, r.describe, r.list_tables,
         r.table_types, r.read_column, r.read_cells, r.read_list,
-        bridge_save_messages, nullptr, w };
+        bridge_save_messages, nullptr, bridge_save_systems, bridge_save_terms,
+        bridge_save_after, w };
     inspector_config_t c = { &s, 256, 64, 0, 0, 0, 0, nullptr };
     char why[INSPECTOR_WHY_MOST] = "";
     inspector_t *in = inspector_open(&c, why);

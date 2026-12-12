@@ -52,7 +52,7 @@ void world_put_on(json_writer_t *w, const uint64_t *bits, uint32_t row)
 
 void world_put_head(json_writer_t *w, const world_type_t *t)
 {
-    const bridge_declaration_t *d = &t->d->declaration;
+    const bridge_declared_t *d = &t->d->declaration;
 
     json_put_text(w, "\"name\":");
     json_put_bytes(w, world_text(t, d->name, d->name_len), d->name_len);

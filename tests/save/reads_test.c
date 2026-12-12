@@ -13,7 +13,7 @@ static void show_types(save_world_t *w)
 {
     save_source_t source = save_world_source(w);
     const save_source_t *s = &source;
-    const bridge_declaration_t *d = nullptr;
+    const bridge_declared_t *d = nullptr;
     const save_type_t *t = nullptr;
     save_type_t one = {};
 

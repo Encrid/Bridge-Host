@@ -397,7 +397,7 @@ host = { first = 1100, count = 100 }
 name = "the ranges are refused when their list of names finds no memory"
 process = "command"
 run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
-fail = { realloc = 253 }
+fail = { realloc = 259 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]
@@ -430,7 +430,7 @@ fail = {}
 name = "the ranges are refused when their table finds no memory"
 process = "command"
 run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
-fail = { malloc = 219 }
+fail = { malloc = 225 }
 
 [case.claims]
 status = 1

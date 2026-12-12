@@ -102,7 +102,7 @@ After a fault, `q->count` tells the terms before it, which the call wrote. The c
 
 The inspector answers requests of JSON-RPC 2.0. One request names its `method`, and gives its `params` as an object by name.
 `inspector_answer` serves one request in the process. HTTP carries the same requests: *The HTTP framing*.
-The inspector reads the world only through `inspector_source_t`. Thus the host chooses when a request runs, between 2 phases.
+The inspector reads and writes the world only through `inspector_source_t`. Thus the host chooses when a request runs, between 2 phases.
 
 | Method | Params | Result |
 | --- | --- | --- |
@@ -113,6 +113,8 @@ The inspector reads the world only through `inspector_source_t`. Thus the host c
 | `world.type` | `name` | The head of the type, then `fields` and `constants`. |
 | `world.entities` | `from`, `most` | `entities`: an object for each entity in a table, with `id` and `table`. |
 | `world.entity` | `id` | `id`, `table`, and `components`: the head and the `value` of each component of the entity. |
+| `world.messages` | `name`, `from`, `most` | `messages`: the value of each message of the type, from the batch of the last call of the world, in the order of the sends. |
+| `world.send` | `name`, `value` | `sent`: true. Sends a message of the type, with the value, as the module of `identity` of the config. |
 
 A list gives at most `most` items, from the item `from`. `from` is 0 when it is absent, and `most` is the page of the config.
 Each list also gives `count`, the items that the source gave, and `next`, the `from` of the next page, or null after the last page.
@@ -126,6 +128,7 @@ A kind or a storage that the inspector does not know gives null.
 
 A field holds `name`, `kind`, `offset`, `count` and `type`, the name of its declared type or null. A constant holds `name` and `value`.
 The `kind` of a field is the name of its field kind of Bridge, such as `int32`, `text` or `struct`. The 3 kinds of a reference are `ref_keep`, `ref_clear` and `ref_cascade`.
+A field of the kind `list` gives the type of its items in `type`, and their room in the row in `count`. A scalar item has its given name, such as `uint16_t`.
 
 A value follows its description:
 
@@ -139,12 +142,29 @@ A value follows its description:
 | `char` | A string of 1 byte. An array of `char` is a string up to its first zero. |
 | Whole number | The number, with its sign. |
 | `float`, `double` | 9 digits, or 17. A value that is not finite gives null. |
-| Text | Its string, or null when its bytes lie outside the arena. |
+| Text | Its string. |
+| List | An object of 3 keys. `count` is the count of the items, and `room` how many fit where they lie, in the row or in the heap. `items` is an array of the items, by the rules of their type. |
 | Array | An array of the items. |
 
 The entities of `world.entities` come table by table, in the order of `list_tables`. An entity with no table is not in the list.
 `world.entity` gives the columns of the table of the entity first, then the cells of the other types. The `table` of an entity with only cells is null.
 A component of a toggle also gives `on`, true or false. A reference gives the id of its entity as a number, 0 for none.
+
+## A change
+
+`world.send` writes the world. A value in a request has the form that a value of an answer has, with these rules:
+
+- A struct is an object, by field name. A field that it does not name is 0. A name that is no field refuses the request.
+- An enum is the name of a constant, or a whole number in the range of its size, of either sign.
+- A bitmask is an array of the names of its constants and of whole numbers. The inspector joins their bits.
+- A whole number is in the range of its kind. A `float` or a `double` is finite in its kind. A `bool` is `true` or `false`.
+- A `char` is a string of 1 byte. An array of `char` is a string of at most its count, with no escape. Another array holds at most its count.
+- A reference that keeps is the id of an entity. A text, a list, and a reference that clears or cascades take no value.
+- Null, and a value that is absent, give zeros.
+
+A value that breaks a rule gives `INSPECTOR_INVALID_PARAMS`: `value does not fit the type`.
+The value lies at the top of the room of the descriptions, so it takes room from them: `describe` of the config.
+With no `identity` in the config, the inspector is read only, and a change gives `INSPECTOR_NO_METHOD`.
 
 ## The rules of a request
 
@@ -188,11 +208,14 @@ A host gives `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge
 | `table_types` | Writes at most `max` types of a table. Gives their count, or a negative value. |
 | `read_column` | Writes the column of a type in a table. Gives 1, 0 when the table lacks the type, or -1. |
 | `read_cells` | Writes at most `max` cells of a type outside the tables. Gives their count, or a negative value. |
-| `read_text` | Points at the bytes of a text of the arena. Gives 1, 0 when they lie outside it, or -1. |
+| `read_list` | Finds where the items of a list or text field lie, by `ref`, which names the entity, the type and the head. Gives their count, and writes their room when `room` is not null. Gives -1 when it refuses. |
+| `read_messages` | Copies the values of the messages of a type from the batch of the last call, at most `len` bytes. Gives their count, or a negative value. |
+| `write` | Applies a list of edits as the module of `identity`, in one barrier. Gives 0, or 1 when it refuses. |
 | `ud` | The value that each call gets. |
 
 A null call removes its method: `world.usage` needs both `usage` and `module_usage`.
-The 4 methods of the types and of the entities need each of the 7 calls from `count_types` to `read_text`.
+`world.messages` needs `count_types`, `describe` and `read_messages`. `world.send` needs `count_types`, `describe` and `write`.
+The 4 methods of the types and of the entities need each of the 7 calls from `count_types` to `read_list`.
 A count larger than `max` gives an error, since the inspector reads no part of a list.
 
 ## inspector_config_t
@@ -207,7 +230,8 @@ A count larger than `max` gives an error, since the inspector reads no part of a
 | `page` | The default and the largest `most` of a list. 0 gives 64. |
 | `bytes` | The most bytes of a request. 0 gives 65536. A larger request gets `INSPECTOR_INVALID_REQUEST`. |
 | `room` | The bytes of the room for an answer. 0 gives 65536. |
-| `describe` | The bytes of the room for the descriptions of one answer, cut down to a multiple of 8. 0 gives 16384. |
+| `describe` | The bytes of the room for the descriptions of one answer, cut down to a multiple of 8. 0 gives 16384. The messages of `world.messages` and the value of `world.send` take room from it. |
+| `identity` | The identity of the running module that each change writes as, or null for an inspector that is read only. The open keeps the pointer. |
 
 ## inspector_t
 
@@ -324,3 +348,11 @@ Connection: close\r
 - `the source refused a column of the table`
 - `the source refused the cells of a type, or gave more than rows`
 - `the source refused a text`
+- `the source refused a list`
+- `the type is no message`
+- `the source refused the messages`
+- `the source changed while it was read`
+- `the values pass the room of describe`
+- `the inspector is read only: the host names no module`
+- `value does not fit the type`
+- `Bridge refused the send: its sink tells why`

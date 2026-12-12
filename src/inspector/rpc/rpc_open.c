@@ -30,6 +30,7 @@ static bool check_config(const inspector_config_t *c, char *why)
 static bool take_memory(inspector_t *in, const inspector_config_t *c)
 {
     in->source = *c->source;
+    in->identity = c->identity;
     in->tokens_most = c->tokens;
     in->rows_most = c->rows;
     in->page = c->page ? c->page : RPC_PAGE_DEFAULT;

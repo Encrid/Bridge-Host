@@ -34,7 +34,10 @@ static const fake_spoil_t SPOILS[] = {
         nullptr, FAKE_BIG, 0 },
     { FAKE_NAME_AT, NAME, nullptr, FAKE_BIG, 0 },
     { FAKE_NAME_LEN, NAME_LEN, nullptr, FAKE_BIG, 0 },
-    { FAKE_FIELD_KIND, FIELDS + 16, "game:Body", 20, 0 },
+    { FAKE_FIELD_KIND, FIELDS + 16, "game:Body", 21, 0 },
+    { FAKE_LIST_TYPE, FIELDS + 24, "game:Zone", 3, 0 },
+    { FAKE_LIST_ROOM, FIELDS + 12, "game:Zone", 0, 0 },
+    { FAKE_LIST_PAST, FIELDS + ROW + 12, "game:Zone", 3, 0 },
     { FAKE_FIELD_NAME, FIELDS, "game:Body", FAKE_BIG, 0 },
     { FAKE_FIELD_PAST, FIELDS + 8, "game:Body", 200, 0 },
     { FAKE_FIELD_TYPE_OUT, MODE + 20, "game:Body", FAKE_BIG, 0 },
@@ -45,7 +48,17 @@ static const fake_spoil_t SPOILS[] = {
     { FAKE_CONSTANT_NAME, CONSTANTS + 8, "game:Mode", FAKE_BIG, 0 },
     { FAKE_BITMASK_NAME, CONSTANTS + 8, "game:Flags", FAKE_BIG, 0 },
     { FAKE_DECLARED_KIND, KIND, "game:Vec", 9, 0 },
-    { FAKE_STORAGE, STORAGE, "game:Vec", 9, 0 }
+    { FAKE_STORAGE, STORAGE, "game:Vec", 9, 0 },
+    { FAKE_HIT_TEXT, FIELDS + 7 * ROW + 16, "game:Hit", 15, 0 },
+    { FAKE_HIT_KIND, FIELDS + 7 * ROW + 16, "game:Hit", 21, 0 },
+    { FAKE_HIT_PAST, FIELDS + 7 * ROW + 8, "game:Hit", 56, 0 },
+    { FAKE_HIT_NAME, FIELDS + 7 * ROW, "game:Hit", FAKE_BIG, 0 },
+    { FAKE_HIT_HUGE, SIZE, "game:Hit", FAKE_BIG, 0 },
+    { FAKE_LIST_TEXT, FIELDS + 20, "game:Zone", FAKE_BIG, 0 },
+    { FAKE_LIST_UNNAMED, FIELDS + 24, "game:Zone", 0, 0 },
+    { FAKE_LIST_LONG, FIELDS + 24, "game:Zone", 130, 0 },
+    { FAKE_VEC_KIND, FIELDS + 15 * ROW + 16, "game:Body", 11, 0 },
+    { FAKE_VEC_KIND, FIELDS + 16, "game:Vec", 21, 0 }
 };
 constexpr size_t SPOIL_COUNT = sizeof(SPOILS) / sizeof(SPOILS[0]);
 

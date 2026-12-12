@@ -108,8 +108,8 @@ Option C is the base. A row gives each fork, its choice, and the need behind the
 | The room of the descriptions | A setting, `describe`, bounds the bytes of the descriptions that one answer holds at once. | Control |
 | A toggle | The component gives `on`, and its value also when it is off. | Explicit |
 | A bad description | The inspector checks each offset of a description against its size, and refuses the call. A source never makes it read outside. | Deterministic |
-| A change | `world.set`, `world.attach`, `world.detach`, `world.spawn` and `world.destroy`. They write as a module that the host names, and Bridge checks its grants. Bridge applies them at once, between 2 phases. | Modular |
-| Read only | A setting. With it on, each method of a change answers an error. It is on by default. | Control |
+| A change | `world.send`, `world.set`, `world.attach`, `world.detach`, `world.spawn` and `world.destroy`. They write as a module that the host names: `identity` of the config, and Bridge checks its grants. Bridge applies them at once, between 2 phases. | Modular |
+| Read only | A setting. With it on, each method of a change answers an error. It is on by default: a config with no `identity`. | Control |
 | The text of a query | *The query language*. It compiles to `bridge_term_t`, and a call of the caller gives the slot of each name. | Minimal |
 
 ### The query language
@@ -137,12 +137,12 @@ A target takes the word `up` of flecs, and the number of the reference, as Bridg
 ### What Bridge must give
 
 The views of the types and of the entities read the host API of Bridge: `bridge_describe` and the reads of the storage.
-The inspector needs 4 calls that Bridge does not give yet. The main agent has the list:
+The inspector needs 2 calls that Bridge does not give yet. The main agent has the list:
 
 - the match of the terms;
-- a write as a module;
-- the list of the systems;
-- a read of the messages.
+- the list of the systems.
+
+`bridge_write` writes as a module, and `bridge_read_messages` reads the messages: `world.send` and `world.messages` use them.
 The other views come when Bridge gives these calls.
 
 ## 8. Conclusion

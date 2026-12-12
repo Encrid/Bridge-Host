@@ -34,6 +34,24 @@ static const fake_field_t VEC[] = {
     { "x", BRIDGE_FIELD_FLOAT, 0, 0, nullptr },
     { "y", BRIDGE_FIELD_FLOAT, 4, 0, nullptr }
 };
+static const fake_field_t ZONE[] = {
+    { "steps", BRIDGE_FIELD_LIST, 0, 2, "uint16_t" },
+    { "spots", BRIDGE_FIELD_LIST, 12, 1, "game:Vec" },
+    { "tag", BRIDGE_FIELD_TEXT, 28, 0, nullptr }
+};
+static const fake_field_t HIT[] = {
+    { "target", BRIDGE_FIELD_REF_KEEP, 0, 0, nullptr },
+    { "power", BRIDGE_FIELD_FLOAT, 8, 0, nullptr },
+    { "mode", BRIDGE_FIELD_ENUM, 12, 0, "game:Mode" },
+    { "flags", BRIDGE_FIELD_BITMASK, 16, 0, "game:Flags" },
+    { "at", BRIDGE_FIELD_STRUCT, 20, 0, "game:Vec" },
+    { "code", BRIDGE_FIELD_CHAR, 28, 4, nullptr },
+    { "steps", BRIDGE_FIELD_INT16, 32, 2, nullptr },
+    { "ok", BRIDGE_FIELD_BOOL, 36, 0, nullptr },
+    { "tier", BRIDGE_FIELD_UINT8, 37, 0, nullptr },
+    { "ratio", BRIDGE_FIELD_DOUBLE, 40, 0, nullptr },
+    { "big", BRIDGE_FIELD_UINT64, 48, 0, nullptr }
+};
 static const fake_field_t ONE_BYTE[] = { { "level", BRIDGE_FIELD_UINT8, 0, 0,
     nullptr } };
 static const fake_field_t ONE_INT[] = { { "value", BRIDGE_FIELD_INT32, 0, 0,
@@ -56,7 +74,10 @@ static const fake_type_t TYPES[FAKE_TYPES] = {
         nullptr, 0 },
     { "game:Vec", BRIDGE_STRUCT, 8, 4, BRIDGE_TABLE, VEC, 2, nullptr, 0 },
     { "game:World", BRIDGE_STRUCT, 4, 4, BRIDGE_SINGLETON, ONE_INT, 1,
-        nullptr, 0 }
+        nullptr, 0 },
+    { "game:Zone", BRIDGE_STRUCT, 36, 4, BRIDGE_TABLE, ZONE, 3, nullptr, 0 },
+    { "game:Hit", BRIDGE_STRUCT, 56, 8, BRIDGE_MESSAGE, HIT, 11, nullptr, 0 },
+    { "game:Ring", BRIDGE_STRUCT, 8, 8, BRIDGE_MESSAGE, LOOP, 1, nullptr, 0 }
 };
 
 const fake_type_t *fake_find(const char *name, uint32_t index, int fault)

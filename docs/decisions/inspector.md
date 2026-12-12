@@ -100,7 +100,7 @@ Option C is the base. A row gives each fork, its choice, and the need behind the
 | The transport | HTTP/1.1 POST on one path, `/`, with `Content-Length`. The part serves no other method or path. | Minimal |
 | The socket | A setting of the host: off by default, `127.0.0.1` by default, and a port. | Control |
 | When it serves | The host calls `inspector_serve` between 2 phases. A request never runs during a phase. | Deterministic |
-| The views | `world.types`, `world.type`, `world.entities`, `world.entity`, `world.query`, `world.systems`, `world.profile`, `world.usage`, `world.modules`, `world.messages`. | Explicit |
+| The views | `world.types`, `world.type`, `world.entities`, `world.entity`, `world.query`, `world.systems`, `world.observers`, `world.system`, `world.profile`, `world.usage`, `world.modules`, `world.messages`. | Explicit |
 | A page | Each list takes `from` and `most`, and answers `next`. A setting bounds the bytes of an answer. | Scalable, Control |
 | A value | A JSON object by field name. An enum gives the name of its constant, a bitmask the list of its names, a text its string. | Explicit |
 | A float | 9 digits for a `float`, 17 for a `double`. The text reads back to the same bits. | Deterministic |
@@ -137,13 +137,10 @@ A target takes the word `up` of flecs, and the number of the reference, as Bridg
 ### What Bridge must give
 
 The views of the types and of the entities read the host API of Bridge: `bridge_describe` and the reads of the storage.
-The inspector needs 2 calls that Bridge does not give yet. The main agent has the list:
-
-- the match of the terms;
-- the list of the systems.
+The inspector needs 1 call that Bridge does not give yet: the match of the terms. The main agent asks for it. `world.query` comes with it.
 
 `bridge_write` writes as a module, and `bridge_read_messages` reads the messages: `world.send` and `world.messages` use them.
-The other views come when Bridge gives these calls.
+`bridge_list_systems`, `bridge_system_terms` and `bridge_system_after` give the systems, the observers and their order.
 
 ## 8. Conclusion
 

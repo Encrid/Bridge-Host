@@ -10,6 +10,8 @@
 
 static_assert(sizeof(bridge_module_usage_row_t) >= sizeof(bridge_table_row_t));
 static_assert(sizeof(bridge_module_usage_row_t) >= sizeof(bridge_cell_t));
+static_assert(sizeof(bridge_module_usage_row_t)
+    >= sizeof(bridge_system_row_t));
 
 static bool check_config(const inspector_config_t *c, char *why)
 {

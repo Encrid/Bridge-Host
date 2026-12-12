@@ -115,6 +115,13 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 | `world.entity` | `id` | `id`, `table`, and `components`: the head and the `value` of each component of the entity. |
 | `world.messages` | `name`, `from`, `most` | `messages`: the value of each message of the type, from the batch of the last call of the world, in the order of the sends. |
 | `world.send` | `name`, `value` | `sent`: true. Sends a message of the type, with the value, as the module of `identity` of the config. |
+| `world.systems` | `from`, `most` | `systems`: the head of each system that runs in a phase, and its count of `terms`. |
+| `world.observers` | `from`, `most` | `observers`: the head of each observer, and its count of `terms`. |
+| `world.system` | `index` | The head of the system or the observer at the index. Then `terms`, and `after`: the index of each system that it runs after. |
+
+The head of a system gives `index`, its place in the list of Bridge, and `module`, `name`, `phase`, `level` and `events`.
+An observer has the `phase` null and the `level` 0. A system has no `events`. Each event is `enter`, `attach`, `leave` or `message`.
+A term gives `type` by its name, `access`, `read` or `write`, and `oper`. The operator is `and`, `not`, `optional`, `changed`, `or`, `target_and` or `target_not`.
 
 A list gives at most `most` items, from the item `from`. `from` is 0 when it is absent, and `most` is the page of the config.
 Each list also gives `count`, the items that the source gave, and `next`, the `from` of the next page, or null after the last page.
@@ -211,10 +218,15 @@ A host gives `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge
 | `read_list` | Finds where the items of a list or text field lie, by `ref`, which names the entity, the type and the head. Gives their count, and writes their room when `room` is not null. Gives -1 when it refuses. |
 | `read_messages` | Copies the values of the messages of a type from the batch of the last call, at most `len` bytes. Gives their count, or a negative value. |
 | `write` | Applies a list of edits as the module of `identity`, in one barrier. Gives 0, or 1 when it refuses. |
+| `list_systems` | Writes at most `max` rows of the systems and the observers, as `bridge_list_systems`. Gives their count, or a negative value. |
+| `system_terms` | Writes at most `max` terms of the system at an index, as `bridge_system_terms`. Gives their count, or a negative value. |
+| `system_after` | Writes at most `max` indexes of the systems that the system runs after, as `bridge_system_after`. Gives their count, or a negative value. |
 | `ud` | The value that each call gets. |
 
 A null call removes its method: `world.usage` needs both `usage` and `module_usage`.
 `world.messages` needs `count_types`, `describe` and `read_messages`. `world.send` needs `count_types`, `describe` and `write`.
+
+`world.systems` and `world.observers` need `list_systems`. `world.system` needs `list_systems`, `system_terms`, `system_after`, `count_types` and `describe`.
 The 4 methods of the types and of the entities need each of the 7 calls from `count_types` to `read_list`.
 A count larger than `max` gives an error, since the inspector reads no part of a list.
 
@@ -356,3 +368,12 @@ Connection: close\r
 - `the inspector is read only: the host names no module`
 - `value does not fit the type`
 - `Bridge refused the send: its sink tells why`
+- `the source refused the list of the systems`
+- `the systems pass the room of the rows`
+- `index is a whole number of 32 bits`
+- `the world holds no system at this index`
+- `the source refused the terms of the system`
+- `the terms pass the room of the rows`
+- `the source gave a term of no known access or operator`
+- `the source refused the systems before the system`
+- `the systems before the system pass the room of the rows`

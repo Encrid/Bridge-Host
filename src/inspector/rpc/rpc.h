@@ -85,4 +85,10 @@ int32_t world_run_messages(rpc_call_t *call);
 
 int32_t world_run_send(rpc_call_t *call);
 
+int32_t world_run_systems(rpc_call_t *call);
+
+int32_t world_run_observers(rpc_call_t *call);
+
+int32_t world_run_system(rpc_call_t *call);
+
 #endif

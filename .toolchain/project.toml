@@ -8,6 +8,9 @@ copies = 6
 tables = true
 writers = ["snprintf", "say", "say_part"]
 
+[test.uses]
+build = ["tests/build/rebuild.py"]
+
 [[style.exception]]
 rule = "G4"
 path = "tests/modules/hello.c"

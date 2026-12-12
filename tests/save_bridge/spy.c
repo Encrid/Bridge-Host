@@ -8,7 +8,7 @@
 #include "bridge.h"
 
 static const char *const TYPES[] = { "save:vec2_t", "save:team_t",
-    "save:body_t", "save:body", "save:lit_t" };
+    "save:body_t", "save:body", "save:lit_t", "save:spot_t", "save:bag_t" };
 
 bool bridge_save_spy(const bridge_save_t *b, bridge_world_t *w)
 {

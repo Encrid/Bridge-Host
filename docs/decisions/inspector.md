@@ -55,13 +55,13 @@ What the references teach:
 
 ## 4. The options
 
-| Option | Pros | Cons |
-| --- | --- | --- |
-| A. No inspector: each host writes its own | No work here. | Bridge-Unreal and each other host write the same views. |
-| B. A C API of views only, in the process | Fast, no text. | A console or a program on the same machine cannot use it. Each host maps it to its own text. |
-| C. Requests of JSON-RPC 2.0, served by one call in the process, and over HTTP on a socket as an option | One protocol for the panel, the console and a program. Tools such as curl speak it. | A parse of JSON for each request. |
-| D. A route for each verb, as flecs | Each route is short. | More to learn and to write: a route for each view. |
-| E. A binary protocol of its own | Small. | No tool reads it. |
+| Option | Pros | Cons | In the end |
+| --- | --- | --- | --- |
+| A. No inspector: each host writes its own | No work here. | Bridge-Unreal and each other host write the same views. | Each host keeps its own views, and no tool works with 2 hosts. |
+| B. A C API of views only, in the process | Fast, no text. | A console or a program on the same machine cannot use it. Each host maps it to its own text. | Only a panel in the process sees the world. |
+| C. Requests of JSON-RPC 2.0, served by one call in the process, and over HTTP on a socket as an option | One protocol for the panel, the console and a program. Tools such as curl speak it. | A parse of JSON for each request. | One protocol for the panel of Unreal, a console and a program such as curl. |
+| D. A route for each verb, as flecs | Each route is short. | More to learn and to write: a route for each view. | The views of C, behind a route for each. |
+| E. A binary protocol of its own | Small. | No tool reads it. | A protocol that only the tools of the project read. |
 
 ## 5. Overlap
 
@@ -151,3 +151,18 @@ Option C is chosen, as *7. Tailor* shapes it. JSON-RPC 2.0 is served in the proc
 | B | A console or another program cannot use it. | A profile of the panel of Unreal shows that the parse of JSON costs too much. Then the views also come as C calls. |
 | D | A route for each view: more to learn. | A tool needs a cache of HTTP on each view. |
 | E | No tool reads it. | Never: JSON serves each tool. |
+
+### What each reference teaches, and the answer
+
+| Reference | What it does | Here | It comes back if |
+| --- | --- | --- | --- |
+| flecs | HTTP in the process, on port 27750 | In: the socket is a setting of the host, off by default, on `127.0.0.1` and a port of the deployment. | - |
+| flecs | A route for each verb: GET, PUT and DELETE on paths | Out: option D. | The condition of D. |
+| flecs | The Flecs Query Language as text | In: *The query language* follows it. | - |
+| flecs | PUT of a component as JSON | In: `world.set` and `world.attach` take a value as JSON. | - |
+| Bevy | HTTP as an added transport | In: `inspector_answer` serves in the process, and the socket is an option. | - |
+| Bevy | JSON-RPC 2.0 on one endpoint | In. | - |
+| Bevy | A query as JSON: `components`, `option`, `has` and `filter` | Out: a query is a text that a person types. | A tool builds its queries by program, and the text costs it more than an array. Then `world.query` also takes the terms as JSON. |
+| Bevy | `world.mutate_components` and `world.insert_components` | In: `world.set` and `world.attach`. | - |
+| Mass | The editor only | Out: the protocol serves each tool. | Never: a view tied to one editor serves one host. |
+| Mass | Breakpoints on a write | Out: Bridge gives no hook on a write of a column. | Bridge gives a trace of each write of a column. Then a method of the inspector sets a break on a type. |

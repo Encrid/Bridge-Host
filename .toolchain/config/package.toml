@@ -1,7 +1,7 @@
 [parts.host]
 name = "Bridge-Host"
 folder = "host"
-uses = ["manifest", "deployment"]
+uses = ["manifest", "deployment", "inspector"]
 third_party = []
 
 [compose.base]

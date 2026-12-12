@@ -51,5 +51,6 @@ bool config_world(deploy_t *dp)
     taken = take_rules(dp, WORLD_KEYS, WORLD_KEY_COUNT, &dp->d) && taken;
     taken = take_rules(dp, BUDGET_KEYS, BUDGET_KEY_COUNT, &dp->d.world.budget)
         && taken;
+    taken = config_ranges(dp) && taken;
     return (config_order(dp) && taken);
 }

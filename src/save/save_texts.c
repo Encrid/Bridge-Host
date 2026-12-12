@@ -37,7 +37,7 @@ static void add_field(save_texts_t *x, const bridge_description_t *d,
 {
     const bridge_description_t *sub = nullptr;
     uint64_t items = f->count ? f->count : 1;
-    uint64_t width = SAVE_TEXT_WIDTH;
+    uint64_t width = x->refs ? SAVE_REF_WIDTH : SAVE_TEXT_WIDTH;
 
     if (f->kind == BRIDGE_FIELD_STRUCT) {
         sub = find_named(x, d, f);
@@ -55,18 +55,22 @@ void save_walk_texts(save_texts_t *x, const bridge_description_t *d,
     uint64_t base)
 {
     const bridge_field_t *f = (const void *)((const uint8_t *)d + d->fields);
+    bool ref = false;
 
     for (uint32_t i = 0; i < d->field_count && !x->bad && !x->deep; i++) {
-        if (f[i].kind == BRIDGE_FIELD_TEXT || f[i].kind == BRIDGE_FIELD_STRUCT)
+        ref = f[i].kind >= BRIDGE_FIELD_REF_KEEP;
+        if ((x->refs ? ref : f[i].kind == BRIDGE_FIELD_TEXT)
+            || f[i].kind == BRIDGE_FIELD_STRUCT)
             add_field(x, d, &f[i], base);
     }
 }
 
-uint32_t save_list_texts(const save_type_t *t, uint32_t *out, bool *deep)
+uint32_t save_list_fields(const save_type_t *t, uint32_t *out, bool *deep,
+    enum save_list list)
 {
     const bridge_description_t *d = t->described[0].at;
     save_texts_t x = { t, out, 0, d->declaration.size, 0, false, false,
-        {} };
+        list == SAVE_REFS, 0 };
 
     save_walk_texts(&x, d, 0);
     *deep = x.deep;

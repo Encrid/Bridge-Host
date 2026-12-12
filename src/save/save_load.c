@@ -18,24 +18,20 @@ static int check_ids(save_load_t *l)
         l->map[i] = id;
         if (!id || (i && id <= l->map[i - 1]))
             return (save_fail(l, "the ids of the save are not in order"));
-        if (l->c->ids == SAVE_KEEP_IDS && !l->t->is_free(l->t->ud, id))
-            return (save_fail(l, "id %llu is taken", (unsigned long long)id));
     }
     return (0);
 }
 
 int save_spawn(save_load_t *l)
 {
-    uint64_t want;
+    bool keep = l->c->ids == SAVE_KEEP_IDS;
 
-    for (uint32_t i = 0; i < l->entity_count; i++) {
-        want = l->c->ids == SAVE_KEEP_IDS ? l->map[i] : 0;
-        l->map[i] = l->t->spawn(l->t->ud, want);
-        if (!l->map[i] || (want && l->map[i] != want))
-            return (save_fail(l, "the target refused the spawn of entity %u",
-                i));
-        l->r->entities++;
-    }
+    if (l->entity_count)
+        l->r->entities = l->t->spawn(l->t->ud, l->map, l->entity_count,
+            keep);
+    if (l->r->entities < l->entity_count)
+        return (save_fail(l, "the target made %u of the %u entities",
+            l->r->entities, l->entity_count));
     return (0);
 }
 
@@ -46,9 +42,13 @@ static int take_memory(save_load_t *l)
         l->used = calloc((size_t)l->c->loss_count + 1, sizeof(*l->used));
         l->texts = calloc((size_t)l->text_most + 1, sizeof(*l->texts));
         l->old = calloc((size_t)l->old_most + 1, 1);
-    } else
+    } else {
         l->value = calloc((size_t)l->value_most + 1, 1);
+        l->refs = calloc((size_t)l->ref_most + 1, sizeof(*l->refs));
+    }
     if (!l->map || !l->used || !l->texts || !l->old)
+        return (save_fail(l, "no memory"));
+    if (l->value && !l->refs)
         return (save_fail(l, "no memory"));
     if (l->value_most && !l->value)
         return (save_fail(l, "no memory"));
@@ -91,5 +91,6 @@ int save_load(const save_target_t *t, const save_load_config_t *c,
     free(l.used);
     free(l.old);
     free(l.value);
+    free(l.refs);
     return (failed);
 }

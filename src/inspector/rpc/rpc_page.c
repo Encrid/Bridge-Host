@@ -7,7 +7,7 @@
 
 static const char *const BUDGET_NAMES[] = {
     "entities", "tables", "types", "systems", "terms", "modules",
-    "persistent", "columns", "sparse_sets", "direct_indexed"
+    "persistent", "columns", "sparse_sets", "direct_indexed", "references"
 };
 constexpr size_t BUDGET_COUNT = sizeof(BUDGET_NAMES) / sizeof(BUDGET_NAMES[0]);
 
@@ -65,7 +65,8 @@ void rpc_put_budget(json_writer_t *w, const char *name,
 {
     const int64_t values[] = { (int64_t)b->entities, b->tables, b->types,
         b->systems, b->terms, b->modules, (int64_t)b->persistent,
-        (int64_t)b->columns, b->sparse_sets, b->direct_indexed };
+        (int64_t)b->columns, b->sparse_sets, b->direct_indexed,
+        b->references };
 
     json_put_string(w, name);
     json_put_text(w, ":{");

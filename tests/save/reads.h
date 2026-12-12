@@ -132,6 +132,11 @@ int64_t mirror_relay(void *ud, const bridge_relay_t *r);
 
 save_writes_t writer_get_writes(writer_t *wr, uint32_t changes);
 
+int writer_spawn(void *ud, const char *identity, uint64_t *ids,
+    uint32_t count);
+
+int writer_spawn_at(void *ud, const uint64_t *ids, uint32_t count);
+
 int writes_run(char **words);
 
 int reads_run(int count, char **words);

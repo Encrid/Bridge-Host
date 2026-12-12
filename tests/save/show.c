@@ -9,7 +9,7 @@
 #include "fake.h"
 
 static const uint8_t WIDTHS[] = { 0, 1, 1, 1, 1, 2, 2, 4, 4, 8, 8, 4, 8, 0,
-    0, 8, 0 };
+    0, 8, 0, 8, 8, 8 };
 
 static void put_path(show_t *s, const bridge_description_t *d,
     const bridge_field_t *f, int k)

@@ -109,7 +109,9 @@ A budget and a row of usage hold each field of `bridge_budget_t` and of `bridge_
 The head of a type holds `name`, `kind`, `size`, `align` and `storage`, as `bridge_describe` gives them.
 `kind` is `struct`, `enum`, `bitmask` or `tag`. `storage` is `table`, `sparse_set`, `toggle`, `direct_indexed` or `singleton`.
 A kind or a storage that the inspector does not know gives null.
+
 A field holds `name`, `kind`, `offset`, `count` and `type`, the name of its declared type or null. A constant holds `name` and `value`.
+The `kind` of a field is the name of its field kind of Bridge, such as `int32`, `text` or `struct`. The 3 kinds of a reference are `ref_keep`, `ref_clear` and `ref_cascade`.
 
 A value follows its description:
 
@@ -128,7 +130,7 @@ A value follows its description:
 
 The entities of `world.entities` come table by table, in the order of `list_tables`. An entity with no table is not in the list.
 `world.entity` gives the columns of the table of the entity first, then the cells of the other types. The `table` of an entity with only cells is null.
-A component of a toggle also gives `on`, true or false. A reference gives its id as a number, since it is a field of 64 bits.
+A component of a toggle also gives `on`, true or false. A reference gives the id of its entity as a number, 0 for none.
 
 ## The rules of a request
 

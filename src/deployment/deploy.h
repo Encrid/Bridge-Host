@@ -67,6 +67,8 @@ struct deploy {
     bridge_backend_t *backends;
     uint32_t backend_count;
     pairs_t orders[2];
+    bridge_range_t *ranges;
+    uint32_t range_count;
     char **paths;
     uint32_t path_count;
     char **ignore;
@@ -173,6 +175,8 @@ typedef struct {
 extern const keyed_t ORDER_KEYS[];
 
 [[nodiscard]] bool config_order(deploy_t *dp);
+
+[[nodiscard]] bool config_ranges(deploy_t *dp);
 
 [[nodiscard]] bool config_states_pair(const cfile_t *f, const void *asked,
     said_t *said);

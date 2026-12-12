@@ -11,7 +11,7 @@ rows = [
     { name = "the deployment refuses each key that bridge-host refuses", in = "open {case}/bad.toml", claims = { has = ["bad.toml:5: threads: a whole number, from 1"], line = ["status 1"] }, false = "open {case}/d.toml" },
     { name = "a deployment with no folder of copies is refused", in = "nocopies {case}/d.toml", claims = { line = ["status 1"] }, false = "open {case}/d.toml" },
     { name = "a deployment that finds no memory for itself is refused", in = "+refuse calloc=1 open {case}/d.toml", claims = { line = ["status 1"] }, false = "open {case}/d.toml" },
-    { name = "a deployment that finds no memory for its phases is refused, after its backends", in = "+refuse malloc=291 open {case}/d.toml", claims = { has = ["no memory left for 36 bytes"], line = ["status 1"] }, false = "open {case}/d.toml" },
+    { name = "a deployment that finds no memory for its phases is refused, after its backends", in = "+refuse malloc=294 open {case}/d.toml", claims = { has = ["no memory left for 36 bytes"], line = ["status 1"] }, false = "open {case}/d.toml" },
     { name = "the local file of a settings file is over it", in = "files {case}/s.toml input forward", claims = { line = ["value Z"] }, false = "files {case}/s2.toml input forward" },
     { name = "a path of a settings file counts from the folder of its file", in = "files {case}/s.toml assets start", claims = { line = ["value levels/start.glb", "path in the folder of the file: levels/start.glb"] }, false = "files {case}/s.toml assets ball" },
     { name = "a value of a settings file that is not a text gives no path", in = "files {case}/s.toml input speed", claims = { line = ["value 3", "path none"] }, false = "files {case}/s.toml assets start" },

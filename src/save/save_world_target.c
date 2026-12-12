@@ -25,12 +25,6 @@ static int64_t relay(void *ud, const bridge_relay_t *r)
     return (w->wr.relay(w->wr.ud, r));
 }
 
-static bool is_free(void *ud, uint64_t)
-{
-    return (save_world_fail(ud,
-        "Bridge picks the id of each spawn: load with SAVE_NEW_IDS"));
-}
-
 static bool set_on(void *ud, uint64_t id, uint32_t type, bool on)
 {
     return (on || save_world_queue(ud, (bridge_edit_t){ BRIDGE_EDIT_TOGGLE,
@@ -51,7 +45,7 @@ bool save_world_target(save_world_t *w, const save_writes_t *wr,
     w->values = calloc((size_t)wr->changes * w->size_most + 1, 1);
     if (!w->edits || !w->values)
         return (save_world_fail(w, "no memory"));
-    *t = (save_target_t){ find_type, save_world_get_type, relay, is_free,
+    *t = (save_target_t){ find_type, save_world_get_type, relay,
         save_world_spawn, save_world_attach, save_world_put_text, set_on,
         save_world_flush, w };
     return (true);

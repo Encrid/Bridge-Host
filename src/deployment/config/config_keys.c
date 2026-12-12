@@ -72,7 +72,9 @@ const key_rule_t BUDGET_KEYS[] = {
         BRIDGE_NONE, "budget", true },
     { "direct_indexed", CHECK_LIMIT, 8,
         offsetof(bridge_budget_t, direct_indexed), BRIDGE_NONE, "budget",
-        true }
+        true },
+    { "references", CHECK_LIMIT, 8, offsetof(bridge_budget_t, references),
+        BRIDGE_NONE, "budget", true }
 };
 
 const uint32_t BUDGET_KEY_COUNT = sizeof(BUDGET_KEYS) / sizeof(BUDGET_KEYS[0]);

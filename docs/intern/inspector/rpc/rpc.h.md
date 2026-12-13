@@ -11,6 +11,7 @@ This header gives the state of an inspector, and the state of one request.
 | `described`, `describe` | The room for the descriptions, and its size. The room for the answer, of `room` bytes, follows it in the same block. |
 | `bytes` | The most bytes of a request. |
 | `page` | The default and the largest `most`. |
+| `fault` | The room for a message of an error that a method makes, such as the fault of a query. |
 
 | Field of `rpc_call_t` | Content |
 | --- | --- |

@@ -138,7 +138,7 @@ A target takes the word `up` of flecs, and the number of the reference, as Bridg
 ### What Bridge must give
 
 The views of the types and of the entities read the host API of Bridge: `bridge_describe` and the reads of the storage.
-The inspector needs 1 call that Bridge does not give yet: the match of the terms. The main agent asks for it. `world.query` comes with it.
+`world.query` reads `bridge_match`, which Bridge gives from v0.16.0. The match follows the rules of a system, so the inspector keeps no copy of them.
 
 `bridge_write` and `bridge_spawn` write as a module: the 6 methods of a change use them. `bridge_read_messages` reads the messages for `world.messages`.
 `bridge_list_systems`, `bridge_system_terms` and `bridge_system_after` give the systems, the observers and their order.

@@ -113,6 +113,7 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 | `world.type` | `name` | The head of the type, then `fields` and `constants`. |
 | `world.entities` | `from`, `most` | `entities`: an object for each entity in a table, with `id` and `table`. |
 | `world.entity` | `id` | `id`, `table`, and `components`: the head and the `value` of each component of the entity. |
+| `world.query` | `query`, `from`, `most` | `entities`: the id of each entity that Bridge matches for the terms of the text, first walked first. *A query*. |
 | `world.messages` | `name`, `from`, `most` | `messages`: the value of each message of the type, from the batch of the last call of the world, in the order of the sends. |
 | `world.send` | `name`, `value` | `sent`: true. Sends a message of the type, with the value, as the module of `identity` of the config. |
 | `world.spawn` | `count` | `ids`: the id of each new entity. `count` is 1 when it is absent, and at most the rows of the config. |
@@ -131,6 +132,16 @@ A term gives `type` by its name, `access`, `read` or `write`, and `oper`. The op
 A list gives at most `most` items, from the item `from`. `from` is 0 when it is absent, and `most` is the page of the config.
 Each list also gives `count`, the items that the source gave, and `next`, the `from` of the next page, or null after the last page.
 A budget and a row of usage hold each field of `bridge_budget_t` and of `bridge_module_usage_row_t`, by name, except `pad`.
+
+## A query
+
+`query` is a text of the query language, of 1 to 1023 bytes, with no escape: *inspector_compile*. It holds at most 32 terms.
+The inspector compiles it, and gives each type its index, from the descriptions of the source. Then `match` gives the ids, by the rules of a system of the same terms.
+
+A fault of the text gives `INSPECTOR_INVALID_PARAMS`, with the message of *Messages*.
+Bridge refuses a term of `~` or a target term, since a query of the host has no run before it and walks no reference. Its sink tells why, and the answer is `INSPECTOR_SOURCE_REFUSED`.
+
+`count` is the count of all the matched entities. The ids of one page come from the first `rows` of the config, so a page that passes them gives `INSPECTOR_INTERNAL`.
 
 ## The types and the values
 
@@ -213,12 +224,13 @@ The `id` of an error is null when the inspector cannot read it.
 ## inspector_source_t
 
 `inspector_source_t` holds the calls that read the world. Each one has the form and the results of the function of Bridge with the same name.
-A host gives these 17 functions of its world, each through a short wrapper:
+A host gives these 18 functions of its world, each through a short wrapper:
 
 - the views of the run: `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage`;
 - the reads of the world: `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bridge_table_types`, `bridge_read_column`, `bridge_read_cells`, `bridge_read_list` and `bridge_read_messages`;
 - the changes: `bridge_write` and `bridge_spawn`;
-- the systems: `bridge_list_systems`, `bridge_system_terms` and `bridge_system_after`.
+- the systems: `bridge_list_systems`, `bridge_system_terms` and `bridge_system_after`;
+- the finds: `bridge_match`.
 
 The host part gives them all: `src/host/inspect`.
 
@@ -241,6 +253,7 @@ The host part gives them all: `src/host/inspect`.
 | `list_systems` | Writes at most `max` rows of the systems and the observers, as `bridge_list_systems`. Gives their count, or a negative value. |
 | `system_terms` | Writes at most `max` terms of the system at an index, as `bridge_system_terms`. Gives their count, or a negative value. |
 | `system_after` | Writes at most `max` indexes of the systems that the system runs after, as `bridge_system_after`. Gives their count, or a negative value. |
+| `match` | Writes at most `max` ids of the entities that a query matches, first walked first, as `bridge_match`. Gives the count of all of them, or -1 when it refuses. |
 | `ud` | The value that each call gets. |
 
 A null call removes its method: `world.usage` needs both `usage` and `module_usage`.
@@ -248,6 +261,7 @@ A null call removes its method: `world.usage` needs both `usage` and `module_usa
 `world.attach` and `world.detach` need the 3 calls of `world.send`, and `world.destroy` needs `write`. `world.spawn` needs `spawn`.
 `world.set` needs `count_types`, `describe`, `list_tables`, `read_column`, `read_cells` and `write`.
 
+`world.query` needs `match`, `count_types` and `describe`.
 `world.systems` and `world.observers` need `list_systems`. `world.system` needs `list_systems`, `system_terms`, `system_after`, `count_types` and `describe`.
 The 4 methods of the types and of the entities need each of the 7 calls from `count_types` to `read_list`.
 A count larger than `max` gives an error, since the inspector reads no part of a list.
@@ -372,6 +386,10 @@ Connection: close\r
 - `id is a whole number of 64 bits`
 - `the world holds no type of this name`
 - `the world shows no entity with this id`
+- `query is a string of 1 to 1023 bytes, with no escape`
+- `Bridge refused the query: its sink tells why`
+- `the page passes the rows of the inspector`
+- each message of *Messages*, for a fault of the text of a query
 - `the source refused the count of the types`
 - `the source refused a description, or gave a bad one`
 - `a description passes the room of describe`

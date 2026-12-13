@@ -44,4 +44,7 @@ int inspect_system_terms(void *ud, uint32_t system, bridge_system_term_t *out,
 
 int inspect_system_after(void *ud, uint32_t system, uint32_t *out, int max);
 
+int inspect_match(void *ud, const bridge_match_t *query, uint64_t *out,
+    int max);
+
 #endif

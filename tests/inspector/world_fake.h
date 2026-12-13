@@ -82,7 +82,10 @@ enum fake_fault : int {
     FAKE_NO_WRITE = 73,
     FAKE_LOOP_UNNAMED = 74,
     FAKE_COLUMN_EMPTY = 75,
-    FAKE_SKIP = 76
+    FAKE_SKIP = 76,
+    FAKE_MATCH = 77,
+    FAKE_MATCH_MANY = 78,
+    FAKE_NO_MATCH = 79
 };
 
 typedef struct {
@@ -193,5 +196,8 @@ int fake_write(void *ud, const char *identity, const bridge_edit_t *edits,
 int world_test_run(int count, char **words);
 
 void fake_add_systems(inspector_source_t *s);
+
+int fake_match(void *ud, const bridge_match_t *query, uint64_t *out,
+    int max);
 
 #endif

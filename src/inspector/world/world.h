@@ -77,6 +77,10 @@ void world_put_system(json_writer_t *w, const bridge_system_row_t *row,
 
 int32_t world_get_systems(rpc_call_t *call, int *count);
 
+int32_t world_get_system(rpc_call_t *call, uint32_t *index, int *count);
+
+int32_t world_put_switch(rpc_call_t *call, uint32_t system);
+
 rpc_run_t world_find_systems(const rpc_call_t *call, int32_t method);
 
 int32_t world_find_type(world_t *wd, const char *name, world_type_t *t);

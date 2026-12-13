@@ -106,4 +106,6 @@ int32_t world_run_query(rpc_call_t *call);
 
 int32_t world_run_value(rpc_call_t *call);
 
+int32_t world_run_switch(rpc_call_t *call);
+
 #endif

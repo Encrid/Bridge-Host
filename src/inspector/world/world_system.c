@@ -83,17 +83,9 @@ static int32_t put_after(rpc_call_t *call, uint32_t system)
 static int32_t find_system(rpc_call_t *call, uint32_t *index,
     bridge_system_row_t *row)
 {
-    int32_t token = json_find(call->r, call->params, "index");
     int count = 0;
-    int32_t code = 0;
+    int32_t code = world_get_system(call, index, &count);
 
-    if (token < 0 || json_get_uint(call->r, token, index))
-        return (rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
-            "index is a whole number of 32 bits"));
-    code = world_get_systems(call, &count);
-    if (!code && *index >= (uint32_t)count)
-        code = rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
-            "the world holds no system at this index");
     if (!code)
         *row = ((const bridge_system_row_t *)call->in->rows)[*index];
     return (code);
@@ -109,6 +101,7 @@ int32_t world_run_system(rpc_call_t *call)
     if (code)
         return (code);
     world_put_system(call->w, &row, index);
-    code = put_terms(&wd, index);
+    code = world_put_switch(call, index);
+    code = code ? code : put_terms(&wd, index);
     return (code ? code : put_after(call, index));
 }

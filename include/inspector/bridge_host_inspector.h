@@ -74,6 +74,8 @@ typedef struct {
         int max);
     int (*read_value)(void *ud, uint64_t id, uint32_t type,
         bridge_buffer_t out);
+    int (*set_system)(void *ud, uint32_t system, bool on);
+    int (*system_on)(void *ud, uint32_t system);
     void *ud;
 } inspector_source_t;
 

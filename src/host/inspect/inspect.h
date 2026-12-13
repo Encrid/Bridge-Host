@@ -50,4 +50,8 @@ int inspect_match(void *ud, const bridge_match_t *query, uint64_t *out,
 int inspect_read_value(void *ud, uint64_t id, uint32_t type,
     bridge_buffer_t out);
 
+int inspect_set_system(void *ud, uint32_t system, bool on);
+
+int inspect_system_on(void *ud, uint32_t system);
+
 #endif

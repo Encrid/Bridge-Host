@@ -109,7 +109,7 @@ Option C is the base. A row gives each fork, its choice, and the need behind the
 | The room of the descriptions | A setting, `describe`, bounds the bytes of the descriptions that one answer holds at once. | Control |
 | A toggle | The component gives `on`, and its value also when it is off. | Explicit |
 | A bad description | The inspector checks each offset of a description against its size, and refuses the call. A source never makes it read outside. | Deterministic |
-| A change | `world.send`, `world.set`, `world.attach`, `world.detach`, `world.spawn` and `world.destroy`. They write as a module that the host names: `identity` of the config, and Bridge checks its grants. Bridge applies them at once, between 2 phases. | Modular |
+| A change | `world.send`, `world.set`, `world.attach`, `world.detach`, `world.spawn`, `world.destroy` and `world.switch`. They write as a module that the host names: `identity` of the config, and Bridge checks its grants. Bridge applies them at once, between 2 phases. | Modular |
 | Read only | A setting. With it on, each method of a change answers an error. It is on by default: a config with no `identity`. The host gives `identity` from `[inspector] identity`, which is unset by default. | Control |
 | The text of a query | *The query language*. It compiles to `bridge_term_t`, and a call of the caller gives the slot of each name. | Minimal |
 

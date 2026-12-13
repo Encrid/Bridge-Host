@@ -124,9 +124,13 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 | `world.destroy` | `id` | `destroyed`: true. Destroys the entity. |
 | `world.systems` | `from`, `most` | `systems`: the head of each system that runs in a phase, and its count of `terms`. |
 | `world.observers` | `from`, `most` | `observers`: the head of each observer, and its count of `terms`. |
-| `world.system` | `index` | The head of the system or the observer at the index. Then `terms`, and `after`: the index of each system that it runs after. |
+| `world.system` | `index` | The head of the system or the observer at the index, and `on`. Then `terms`, and `after`: the index of each system that it runs after. |
+| `world.switch` | `index`, `on` | `on`: the state that it set. Turns the system or the observer at the index off or on. |
 
 The head of a system gives `index`, its place in the list of Bridge, and `module`, `name`, `phase`, `level` and `events`.
+
+`on` is false for a system that `world.switch` turned off. An off system keeps its place in the schedule, and an off observer hears nothing.
+
 An observer has the `phase` null and the `level` 0. A system has no `events`. Each event is `enter`, `attach`, `leave` or `message`.
 A term gives `type` by its name, `access`, `read` or `write`, and `oper`. The operator is `and`, `not`, `optional`, `changed`, `or`, `target_and` or `target_not`.
 
@@ -177,6 +181,8 @@ A component of a toggle also gives `on`, true or false. A reference gives the id
 ## A change
 
 `world.send` and the 5 methods from `world.spawn` to `world.destroy` change the world, as the module of `identity` of the config. Each change is one call of `write` or of `spawn`, so Bridge checks the grants of the module.
+`world.switch` changes the run, not the world. A read-only inspector refuses it too.
+
 A message is sent with `world.send` alone: the other changes refuse its type.
 An attach, a detach or a destroy of an entity that is not alive changes nothing. Bridge tells it with `BRIDGE_WRITE_SKIPPED`, and the answer is the error `INSPECTOR_SKIPPED`.
 A value in a request has the form that a value of an answer has, with these rules:
@@ -225,12 +231,12 @@ The `id` of an error is null when the inspector cannot read it.
 ## inspector_source_t
 
 `inspector_source_t` holds the calls that read the world. Each one has the form and the results of the function of Bridge with the same name.
-A host gives these 19 functions of its world, each through a short wrapper:
+A host gives these 21 functions of its world, each through a short wrapper:
 
 - the views of the run: `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage`;
 - the reads of the world: `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bridge_table_types`, `bridge_read_column`, `bridge_read_cells`, `bridge_read_list` and `bridge_read_messages`;
 - the changes: `bridge_write` and `bridge_spawn`;
-- the systems: `bridge_list_systems`, `bridge_system_terms` and `bridge_system_after`;
+- the systems: `bridge_list_systems`, `bridge_system_terms`, `bridge_system_after`, `bridge_set_system` and `bridge_system_on`;
 - the finds: `bridge_match` and `bridge_read_value`.
 
 The host part gives them all: `src/host/inspect`.
@@ -256,6 +262,8 @@ The host part gives them all: `src/host/inspect`.
 | `system_after` | Writes at most `max` indexes of the systems that the system runs after, as `bridge_system_after`. Gives their count, or a negative value. |
 | `match` | Writes at most `max` ids of the entities that a query matches, first walked first, as `bridge_match`. Gives the count of all of them, or -1 when it refuses. |
 | `read_value` | Copies the value of a type that an entity carries, as `bridge_read_value`. Gives 1, or `BRIDGE_READ_OFF` for a toggle that is off. Gives 0 when a live entity lacks the type, `BRIDGE_READ_DEAD` for a dead id, or -1. |
+| `set_system` | Turns the system at an index off or on, as `bridge_set_system`. Gives 0, or 1 when it refuses. |
+| `system_on` | Tells the state of the system at an index, as `bridge_system_on`. Gives 1 for on, 0 for off, or -1. |
 | `ud` | The value that each call gets. |
 
 A null call removes its method: `world.usage` needs both `usage` and `module_usage`.
@@ -265,7 +273,7 @@ A null call removes its method: `world.usage` needs both `usage` and `module_usa
 `world.set` needs `count_types`, `describe`, `read_value` and `write`. `world.value` needs `count_types`, `describe`, `read_value` and `read_list`.
 
 `world.query` needs `match`, `count_types` and `describe`.
-`world.systems` and `world.observers` need `list_systems`. `world.system` needs `list_systems`, `system_terms`, `system_after`, `count_types` and `describe`.
+`world.systems` and `world.observers` need `list_systems`. `world.system` needs `list_systems`, `system_terms`, `system_after`, `system_on`, `count_types` and `describe`. `world.switch` needs `list_systems`, `set_system` and `system_on`.
 The 4 methods of the types and of the entities need each of the 7 calls from `count_types` to `read_list`.
 A count larger than `max` gives an error, since the inspector reads no part of a list.
 
@@ -426,6 +434,9 @@ Connection: close\r
 - `the systems pass the room of the rows`
 - `index is a whole number of 32 bits`
 - `the world holds no system at this index`
+- `on is true or false`
+- `Bridge refused the switch of the system: its sink tells why`
+- `the source refused the state of the system`
 - `the source refused the terms of the system`
 - `the terms pass the room of the rows`
 - `the source gave a term of no known access or operator`

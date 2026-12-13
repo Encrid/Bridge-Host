@@ -56,3 +56,18 @@ int32_t world_get_systems(rpc_call_t *call, int *count)
             "the systems pass the room of the rows"));
     return (0);
 }
+
+int32_t world_get_system(rpc_call_t *call, uint32_t *index, int *count)
+{
+    int32_t token = json_find(call->r, call->params, "index");
+    int32_t code = 0;
+
+    if (token < 0 || json_get_uint(call->r, token, index))
+        return (rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
+            "index is a whole number of 32 bits"));
+    code = world_get_systems(call, count);
+    if (!code && *index >= (uint32_t)*count)
+        code = rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
+            "the world holds no system at this index");
+    return (code);
+}

@@ -113,6 +113,8 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 | `world.type` | `name` | The head of the type, then `fields` and `constants`. |
 | `world.entities` | `from`, `most` | `entities`: an object for each entity in a table, with `id` and `table`. |
 | `world.entity` | `id` | `id`, `table`, and `components`: the head and the `value` of each component of the entity. |
+| `world.value` | `id`, `name` | `id`, the head of the type, and the `value` that the entity carries. A toggle also gives `on`. The id 0 names a singleton. |
+| `world.query` | `query`, `from`, `most` | `entities`: the id of each entity that Bridge matches for the terms of the text, first walked first. *A query*. |
 | `world.messages` | `name`, `from`, `most` | `messages`: the value of each message of the type, from the batch of the last call of the world, in the order of the sends. |
 | `world.send` | `name`, `value` | `sent`: true. Sends a message of the type, with the value, as the module of `identity` of the config. |
 | `world.spawn` | `count` | `ids`: the id of each new entity. `count` is 1 when it is absent, and at most the rows of the config. |
@@ -122,15 +124,29 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 | `world.destroy` | `id` | `destroyed`: true. Destroys the entity. |
 | `world.systems` | `from`, `most` | `systems`: the head of each system that runs in a phase, and its count of `terms`. |
 | `world.observers` | `from`, `most` | `observers`: the head of each observer, and its count of `terms`. |
-| `world.system` | `index` | The head of the system or the observer at the index. Then `terms`, and `after`: the index of each system that it runs after. |
+| `world.system` | `index` | The head of the system or the observer at the index, and `on`. Then `terms`, and `after`: the index of each system that it runs after. |
+| `world.switch` | `index`, `on` | `on`: the state that it set. Turns the system or the observer at the index off or on. |
 
 The head of a system gives `index`, its place in the list of Bridge, and `module`, `name`, `phase`, `level` and `events`.
+
+`on` is false for a system that `world.switch` turned off. An off system keeps its place in the schedule, and an off observer hears nothing.
+
 An observer has the `phase` null and the `level` 0. A system has no `events`. Each event is `enter`, `attach`, `leave` or `message`.
 A term gives `type` by its name, `access`, `read` or `write`, and `oper`. The operator is `and`, `not`, `optional`, `changed`, `or`, `target_and` or `target_not`.
 
 A list gives at most `most` items, from the item `from`. `from` is 0 when it is absent, and `most` is the page of the config.
 Each list also gives `count`, the items that the source gave, and `next`, the `from` of the next page, or null after the last page.
 A budget and a row of usage hold each field of `bridge_budget_t` and of `bridge_module_usage_row_t`, by name, except `pad`.
+
+## A query
+
+`query` is a text of the query language, of 1 to 1023 bytes, with no escape: *inspector_compile*. It holds at most 32 terms.
+The inspector compiles it, and gives each type its index, from the descriptions of the source. Then `match` gives the ids, by the rules of a system of the same terms.
+
+A fault of the text gives `INSPECTOR_INVALID_PARAMS`, with the message of *Messages*.
+Bridge refuses a term of `~` or a target term, since a query of the host has no run before it and walks no reference. Its sink tells why, and the answer is `INSPECTOR_SOURCE_REFUSED`.
+
+`count` is the count of all the matched entities. The ids of one page come from the first `rows` of the config, so a page that passes them gives `INSPECTOR_INTERNAL`.
 
 ## The types and the values
 
@@ -165,8 +181,10 @@ A component of a toggle also gives `on`, true or false. A reference gives the id
 ## A change
 
 `world.send` and the 5 methods from `world.spawn` to `world.destroy` change the world, as the module of `identity` of the config. Each change is one call of `write` or of `spawn`, so Bridge checks the grants of the module.
+`world.switch` changes the run, not the world. A read-only inspector refuses it too.
+
 A message is sent with `world.send` alone: the other changes refuse its type.
-Bridge does not refuse a change to an id that is not alive: it changes nothing, and the answer is still true.
+An attach, a detach or a destroy of an entity that is not alive changes nothing. Bridge tells it with `BRIDGE_WRITE_SKIPPED`, and the answer is the error `INSPECTOR_SKIPPED`.
 A value in a request has the form that a value of an answer has, with these rules:
 
 - A struct is an object, by field name. A field that it does not name is 0. A name that is no field refuses the request.
@@ -202,6 +220,7 @@ With no `identity` in the config, the inspector is read only, and a change gives
 | `INSPECTOR_INVALID_PARAMS` | -32602 | `params` is no object, or a param is wrong, or the world holds no such type or entity. |
 | `INSPECTOR_INTERNAL` | -32603 | The answer is larger than the room, or a room of the config is too small. |
 | `INSPECTOR_SOURCE_REFUSED` | -32000 | A call of the source gave a negative value, or a description that does not hold together. |
+| `INSPECTOR_SKIPPED` | -32001 | `write` applied the change, but the entity is not alive, so it changed nothing: `the entity is not alive: Bridge changed nothing`. |
 
 The `id` of an error is null when the inspector cannot read it.
 
@@ -212,12 +231,13 @@ The `id` of an error is null when the inspector cannot read it.
 ## inspector_source_t
 
 `inspector_source_t` holds the calls that read the world. Each one has the form and the results of the function of Bridge with the same name.
-A host gives these 17 functions of its world, each through a short wrapper:
+A host gives these 21 functions of its world, each through a short wrapper:
 
 - the views of the run: `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage`;
 - the reads of the world: `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bridge_table_types`, `bridge_read_column`, `bridge_read_cells`, `bridge_read_list` and `bridge_read_messages`;
 - the changes: `bridge_write` and `bridge_spawn`;
-- the systems: `bridge_list_systems`, `bridge_system_terms` and `bridge_system_after`.
+- the systems: `bridge_list_systems`, `bridge_system_terms`, `bridge_system_after`, `bridge_set_system` and `bridge_system_on`;
+- the finds: `bridge_match` and `bridge_read_value`.
 
 The host part gives them all: `src/host/inspect`.
 
@@ -235,19 +255,25 @@ The host part gives them all: `src/host/inspect`.
 | `read_cells` | Writes at most `max` cells of a type outside the tables. Gives their count, or a negative value. |
 | `read_list` | Finds where the items of a list or text field lie, by `ref`, which names the entity, the type and the head. Gives their count, and writes their room when `room` is not null. Gives -1 when it refuses. |
 | `read_messages` | Copies the values of the messages of a type from the batch of the last call, at most `len` bytes. Gives their count, or a negative value. |
-| `write` | Applies a list of edits as the module of `identity`, in one barrier. Gives 0, or 1 when it refuses. |
+| `write` | Applies a list of edits as the module of `identity`, in one barrier. Gives 0, 1 when it refuses, or `BRIDGE_WRITE_SKIPPED` when an edit of an entity that is not alive changed nothing. |
 | `spawn` | Spawns `count` entities as the module of `identity`, and writes their ids, as `bridge_spawn`. Gives 0, or 1 when it refuses. |
 | `list_systems` | Writes at most `max` rows of the systems and the observers, as `bridge_list_systems`. Gives their count, or a negative value. |
 | `system_terms` | Writes at most `max` terms of the system at an index, as `bridge_system_terms`. Gives their count, or a negative value. |
 | `system_after` | Writes at most `max` indexes of the systems that the system runs after, as `bridge_system_after`. Gives their count, or a negative value. |
+| `match` | Writes at most `max` ids of the entities that a query matches, first walked first, as `bridge_match`. Gives the count of all of them, or -1 when it refuses. |
+| `read_value` | Copies the value of a type that an entity carries, as `bridge_read_value`. Gives 1, or `BRIDGE_READ_OFF` for a toggle that is off. Gives 0 when a live entity lacks the type, `BRIDGE_READ_DEAD` for a dead id, or -1. |
+| `set_system` | Turns the system at an index off or on, as `bridge_set_system`. Gives 0, or 1 when it refuses. |
+| `system_on` | Tells the state of the system at an index, as `bridge_system_on`. Gives 1 for on, 0 for off, or -1. |
 | `ud` | The value that each call gets. |
 
 A null call removes its method: `world.usage` needs both `usage` and `module_usage`.
 `world.messages` needs `count_types`, `describe` and `read_messages`. `world.send` needs `count_types`, `describe` and `write`.
 `world.attach` and `world.detach` need the 3 calls of `world.send`, and `world.destroy` needs `write`. `world.spawn` needs `spawn`.
-`world.set` needs `count_types`, `describe`, `list_tables`, `read_column`, `read_cells` and `write`.
 
-`world.systems` and `world.observers` need `list_systems`. `world.system` needs `list_systems`, `system_terms`, `system_after`, `count_types` and `describe`.
+`world.set` needs `count_types`, `describe`, `read_value` and `write`. `world.value` needs `count_types`, `describe`, `read_value` and `read_list`.
+
+`world.query` needs `match`, `count_types` and `describe`.
+`world.systems` and `world.observers` need `list_systems`. `world.system` needs `list_systems`, `system_terms`, `system_after`, `system_on`, `count_types` and `describe`. `world.switch` needs `list_systems`, `set_system` and `system_on`.
 The 4 methods of the types and of the entities need each of the 7 calls from `count_types` to `read_list`.
 A count larger than `max` gives an error, since the inspector reads no part of a list.
 
@@ -371,6 +397,10 @@ Connection: close\r
 - `id is a whole number of 64 bits`
 - `the world holds no type of this name`
 - `the world shows no entity with this id`
+- `query is a string of 1 to 1023 bytes, with no escape`
+- `Bridge refused the query: its sink tells why`
+- `the page passes the rows of the inspector`
+- each message of *Messages*, for a fault of the text of a query
 - `the source refused the count of the types`
 - `the source refused a description, or gave a bad one`
 - `a description passes the room of describe`
@@ -393,13 +423,20 @@ Connection: close\r
 - `Bridge refused the spawn: its sink tells why`
 - `the type is a message: send it with world.send`
 - `Bridge refused the change: its sink tells why`
+- `the entity is not alive: Bridge changed nothing`
 - `world.set takes no type with a list or a text`
 - `a tag holds no value: attach it with world.attach`
 - `the entity does not carry the type`
+- `the entity is not alive`
+- `the source refused the read of the value`
+- `the type is a message: read it with world.messages`
 - `the source refused the list of the systems`
 - `the systems pass the room of the rows`
 - `index is a whole number of 32 bits`
 - `the world holds no system at this index`
+- `on is true or false`
+- `Bridge refused the switch of the system: its sink tells why`
+- `the source refused the state of the system`
 - `the source refused the terms of the system`
 - `the terms pass the room of the rows`
 - `the source gave a term of no known access or operator`

@@ -43,6 +43,7 @@ constexpr int32_t INSPECTOR_NO_METHOD = -32601;
 constexpr int32_t INSPECTOR_INVALID_PARAMS = -32602;
 constexpr int32_t INSPECTOR_INTERNAL = -32603;
 constexpr int32_t INSPECTOR_SOURCE_REFUSED = -32000;
+constexpr int32_t INSPECTOR_SKIPPED = -32001;
 constexpr uint32_t INSPECTOR_WHY_MOST = 160;
 
 typedef struct {
@@ -69,6 +70,12 @@ typedef struct {
     int (*system_terms)(void *ud, uint32_t system, bridge_system_term_t *out,
         int max);
     int (*system_after)(void *ud, uint32_t system, uint32_t *out, int max);
+    int (*match)(void *ud, const bridge_match_t *query, uint64_t *out,
+        int max);
+    int (*read_value)(void *ud, uint64_t id, uint32_t type,
+        bridge_buffer_t out);
+    int (*set_system)(void *ud, uint32_t system, bool on);
+    int (*system_on)(void *ud, uint32_t system);
     void *ud;
 } inspector_source_t;
 

@@ -1,29 +1,29 @@
 [targets.x86_64-windows-gnu]
 binaryen_archive = "binaryen-version_133-x86_64-windows.tar.gz"
 binaryen_sha256 = "17a2cbeac6b5693c5fbafab3838d3c65fd9c1eb38b05f5baec6c657e8c84995b"
-bb_wasm_sha256 = "044b68acbd5d612f8426749e478dc4520fe35ca29ce94b6c0ae9b61b0df1c57a"
+bb_wasm_sha256 = "975b0834ebe6c90d677bc818f1630a4957f57753fb38773bf9cbceae477d7a32"
 
 [targets.x86_64-linux-gnu]
 binaryen_archive = "binaryen-version_133-x86_64-linux.tar.gz"
 binaryen_sha256 = "2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489"
-bb_wasm_sha256 = "5f0277709b56ea961638795467e8a3c5a770ada386a283235a2115209d803584"
+bb_wasm_sha256 = "7b500bf5fb4d6f7dab71de25c116ec790af65c723eb7c01248e63e0c4eee365d"
 
 [targets.aarch64-macos]
 binaryen_archive = "binaryen-version_133-arm64-macos.tar.gz"
 binaryen_sha256 = "ad66da82ac13f163e424b1643f16c6dfcccc98b5966296b43e52d3cab04f84a8"
-bb_wasm_sha256 = "b2468b2723d2afb40fdb8658460590f4d29a2145d79b5487513f2fd8132fc24b"
+bb_wasm_sha256 = "fbf6fe27ad22c8c03af9b61f5dbdce8961e792176559447b33dea3ab56a930d7"
 
 [targets.aarch64-linux-gnu]
 binaryen_archive = "binaryen-version_133-aarch64-linux.tar.gz"
 binaryen_sha256 = "89c07ea56faf38d0fbecf36ca8ec0721756716185f265b568e133d427f299bf8"
-bb_wasm_sha256 = "c61429299727e6e322cbadd9a794755cbd72d253fe3aa189ce8b2f9778db80dc"
+bb_wasm_sha256 = "e7d0dec7da97ad09ce91bda30b2ad539b454a8cef74d51ddf204f8bba52538c3"
 
 [targets.x86_64-macos]
 binaryen_archive = "binaryen-version_133-x86_64-macos.tar.gz"
 binaryen_sha256 = "13a9b90be775c6389ce3d1f879cb8627bea56708ba8c122983941d53a8199b95"
-bb_wasm_sha256 = "0427241e8f528478c35024257c4044f3a95ec499dfe03a1aa55a472108f88cf5"
+bb_wasm_sha256 = "55effb67aece90950e8c55b9bd0f4c2b48a9f902fbf0475d26ecb140026bf968"
 
 [targets.aarch64-windows-gnu]
 binaryen_archive = "binaryen-version_133-arm64-windows.tar.gz"
 binaryen_sha256 = "492a8e1847a0be1554bb9a7f384227981d60bc013aedc02d8ba1372c3943178c"
-bb_wasm_sha256 = "18eddab95b04f286fc664c6fc36b396b9cf4f15a15f8a89b7520fe28bb69d7f3"
+bb_wasm_sha256 = "00c3963c9a4718c64e61df5f089c4468fbd4305bfcb0e3ffb1fac1e4399891a5"

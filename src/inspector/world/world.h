@@ -13,6 +13,8 @@ static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__);
 
 constexpr uint32_t WORLD_DEPTH_MOST = 8;
 constexpr uint32_t WORLD_NAME_MOST = 128;
+constexpr uint32_t WORLD_QUERY_MOST = 1024;
+constexpr uint32_t WORLD_TERMS_MOST = 32;
 constexpr int32_t WORLD_NONE = 1;
 constexpr uint32_t WORLD_UNSIGNED = 1U << 8;
 constexpr uint32_t WORLD_EITHER = 1U << 9;
@@ -41,6 +43,12 @@ typedef struct {
     uint32_t shown;
     uint32_t pad;
 } world_t;
+
+typedef struct {
+    world_t wd;
+    int32_t code;
+    uint32_t pad;
+} world_names_t;
 
 typedef struct {
     const void *items;

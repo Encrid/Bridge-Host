@@ -2,46 +2,46 @@
 section = ".bridge"
 system_defines = []
 system_libraries = []
-bridge_sha256 = "364303ec24c0a85bd6bc57d45f36acbc328d3246e1590aa567b1798197c5caaf"
+bridge_sha256 = "e484fc543f92a7c7d30e12c6c847c0c7083e262a211abad24d466d6db9090c9f"
 bridge_os_sha256 = "5f78d6ee4691fed63f02acb6e2c61e686c1fbb32a11f976397f2045f9092e026"
-bb_native_sha256 = "b8175af46757c6f6fd1ff500665e82714c3026a41bd82a12829452239a99406f"
+bb_native_sha256 = "567915f0a840c73db5841ac7e3570808e7813fae4f4ce30dfabebdcb52de1325"
 
 [targets.x86_64-linux-gnu]
 section = ".bridge"
 system_defines = []
 system_libraries = ["-lm", "-lpthread", "-ldl"]
-bridge_sha256 = "0d812c60e8e25a4c1a9eef595720e5cd878ea57f54e3f1a3a4b8a0a056f905db"
+bridge_sha256 = "5729c3e24bc408e8e3bbd58dcee7bdfc4cd86ea4f525d6ad4f567f16f2738f0e"
 bridge_os_sha256 = "1b6cff6046ba4175f3066116f4088ba3ff878b3c762b5304b5724edf7e492375"
-bb_native_sha256 = "907c8f0db409525fde330588d513fb8dbad4338a56cedc9b1c914f9b95ae1037"
+bb_native_sha256 = "fa58a44c13e02a51d38b562a253d95cb5a9a28dbbca36c3135bd6877ab1c4731"
 
 [targets.aarch64-macos]
 section = "__TEXT,.bridge"
 system_defines = ["-D_DARWIN_C_SOURCE"]
 system_libraries = []
-bridge_sha256 = "c378ad3348fed073f52b410ba96c68d43fe44351c5c6fd686ace2a60d4605d3a"
+bridge_sha256 = "7d75e9eca54563cb525dc272a14030ddcc80fdd4740699a5c36074f42d1d0288"
 bridge_os_sha256 = "a52236c90c279e7c8618cd8602bb013f60d44853348462ccf73672eafed20f2a"
-bb_native_sha256 = "d49cef7f0d9a6c71db4fe7db9454f3cfb82d0985706746a3ab29f966acece646"
+bb_native_sha256 = "3fffcf8ecb490b0907ee7440d5bac3b583e247412509018196217d9939054709"
 
 [targets.aarch64-linux-gnu]
 section = ".bridge"
 system_defines = []
 system_libraries = ["-lm", "-lpthread", "-ldl"]
-bridge_sha256 = "3235845439c262850b0e1b52c374d043131b6d636d09a29dc444d0c8e90f8df4"
+bridge_sha256 = "5d78787d0e4b1aced5f91f65b67ba09cc1b5b324f44b08c97ead609f027322ae"
 bridge_os_sha256 = "3c371283ff8616135528b740316eda5678a88e0ce5e9bd56b3beddb3b891c2e7"
-bb_native_sha256 = "8087f79c22db117f18c26c458d969ea6392d6e4a117941fd93c71d1236b1b917"
+bb_native_sha256 = "0e49f139608276424d69b6dd28ad2395928f6199bedddfe512107f17d3fa93ad"
 
 [targets.x86_64-macos]
 section = "__TEXT,.bridge"
 system_defines = ["-D_DARWIN_C_SOURCE"]
 system_libraries = []
-bridge_sha256 = "cbe3cd951e7358b41c03ce9dd714b18903b478d29ef9c3deed12882922b10707"
+bridge_sha256 = "f16514a0d3a0fd4711573aaedee93b149440ea55ae80c47784a681d51aa4955d"
 bridge_os_sha256 = "7f1fc5eb812c2779e6aa2024197b1e07f8fae21a45bb15fc661fc7683b181173"
-bb_native_sha256 = "c81ab2d1479a7cc5e5680d51b88e1b09ebc06110d5112d155c0c25877d154d5a"
+bb_native_sha256 = "c1228d043a14f02030fb6734ece015f608b1e3e8a7bea8d9c094aabf13a46a69"
 
 [targets.aarch64-windows-gnu]
 section = ".bridge"
 system_defines = []
 system_libraries = []
-bridge_sha256 = "9b7e19e6b720bd0b6c5b08cac70df7090aa48311c59edc33de235106d3014bbc"
+bridge_sha256 = "564e636322db16e34b0ecc9f1a07abab1edc2184e325ba7cc1e09467b811cd1e"
 bridge_os_sha256 = "a92dca0e8b0b8f3e34570ba415b231e8e987438b7a7758c78c582ef2c40d721c"
-bb_native_sha256 = "6b7f9267d8507de21f6873fed4ec9149296dc5a15e2f8e6cbb634ff010572fc2"
+bb_native_sha256 = "7485affcda9549df9790e574862b113b6f178cae87f291cfa2b89c39697dafed"

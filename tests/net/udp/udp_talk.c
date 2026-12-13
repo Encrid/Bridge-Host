@@ -45,6 +45,8 @@ static bool send_many(udp_pair_t *pair, const char *kind)
         printf("book: %s\n", why);
     for (uint32_t i = 0; i < times; i++)
         sent = os_udp_send(pair->other, &pair->book[0], "datagram", 8);
+    if (times > 1)
+        udp_settle(pair);
     printf("sent: %lld\n", (long long)sent);
     return (sent > 0);
 }

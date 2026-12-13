@@ -81,5 +81,6 @@ void fake_add_systems(inspector_source_t *s)
     s->list_systems = fault == FAKE_NO_SYSTEMS ? nullptr : list_systems;
     s->system_terms = fault == FAKE_NO_TERMS ? nullptr : system_terms;
     s->system_after = system_after;
+    s->match = fault == FAKE_NO_MATCH ? nullptr : fake_match;
     s->spawn = fault == FAKE_NO_WRITE ? nullptr : spawn;
 }

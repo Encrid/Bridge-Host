@@ -28,6 +28,7 @@ struct inspector {
     uint32_t bytes;
     uint32_t room;
     uint32_t describe;
+    char fault[INSPECTOR_FAULT_MOST];
 };
 
 typedef struct {
@@ -100,5 +101,7 @@ int32_t world_run_destroy(rpc_call_t *call);
 int32_t world_run_spawn(rpc_call_t *call);
 
 int32_t world_run_set(rpc_call_t *call);
+
+int32_t world_run_query(rpc_call_t *call);
 
 #endif

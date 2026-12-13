@@ -70,6 +70,8 @@ typedef struct {
     int (*system_terms)(void *ud, uint32_t system, bridge_system_term_t *out,
         int max);
     int (*system_after)(void *ud, uint32_t system, uint32_t *out, int max);
+    int (*match)(void *ud, const bridge_match_t *query, uint64_t *out,
+        int max);
     void *ud;
 } inspector_source_t;
 

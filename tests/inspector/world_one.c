@@ -64,6 +64,8 @@ int fake_read_value(void *ud, uint64_t id, uint32_t type,
     int count = s->list_tables(ud, tables, 2);
     int got = -2;
 
+    if (*(int *)ud == FAKE_READ_VALUE_FOUR)
+        return (4);
     if (*(int *)ud == FAKE_READ_VALUE || !t || count < 0
         || t->storage == BRIDGE_MESSAGE || out.len < t->size)
         return (-1);

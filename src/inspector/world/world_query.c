@@ -14,7 +14,7 @@ static uint32_t find_slot(void *ud, const char *name, uint32_t len)
     int count = in->source.count_types(in->source.ud);
     world_type_t t = {};
 
-    if (count < 0 && !n->code)
+    if (count < 0)
         n->code = rpc_refuse(n->wd.call, INSPECTOR_SOURCE_REFUSED,
             "the source refused the count of the types");
     for (uint32_t i = 0; !n->code && i < (uint32_t)count; i++) {

@@ -52,13 +52,16 @@ rpc_run_t world_find_systems(const rpc_call_t *call, int32_t method)
 {
     const inspector_source_t *s = &call->in->source;
     const bool list = s->list_systems != nullptr;
+    const bool on = s->system_on != nullptr;
     const int calls = list + (s->system_terms != nullptr)
         + (s->system_after != nullptr) + (s->count_types != nullptr)
-        + (s->describe != nullptr);
+        + (s->describe != nullptr) + on;
     const rpc_method_t methods[] = {
         { "world.systems", list ? world_run_systems : nullptr },
         { "world.observers", list ? world_run_observers : nullptr },
-        { "world.system", calls == 5 ? world_run_system : nullptr }
+        { "world.system", calls == 6 ? world_run_system : nullptr },
+        { "world.switch", list && on && s->set_system ? world_run_switch
+            : nullptr }
     };
 
     for (size_t i = 0; i < sizeof(methods) / sizeof(methods[0]); i++)

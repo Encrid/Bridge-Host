@@ -81,7 +81,8 @@ enum fake_fault : int {
     FAKE_SPAWN = 72,
     FAKE_NO_WRITE = 73,
     FAKE_LOOP_UNNAMED = 74,
-    FAKE_COLUMN_EMPTY = 75
+    FAKE_COLUMN_EMPTY = 75,
+    FAKE_SKIP = 76
 };
 
 typedef struct {

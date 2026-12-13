@@ -43,6 +43,7 @@ constexpr int32_t INSPECTOR_NO_METHOD = -32601;
 constexpr int32_t INSPECTOR_INVALID_PARAMS = -32602;
 constexpr int32_t INSPECTOR_INTERNAL = -32603;
 constexpr int32_t INSPECTOR_SOURCE_REFUSED = -32000;
+constexpr int32_t INSPECTOR_SKIPPED = -32001;
 constexpr uint32_t INSPECTOR_WHY_MOST = 160;
 
 typedef struct {

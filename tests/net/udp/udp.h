@@ -52,4 +52,6 @@ int udp_alone(char **words);
 
 int udp_talk(const char *kind, udp_pair_t *pair);
 
+void udp_settle(udp_pair_t *pair);
+
 #endif

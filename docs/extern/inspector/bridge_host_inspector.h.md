@@ -113,6 +113,7 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 | `world.type` | `name` | The head of the type, then `fields` and `constants`. |
 | `world.entities` | `from`, `most` | `entities`: an object for each entity in a table, with `id` and `table`. |
 | `world.entity` | `id` | `id`, `table`, and `components`: the head and the `value` of each component of the entity. |
+| `world.value` | `id`, `name` | `id`, the head of the type, and the `value` that the entity carries. A toggle also gives `on`. The id 0 names a singleton. |
 | `world.query` | `query`, `from`, `most` | `entities`: the id of each entity that Bridge matches for the terms of the text, first walked first. *A query*. |
 | `world.messages` | `name`, `from`, `most` | `messages`: the value of each message of the type, from the batch of the last call of the world, in the order of the sends. |
 | `world.send` | `name`, `value` | `sent`: true. Sends a message of the type, with the value, as the module of `identity` of the config. |
@@ -224,13 +225,13 @@ The `id` of an error is null when the inspector cannot read it.
 ## inspector_source_t
 
 `inspector_source_t` holds the calls that read the world. Each one has the form and the results of the function of Bridge with the same name.
-A host gives these 18 functions of its world, each through a short wrapper:
+A host gives these 19 functions of its world, each through a short wrapper:
 
 - the views of the run: `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage`;
 - the reads of the world: `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bridge_table_types`, `bridge_read_column`, `bridge_read_cells`, `bridge_read_list` and `bridge_read_messages`;
 - the changes: `bridge_write` and `bridge_spawn`;
 - the systems: `bridge_list_systems`, `bridge_system_terms` and `bridge_system_after`;
-- the finds: `bridge_match`.
+- the finds: `bridge_match` and `bridge_read_value`.
 
 The host part gives them all: `src/host/inspect`.
 
@@ -254,12 +255,14 @@ The host part gives them all: `src/host/inspect`.
 | `system_terms` | Writes at most `max` terms of the system at an index, as `bridge_system_terms`. Gives their count, or a negative value. |
 | `system_after` | Writes at most `max` indexes of the systems that the system runs after, as `bridge_system_after`. Gives their count, or a negative value. |
 | `match` | Writes at most `max` ids of the entities that a query matches, first walked first, as `bridge_match`. Gives the count of all of them, or -1 when it refuses. |
+| `read_value` | Copies the value of a type that an entity carries, as `bridge_read_value`. Gives 1, or `BRIDGE_READ_OFF` for a toggle that is off. Gives 0 when a live entity lacks the type, `BRIDGE_READ_DEAD` for a dead id, or -1. |
 | `ud` | The value that each call gets. |
 
 A null call removes its method: `world.usage` needs both `usage` and `module_usage`.
 `world.messages` needs `count_types`, `describe` and `read_messages`. `world.send` needs `count_types`, `describe` and `write`.
 `world.attach` and `world.detach` need the 3 calls of `world.send`, and `world.destroy` needs `write`. `world.spawn` needs `spawn`.
-`world.set` needs `count_types`, `describe`, `list_tables`, `read_column`, `read_cells` and `write`.
+
+`world.set` needs `count_types`, `describe`, `read_value` and `write`. `world.value` needs `count_types`, `describe`, `read_value` and `read_list`.
 
 `world.query` needs `match`, `count_types` and `describe`.
 `world.systems` and `world.observers` need `list_systems`. `world.system` needs `list_systems`, `system_terms`, `system_after`, `count_types` and `describe`.
@@ -416,6 +419,9 @@ Connection: close\r
 - `world.set takes no type with a list or a text`
 - `a tag holds no value: attach it with world.attach`
 - `the entity does not carry the type`
+- `the entity is not alive`
+- `the source refused the read of the value`
+- `the type is a message: read it with world.messages`
 - `the source refused the list of the systems`
 - `the systems pass the room of the rows`
 - `index is a whole number of 32 bits`

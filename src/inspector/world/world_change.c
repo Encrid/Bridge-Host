@@ -79,15 +79,16 @@ rpc_run_t world_find_changes(const rpc_call_t *call, int32_t method)
     const inspector_source_t *s = &call->in->source;
     const int calls = (s->count_types != nullptr) + (s->describe != nullptr)
         + (s->write != nullptr);
-    const bool read = s->read_value != nullptr;
+    const int read = (s->read_value != nullptr);
+    const int views = read + (s->count_types != nullptr)
+        + (s->describe != nullptr) + (s->read_list != nullptr);
     const rpc_method_t methods[] = {
         { "world.attach", calls == 3 ? world_run_attach : nullptr },
         { "world.detach", calls == 3 ? world_run_detach : nullptr },
         { "world.destroy", s->write ? world_run_destroy : nullptr },
         { "world.spawn", s->spawn ? world_run_spawn : nullptr },
-        { "world.set", calls == 3 && read ? world_run_set : nullptr },
-        { "world.value", read && s->count_types && s->describe && s->read_list
-            ? world_run_value : nullptr }
+        { "world.set", calls + read == 4 ? world_run_set : nullptr },
+        { "world.value", views == 4 ? world_run_value : nullptr }
     };
 
     for (size_t i = 0; i < sizeof(methods) / sizeof(methods[0]); i++)

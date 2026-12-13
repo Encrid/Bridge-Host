@@ -91,7 +91,8 @@ enum fake_fault : int {
     FAKE_SWITCH = 82,
     FAKE_SYSTEM_ON = 83,
     FAKE_SYSTEM_ON_TWO = 84,
-    FAKE_NO_SWITCH = 85
+    FAKE_NO_SWITCH = 85,
+    FAKE_READ_VALUE_FOUR = 86
 };
 
 typedef struct {

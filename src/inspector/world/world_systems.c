@@ -60,8 +60,8 @@ rpc_run_t world_find_systems(const rpc_call_t *call, int32_t method)
         { "world.systems", list ? world_run_systems : nullptr },
         { "world.observers", list ? world_run_observers : nullptr },
         { "world.system", calls == 6 ? world_run_system : nullptr },
-        { "world.switch", list && on && s->set_system ? world_run_switch
-            : nullptr }
+        { "world.switch", list + on + (s->set_system != nullptr) == 3
+            ? world_run_switch : nullptr }
     };
 
     for (size_t i = 0; i < sizeof(methods) / sizeof(methods[0]); i++)

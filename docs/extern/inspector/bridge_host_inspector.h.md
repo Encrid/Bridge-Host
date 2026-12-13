@@ -166,7 +166,7 @@ A component of a toggle also gives `on`, true or false. A reference gives the id
 
 `world.send` and the 5 methods from `world.spawn` to `world.destroy` change the world, as the module of `identity` of the config. Each change is one call of `write` or of `spawn`, so Bridge checks the grants of the module.
 A message is sent with `world.send` alone: the other changes refuse its type.
-Bridge does not refuse a change to an id that is not alive: it changes nothing, and the answer is still true.
+An attach, a detach or a destroy of an entity that is not alive changes nothing. Bridge tells it with `BRIDGE_WRITE_SKIPPED`, and the answer is the error `INSPECTOR_SKIPPED`.
 A value in a request has the form that a value of an answer has, with these rules:
 
 - A struct is an object, by field name. A field that it does not name is 0. A name that is no field refuses the request.
@@ -202,6 +202,7 @@ With no `identity` in the config, the inspector is read only, and a change gives
 | `INSPECTOR_INVALID_PARAMS` | -32602 | `params` is no object, or a param is wrong, or the world holds no such type or entity. |
 | `INSPECTOR_INTERNAL` | -32603 | The answer is larger than the room, or a room of the config is too small. |
 | `INSPECTOR_SOURCE_REFUSED` | -32000 | A call of the source gave a negative value, or a description that does not hold together. |
+| `INSPECTOR_SKIPPED` | -32001 | `write` applied the change, but the entity is not alive, so it changed nothing: `the entity is not alive: Bridge changed nothing`. |
 
 The `id` of an error is null when the inspector cannot read it.
 
@@ -235,7 +236,7 @@ The host part gives them all: `src/host/inspect`.
 | `read_cells` | Writes at most `max` cells of a type outside the tables. Gives their count, or a negative value. |
 | `read_list` | Finds where the items of a list or text field lie, by `ref`, which names the entity, the type and the head. Gives their count, and writes their room when `room` is not null. Gives -1 when it refuses. |
 | `read_messages` | Copies the values of the messages of a type from the batch of the last call, at most `len` bytes. Gives their count, or a negative value. |
-| `write` | Applies a list of edits as the module of `identity`, in one barrier. Gives 0, or 1 when it refuses. |
+| `write` | Applies a list of edits as the module of `identity`, in one barrier. Gives 0, 1 when it refuses, or `BRIDGE_WRITE_SKIPPED` when an edit of an entity that is not alive changed nothing. |
 | `spawn` | Spawns `count` entities as the module of `identity`, and writes their ids, as `bridge_spawn`. Gives 0, or 1 when it refuses. |
 | `list_systems` | Writes at most `max` rows of the systems and the observers, as `bridge_list_systems`. Gives their count, or a negative value. |
 | `system_terms` | Writes at most `max` terms of the system at an index, as `bridge_system_terms`. Gives their count, or a negative value. |
@@ -393,6 +394,7 @@ Connection: close\r
 - `Bridge refused the spawn: its sink tells why`
 - `the type is a message: send it with world.send`
 - `Bridge refused the change: its sink tells why`
+- `the entity is not alive: Bridge changed nothing`
 - `world.set takes no type with a list or a text`
 - `a tag holds no value: attach it with world.attach`
 - `the entity does not carry the type`

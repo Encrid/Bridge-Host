@@ -1,4 +1,4 @@
-code = ["include/inspector/**", "src/inspector/**", "include/save/**", "src/save/**", "tests/save/show.c", "tests/save/show_list.c", "tests/save/build.c", "tests/save/fake.h", "tests/save_bridge/**", "tests/modules/nsave.c", "tests/modules/nsave.h"]
+code = ["include/inspector/**", "src/inspector/**", "include/save/**", "src/save/**", "tests/save/show.c", "tests/save/show_list.c", "tests/save/build.c", "tests/save/fake.h", "tests/save_bridge/**", "src/host/inspect/**", ".toolchain/config/**", "tests/modules/nsave.c", "tests/modules/nsave.h"]
 
 [[case]]
 name = "the inspector over a world of Bridge"

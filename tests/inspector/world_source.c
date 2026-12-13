@@ -105,5 +105,8 @@ void fake_add_world(inspector_source_t *s)
     s->read_list = fake_read_list;
     s->read_messages = fake_read_messages;
     s->write = *(int *)s->ud == FAKE_NO_WRITE ? nullptr : fake_write;
+    s->read_value = *(int *)s->ud == FAKE_NO_READ_VALUE ? nullptr
+        : fake_read_value;
+    fake_source(s);
     fake_add_systems(s);
 }

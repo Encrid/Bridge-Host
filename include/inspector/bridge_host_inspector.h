@@ -72,6 +72,8 @@ typedef struct {
     int (*system_after)(void *ud, uint32_t system, uint32_t *out, int max);
     int (*match)(void *ud, const bridge_match_t *query, uint64_t *out,
         int max);
+    int (*read_value)(void *ud, uint64_t id, uint32_t type,
+        bridge_buffer_t out);
     void *ud;
 } inspector_source_t;
 

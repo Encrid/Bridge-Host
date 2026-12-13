@@ -157,4 +157,7 @@ int32_t world_take_real(world_t *wd, enum bridge_field_kind kind,
 
 int32_t world_put_cells(world_t *wd, uint64_t id);
 
+int32_t world_read_one(world_t *wd, const world_type_t *t, uint64_t id,
+    int *state);
+
 #endif

@@ -47,4 +47,7 @@ int inspect_system_after(void *ud, uint32_t system, uint32_t *out, int max);
 int inspect_match(void *ud, const bridge_match_t *query, uint64_t *out,
     int max);
 
+int inspect_read_value(void *ud, uint64_t id, uint32_t type,
+    bridge_buffer_t out);
+
 #endif

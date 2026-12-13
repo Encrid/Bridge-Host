@@ -1,6 +1,6 @@
 # src/inspector/world/world_change.c
 
-This file serves `world.attach`, `world.detach` and `world.destroy`, and finds each method that changes the world.
+This file serves `world.attach`, `world.detach` and `world.destroy`. It finds each method that changes the world, and `world.value`, which reads with the same call as `world.set`.
 
 ## Functions
 

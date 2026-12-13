@@ -62,5 +62,7 @@ int fake_write(void *ud, const char *identity, const bridge_edit_t *edits,
         else
             put_bytes(identity, &edits[i]);
     }
+    if (*(int *)ud == FAKE_SKIP)
+        return (BRIDGE_WRITE_SKIPPED);
     return (*(int *)ud == FAKE_WRITE);
 }

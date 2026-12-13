@@ -41,7 +41,9 @@ rpc_run_t world_find_method(const rpc_call_t *call, int32_t method)
         { "world.entity", read ? world_run_entity : nullptr },
         { "world.messages", can_message(s, false) ? world_run_messages
             : nullptr },
-        { "world.send", can_message(s, true) ? world_run_send : nullptr }
+        { "world.send", can_message(s, true) ? world_run_send : nullptr },
+        { "world.query", (s->match != nullptr) + (s->count_types != nullptr)
+            + (s->describe != nullptr) == 3 ? world_run_query : nullptr }
     };
 
     for (size_t i = 0; i < sizeof(methods) / sizeof(methods[0]); i++)

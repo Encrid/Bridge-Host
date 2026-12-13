@@ -35,8 +35,12 @@ int32_t world_write(world_t *wd, const bridge_edit_t *e, const char *refused,
     const char *done)
 {
     inspector_t *in = wd->call->in;
+    int result = in->source.write(in->source.ud, in->identity, e, 1);
 
-    if (in->source.write(in->source.ud, in->identity, e, 1))
+    if (result == BRIDGE_WRITE_SKIPPED)
+        return (rpc_refuse(wd->call, INSPECTOR_SKIPPED,
+            "the entity is not alive: Bridge changed nothing"));
+    if (result)
         return (rpc_refuse(wd->call, INSPECTOR_SOURCE_REFUSED, refused));
     json_put_text(wd->call->w, "{\"");
     json_put_text(wd->call->w, done);

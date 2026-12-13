@@ -13,6 +13,8 @@ static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__);
 
 constexpr uint32_t WORLD_DEPTH_MOST = 8;
 constexpr uint32_t WORLD_NAME_MOST = 128;
+constexpr uint32_t WORLD_QUERY_MOST = 1024;
+constexpr uint32_t WORLD_TERMS_MOST = 32;
 constexpr int32_t WORLD_NONE = 1;
 constexpr uint32_t WORLD_UNSIGNED = 1U << 8;
 constexpr uint32_t WORLD_EITHER = 1U << 9;
@@ -43,6 +45,12 @@ typedef struct {
 } world_t;
 
 typedef struct {
+    world_t wd;
+    int32_t code;
+    uint32_t pad;
+} world_names_t;
+
+typedef struct {
     const void *items;
     int64_t count;
     uint32_t room;
@@ -68,6 +76,10 @@ void world_put_system(json_writer_t *w, const bridge_system_row_t *row,
     uint32_t index);
 
 int32_t world_get_systems(rpc_call_t *call, int *count);
+
+int32_t world_get_system(rpc_call_t *call, uint32_t *index, int *count);
+
+int32_t world_put_switch(rpc_call_t *call, uint32_t system);
 
 rpc_run_t world_find_systems(const rpc_call_t *call, int32_t method);
 
@@ -148,5 +160,8 @@ int32_t world_take_real(world_t *wd, enum bridge_field_kind kind,
     int32_t token, uint8_t *out);
 
 int32_t world_put_cells(world_t *wd, uint64_t id);
+
+int32_t world_read_one(world_t *wd, const world_type_t *t, uint64_t id,
+    int *state);
 
 #endif

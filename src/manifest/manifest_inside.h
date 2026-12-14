@@ -64,6 +64,9 @@ void manifest_put(bridge_module_config_t *cfg, const key_rule_t *rule,
 void manifest_tell(const manifest_module_t *m, enum manifest_told_kind kind,
     const key_path_t *path, const manifest_value_t *v);
 
+[[nodiscard]] bool manifest_give(enum manifest_check check,
+    manifest_value_t *v);
+
 [[nodiscard]] const manifest_value_t *manifest_find_own(
     const manifest_module_t *m, const key_path_t *path,
     enum manifest_check check);

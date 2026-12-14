@@ -27,16 +27,19 @@ static char *join_key(const manifest_module_t *m, const key_path_t *path)
 }
 
 static bool read_own(const manifest_module_t *m, const key_path_t *path,
-    manifest_value_t *v)
+    enum manifest_check check, manifest_value_t *v)
 {
     const char *key = join_key(m, path);
     const char *raw = nullptr;
     uint32_t count = 0;
 
-    if (key)
-        count = manifest_get_value(m->bytes, m->len, key, &raw);
+    if (!key)
+        return (false);
+    count = manifest_get_value(m->bytes, m->len, key, &raw);
     if (count > 1)
         manifest_tell(m, MANIFEST_TOLD_TWICE, path, nullptr);
+    if (!count)
+        return (manifest_give(check, v));
     return (count == 1 && m->host->parse(m->host->ud, raw, v));
 }
 
@@ -49,7 +52,7 @@ const manifest_value_t *manifest_find_own(const manifest_module_t *m,
 
     if (!own)
         manifest_tell(m, MANIFEST_TOLD_NO_MEMORY, path, nullptr);
-    if (!own || !read_own(m, path, own))
+    if (!own || !read_own(m, path, check, own))
         return (nullptr);
     told.value = own;
     told.why = manifest_check_value(own, manifest_get_rule(check));

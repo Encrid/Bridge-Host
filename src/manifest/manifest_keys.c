@@ -32,6 +32,8 @@ static const key_rule_t KEYS[] = {
         offsetof(bridge_module_config_t, shutdown_timeout), BRIDGE_NO_LIMIT },
     { "log_level", MANIFEST_CHECK_LEVEL, 1,
         offsetof(bridge_module_config_t, log_level), 0 },
+    { "split", MANIFEST_CHECK_SPLIT, 1,
+        offsetof(bridge_module_config_t, split), 0 },
     { "scratch", MANIFEST_CHECK_COUNT, 4,
         offsetof(bridge_module_config_t, scratch), 0 },
     { "log_ring", MANIFEST_CHECK_COUNT, 4,

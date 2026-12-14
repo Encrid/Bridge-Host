@@ -73,7 +73,8 @@ enum manifest_check : uint8_t {
     MANIFEST_CHECK_ERROR,
     MANIFEST_CHECK_TEXT,
     MANIFEST_CHECK_SETTING,
-    MANIFEST_CHECK_AUTHOR
+    MANIFEST_CHECK_AUTHOR,
+    MANIFEST_CHECK_SPLIT
 };
 
 typedef struct {

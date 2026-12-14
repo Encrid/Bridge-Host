@@ -746,7 +746,7 @@ library = "{bb_native}/bridge_native"
 name = "a module whose phases find no memory is not loaded, with its line"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { realloc = 313 }
+fail = { realloc = 315 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]
@@ -779,7 +779,7 @@ fail = {}
 name = "a module whose read grant finds no memory is not loaded, with its line"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { realloc = 306 }
+fail = { realloc = 308 }
 fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]

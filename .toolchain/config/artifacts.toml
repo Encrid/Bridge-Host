@@ -83,6 +83,17 @@ variants = [
 ]
 
 [[artifact]]
+name = "slices"
+part = "host"
+kind = "wasm_module"
+test = true
+folder = "fixtures"
+sources = ["tests/modules/slices.c"]
+include = ["{bridge}/include", "{bb_wasm}/include", "tests/modules"]
+link = ["{bb_wasm}/acc.wasm"]
+manifest = ["bridge-host:slices@1.0.0", "{own}"]
+
+[[artifact]]
 name = "quiet"
 part = "host"
 kind = "wasm_module"

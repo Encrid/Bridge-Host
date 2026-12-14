@@ -83,6 +83,7 @@ The host gives as `text` the text of the value, or the whole path of a setting o
 | `MANIFEST_CHECK_TEXT` | `text` |
 | `MANIFEST_CHECK_SETTING` | `text, a number, true or false, { path = "..." }, or a list of values of one kind` |
 | `MANIFEST_CHECK_AUTHOR` | `only a module's author states it, in its file` |
+| `MANIFEST_CHECK_SPLIT` | `a whole number, from 1 to 255` |
 
 ## The host
 
@@ -114,7 +115,7 @@ Thus a refused allocation never gives a module with fewer names, fewer phases or
 
 | `kind` of `manifest_told_t` | When |
 | --- | --- |
-| `MANIFEST_TOLD_VALUE` | The manifest gives the value of `names`: a default, or `config`, `settings`, `pinned` or `reloadable`. |
+| `MANIFEST_TOLD_VALUE` | The manifest gives the value of `names`: a default, the value that the library gives, or `config`, `settings`, `pinned` or `reloadable`. |
 | `MANIFEST_TOLD_NOT_STATED` | Neither the host nor the manifest gives a value of `names`. |
 | `MANIFEST_TOLD_TWICE` | The manifest states the default of `names` twice. |
 | `MANIFEST_TOLD_WRONG` | The default of `names` has a form that its rule does not allow. `why` gives the reason. |
@@ -129,7 +130,8 @@ The texts of a `manifest_told_t` live only during the call of `tell`.
 `manifest_state` fills a `bridge_module_config_t` with each key of the module, in this order:
 
 1. The identity, the ABI of Bridge, `config`, `pinned` and `reloadable` come from the manifest.
-2. Each key of `docs/usage/host.md`, *The modules*, comes from `find`, else from the default of the manifest.
+2. Each key of `docs/usage/host.md`, *The modules*, comes from `find`, else from the default of the manifest. Else `split` is 1, and each other key is not stated.
+   The check of `split` refuses 0. Bridge runs a `split` of 0 as 1 only for a host that leaves the byte unset. A host of Bridge v0.16.0 does so.
 3. The phases come from `phases` and `find`.
 4. The settings come from `find`, else from the defaults of the manifest. `undeclared` comes before them.
 

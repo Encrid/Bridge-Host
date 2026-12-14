@@ -30,8 +30,22 @@ static const manifest_rule_t RULES[] = {
         "text, a number, true or false, { path = \"...\" }, or a list of "
         "values of one kind" },
     [MANIFEST_CHECK_AUTHOR] = { 0, 0, 0, "",
-        "only a module's author states it, in its file" }
+        "only a module's author states it, in its file" },
+    [MANIFEST_CHECK_SPLIT] = { MANIFEST_ALLOW_WHOLE, 1, UINT8_MAX, "",
+        "a whole number, from 1 to 255" }
 };
+
+static const int64_t GIVEN[MANIFEST_CHECK_SPLIT + 1] = {
+    [MANIFEST_CHECK_SPLIT] = 1
+};
+
+bool manifest_give(enum manifest_check check, manifest_value_t *v)
+{
+    if (!GIVEN[check])
+        return (false);
+    *v = (manifest_value_t){ .kind = MANIFEST_WHOLE, .whole = GIVEN[check] };
+    return (true);
+}
 
 const manifest_rule_t *manifest_get_rule(enum manifest_check check)
 {

@@ -229,6 +229,7 @@ If the manifest gives none, the host writes `not stated: <key>`, and does not lo
 | `max_system_failures` | A whole number from 1, or `"none"`, which is no limit. |
 | `work_limit`, `memory_limit`, `element_limit`, `init_timeout`, `reload_timeout`, `shutdown_timeout` | A whole number from 1, or `"none"`, which is no limit. A limit asks a capability of the backend, and a backend that lacks it needs `"none"`. The readme of a backend gives its capabilities. |
 | `log_level` | A level, from 1 to 7. |
+| `split` | How many slices each system of `BRIDGE_RUN_SPLIT` of the module runs in, from 1 to 255. With no file and no manifest that states it, the host gives 1. A split above 1 asks `BACKEND_SIDE_BY_SIDE` and `BACKEND_COPY` of the backend. |
 | `scratch`, `log_ring`, `spans` | A whole number from 1. |
 | `spawns`, `persistent`, `changes` | A whole number from 1, or `"none"`, which is none at all. |
 | `losses` | A list of names, or `"none"`. |

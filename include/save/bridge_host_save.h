@@ -13,7 +13,7 @@
     #include "bridge.h"
     #include "bridge_abi.h"
 
-constexpr uint32_t SAVE_VERSION = 2;
+constexpr uint32_t SAVE_VERSION = 1;
 constexpr uint32_t SAVE_WHY_MOST = 192;
 constexpr uint32_t SAVE_NAME_MOST = 255;
 constexpr uint32_t SAVE_NONE = UINT32_MAX;

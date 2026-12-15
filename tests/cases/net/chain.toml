@@ -6,6 +6,9 @@ run = ["{out}/net-chain-unit{exe}"]
 sweep = ["calloc", "malloc", "realloc"]
 claims = { status = 0 }
 rows = [
+    { name = "no memory for the chain refuses the open", in = "+refuse calloc=1 2 8 none k1", claims = { line = ["open: no memory", "status 1"] }, false = "2 8 none k1" },
+    { name = "no memory for the links refuses the open", in = "+refuse calloc=2 2 8 none k1", claims = { line = ["open: no memory", "status 1"] }, false = "2 8 none k1" },
+    { name = "no memory for an image refuses the keep", in = "+refuse realloc=1 2 8 none k1 l1", claims = { line = ["keep 1: -1, since 0", "link 1: none"] }, false = "2 8 none k1 l1" },
     { name = "a world that lacks a call of the chain is refused", in = "2 8 nocall k1", claims = { line = ["open: the world lacks a call of the chain", "status 1"] }, false = "2 8 none k1" },
     { name = "a keyframe of 0 is refused", in = "0 8 none k1", claims = { line = ["open: keyframe is 0 and history is 8: each from 1, and history at most 4096", "status 1"] }, false = "1 8 none k1" },
     { name = "a history of 0 is refused", in = "2 0 none k1", claims = { line = ["open: keyframe is 2 and history is 0: each from 1, and history at most 4096", "status 1"] }, false = "2 1 none k1" },

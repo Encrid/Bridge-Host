@@ -42,19 +42,36 @@ static uint32_t *find_key(rig_t *r, const char *key)
     static const char *const KEYS[] = { "clients", "first", "count",
         "baselines", "mtu", "budget", "types", "tables", "changes", "history",
         "input", "keyframe", "links", "fault", "cfault", "size", "nocall",
-        "norel", "importance", "memory", "cmemory" };
+        "norel", "importance", "window", "start", "bytes", "spoil" };
     uint32_t *const AT[] = { &r->sc.clients, &r->sc.replica.first,
         &r->sc.replica.count, &r->sc.replica.baselines, &r->sc.replica.mtu,
         &r->sc.budget, &r->sc.replica.type_count, &r->sc.tables,
         &r->sc.changes, &r->cc.history, &r->cc.input_bytes,
         &r->chain.keyframe, &r->chain.history, &r->world.fault,
         &r->worlds[0].fault, &r->types[0].layout.size, &r->nocall,
-        &r->norel, &r->sc.importance, &r->memory, &r->cmemory };
+        &r->norel, &r->sc.importance, &r->cc.window, &r->start, &r->bytes,
+        &r->spoil };
 
     for (uint32_t i = 0; i < sizeof(KEYS) / sizeof(KEYS[0]); i++)
         if (!strcmp(key, KEYS[i]))
             return (AT[i]);
     return (nullptr);
+}
+
+static bool set_wide(rig_t *r, const char *key, const char *value)
+{
+    const char *text = value[0] == '-' ? nullptr : value;
+
+    if (!strcmp(key, "name"))
+        r->types[0].name = text;
+    if (!strcmp(key, "identity"))
+        r->cc.identity = text;
+    if (!strcmp(key, "memory"))
+        r->memory = strtoull(value, nullptr, 10);
+    if (!strcmp(key, "cmemory"))
+        r->cmemory = strtoull(value, nullptr, 10);
+    return (!strcmp(key, "memory") || !strcmp(key, "cmemory")
+        || !strcmp(key, "name") || !strcmp(key, "identity"));
 }
 
 bool rig_set(rig_t *r, const char *word)
@@ -66,14 +83,8 @@ bool rig_set(rig_t *r, const char *word)
     if (!equals || (size_t)(equals - word) >= sizeof(key))
         return (false);
     memcpy(key, word, (size_t)(equals - word));
-    if (!strcmp(key, "name")) {
-        r->types[0].name = equals[1] == '-' ? nullptr : equals + 1;
+    if (set_wide(r, key, equals + 1))
         return (true);
-    }
-    if (!strcmp(key, "identity")) {
-        r->cc.identity = equals[1] == '-' ? nullptr : equals + 1;
-        return (true);
-    }
     at = find_key(r, key);
     if (at)
         *at = (uint32_t)strtoul(equals + 1, nullptr, 10);

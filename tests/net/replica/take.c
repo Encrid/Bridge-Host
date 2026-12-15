@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "replica.h"
 #include "rig.h"
 
 size_t rig_hex(const char *hex, uint8_t *out, size_t most)
@@ -21,28 +22,35 @@ size_t rig_hex(const char *hex, uint8_t *out, size_t most)
     return (n);
 }
 
+static uint64_t print_of(const rig_t *r, bool acks)
+{
+    if (acks)
+        return (rig_server_print(r->server));
+    return (rig_client_print(r->clients[0], &r->worlds[0]));
+}
+
 void rig_take(rig_t *r, const char *arg, bool acks)
 {
     uint8_t bytes[PIPE_BYTES];
-    uint32_t client = 0;
     const char *hex = strchr(arg, '/');
-    size_t len = 0;
+    const uint32_t client = hex ? (uint32_t)strtoul(arg, nullptr, 10) : 0;
+    const size_t len = rig_hex(hex ? hex + 1 : arg, bytes, sizeof(bytes));
+    const uint64_t before = print_of(r, acks);
     char why[NET_WHY_MOST] = "";
     int got = 0;
 
-    if (hex)
-        client = (uint32_t)strtoul(arg, nullptr, 10);
-    len = rig_hex(hex ? hex + 1 : arg, bytes, sizeof(bytes));
     if (acks)
         got = net_server_take(r->server, client, (net_datagram_t){ bytes,
             len }, why);
     else
         got = net_client_take(r->clients[0], (net_datagram_t){ bytes, len },
             why);
-    if (got)
-        printf("take: refused: %s\n", why);
-    else
+    r->worlds[0].s.tick += got ? r->spoil : 0;
+    if (!got)
         printf("take: 0\n");
+    else
+        printf("take: refused: %s\ntake: %s\n", why, print_of(r, acks)
+            != before ? "changed" : "unchanged");
 }
 
 void rig_inject(rig_t *r, const char *arg)
@@ -66,12 +74,4 @@ void rig_flood(rig_t *r, uint32_t to, uint32_t n)
         p = &r->pipe.q[r->pipe.n++];
         *p = (packet_t){ .len = 1, .from = 0, .to = to };
     }
-}
-
-uint8_t rig_forge_value(const uint8_t *values, uint32_t count,
-    uint32_t v, uint8_t was)
-{
-    if (v < count)
-        return (values[v]);
-    return (was ^ (v == count ? 0x01 : 0x80));
 }

@@ -9,23 +9,19 @@
 #include "replica.h"
 #include "rig.h"
 
-static uint64_t client_print(const net_client_t *c, const fake_t *w)
+uint64_t rig_client_print(const net_client_t *c, const fake_t *w)
 {
     uint64_t h = fake_hash(&w->s, sizeof(w->s), 1);
-    place_t p = {};
 
-    for (uint32_t i = 0; i < c->s.count; i++) {
-        p = c->places[i];
-        p.mark = 0;
-        h = fake_hash(&p, sizeof(p), h);
-    }
+    h = fake_hash(c->places, (size_t)c->s.count * sizeof(place_t), h);
     h = fake_hash(c->rings, (size_t)c->s.count * c->s.baselines
         * (sizeof(uint64_t) + c->s.record), h);
     h = fake_hash(&c->top, sizeof(c->top), h);
+    h = fake_hash(&c->taken, sizeof(c->taken), h);
     return (fake_hash(&c->at, sizeof(c->at), h));
 }
 
-static uint64_t server_print(const net_server_t *s)
+uint64_t rig_server_print(const net_server_t *s)
 {
     const size_t seats = (size_t)s->c.clients * s->s.count;
     uint64_t h = fake_hash(s->seats, seats * sizeof(seat_t), 1);
@@ -47,10 +43,11 @@ static uint32_t forge_client(rig_t *r, const uint8_t *bytes, size_t len)
 
     if (c) {
         rig_replay(r, c);
-        before = client_print(c, &w);
+        before = rig_client_print(c, &w);
         got = net_client_take(c, (net_datagram_t){ bytes, len }, why) != 0;
         (void)net_client_apply(c, nullptr, 0, why);
-        got += got && client_print(c, &w) != before;
+        w.s.tick += r->spoil;
+        got += got && rig_client_print(c, &w) != before;
     }
     net_client_close(c);
     return (got);
@@ -59,11 +56,12 @@ static uint32_t forge_client(rig_t *r, const uint8_t *bytes, size_t len)
 static uint32_t forge_server(rig_t *r, const uint8_t *bytes, size_t len)
 {
     char why[NET_WHY_MOST] = "";
-    const uint64_t before = server_print(r->server);
+    const uint64_t before = rig_server_print(r->server);
 
     if (!net_server_take(r->server, 0, (net_datagram_t){ bytes, len }, why))
         return (0);
-    return (1 + (server_print(r->server) != before));
+    r->server->seats[0].last += r->spoil;
+    return (1 + (rig_server_print(r->server) != before));
 }
 
 void rig_forge(rig_t *r, bool acks)

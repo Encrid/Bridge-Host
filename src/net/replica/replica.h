@@ -20,7 +20,6 @@ constexpr size_t ACK_HEADER = 4;
 constexpr size_t ACK_ENTRY = 16;
 constexpr size_t GONE_ENTRY = 9;
 constexpr uint32_t RECEIVE_MOST = 256;
-constexpr uint32_t ENTRIES_MOST = UINT16_MAX;
 
 typedef struct {
     net_layout_t layout;
@@ -66,7 +65,6 @@ typedef struct {
     uint64_t id;
     uint64_t newest;
     uint64_t world;
-    uint64_t mark;
     uint32_t next;
     bool alive;
     bool dirty;
@@ -82,7 +80,8 @@ typedef struct {
     uint32_t entry;
     uint32_t slot;
     bool apply;
-    uint8_t pad[7];
+    bool stale;
+    uint8_t pad[6];
 } take_t;
 
 typedef struct {
@@ -115,18 +114,21 @@ struct net_client {
     net_counts_t counts;
     char *identity;
     place_t *places;
+    place_t *saved;
     uint8_t *rings;
     net_edit_t *edits;
     uint64_t *ids;
     uint8_t *inputs;
     uint64_t *input_steps;
-    uint64_t takes;
+    uint64_t *marks;
+    uint64_t checks;
+    uint64_t taken;
     uint64_t top;
     uint64_t at;
     uint32_t server;
     uint32_t input_bytes;
     uint32_t history;
-    uint32_t pad;
+    uint32_t window;
 };
 
 [[nodiscard]] bool shape_open(shape_t *s, const net_replica_config_t *c,
@@ -195,6 +197,11 @@ uint8_t *server_ring(const net_server_t *s, uint32_t client, uint32_t slot);
 [[nodiscard]] int client_entry(net_client_t *c, take_t *k);
 
 [[nodiscard]] int client_state(net_client_t *c, take_t *k);
+
+[[nodiscard]] int client_skip(net_client_t *c, take_t *k);
+
+[[nodiscard]] int client_varints(const net_client_t *c, take_t *k,
+    uint64_t *base, uint64_t *mask);
 
 uint8_t *client_ring(const net_client_t *c, uint32_t slot);
 

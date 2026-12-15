@@ -42,6 +42,7 @@ static int take_gone(net_client_t *c, take_t *k)
     if (!k->apply || k->stale)
         return (0);
     ring_clear(&c->s, client_ring(c, k->slot), &p->next);
+    k->kept = true;
     *p = (place_t){ .id = k->id, .newest = k->step, .world = p->world,
         .dirty = true, .ack = true };
     return (0);

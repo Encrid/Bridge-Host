@@ -149,6 +149,8 @@ void net_server_close(net_server_t *s);
 
 void net_client_get_counts(const net_client_t *c, net_counts_t *n);
 
+uint64_t net_client_get_stalls(const net_client_t *c, char *why);
+
 void net_client_close(net_client_t *c);
 
 #endif

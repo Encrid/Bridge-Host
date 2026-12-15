@@ -46,6 +46,7 @@ void rig_world_all(rig_t *r, const char *arg)
 void rig_counts(const rig_t *r)
 {
     net_counts_t n = {};
+    char why[NET_WHY_MOST] = "";
 
     net_server_get_counts(r->server, &n);
     printf("server: sent %llu, received %llu, dropped %llu, bytes %llu\n",
@@ -56,6 +57,8 @@ void rig_counts(const rig_t *r)
         printf("client %u: sent %llu, received %llu, dropped %llu\n", c,
             (unsigned long long)n.sent, (unsigned long long)n.received,
             (unsigned long long)n.dropped);
+        if (net_client_get_stalls(r->clients[c], why))
+            printf("client %u: stalled: %s\n", c, why);
     }
 }
 

@@ -7,7 +7,18 @@
 
 #include "replica.h"
 
-static bool check_header(const net_client_t *c, net_datagram_t d, char *why)
+static bool check_window(net_client_t *c, uint64_t step, char *why)
+{
+    if (step <= c->taken || step - c->taken <= c->window)
+        return (true);
+    c->stalls++;
+    c->late = step;
+    return (replica_say(why, "step %llu is past step %llu by more than the "
+        "window of %u steps", (unsigned long long)step,
+        (unsigned long long)c->taken, c->window));
+}
+
+static bool check_header(net_client_t *c, net_datagram_t d, char *why)
 {
     const uint8_t *g = d.at;
 
@@ -24,11 +35,7 @@ static bool check_header(const net_client_t *c, net_datagram_t d, char *why)
         return (replica_say(why, "the datagram holds %u entries of step %llu: "
             "each from 1", get_u16(g + 2),
             (unsigned long long)get_u64(g + 4)));
-    if (get_u64(g + 4) > c->taken && get_u64(g + 4) - c->taken > c->window)
-        return (replica_say(why, "step %llu is past step %llu by more than "
-            "the window of %u steps", (unsigned long long)get_u64(g + 4),
-            (unsigned long long)c->taken, c->window));
-    return (true);
+    return (check_window(c, get_u64(g + 4), why));
 }
 
 static int walk(net_client_t *c, take_t *k, uint16_t count)
@@ -58,7 +65,19 @@ int net_client_take(net_client_t *c, net_datagram_t d, char *why)
     k.apply = true;
     (void)walk(c, &k, get_u16(k.r.at + 2));
     c->counts.received++;
-    c->top = k.step > c->top ? k.step : c->top;
+    c->stalls = 0;
+    if (k.kept && k.step > c->top)
+        c->top = k.step;
     c->taken = k.step > c->taken ? k.step : c->taken;
     return (0);
+}
+
+uint64_t net_client_get_stalls(const net_client_t *c, char *why)
+{
+    if (c->stalls)
+        snprintf(why, NET_WHY_MOST, "%llu datagrams past the window since the "
+            "last take: step %llu is past step %llu by more than %u steps",
+            (unsigned long long)c->stalls, (unsigned long long)c->late,
+            (unsigned long long)c->taken, c->window);
+    return (c->stalls);
 }

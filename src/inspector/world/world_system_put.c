@@ -39,6 +39,8 @@ void world_put_system(json_writer_t *w, const bridge_system_row_t *row,
         json_put_text(w, "null");
     json_put_text(w, ",\"level\":");
     json_put_uint(w, row->level);
+    json_put_text(w, ",\"slices\":");
+    json_put_uint(w, row->slices);
     put_events(w, row->events);
 }
 

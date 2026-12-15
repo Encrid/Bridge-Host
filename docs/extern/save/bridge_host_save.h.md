@@ -31,7 +31,7 @@ The order is fixed, so a world saved 2 times gives equal bytes.
 
 ## SAVE_VERSION
 
-`SAVE_VERSION`, 2, is the version that this library writes and reads. A load refuses version 1, which had no descriptions and no bits.
+`SAVE_VERSION`, 1, is the version that this library writes and reads. A load refuses each other version.
 
 ## SAVE_WHY_MOST
 
@@ -271,7 +271,7 @@ A refusal of the target stops the load: the spawns and the values before it stay
 - `the save has <n> bytes, fewer than its head`
 - `the hash of the save differs: it is damaged`
 - `not a save: its magic differs`
-- `version <n>: this load knows 2`
+- `version <n>: this load knows 1`
 - `the save states <n> bytes, and has <n>`
 - `the save ends inside its types`
 - `no memory`

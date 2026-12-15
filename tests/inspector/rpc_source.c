@@ -10,9 +10,9 @@
 static int list_modules(void *ud, bridge_module_info_t *out, int max)
 {
     const bridge_module_info_t rows[] = {
-        { "game", BRIDGE_RUNNING, {} },
-        { "physics", BRIDGE_STOPPED, {} },
-        { "ui \"main\"\\\n", BRIDGE_RUNNING, {} }
+        { "game", BRIDGE_RUNNING, 3, {} },
+        { "physics", BRIDGE_STOPPED, 1, {} },
+        { "ui \"main\"\\\n", BRIDGE_RUNNING, 1, {} }
     };
     int n = max < 3 ? max : 3;
 

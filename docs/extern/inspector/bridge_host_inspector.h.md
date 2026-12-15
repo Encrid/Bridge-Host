@@ -106,7 +106,7 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 
 | Method | Params | Result |
 | --- | --- | --- |
-| `world.modules` | `from`, `most` | `modules`: an object for each module, with `identity` and `state`, `running` or `stopped`. |
+| `world.modules` | `from`, `most` | `modules`: an object for each module, with `identity`, `state`, `running` or `stopped`, and `split`, how many slices its split systems run in. |
 | `world.profile` | `from`, `most` | `rows`: an object for each row of the profile, with `name`, `calls` and `nanos`. |
 | `world.usage` | `from`, `most` | `used` and `most`: the 2 budgets of the world. `modules`: the usage of each module. |
 | `world.types` | `from`, `most` | `types`: the head of each type, with its `index`. |
@@ -127,7 +127,8 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 | `world.system` | `index` | The head of the system or the observer at the index, and `on`. Then `terms`, and `after`: the index of each system that it runs after. |
 | `world.switch` | `index`, `on` | `on`: the state that it set. Turns the system or the observer at the index off or on. |
 
-The head of a system gives `index`, its place in the list of Bridge, and `module`, `name`, `phase`, `level` and `events`.
+The head of a system gives `index`, its place in the list of Bridge, and `module`, `name`, `phase`, `level`, `slices` and `events`.
+`slices` is how many slices the system runs in: the split of its module for a system of `BRIDGE_RUN_SPLIT`, else 1.
 
 `on` is false for a system that `world.switch` turned off. An off system keeps its place in the schedule, and an off observer hears nothing.
 

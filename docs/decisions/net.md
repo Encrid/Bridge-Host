@@ -115,36 +115,41 @@ Option D is the base. Each row states a fork, what the part does, and the need t
 | The ranges in the deployment | `[ranges]`, a table keyed by the module, with `host` for a range of the host. The host sorts the ranges by `first`, so the order of the files does not move an index. | Explicit, Deterministic |
 | Replication: a reference | Sent as the id of the server. It needs no map, since the id is the same on the client. | Minimal |
 | Replication: the writes of the client | The part writes as a module that the host names. Bridge checks its grants. | Modular |
+| Replication: the baselines | The server keeps the last `baselines` sent states of each entity for each client, and the client keeps its last `baselines` states. A delta goes against the acked state, or against zeros when the client may have dropped it. A lost datagram costs no wait. | Fast, Explicit |
+| Replication: the end of an entity | A destroyed entity, or one that a client stops seeing, gets an end, sent until the client acks it. Then the client destroys it. A new entity at that index waits for the ack, so the client never holds 2 at one index. | Explicit |
+| Replication: the memory | The open takes all the memory, counted in 128 bits: clients times entities times a record times `baselines`, for the server. The bound is a setting, `memory`, of 1 GiB by default. Past it, the open refuses with the bytes. A step takes none. | Control, Fast |
+| Replication: the format | Version 1. A datagram of states holds entries of a state or an end. A datagram of acks holds an id and a step for each entity. The decode checks the whole datagram, then keeps it: all or nothing. | Explicit |
+| Replication: the trust | The client takes the steps and the ids of a datagram as the server gave them. So the transport of the host authenticates the server. The part bounds each read, and refuses an id outside the range. | Explicit |
 | Prediction | One way: a rollback of the whole world. The client keeps its inputs, and a snapshot for each of the last `history` steps. A state of the server for step `t` restores the world of `t`, writes the state, and runs each step after `t` again. | Explicit |
 | The images | Bridge gives the mechanism: a full image, a delta image since a stated barrier, and the apply of one image, all or nothing. Each image is sized by a query, into a buffer of the caller. | Modular, Minimal |
 | The chain | The part keeps it: a full image every `keyframe` steps, and a delta image for each step between them. A full copy at each step grows with the world, not with the work. | Scalable, Fast |
 | A restore to step `t` | The part applies the newest full image at or before `t`, then each delta image after it up to `t`, in order. | Explicit |
 | The memory of the rollback | The full images and the delta images of the last `history` steps. The part tells the bytes of each image, and a case measures them. | Explicit |
-| Smoothing | A setting, `blend`, off by default. With it on, the client keeps the last 2 states of the server, and writes a blend of them. With it off, a module of the game can smooth by itself. | Control |
+| Smoothing | None in the part: the client writes the newest state of the server. A module of the game can smooth by itself. | Minimal |
 | A bad datagram | The part drops it and counts it. It reads no byte past the end. | Explicit |
 
 ### What Bridge must give
 
 Bridge now gives these calls, which the net part needs to read and write a world:
 
-- the reads of the storage: `bridge_list_tables`, `bridge_table_types`, `bridge_read_column` and `bridge_read_cells`;
+- the reads of the storage: `bridge_count_types`, `bridge_describe`, `bridge_list_tables` and `bridge_read_column`;
 - a write as a module: `bridge_write`;
 - a range of ids: `bridge_spawn_in` for the entities that a client makes, and `bridge_spawn_at` for the ids that the server gives;
 - since Bridge v0.18.0, the tick and the changed read: `bridge_read_tick` and `bridge_read_changes`;
 - since Bridge v0.18.0, the images: `bridge_take_image`, `bridge_take_delta`, `bridge_checksum`, `bridge_apply_image` and `bridge_seed_image`.
 
-The chain of `bridge_host_net_chain.h` binds the images and the checksum through `net_world_t`, a table of calls. Thus `net.a` needs no link with Bridge.
+The chain and the replication bind these calls through `net_world_t` of `bridge_host_net_world.h`. Thus `net.a` needs no link with Bridge.
 
 The sockets of `net_udp` come from mosl v0.9.0, in the archive `net_udp.a`. Thus `net.a` stays free of mosl.
 Lockstep needs only the checksum, which the host gives as a number: the `sum` of a link of the chain.
-Thus the quantize, the delta and the schedule are in `net.a` now.
+Thus the quantize, the delta, the schedule and the replication are in `net.a`.
 
 ## 8. Conclusion
 
 Option D is chosen, as *7. Tailor* shapes it: one part with lockstep and replication, over a transport of the host.
 
 The world binding of replication writes the states into a world of Bridge, as a module. It reads the changed columns with `bridge_read_changes`, and keeps its rollback in the chain.
-Then it uses `bridge_spawn_at` for the ids that the server gives, and `bridge_spawn_in` for the entities that a client makes.
+It uses `bridge_spawn_at` for the ids that the server gives. A range of the host keeps the spawns of each module of the client out of those ids.
 
 ### The rulings of the owner
 

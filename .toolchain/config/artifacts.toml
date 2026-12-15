@@ -325,8 +325,8 @@ link = ["{out}/inspector_serve.a", "{out}/inspector.a", "{bridge_os}/os.a"]
 name = "net"
 part = "net"
 kind = "archive"
-sources = ["src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c"]
-include = ["include/net", "src/net/lockstep", "src/net/replication", "src/net/chain"]
+sources = ["src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
 
 [[artifact]]
 name = "net_udp"
@@ -356,6 +356,16 @@ flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/net.a"]
 
 [[artifact]]
+name = "net-replica-unit"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/replica/*.c"]
+include = ["include/net", "src/net/replication", "src/net/replica", "tests/net/replica", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net.a"]
+
+[[artifact]]
 name = "net-chain-unit"
 part = "net"
 kind = "program"
@@ -372,6 +382,17 @@ kind = "program"
 test = true
 sources = ["tests/net_bridge/*.c"]
 include = ["{bridge}/include", "include/net", "tests/net_bridge", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"']
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "net-replica-bridge"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net_replica_bridge/*.c"]
+include = ["{bridge}/include", "include/net", "tests/net_replica_bridge", "{toolchain}/runtime"]
 defines = ['LIBRARY_SUFFIX="{library}"']
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/net.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]

@@ -7,20 +7,9 @@
 #ifndef BRIDGE_HOST_NET_CHAIN_H
     #define BRIDGE_HOST_NET_CHAIN_H
 
-    #include "bridge_host_net.h"
+    #include "bridge_host_net_world.h"
 
 constexpr uint32_t NET_HISTORY_MOST = 4096;
-
-typedef struct {
-    int64_t (*read_tick)(void *ud);
-    int64_t (*take_image)(void *ud, void *at, uint64_t len);
-    int64_t (*take_delta)(void *ud, uint32_t since, void *at, uint64_t len);
-    int (*checksum)(void *ud, uint64_t *out);
-    int (*apply)(void *ud, const void *at, uint64_t len);
-    int (*seed)(void *ud, const void *at, uint64_t len);
-    int (*load)(void *ud);
-    void *ud;
-} net_world_t;
 
 typedef struct {
     uint32_t keyframe;

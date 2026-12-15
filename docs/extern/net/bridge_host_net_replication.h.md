@@ -140,3 +140,271 @@ The decode reads no byte past `len`. It checks the whole delta first, then write
 4. Else a new datagram opens, when the budget has room for one more header and this delta. Else the candidate gets `NET_HELD`, and the next one is tried.
 
 The order is the same on each target, since each tie has a rule.
+
+## The binding to a world
+
+The server and the client join these blocks with a world, through `net_world_t`, and a transport of the host, through `net_transport_t`.
+The server reads the columns of the replicated types, and sends to each client the entities that the client sees.
+The client takes the datagrams, keeps the states of the server, and writes them into its world as a named module.
+The host calls each function between 2 phases of its world, from one thread.
+
+An entity is replicated when it holds each type of `types`, in a table. Its state is the values of those types, one after the other.
+Each value starts at a multiple of 8 bytes in the state. The open refuses a type that is not in the tables.
+
+## The ids
+
+The server and the client share one range of entity indices: `first` to `first` plus `count` minus 1.
+An entity of the server has the same id on the client, generation and all, so no table maps the ids. A reference in a value is the id of the server.
+
+The deployment of the client gives this range to the host: a `bridge_range_t` with a null `module`.
+So a spawn of a module of the client never takes an index of the range, and `bridge_spawn_at` makes the entity of the server there.
+The server refuses its step when a replicated entity lies outside the range. The client refuses a datagram that names an id outside it.
+
+## The baselines
+
+The server keeps, for each client and entity, the state that the client acked, and the last `baselines` states that it sent.
+It encodes a change against the acked state. The client keeps its last `baselines` states of each entity, so it holds that state too.
+
+When the server sent `baselines` states since the ack, the client may have dropped the acked state. Then the server encodes against a state of zeros.
+A lost datagram costs no wait. The server sends the newest state again at a later step, until the client acks it.
+
+## The end of an entity
+
+When an entity that a client holds stops being relevant to the client, or the server destroys it, the server sends its end.
+It sends the end at each step, under the budget, until the client acks it. Then the entity may come again, whole.
+A new entity at the index of an old one waits for the ack of the end of the old one. So the client never holds 2 entities at one index.
+The client keeps the step of the end, and drops each later entry of an older step for that index.
+
+## The memory
+
+A step or a take needs no memory, since the open took it. The server holds, for each client and entity, a record of `baselines` plus 1 states.
+Thus the memory of the server is about clients times entities times the state times `baselines`. The client holds `baselines` states for each entity, and its inputs.
+The open computes the bytes in 128 bits. A server or a client past its `memory` is refused at the open, with the bytes in `why`.
+
+## The datagrams
+
+Each datagram starts with the version and its kind. Each number is little endian, as each target is.
+
+| Bytes | States, from the server | Acks, from the client |
+| --- | --- | --- |
+| 1 | `NET_REPLICA_VERSION`, 1 | `NET_REPLICA_VERSION`, 1 |
+| 1 | 1, the kind of states | 2, the kind of acks |
+| 2 | The count of the entries, from 1 | The count of the acks, from 1 |
+| 8 | The step of the server, from 1 | Each ack: the id, then the step that the client took, 16 bytes |
+
+An entry of states starts with its kind, 1 byte, and the id, 8 bytes. An end, of kind 2, holds nothing more.
+A state, of kind 1, then holds the step of its base as a varint, 0 for zeros. A mask of the types follows as a varint, with a delta of each type in it.
+
+The decode of a datagram is all or nothing. It checks each byte of the datagram first, and writes the states only when each check holds.
+It reads no byte past the length. A refused datagram leaves the client as it was, but for a mark of its take that no later take reads.
+
+## NET_REPLICA_VERSION
+
+`NET_REPLICA_VERSION`, 1, is the first byte of each datagram of the replication. A datagram of another version is refused.
+
+## NET_TYPES_MOST
+
+`NET_TYPES_MOST`, 16, is the most types of one replication. The mask of an entry has one bit for each type.
+
+## NET_BASELINES_MOST
+
+`NET_BASELINES_MOST`, 32, is the most states that a server or a client keeps for one entity.
+
+## NET_REPLICA_MEMORY_DEFAULT
+
+`NET_REPLICA_MEMORY_DEFAULT`, 1 GiB, is the bound of the memory of a server or a client whose `memory` is 0.
+
+## net_type_t
+
+`net_type_t` names one replicated type.
+
+| Field | Content |
+| --- | --- |
+| `name` | The name of the type in the world, with its namespace. |
+| `layout` | The fields of the type. Its `size` is the size of the type. |
+
+## net_replica_config_t
+
+`net_replica_config_t` holds what the server and its clients share. Both must open with the same values.
+
+| Field | Content |
+| --- | --- |
+| `types` | An array of `type_count` types. |
+| `type_count` | From 1 to `NET_TYPES_MOST`. |
+| `first` | The first index of the range, from 1. |
+| `count` | How many indices the range holds, from 1. The range ends below the index `UINT32_MAX`. |
+| `baselines` | How many sent states the server keeps, and taken states the client keeps, for each entity. From 1 to `NET_BASELINES_MOST`. |
+| `mtu` | The most bytes of one datagram, at most `NET_MTU_MOST`. It holds the header and the largest entry. |
+| `pad` | Unused. |
+
+## net_server_config_t
+
+`net_server_config_t` is the config of a server.
+
+| Field | Content |
+| --- | --- |
+| `replica` | What the server shares with its clients. |
+| `relevant` | Tells whether a client sees an entity: `relevant(ud, client, id)`. Null makes each entity relevant to each client. |
+| `ud` | The first argument of `relevant`. |
+| `memory` | The most bytes that the server takes. 0 is `NET_REPLICA_MEMORY_DEFAULT`. |
+| `clients` | How many clients, from 1 to `NET_PEERS_MOST`. The transport numbers them from 0. |
+| `budget` | The most bytes for each client and step. It holds the header and the largest entry. |
+| `importance` | The importance of each entity, for the priority of the schedule. |
+| `tables` | The most tables of the world: the room of `list_tables`. A world of more tables refuses the step. |
+| `changes` | The room of `read_changes`. When the world lists more, the step reads each table again. |
+| `pad` | Unused. |
+
+## net_client_config_t
+
+`net_client_config_t` is the config of a client.
+
+| Field | Content |
+| --- | --- |
+| `replica` | What the client shares with its server. |
+| `identity` | The identity of the module that the client writes as. It declares each type, and Bridge checks its grants. |
+| `memory` | The most bytes that the client takes. 0 is `NET_REPLICA_MEMORY_DEFAULT`. |
+| `server` | The number of the server in the transport of the client. A datagram from another peer is dropped. |
+| `input_bytes` | The bytes of one input of the host, for the prediction. 0 keeps no input. |
+| `history` | How many steps of input the client keeps: 0 with no input, else from 1 to `NET_HISTORY_MOST`. |
+| `pad` | Unused. |
+
+## net_datagram_t
+
+`net_datagram_t` is one datagram that a host gives to a take.
+
+| Field | Content |
+| --- | --- |
+| `at` | The first byte. |
+| `len` | How many bytes. |
+
+## net_server_open
+
+`net_server_open` checks the config, the world and the transport, finds each type in the world, and takes the memory.
+It gives null on a fault. Then `why`, of `NET_WHY_MOST` bytes, holds the reason:
+
+- `the world or the transport lacks a call of the server`
+- `clients is <n>: from 1 to 64`
+- `tables is <n> and changes is <n>: each from 1`
+- `type_count is <n>: from 1 to 16, with types`
+- `the range is <count> entities from index <first>: from index 1, and below index 4294967295`
+- `baselines is <n>: from 1 to 32`
+- `mtu is <n>: at most 65507`, or `mtu is <n>: the largest entry needs <n> bytes`
+- `type <i>: it has no name`, or `type <i>: <fault of net_layout_check>`
+- `type <i>, <name>: <fault>`, where the world cannot read its types, holds no such type, keeps it out of the tables, or gives another size
+- `the types take more than 4294967295 bytes`: the record of an entity holds at most 32 bits of bytes
+- `budget is <n>: the largest entry needs <n> bytes with its header`
+- `memory: <clients> clients, <count> entities and a record of <n> bytes take <n> bytes, past <memory>`
+- `no memory`
+
+The server needs `read_tick`, `find_type`, `read_changes`, `list_tables` and `read_column` of the world.
+
+## net_server_step
+
+`net_server_step` runs one step of the server. The host calls it after the phases of its step, with the number of the step.
+It gives 0. On a refusal it gives `NET_REFUSED`, and `why` holds the reason.
+
+1. It takes each datagram of acks that waits in the transport, at most 256. A refused one is dropped and counted.
+2. It reads the changes since the last step. It lists the tables that hold each replicated type, and copies the values of each changed table.
+3. For each client, it finds each entity to send. That is a new one, a changed one, one that the client did not ack, and each end.
+4. It encodes each entry, and `net_schedule` orders them under `budget` and `mtu`. Then it sends the datagrams of the step.
+
+A refusal:
+
+- `step <n>: it must come after step <n>`: the steps grow, from 1.
+- `the transport failed`, or `client <n>: the transport failed`
+- `the world cannot read`, or `table <n>: the world cannot read it`
+- `the world holds <n> tables, past tables <n>`
+- `table <n>: type <k> has a stride of <n>, and its layout states <n>`
+- `entity <id>, index <n> and generation <n>: the range holds <count> entities from index <first>, of a generation from 1 to 4294967294`
+- `entity <id>: a float of its state is not a number`
+
+## net_server_take
+
+`net_server_take` takes one datagram of acks from the client `client`. The step takes the acks of the transport with it.
+A host calls it directly for a datagram that it reads itself. It gives 0, or `NET_REFUSED` when it drops the acks:
+
+- `client <n>: from 0 to <n>`
+- `the datagram of <n> bytes holds no acks of version 1`
+- `the datagram holds <n> bytes for <n> acks`
+- `ack <i>: id <id> is outside the range of <count> entities from index <first>`
+
+An ack of a state that the server no longer keeps changes nothing. An ack of an end clears the entity for that client.
+
+## net_server_get_counts
+
+`net_server_get_counts` writes the counts of the server: the datagrams sent, the acks taken, the acks dropped, and the bytes sent.
+
+## net_server_close
+
+`net_server_close` frees the server. It takes null.
+
+## net_client_open
+
+`net_client_open` checks the config, the world and the transport, finds each type in the world, and takes the memory.
+It gives null when the open fails. The faults of the shared config are those of `net_server_open`, and also:
+
+- `the world or the transport lacks a call of the client`
+- `the client names no module`
+- `input_bytes is <n> and history is <n>: both 0, or history from 1 to 4096`
+- `memory: <count> entities and a record of <n> bytes take <n> bytes, past <memory>`
+
+The client needs `find_type`, `spawn_at` and `write` of the world, and `run` for a rollback.
+
+## net_client_take
+
+`net_client_take` takes one datagram of states. It keeps the states, and writes nothing into the world: `net_client_apply` does.
+It gives 0, or `NET_REFUSED` when it drops the datagram. A refused datagram leaves the client as it was:
+
+- `the datagram holds <n> bytes: a header needs 12`
+- `version <n>: this part reads version 1`
+- `kind <n>: a client takes states, of kind 1`
+- `the datagram holds <n> entries of step <n>: each from 1`
+- `the datagram holds <n> bytes past its <n> entries`
+- `entry <i>: it ends past the datagram`, or `entry <i>: it ends inside a varint`
+- `entry <i>: id <id> is outside the range of <count> entities from index <first>`
+- `entry <i>: id <id> comes twice`
+- `entry <i>: step <n> is not past step <n> of the id`
+- `entry <i>: id <id>, while the client holds id <id>`
+- `entry <i>: kind <n> is no kind of entry`
+- `entry <i>: mask <n> names a type past type <n>`
+- `entry <i>: base step <n> is not before step <n>`
+- `entry <i>: no state of step <n> to decode against`
+- `entry <i>: type <k> holds a bad delta`
+
+The client trusts the step of a datagram that it takes. So the transport authenticates the server, as it does for the lockstep.
+
+## net_client_pump
+
+`net_client_pump` takes each datagram that waits in the transport, at most 256, then sends the acks of each entity that it took.
+A datagram from a peer other than `server` is dropped and counted. It gives 0, or `NET_REFUSED` when the transport failed.
+
+## net_client_input
+
+`net_client_input` keeps the input of the host for a step, `input_bytes` bytes, for a rollback. It gives `NET_REFUSED` with no `input_bytes`.
+
+## net_client_apply
+
+`net_client_apply` writes into the world each state that the client took since the last apply. `now` is the last step that the client ran.
+It destroys each entity that ended, spawns each new one at the id of the server, then attaches each value, as the module `identity`.
+It gives 0. When the world or the chain refuses, it gives `NET_REFUSED`, and `why` tells the cause.
+
+With no `chain`, it writes at once. With a chain, it predicts. It restores the step of the newest state, writes, then runs each later step again.
+The restored step is past the step of the last apply. So the image that it restores holds the writes of that apply.
+
+When that step is not before `now`, it writes at once. Each step that runs again takes its input, and the chain keeps it again.
+
+A refusal:
+
+- `the world refused the despawns`, `the world refused the spawns`, or `the world refused the states`
+- `the world lacks run, which a rollback needs`
+- `the chain cannot restore step <n>`
+- `step <n>: its input is gone`
+- `step <n>: the run again failed`
+
+## net_client_get_counts
+
+`net_client_get_counts` writes the counts of the client: the datagrams of acks sent, the datagrams taken, the datagrams dropped, and the bytes sent.
+
+## net_client_close
+
+`net_client_close` frees the client. It takes null.

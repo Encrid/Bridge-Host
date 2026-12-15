@@ -81,7 +81,8 @@ typedef struct {
     uint32_t slot;
     bool apply;
     bool stale;
-    uint8_t pad[6];
+    bool kept;
+    uint8_t pad[5];
 } take_t;
 
 typedef struct {
@@ -122,6 +123,8 @@ struct net_client {
     uint64_t *input_steps;
     uint64_t *marks;
     uint64_t checks;
+    uint64_t stalls;
+    uint64_t late;
     uint64_t taken;
     uint64_t top;
     uint64_t at;

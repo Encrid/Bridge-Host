@@ -39,3 +39,11 @@ void rig_replay(const rig_t *r, net_client_t *c)
         (void)net_client_apply(c, nullptr, 0, why);
     }
 }
+
+uint8_t rig_forge_value(const uint8_t *values, uint32_t count,
+    uint32_t v, uint8_t was)
+{
+    if (v < count)
+        return (values[v]);
+    return (was ^ (v == count ? 0x01 : 0x80));
+}

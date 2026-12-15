@@ -55,27 +55,13 @@ static void keep_state(net_client_t *c, const take_t *k)
     p->ack = true;
 }
 
-static int take_varints(const net_client_t *c, take_t *k, uint64_t *base,
-    uint64_t *mask)
-{
-    if (!varint_get(&k->r, base) || !varint_get(&k->r, mask))
-        return (client_refuse(k, "it ends inside a varint"));
-    if (*mask >> c->s.types)
-        return (client_refuse(k, "mask %llu names a type past type %u",
-            (unsigned long long)*mask, c->s.types - 1));
-    if (*base >= k->step)
-        return (client_refuse(k, "base step %llu is not before step %llu",
-            (unsigned long long)*base, (unsigned long long)k->step));
-    return (0);
-}
-
 int client_state(net_client_t *c, take_t *k)
 {
     uint64_t base = 0;
     uint64_t mask = 0;
     const uint8_t *from = nullptr;
 
-    if (take_varints(c, k, &base, &mask))
+    if (client_varints(c, k, &base, &mask))
         return (NET_REFUSED);
     from = find_base(c, k, base);
     if (!from)

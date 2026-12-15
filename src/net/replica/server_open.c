@@ -22,24 +22,24 @@ static bool check_server(const net_server_config_t *c, const net_world_t *w,
     if (!c->clients || c->clients > NET_PEERS_MOST)
         return (replica_say(why, "clients is %u: from 1 to %u", c->clients,
             NET_PEERS_MOST));
-    if (!c->tables || !c->changes)
-        return (replica_say(why, "tables is %u and changes is %u: each from 1",
-            c->tables, c->changes));
+    if (!c->tables || !c->changes || !c->importance)
+        return (replica_say(why, "tables is %u, changes is %u and importance "
+            "is %u: each from 1", c->tables, c->changes, c->importance));
     return (true);
 }
 
 static wide_t server_bytes(const net_server_t *s)
 {
     const shape_t *h = &s->s;
-    wide_t seat = sizeof(seat_t) + h->record;
-    wide_t bytes = h->count * (wide_t)(sizeof(spot_t)
-        + h->record + sizeof(net_candidate_t));
+    wide_t seat = sizeof(seat_t) + (wide_t)h->record;
+    wide_t bytes = sizeof(net_server_t) + (wide_t)h->count
+        * (sizeof(spot_t) + (wide_t)h->record + sizeof(net_candidate_t));
 
-    seat += (wide_t)h->baselines * (sizeof(uint64_t) + h->record);
-    bytes += (wide_t)s->c.clients * h->count * seat;
+    seat += (wide_t)h->baselines * (sizeof(uint64_t) + (wide_t)h->record);
+    bytes += (wide_t)s->c.clients * (wide_t)h->count * seat;
     bytes += (wide_t)s->c.tables * sizeof(net_table_t);
     bytes += (wide_t)s->c.changes * sizeof(net_changed_t);
-    return (bytes + 2 * h->mtu + 2 * h->record);
+    return (bytes + (wide_t)2 * h->mtu + (wide_t)2 * h->record);
 }
 
 static bool take_memory(net_server_t *s)
@@ -71,7 +71,7 @@ net_server_t *net_server_open(const net_server_config_t *c,
     if (s) {
         s->c = *c;
         s->s.t = *t;
-        s->s.memory = c->memory ? c->memory : NET_REPLICA_MEMORY_DEFAULT;
+        s->s.memory = c->memory;
         shaped = shape_open(&s->s, &c->replica, w, why)
             && shape_budget(&s->s, c->budget, why)
             && shape_bound(server_bytes(s), &s->s, c->clients, why);

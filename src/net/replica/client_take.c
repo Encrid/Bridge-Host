@@ -7,7 +7,7 @@
 
 #include "replica.h"
 
-static bool check_header(net_datagram_t d, char *why)
+static bool check_header(const net_client_t *c, net_datagram_t d, char *why)
 {
     const uint8_t *g = d.at;
 
@@ -24,6 +24,10 @@ static bool check_header(net_datagram_t d, char *why)
         return (replica_say(why, "the datagram holds %u entries of step %llu: "
             "each from 1", get_u16(g + 2),
             (unsigned long long)get_u64(g + 4)));
+    if (get_u64(g + 4) > c->taken && get_u64(g + 4) - c->taken > c->window)
+        return (replica_say(why, "step %llu is past step %llu by more than "
+            "the window of %u steps", (unsigned long long)get_u64(g + 4),
+            (unsigned long long)c->taken, c->window));
     return (true);
 }
 
@@ -44,13 +48,10 @@ int net_client_take(net_client_t *c, net_datagram_t d, char *why)
 {
     take_t k = { .r = { d.at, d.len, 0 }, .why = why };
 
-    c->takes++;
-    if (!check_header(d, why)) {
-        c->counts.dropped++;
-        return (NET_REFUSED);
-    }
-    k.step = get_u64(k.r.at + 4);
-    if (walk(c, &k, get_u16(k.r.at + 2))) {
+    c->checks++;
+    if (check_header(c, d, why))
+        k.step = get_u64(k.r.at + 4);
+    if (!k.step || walk(c, &k, get_u16(k.r.at + 2))) {
         c->counts.dropped++;
         return (NET_REFUSED);
     }
@@ -58,5 +59,6 @@ int net_client_take(net_client_t *c, net_datagram_t d, char *why)
     (void)walk(c, &k, get_u16(k.r.at + 2));
     c->counts.received++;
     c->top = k.step > c->top ? k.step : c->top;
+    c->taken = k.step > c->taken ? k.step : c->taken;
     return (0);
 }

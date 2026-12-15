@@ -12,16 +12,17 @@
 bool shape_bound(wide_t bytes, const shape_t *s, uint32_t clients,
     char *why)
 {
+    const uint64_t most = s->memory ? s->memory : NET_REPLICA_MEMORY_DEFAULT;
     char who[48] = "";
 
-    if (bytes <= s->memory)
+    if (bytes <= most)
         return (true);
     if (clients)
         snprintf(who, sizeof(who), "%u clients, ", clients);
     return (replica_say(why, "memory: %s%u entities and a record of %u "
         "bytes take %llu bytes, past %llu", who, s->count, s->record,
         (unsigned long long)(bytes > UINT64_MAX ? UINT64_MAX
-        : (uint64_t)bytes), (unsigned long long)s->memory));
+        : (uint64_t)bytes), (unsigned long long)most));
 }
 
 bool shape_room(shape_t *s)

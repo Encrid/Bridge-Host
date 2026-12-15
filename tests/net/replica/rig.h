@@ -60,11 +60,14 @@ typedef struct {
     uint32_t gens[RIG_INDICES];
     uint64_t step;
     uint64_t now;
+    uint64_t memory;
+    uint64_t cmemory;
     uint32_t nhidden;
     uint32_t nocall;
     uint32_t norel;
-    uint32_t memory;
-    uint32_t cmemory;
+    uint32_t start;
+    uint32_t bytes;
+    uint32_t spoil;
     uint32_t pad;
 } rig_t;
 
@@ -93,6 +96,10 @@ void rig_hide(rig_t *r, bool on, uint32_t client, uint32_t index);
 void rig_step(rig_t *r, bool again);
 
 void rig_replay(const rig_t *r, net_client_t *c);
+
+uint64_t rig_client_print(const net_client_t *c, const fake_t *w);
+
+uint64_t rig_server_print(const net_server_t *s);
 
 void rig_counts(const rig_t *r);
 

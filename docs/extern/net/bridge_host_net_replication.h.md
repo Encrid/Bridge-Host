@@ -173,13 +173,25 @@ A lost datagram costs no wait. The server sends the newest state again at a late
 When an entity that a client holds stops being relevant to the client, or the server destroys it, the server sends its end.
 It sends the end at each step, under the budget, until the client acks it. Then the entity may come again, whole.
 A new entity at the index of an old one waits for the ack of the end of the old one. So the client never holds 2 entities at one index.
-The client keeps the step of the end, and drops each later entry of an older step for that index.
+
+The client keeps the step of the end at its index, also for an id that it does not hold. Then it skips each later entry of an older step there.
+Thus a state that comes late, after its end, makes no entity that the server no longer has.
 
 ## The memory
 
 A step or a take needs no memory, since the open took it. The server holds, for each client and entity, a record of `baselines` plus 1 states.
 Thus the memory of the server is about clients times entities times the state times `baselines`. The client holds `baselines` states for each entity, and its inputs.
-The open computes the bytes in 128 bits. A server or a client past its `memory` is refused at the open, with the bytes in `why`.
+
+The open counts each byte that it takes: the server or the client itself, each room, and the copy of `identity`. It counts each term in 128 bits.
+A server or a client past its `memory` is refused at the open, with the bytes in `why`.
+
+## The order of the steps
+
+An entry whose step is not past the newest step at its index is old: a datagram came late. The client reads it whole, checks it, and skips it.
+So a late datagram changes nothing, and the other entries of it are taken.
+
+The client refuses a datagram whose step passes the newest step that it took by more than `window`. Before the first datagram, that step is `start`.
+So a forged step can hold an index for at most `window` steps. The transport still authenticates the server: the client trusts what the server sends.
 
 ## The datagrams
 
@@ -196,7 +208,7 @@ An entry of states starts with its kind, 1 byte, and the id, 8 bytes. An end, of
 A state, of kind 1, then holds the step of its base as a varint, 0 for zeros. A mask of the types follows as a varint, with a delta of each type in it.
 
 The decode of a datagram is all or nothing. It checks each byte of the datagram first, and writes the states only when each check holds.
-It reads no byte past the length. A refused datagram leaves the client as it was, but for a mark of its take that no later take reads.
+It reads no byte past the length. A refused datagram leaves the states of the client as they were. Only the scratch of the check moves: a count of the takes, and a mark of each index that it named.
 
 ## NET_REPLICA_VERSION
 
@@ -209,6 +221,10 @@ It reads no byte past the length. A refused datagram leaves the client as it was
 ## NET_BASELINES_MOST
 
 `NET_BASELINES_MOST`, 32, is the most states that a server or a client keeps for one entity.
+
+## NET_REPLICA_WINDOW_DEFAULT
+
+`NET_REPLICA_WINDOW_DEFAULT`, 65536, is the window of a client whose `window` is 0: about 18 minutes of steps at 60 steps a second.
 
 ## NET_REPLICA_MEMORY_DEFAULT
 
@@ -263,10 +279,11 @@ It reads no byte past the length. A refused datagram leaves the client as it was
 | `replica` | What the client shares with its server. |
 | `identity` | The identity of the module that the client writes as. It declares each type, and Bridge checks its grants. |
 | `memory` | The most bytes that the client takes. 0 is `NET_REPLICA_MEMORY_DEFAULT`. |
+| `start` | The step of the server when the client opens, as the host learns it when the client joins. 0 for a client that opens with the server. |
 | `server` | The number of the server in the transport of the client. A datagram from another peer is dropped. |
 | `input_bytes` | The bytes of one input of the host, for the prediction. 0 keeps no input. |
 | `history` | How many steps of input the client keeps: 0 with no input, else from 1 to `NET_HISTORY_MOST`. |
-| `pad` | Unused. |
+| `window` | How many steps a datagram can pass the newest step that the client took. 0 is `NET_REPLICA_WINDOW_DEFAULT`. A loss of more steps stops the replication. |
 
 ## net_datagram_t
 
@@ -284,7 +301,7 @@ It gives null on a fault. Then `why`, of `NET_WHY_MOST` bytes, holds the reason:
 
 - `the world or the transport lacks a call of the server`
 - `clients is <n>: from 1 to 64`
-- `tables is <n> and changes is <n>: each from 1`
+- `tables is <n>, changes is <n> and importance is <n>: each from 1`
 - `type_count is <n>: from 1 to 16, with types`
 - `the range is <count> entities from index <first>: from index 1, and below index 4294967295`
 - `baselines is <n>: from 1 to 32`
@@ -315,6 +332,8 @@ A refusal:
 - `the world cannot read`, or `table <n>: the world cannot read it`
 - `the world holds <n> tables, past tables <n>`
 - `table <n>: type <k> has a stride of <n>, and its layout states <n>`
+- `table <n>: type <k> has <n> rows, and the table has <n>`
+- `table <n>: type <k> is a toggle, which the replication does not send`: a type of the replication has a size, and a toggle has bits
 - `entity <id>, index <n> and generation <n>: the range holds <count> entities from index <first>, of a generation from 1 to 4294967294`
 - `entity <id>: a float of its state is not a number`
 
@@ -359,11 +378,11 @@ It gives 0, or `NET_REFUSED` when it drops the datagram. A refused datagram leav
 - `version <n>: this part reads version 1`
 - `kind <n>: a client takes states, of kind 1`
 - `the datagram holds <n> entries of step <n>: each from 1`
+- `step <n> is past step <n> by more than the window of <n> steps`
 - `the datagram holds <n> bytes past its <n> entries`
 - `entry <i>: it ends past the datagram`, or `entry <i>: it ends inside a varint`
 - `entry <i>: id <id> is outside the range of <count> entities from index <first>`
 - `entry <i>: id <id> comes twice`
-- `entry <i>: step <n> is not past step <n> of the id`
 - `entry <i>: id <id>, while the client holds id <id>`
 - `entry <i>: kind <n> is no kind of entry`
 - `entry <i>: mask <n> names a type past type <n>`
@@ -371,7 +390,7 @@ It gives 0, or `NET_REFUSED` when it drops the datagram. A refused datagram leav
 - `entry <i>: no state of step <n> to decode against`
 - `entry <i>: type <k> holds a bad delta`
 
-The client trusts the step of a datagram that it takes. So the transport authenticates the server, as it does for the lockstep.
+The client trusts the states of a datagram that it takes. So the transport authenticates the server, as it does for the lockstep.
 
 ## net_client_pump
 
@@ -392,6 +411,10 @@ With no `chain`, it writes at once. With a chain, it predicts. It restores the s
 The restored step is past the step of the last apply. So the image that it restores holds the writes of that apply.
 
 When that step is not before `now`, it writes at once. Each step that runs again takes its input, and the chain keeps it again.
+
+A refused apply keeps each state that the world did not take, and the next apply writes it again. A write counts only once the world took it.
+A refused rollback puts the client back as it was before it, so the next apply restores the same step again.
+Until then, the world may be at the restored step. The host calls apply again before it runs its next step, or closes the client.
 
 A refusal:
 

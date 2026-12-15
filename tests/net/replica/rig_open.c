@@ -7,6 +7,17 @@
 
 #include "rig.h"
 
+static void settle(rig_t *r)
+{
+    r->sc.relevant = r->norel ? nullptr : r->sc.relevant;
+    r->sc.replica.types = r->nocall == 4 ? nullptr : r->sc.replica.types;
+    r->sc.memory = r->memory;
+    r->fields[2].kind = r->bytes ? NET_FIELD_BYTES : r->fields[2].kind;
+    r->cc.replica = r->sc.replica;
+    r->cc.memory = r->cmemory;
+    r->cc.start = r->start;
+}
+
 static bool open_client(rig_t *r, uint32_t c)
 {
     char why[NET_WHY_MOST] = "";
@@ -15,8 +26,6 @@ static bool open_client(rig_t *r, uint32_t c)
 
     w.write = r->nocall == 2 ? nullptr : w.write;
     w.run = r->nocall == 3 ? nullptr : w.run;
-    r->cc.replica = r->sc.replica;
-    r->cc.memory = r->cmemory;
     r->ends[c] = (end_t){ &r->pipe, c, 0 };
     t = pipe_end(&r->ends[c]);
     r->clients[c] = net_client_open(&r->cc, &w, &t, why);
@@ -31,23 +40,26 @@ static bool open_client(rig_t *r, uint32_t c)
     return (!r->chain.keyframe || r->chains[c]);
 }
 
-bool rig_open(rig_t *r)
+static bool open_server(rig_t *r)
 {
     char why[NET_WHY_MOST] = "";
     net_world_t w = fake_world(&r->world);
     net_transport_t t = {};
 
     w.read_tick = r->nocall == 1 ? nullptr : w.read_tick;
-    r->sc.relevant = r->norel ? nullptr : r->sc.relevant;
-    r->sc.replica.types = r->nocall == 4 ? nullptr : r->sc.replica.types;
     r->ends[RIG_CLIENTS] = (end_t){ &r->pipe, PIPE_SERVER, 0 };
     t = pipe_end(&r->ends[RIG_CLIENTS]);
-    r->sc.memory = r->memory;
     r->server = net_server_open(&r->sc, &w, &t, why);
-    if (!r->server) {
+    if (!r->server)
         printf("server: %s\n", why);
+    return (r->server != nullptr);
+}
+
+bool rig_open(rig_t *r)
+{
+    settle(r);
+    if (r->nocall != 5 && !open_server(r))
         return (false);
-    }
     for (uint32_t c = 0; c < r->sc.clients && c < RIG_CLIENTS; c++)
         if (!open_client(r, c))
             return (false);

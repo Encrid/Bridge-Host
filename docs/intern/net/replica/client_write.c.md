@@ -4,19 +4,20 @@ This file writes the places into the world.
 
 ## The order
 
-The writes go in 3 calls: the destroys, then the spawns at the ids of the server, then the attaches.
+The writes go in 3 phases: the destroys, then the spawns at the ids of the server, then the attaches.
 So a spawn finds its index free when the old entity there ended. The attaches name the newest state of each ring.
 
 ## A refusal
 
-A refused call stops the apply. The client and the world may then differ, so the host closes both.
+The client keeps the result of a phase only after the world took it. A refused phase changes no place, and each later phase waits.
+A place stays `dirty` until its attaches are taken, so the next apply writes it again. The ack of the client does not change that.
 
 ## Functions
 
 | Function | Result |
 | --- | --- |
-| `put_ends(c)` | Writes a destroy of each entity that the world holds and the place no longer does. |
-| `put_spawns(c)` | Lists the id of each live place that the world does not hold. |
-| `put_one(c, i, n)` | Writes an attach of each type of one place. |
-| `put_states(c)` | Writes the attaches of each changed live place, and clears each mark. |
-| `client_write(c, why)` | Makes the 3 calls. |
+| `wants(p, phase)` | Tells whether a place has a write in a phase: a destroy of the entity that the world holds, a spawn, or the attaches. |
+| `put_one(c, i, phase, n)` | Writes the destroy, the id or the attaches of one place, and gives how many. |
+| `put_edits(c, phase)` | Writes the edits or the ids of a phase. |
+| `commit(c, phase)` | Keeps the result of a phase that the world took: `world` is 0 after a destroy, the id after a spawn. After the attaches, no place is dirty. |
+| `client_write(c, why)` | Runs the 3 phases, and stops at the first refusal. |

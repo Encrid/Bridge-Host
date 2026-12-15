@@ -1,0 +1,35 @@
+code = ["include/net/**", "src/net/chain/**", "tests/net/chain/**", ".toolchain/config/**"]
+
+[[case]]
+name = "the chain of images"
+run = ["{out}/net-chain-unit{exe}"]
+sweep = ["calloc", "malloc", "realloc"]
+claims = { status = 0 }
+rows = [
+    { name = "a world that lacks a call of the chain is refused", in = "2 8 nocall k1", claims = { line = ["open: the world lacks a call of the chain", "status 1"] }, false = "2 8 none k1" },
+    { name = "a keyframe of 0 is refused", in = "0 8 none k1", claims = { line = ["open: keyframe is 0 and history is 8: each from 1, and history at most 4096", "status 1"] }, false = "1 8 none k1" },
+    { name = "a history of 0 is refused", in = "2 0 none k1", claims = { line = ["open: keyframe is 2 and history is 0: each from 1, and history at most 4096", "status 1"] }, false = "2 1 none k1" },
+    { name = "a history past 4096 is refused", in = "2 4097 none k1", claims = { line = ["open: keyframe is 2 and history is 4097: each from 1, and history at most 4096", "status 1"] }, false = "2 4096 none k1" },
+    { name = "the first keep takes a full image, with the tick and the checksum of the world", in = "2 4096 none k1 l1", claims = { line = ["keep 1: 0, since 0", "link 1: full, 24 bytes, tick 1, sum 0", "status 0"] }, false = "2 4096 none k1 l2" },
+    { name = "a keep between 2 keyframes takes a delta since the tick of the link before it", in = "2 8 none k1 f k2 f k3 l3", claims = { line = ["keep 3: 0, since 2", "link 3: delta, 24 bytes, tick 3, sum 2"] }, false = "1 8 none k1 f k2 f k3 l3" },
+    { name = "each step that the keyframe divides takes a full image", in = "2 8 none k1 f k2 f k3 f k4 l4", claims = { line = ["link 4: full, 24 bytes, tick 4, sum 3"] }, false = "3 8 none k1 f k2 f k3 f k4 l4" },
+    { name = "a keep at the tick of the link before it takes a full image, since a delta needs one tick", in = "4 8 none k1 F k2 l2", claims = { line = ["link 2: full, 24 bytes, tick 1, sum 1"] }, false = "4 8 none k1 f k2 l2" },
+    { name = "a keep of a step that does not follow the last link is refused", in = "2 8 none k1 k3 l3", claims = { line = ["keep 3: -1, since 0", "link 3: none"] }, false = "2 8 none k1 k2 l2" },
+    { name = "a tick that the world refuses refuses the keep", in = "2 8 tick k1 l1", claims = { line = ["keep 1: -1, since 0", "link 1: none"] }, false = "2 8 none k1 l1" },
+    { name = "a size that the world refuses refuses the keep", in = "2 8 size k1 l1", claims = { line = ["keep 1: -1, since 0", "link 1: none"] }, false = "2 8 none k1 l1" },
+    { name = "a take that gives another size refuses the keep", in = "2 8 take k1 l1", claims = { line = ["keep 1: -1, since 0", "link 1: none"] }, false = "2 8 none k1 l1" },
+    { name = "a checksum that the world refuses refuses the keep", in = "2 8 sum k1 l1", claims = { line = ["keep 1: -1, since 0", "link 1: none"] }, false = "2 8 none k1 l1" },
+    { name = "after a refused keep, the same step is kept again", in = "2 8 none k1 f !sum k2 !none k2 l2", claims = { line = ["keep 2: -1, since 0", "keep 2: 0, since 0", "link 2: full, 24 bytes, tick 2, sum 1"] }, false = "2 8 none k1 f !sum k2 !none k3 l2" },
+    { name = "the history keeps the last links only", in = "2 2 none k1 f k2 f k3 l1 l2 l3", claims = { line = ["link 1: none", "link 2: full, 24 bytes, tick 2, sum 1", "link 3: delta, 24 bytes, tick 3, sum 2"] }, false = "2 3 none k1 f k2 f k3 l1 l2 l3" },
+    { name = "a restore applies the newest full image at or before the step, then each delta after it", in = "2 8 none k1 f k2 f k3 f k4 f k5 r3", claims = { line = ["restore 3: 0, state 2, tick 3"] }, false = "2 8 none k1 f k2 f k3 f k4 f k5 r4" },
+    { name = "a restore drops the links after its step, and the next keep follows it", in = "2 8 none k1 f k2 f k3 f k4 r3 l4 f k4 l4", claims = { line = ["link 4: none", "link 4: full, 24 bytes, tick 4, sum 3"] }, false = "2 8 none k1 f k2 f k3 f k4 r4 l4 f k5 l4" },
+    { name = "a restore of a step that the chain does not hold is refused", in = "2 8 none k1 f k2 r0 r3", claims = { line = ["restore 0: -1, state 1, tick 2", "restore 3: -1, state 1, tick 2"] }, false = "2 8 none k1 f k2 r1 r2" },
+    { name = "a restore with no full image at or before its step is refused", in = "4 2 none k1 f k2 f k3 r2 r3", claims = { line = ["restore 2: -1, state 2, tick 3", "restore 3: -1, state 2, tick 3"] }, false = "4 3 none k1 f k2 f k3 r2 r3" },
+    { name = "a restore whose full image the world refuses is refused", in = "2 8 apply k1 r1", claims = { line = ["restore 1: -1, state 0, tick 1"] }, false = "2 8 none k1 r1" },
+    { name = "a restore whose delta the world refuses is refused, after the images before it", in = "2 8 none k1 f k2 f k3 !late r3", claims = { line = ["restore 3: -1, state 1, tick 2"] }, false = "2 8 none k1 f k2 f k3 r3" },
+    { name = "a join seeds the world, loads its modules and applies the image", in = "2 8 none f k1 j1", claims = { line = ["join: 0, state 1"] }, false = "2 8 none k1 j1" },
+    { name = "a join with a world that lacks a call of the join is refused", in = "2 8 none k1 !nojoin j1", claims = { line = ["join: refused: the world lacks a call of the join"] }, false = "2 8 none k1 j1" },
+    { name = "a join whose seed the world refuses is refused", in = "2 8 none k1 !seed j1", claims = { line = ["join: refused: the seed is refused: the world tells why"] }, false = "2 8 none k1 j1" },
+    { name = "a join whose load fails is refused", in = "2 8 none k1 !load j1", claims = { line = ["join: refused: the load of the modules failed"] }, false = "2 8 none k1 j1" },
+    { name = "a join whose apply the world refuses is refused", in = "2 8 none k1 !apply j1", claims = { line = ["join: refused: the apply is refused: the world tells why"] }, false = "2 8 none k1 j1" },
+]

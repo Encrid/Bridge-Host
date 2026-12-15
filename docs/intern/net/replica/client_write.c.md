@@ -1,0 +1,23 @@
+# src/net/replica/client_write.c
+
+This file writes the places into the world.
+
+## The order
+
+The writes go in 3 phases: the destroys, then the spawns at the ids of the server, then the attaches.
+So a spawn finds its index free when the old entity there ended. The attaches name the newest state of each ring.
+
+## A refusal
+
+The client keeps the result of a phase only after the world took it. A refused phase changes no place, and each later phase waits.
+A place stays `dirty` until its attaches are taken, so the next apply writes it again. The ack of the client does not change that.
+
+## Functions
+
+| Function | Result |
+| --- | --- |
+| `wants(p, phase)` | Tells whether a place has a write in a phase: a destroy of the entity that the world holds, a spawn, or the attaches. |
+| `put_one(c, i, phase, n)` | Writes the destroy, the id or the attaches of one place, and gives how many. |
+| `put_edits(c, phase)` | Writes the edits or the ids of a phase. |
+| `commit(c, phase)` | Keeps the result of a phase that the world took: `world` is 0 after a destroy, the id after a spawn. After the attaches, no place is dirty. |
+| `client_write(c, why)` | Runs the 3 phases, and stops at the first refusal. |

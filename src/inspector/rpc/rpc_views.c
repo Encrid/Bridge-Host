@@ -11,8 +11,11 @@ static void put_module(json_writer_t *w, const void *row, bool first)
 
     json_put_text(w, first ? "{\"identity\":" : ",{\"identity\":");
     json_put_string(w, m->identity);
-    json_put_text(w, m->state == BRIDGE_RUNNING ? ",\"state\":\"running\"}"
-        : ",\"state\":\"stopped\"}");
+    json_put_text(w, m->state == BRIDGE_RUNNING ? ",\"state\":\"running\""
+        : ",\"state\":\"stopped\"");
+    json_put_text(w, ",\"split\":");
+    json_put_uint(w, m->split);
+    json_put_text(w, "}");
 }
 
 static int32_t run_modules(rpc_call_t *call)

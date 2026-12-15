@@ -8,6 +8,7 @@ This header gives the state of an inspector, and the state of one request.
 | `identity` | The module whose grants each change uses, or null when the inspector only reads. |
 | `tokens`, `tokens_most` | The room for the tokens of one request. |
 | `rows`, `rows_most` | The room for the rows of one call of the source. Each slot has the size of the largest row, `bridge_module_usage_row_t`. |
+| `places` | The place in the list of Bridge of each kept row of `world.systems` and `world.observers`. It holds `rows_most` items. |
 | `described`, `describe` | The room for the descriptions, and its size. The room for the answer, of `room` bytes, follows it in the same block. |
 | `bytes` | The most bytes of a request. |
 | `page` | The default and the largest `most`. |

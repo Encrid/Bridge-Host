@@ -10,7 +10,11 @@ BRIDGE_EXPORT(cut) int cut(void)
     bridge_slice_t s = bridge_get_slice();
 
     BRIDGE_LOG(BRIDGE_LOG_INFO, "slice", s.slice, s.slices);
+#ifdef GOES_ON
+    return (0);
+#else
     return (BRIDGE_END);
+#endif
 }
 
 BRIDGE_EXPORT(init) int init(void)

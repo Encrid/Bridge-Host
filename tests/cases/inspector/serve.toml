@@ -6,7 +6,7 @@ run = ["{out}/inspector-serve-unit{exe}"]
 claims = { status = 0 }
 rows = [
     { name = "a serve with no connection answers nothing", in = "ask none", claims = { line = ["serve: 0", "status: "] }, false = "ask one" },
-    { name = "a request over HTTP gets the answer of the inspector", in = "ask one", claims = { line = ["serve: 1", "status: HTTP/1.1 200 OK", 'body: {"jsonrpc":"2.0","id":1,"result":{"modules":[{"identity":"game","state":"running"}],"count":1,"next":null}}'] }, false = "ask none" },
+    { name = "a request over HTTP gets the answer of the inspector", in = "ask one", claims = { line = ["serve: 1", "status: HTTP/1.1 200 OK", 'body: {"jsonrpc":"2.0","id":1,"result":{"modules":[{"identity":"game","state":"running","split":1}],"count":1,"next":null}}'] }, false = "ask none" },
     { name = "a request that comes in 2 parts waits for its end, and is answered at the next serve", in = "ask split", claims = { line = ["serve: 0", "serve: 1", "status: HTTP/1.1 200 OK"] }, false = "ask one" },
     { name = "a request that the HTTP framing refuses gets the head of its status, with no body", in = "ask get", claims = { line = ["serve: 1", "status: HTTP/1.1 405 Method Not Allowed", "body: "] }, false = "ask one" },
     { name = "a notification gets a head with no body", in = "ask quiet", claims = { line = ["serve: 1", "status: HTTP/1.1 200 OK", "body: "] }, false = "ask one" },

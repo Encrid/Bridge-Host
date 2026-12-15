@@ -16,14 +16,20 @@ static nb_t *get_base(void)
     return (&base);
 }
 
-static void run_op(nb_t *nb, net_chain_t *c, const char *op)
+static void run_world(nb_t *nb, const char *op, uint64_t n)
 {
-    const uint64_t n = strtoull(op + 1, nullptr, 10);
-
     if (*op == 'f' && bridge_run_phase(nb->w, "update"))
         printf("frame refused\n");
     if (*op == 'F')
         printf("switch: %d\n", bridge_set_system(nb->w, 0, n == 1));
+}
+
+static void run_op(nb_t *nb, net_chain_t *c, const char *op)
+{
+    char *end = nullptr;
+    const uint64_t n = strtoull(op + 1, &end, 10);
+
+    run_world(nb, op, n);
     if (*op == 'k')
         printf("keep %llu: %d\n", (unsigned long long)n, net_chain_keep(c, n));
     if (*op == 'r')
@@ -37,6 +43,8 @@ static void run_op(nb_t *nb, net_chain_t *c, const char *op)
         nb_apply(nb, c, n);
     if (*op == 'j')
         nb_join(nb, c, n);
+    if (*op == 'x' && *end == '@')
+        nb_flip(nb, c, n, strtoull(end + 1, nullptr, 10));
 }
 
 static int run(int count, char **words)

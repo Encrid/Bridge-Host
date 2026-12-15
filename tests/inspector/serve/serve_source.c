@@ -14,7 +14,7 @@ static int list_modules(void *ud, bridge_module_info_t *out, int max)
     int n = *(int *)ud < max ? *(int *)ud : max;
 
     for (int i = 0; i < n; i++)
-        out[i] = (bridge_module_info_t){ i ? name : "game", BRIDGE_RUNNING,
+        out[i] = (bridge_module_info_t){ i ? name : "game", BRIDGE_RUNNING, 1,
             {} };
     return (*(int *)ud);
 }

@@ -41,8 +41,9 @@ static bool take_memory(inspector_t *in, const inspector_config_t *c)
     in->describe = (c->describe ? c->describe : RPC_DESCRIBE_DEFAULT) & ~7U;
     in->tokens = calloc(c->tokens, sizeof(*in->tokens));
     in->rows = calloc(c->rows, sizeof(bridge_module_usage_row_t));
+    in->places = calloc(c->rows, sizeof(*in->places));
     in->described = malloc((size_t)in->describe + in->room);
-    return (in->tokens && in->rows && in->described);
+    return (in->tokens && in->rows && in->places && in->described);
 }
 
 inspector_t *inspector_open(const inspector_config_t *c, char *why)
@@ -65,6 +66,7 @@ void inspector_close(inspector_t *in)
         return;
     free(in->tokens);
     free(in->rows);
+    free(in->places);
     free(in->described);
     free(in);
 }

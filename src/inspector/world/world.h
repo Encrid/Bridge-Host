@@ -77,6 +77,8 @@ void world_put_system(json_writer_t *w, const bridge_system_row_t *row,
 
 int32_t world_get_systems(rpc_call_t *call, int *count);
 
+void world_put_systems(rpc_call_t *call, const rpc_page_t *page);
+
 int32_t world_get_system(rpc_call_t *call, uint32_t *index, int *count);
 
 int32_t world_put_switch(rpc_call_t *call, uint32_t system);

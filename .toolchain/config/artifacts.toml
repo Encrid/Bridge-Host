@@ -92,6 +92,9 @@ sources = ["tests/modules/slices.c"]
 include = ["{bridge}/include", "{bb_wasm}/include", "tests/modules"]
 link = ["{bb_wasm}/acc.wasm"]
 manifest = ["bridge-host:slices@1.0.0", "{own}"]
+variants = [
+    { name = "slicer", defines = ["GOES_ON"], manifest = ["bridge-host:slicer@1.0.0", "{own}"] },
+]
 
 [[artifact]]
 name = "quiet"

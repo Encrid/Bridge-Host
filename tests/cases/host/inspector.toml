@@ -1,4 +1,4 @@
-code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/host/host_inspect.c", "src/host/inspect/**", "include/inspector/**", "src/inspector/**", "tests/inspector/serve/**", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/deployment/say.h", "src/deployment/state/**", "src/manifest/**", "tests/modules/hello.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/awaits.c", "tests/modules/awaits.h", "tests/modules/word.c", "tests/modules/word.h", "tests/presets/**", "tests/sweep/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/host/host_inspect.c", "src/host/inspect/**", "include/inspector/**", "src/inspector/**", "tests/inspector/serve/**", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/deployment/say.h", "src/deployment/state/**", "src/manifest/**", "tests/modules/hello.c", "tests/modules/slices.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/awaits.c", "tests/modules/awaits.h", "tests/modules/word.c", "tests/modules/word.h", "tests/presets/**", "tests/sweep/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
 
 [[case]]
 name = "the host serves the inspector on its socket between 2 phases"
@@ -16,8 +16,8 @@ wait = "client: ready"
 
 [case.helper.claims]
 status = 0
-line = ['got: {"jsonrpc":"2.0","id":1,"result":{"modules":[{"identity":"bridge-host:awaits@1.0.0","state":"running"}],"count":1,"next":null}}', 'got: {"jsonrpc":"2.0","id":1,"result":{"messages":[{"n":1}],"count":1,"next":null}}', 'got: {"jsonrpc":"2.0","id":1,"result":{"sent":true}}', 'got: {"jsonrpc":"2.0","id":1,"result":{"on":false}}']
-has = ['"rows":[{"name":"bridge-host:awaits:wait","calls":', '"modules":[{"identity":"bridge-host:awaits@1.0.0","persistent":0,"systems":2', '"entities":[{"id":', '{"name":"bridge-host:mark_t","kind":"struct","size":4,"align":4,"storage":"sparse_set","value":{"n":7}}', '"systems":[{"index":0,"module":"bridge-host:awaits@1.0.0","name":"wait","phase":"update"', '"result":{"ids":[', '"on":true,"terms":[],"after":[]}', '"name":"watch","phase":"update","level":1,"events":[],"on":false,"terms":[{"type":"bridge-host:mark_t","access":"read","oper":"and"},{"type":"bridge-host:awaited","access":"read","oper":"not"}],"after":[0]}']
+line = ['got: {"jsonrpc":"2.0","id":1,"result":{"modules":[{"identity":"bridge-host:awaits@1.0.0","state":"running","split":1}],"count":1,"next":null}}', 'got: {"jsonrpc":"2.0","id":1,"result":{"messages":[{"n":1}],"count":1,"next":null}}', 'got: {"jsonrpc":"2.0","id":1,"result":{"sent":true}}', 'got: {"jsonrpc":"2.0","id":1,"result":{"on":false}}']
+has = ['"rows":[{"name":"bridge-host:awaits:wait","calls":', '"modules":[{"identity":"bridge-host:awaits@1.0.0","persistent":0,"systems":2', '"entities":[{"id":', '{"name":"bridge-host:mark_t","kind":"struct","size":4,"align":4,"storage":"sparse_set","value":{"n":7}}', '"systems":[{"index":0,"module":"bridge-host:awaits@1.0.0","name":"wait","phase":"update"', '"result":{"ids":[', '"on":true,"terms":[],"after":[]}', '"name":"watch","phase":"update","level":1,"slices":1,"events":[],"on":false,"terms":[{"type":"bridge-host:mark_t","access":"read","oper":"and"},{"type":"bridge-host:awaited","access":"read","oper":"not"}],"after":[0]}']
 
 [case.folders]
 "{case}/mods" = ["awaits"]
@@ -177,6 +177,194 @@ page = 64
 bytes = 65536
 room = 1048576
 describe = 65536
+'''
+
+
+[[case]]
+name = "the inspector shows the split of a module and the slices of its split system"
+process = "helper"
+run = ["{out}/bridge-host{exe}", "{case}/on.toml"]
+env = { BRIDGE_HOST_DONE = "{case}/done" }
+
+[case.claims]
+status = 0
+has = ["inspector: listening on 127.0.0.1:", "a module asked for the end"]
+
+[case.helper]
+run = ["{out}/inspector-serve-unit{exe}", "post", "{port}", "{case}/done", '{"jsonrpc":"2.0","id":1,"method":"world.modules"}', '{"jsonrpc":"2.0","id":1,"method":"world.systems"}', '{"jsonrpc":"2.0","id":1,"method":"world.system","params":{"index":3}}']
+wait = "client: ready"
+
+[case.helper.claims]
+status = 0
+has = ['{"identity":"bridge-host:slicer@1.0.0","state":"running","split":3}', '{"index":3,"module":"bridge-host:slicer@1.0.0","name":"cut","phase":"update","level":0,"slices":3,', '"result":{"index":3,"module":"bridge-host:slicer@1.0.0","name":"cut","phase":"update","level":0,"slices":3,']
+
+[case.folders]
+"{case}/mods" = ["awaits", "slicer"]
+
+[case.files]
+"{case}/on.toml" = '''
+presets = ["{root}/tests/presets/native.toml", "{root}/tests/presets/wasm.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 0
+threads = 1
+live = true
+stack = 1048576
+observer_passes = 1
+table_growth = 150
+table_hash_fill = 50
+table_retry = 50
+table_keep = 1
+track_changes = false
+
+[budget]
+entities = 8192
+tables = 8
+types = 16
+systems = 16
+terms = 8
+modules = 8
+persistent = 262144
+columns = 1048576
+sparse_sets = 4
+direct_indexed = "none"
+references = "none"
+heap = 65536
+messages = 4096
+
+[checks]
+profile = true
+validate = false
+usage = false
+
+[records]
+written = 6
+failing = 3
+
+[content]
+paths = ["mods"]
+files = 32
+depth = 1
+
+[content.load]
+all = true
+
+[module.all]
+hot_reload = false
+on_error = "skip"
+max_system_failures = 3
+log_level = 7
+scratch = 65536
+log_ring = 6144
+spans = 16384
+spawns = 4
+persistent = "none"
+changes = 1048576
+losses = "none"
+[backend.native]
+library = "{bb_native}/bridge_native"
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[inspector]
+socket = true
+address = "127.0.0.1"
+remote = false
+port = {port}
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
+identity = "bridge-host:awaits@1.0.0"
+[module."bridge-host:slicer@1.0.0"]
+split = 3
+'''
+
+[case.false.files]
+"{case}/on.toml" = '''
+presets = ["{root}/tests/presets/native.toml", "{root}/tests/presets/wasm.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 0
+threads = 1
+live = true
+stack = 1048576
+observer_passes = 1
+table_growth = 150
+table_hash_fill = 50
+table_retry = 50
+table_keep = 1
+track_changes = false
+
+[budget]
+entities = 8192
+tables = 8
+types = 16
+systems = 16
+terms = 8
+modules = 8
+persistent = 262144
+columns = 1048576
+sparse_sets = 4
+direct_indexed = "none"
+references = "none"
+heap = 65536
+messages = 4096
+
+[checks]
+profile = true
+validate = false
+usage = false
+
+[records]
+written = 6
+failing = 3
+
+[content]
+paths = ["mods"]
+files = 32
+depth = 1
+
+[content.load]
+all = true
+
+[module.all]
+hot_reload = false
+on_error = "skip"
+max_system_failures = 3
+log_level = 7
+scratch = 65536
+log_ring = 6144
+spans = 16384
+spawns = 4
+persistent = "none"
+changes = 1048576
+losses = "none"
+[backend.native]
+library = "{bb_native}/bridge_native"
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[inspector]
+socket = true
+address = "127.0.0.1"
+remote = false
+port = {port}
+connections = 4
+requests = 16
+write = 65536
+tokens = 4096
+rows = 256
+page = 64
+bytes = 65536
+room = 1048576
+describe = 65536
+identity = "bridge-host:awaits@1.0.0"
+[module."bridge-host:slicer@1.0.0"]
+split = 1
 '''
 
 [[case]]

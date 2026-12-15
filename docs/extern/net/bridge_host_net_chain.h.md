@@ -16,19 +16,7 @@ The chain keeps the last `history` links only. Each link also keeps the checksum
 
 ## net_world_t
 
-`net_world_t` is the table of the calls of a world. A host of Bridge fills each call with the call of Bridge of the same task.
-
-| Call | Call of Bridge | Result |
-| --- | --- | --- |
-| `read_tick(ud)` | `bridge_read_tick` | The tick of the world, or -1. |
-| `take_image(ud, at, len)` | `bridge_take_image` | The length of a full image. A null `at` asks only the length. -1 if the world refuses. |
-| `take_delta(ud, since, at, len)` | `bridge_take_delta` | The length of a delta since the tick `since`, as `take_image` gives it. The world needs `track_changes`. |
-| `checksum(ud, out)` | `bridge_checksum` | 0, with the checksum of the state of the world in `out`. -1 if the world refuses. |
-| `apply(ud, at, len)` | `bridge_apply_image` | 0 when the world holds the state of the image. Not 0 when the world refuses it. |
-| `seed(ud, at, len)` | `bridge_seed_image` | 0 when the world takes the storage ids of the image. Not 0 when the world refuses it. |
-| `load(ud)` | `bridge_load` of each module | 0 when each module of the game loaded, in the order of the image. |
-| `ud` | The world | The first argument of each call. |
-
+`net_world_t` is the table of the calls of a world: `docs/extern/net/bridge_host_net_world.h.md`.
 The chain needs `read_tick`, `take_image`, `take_delta`, `checksum` and `apply`. The join needs `seed`, `load` and `apply`.
 
 ## net_chain_config_t

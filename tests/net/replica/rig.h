@@ -1,0 +1,112 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+
+#ifndef TEST_NET_REPLICA_RIG_H
+    #define TEST_NET_REPLICA_RIG_H
+
+    #include "fake.h"
+
+constexpr uint32_t PIPE_MOST = 512;
+constexpr uint32_t PIPE_BYTES = 4096;
+constexpr uint32_t RIG_CLIENTS = 4;
+constexpr uint32_t RIG_LOG = 64;
+constexpr uint32_t RIG_HIDDEN = 64;
+constexpr uint32_t RIG_INDICES = 4096;
+constexpr uint32_t PIPE_SERVER = UINT32_MAX;
+constexpr uint32_t RIG_ARG = 8192;
+
+typedef struct {
+    uint8_t bytes[PIPE_BYTES];
+    size_t len;
+    uint32_t from;
+    uint32_t to;
+} packet_t;
+
+typedef struct {
+    packet_t q[PIPE_MOST];
+    packet_t log[RIG_LOG];
+    packet_t ack;
+    uint32_t n;
+    uint32_t logged;
+    uint32_t lose;
+    uint32_t lose_acks;
+    uint32_t fail;
+    uint32_t pad;
+} pipe_t;
+
+typedef struct {
+    pipe_t *p;
+    uint32_t me;
+    uint32_t pad;
+} end_t;
+
+typedef struct {
+    pipe_t pipe;
+    end_t ends[RIG_CLIENTS + 1];
+    fake_t world;
+    fake_t worlds[RIG_CLIENTS];
+    net_server_t *server;
+    net_client_t *clients[RIG_CLIENTS];
+    net_chain_t *chains[RIG_CLIENTS];
+    net_field_t fields[3];
+    net_type_t types[2];
+    net_server_config_t sc;
+    net_client_config_t cc;
+    net_chain_config_t chain;
+    uint64_t hidden[RIG_HIDDEN];
+    uint32_t gens[RIG_INDICES];
+    uint64_t step;
+    uint64_t now;
+    uint32_t nhidden;
+    uint32_t nocall;
+    uint32_t norel;
+    uint32_t memory;
+    uint32_t cmemory;
+    uint32_t pad;
+} rig_t;
+
+net_transport_t pipe_end(end_t *e);
+
+void rig_defaults(rig_t *r);
+
+bool rig_set(rig_t *r, const char *word);
+
+bool rig_open(rig_t *r);
+
+void rig_close(rig_t *r);
+
+bool rig_op(rig_t *r, const char *word);
+
+bool rig_client_op(rig_t *r, const char *word);
+
+bool rig_show_op(rig_t *r, const char *op, const char *arg);
+
+void rig_world(rig_t *r, uint32_t client);
+
+void rig_world_all(rig_t *r, const char *arg);
+
+void rig_hide(rig_t *r, bool on, uint32_t client, uint32_t index);
+
+void rig_step(rig_t *r, bool again);
+
+void rig_replay(const rig_t *r, net_client_t *c);
+
+void rig_counts(const rig_t *r);
+
+void rig_forge(rig_t *r, bool acks);
+
+void rig_take(rig_t *r, const char *arg, bool acks);
+
+void rig_inject(rig_t *r, const char *arg);
+
+void rig_flood(rig_t *r, uint32_t to, uint32_t n);
+
+uint8_t rig_forge_value(const uint8_t *values, uint32_t count, uint32_t v,
+    uint8_t was);
+
+size_t rig_hex(const char *hex, uint8_t *out, size_t most);
+
+#endif

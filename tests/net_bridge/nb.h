@@ -40,4 +40,6 @@ void nb_sum(nb_t *nb, const net_chain_t *c, uint64_t step);
 
 void nb_link(const net_chain_t *c, uint64_t step);
 
+void nb_flip(nb_t *nb, const net_chain_t *c, uint64_t step, uint64_t at);
+
 #endif

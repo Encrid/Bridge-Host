@@ -34,9 +34,10 @@ sweep = ["calloc", "malloc", "os_tcp_listen", "os_socket_get_address", "os_tcp_a
 rows = [
     { name = "each refused call of the socket closes what it took, and frees it", in = "ask one", claims = { line = ["serve: 1"] }, false = "ask none" },
     { name = "each refused call of the listen refuses it, and frees what it took", in = "listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: taken"] }, false = "listen 127 0 0 1 0 0 1 1" },
-    { name = "no memory for the server refuses the listen", in = "+refuse calloc=4 listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: no memory"] }, false = "listen 127 0 0 1 0 1 1 1" },
-    { name = "no memory for the slots refuses the listen", in = "+refuse calloc=5 listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: no memory"] }, false = "listen 127 0 0 1 0 1 1 1" },
-    { name = "no memory for the rooms of the slots refuses the listen", in = "+refuse calloc=6 listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: no memory"] }, false = "listen 127 0 0 1 0 1 1 1" },
+    { name = "no memory for the places of the rows refuses the listen", in = "+refuse calloc=4 listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: no memory"] }, false = "listen 127 0 0 1 0 1 1 1" },
+    { name = "no memory for the server refuses the listen", in = "+refuse calloc=5 listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: no memory"] }, false = "listen 127 0 0 1 0 1 1 1" },
+    { name = "no memory for the slots refuses the listen", in = "+refuse calloc=6 listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: no memory"] }, false = "listen 127 0 0 1 0 1 1 1" },
+    { name = "no memory for the rooms of the slots refuses the listen", in = "+refuse calloc=7 listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: no memory"] }, false = "listen 127 0 0 1 0 1 1 1" },
     { name = "a refused address of the socket refuses the listen", in = "+refuse os_socket_get_address=1 listen 127 0 0 1 0 1 1 1", claims = { line = ["listen: no socket at 127.0.0.1:0"] }, false = "listen 127 0 0 1 0 1 1 1" },
     { name = "a refused write of the answer closes the connection", in = "+refuse os_tcp_write=1 ask one", claims = { line = ["serve: 1", "status: "] }, false = "ask one" },
 ]

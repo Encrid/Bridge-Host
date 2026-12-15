@@ -1,0 +1,16 @@
+code = ["include/net/**", "src/net/chain/**", "tests/net_bridge/**", "tests/modules/ngrow.c", "tests/modules/ngrow.h", ".toolchain/config/**"]
+
+[[case]]
+name = "the chain of images over a world of Bridge"
+run = ["{out}/net-bridge{exe}", "{bb_native}/bridge_native{library}", "{out}/fixtures", "{case}"]
+claims = { status = 0 }
+rows = [
+    { name = "a keep takes a full image, then a delta of Bridge between 2 keyframes, each with the checksum of the world", in = "2 8 f k1 f k2 f k3 l1 l3 s3", claims = { line = ["link 1: full, tick 5", "link 3: delta, tick 11", "sum 3: equal"] }, false = "1 8 f k1 f k2 f k3 l1 l3 s3" },
+    { name = "a restore applies the full image and each delta after it, and the world gets the checksum of the step", in = "2 8 f k1 f k2 f k3 f k4 r3 s3", claims = { line = ["restore 3: 0", "sum 3: equal"] }, false = "2 8 f k1 f k2 f k3 f k4 s3" },
+    { name = "a change by a host call at the tick of the last link takes a full image, since Bridge takes a delta only after its tick", in = "4 8 f k1 F0 k2 l2", claims = { line = ["switch: 0", "link 2: full, tick 5"] }, false = "4 8 f k1 f k2 l2" },
+    { name = "a frame after a restore gives a delta that follows the restored link", in = "2 8 f k1 f k2 f k3 r2 f k3 l3 s3", claims = { line = ["restore 2: 0", "keep 3: 0", "link 3: delta, tick 11", "sum 3: equal"] }, false = "2 8 f k1 f k2 f k3 f k3 l3 s3" },
+    { name = "a delta applied to a world that did not apply the image it follows is refused, and Bridge tells why", in = "2 8 f k1 f k2 f k3 a3", claims = { line = ["record: the image is refused: the world did not apply the image that the delta follows", "apply 3: 1"] }, false = "2 8 f k1 f k2 f k3 a2" },
+    { name = "a delta with one flipped byte of its column data is refused whole, since its join differs from the checksum that it states", in = "2 8 f k1 f k2 f k3 a2 x3@512", claims = { line = ["apply 2: 0", "record: the image is refused: the join differs from the state that the delta states", "flip 3: 1", "world: unchanged"] }, false = "2 8 f k1 f k2 f k3 a2 a3" },
+    { name = "a join seeds a new world, loads its modules, applies the full image and gets its checksum", in = "2 8 f k1 f k2 j2", claims = { line = ["join 2: 0, sum equal"] }, false = "2 8 f k1 f k2 f k3 j3" },
+    { name = "a join of a delta is refused, and Bridge tells why", in = "2 8 f k1 f k2 f k3 j3", claims = { line = ["record: the seed is refused: it is another kind of image", "join 3: refused: the seed is refused: the world tells why"] }, false = "2 8 f k1 f k2 j2" },
+]

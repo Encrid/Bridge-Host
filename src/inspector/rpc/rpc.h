@@ -21,6 +21,7 @@ struct inspector {
     const char *identity;
     json_token_t *tokens;
     void *rows;
+    uint32_t *places;
     uint8_t *described;
     uint32_t tokens_most;
     uint32_t rows_most;

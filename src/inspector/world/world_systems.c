@@ -5,17 +5,6 @@
 */
 #include "world.h"
 
-static void put_system(json_writer_t *w, const void *row, bool first)
-{
-    const bridge_system_row_t *s = row;
-
-    json_put_text(w, first ? "" : ",");
-    world_put_system(w, s, s->pad);
-    json_put_text(w, ",\"terms\":");
-    json_put_uint(w, s->terms);
-    json_put_text(w, "}");
-}
-
 static int32_t run_list(rpc_call_t *call, bool observers)
 {
     bridge_system_row_t *rows = call->in->rows;
@@ -31,10 +20,10 @@ static int32_t run_list(rpc_call_t *call, bool observers)
         if ((rows[i].phase == nullptr) != observers)
             continue;
         rows[page.count] = rows[i];
-        rows[page.count++].pad = (uint32_t)i;
+        call->in->places[page.count++] = (uint32_t)i;
     }
     json_put_text(call->w, observers ? "{\"observers\":[" : "{\"systems\":[");
-    rpc_put_rows(call, &page, put_system);
+    world_put_systems(call, &page);
     return (0);
 }
 

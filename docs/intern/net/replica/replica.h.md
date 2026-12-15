@@ -24,7 +24,7 @@ It includes `replication.h`, for the varints, the reader and the deltas.
 | `spot_t` | An entity of the server: its id, the step that last saw it, and the step that last changed it. |
 | `seat_t` | An entity for one client of the server: see below. |
 | `place_t` | An entity of the client: see below. |
-| `take_t` | The state of one take: the reader, the step and id of the entry, whether the walk writes, and whether the entry is old. |
+| `take_t` | The state of one take: the reader, the step and id of the entry, and 3 flags. They tell whether the walk writes, whether the entry is old, and whether the take kept an entry. |
 | `rows_t` | The columns of one table, while the server reads it. |
 
 A record holds the value of each type, each at a multiple of 8 bytes. A kept state is the step of 8 bytes, then a record.
@@ -59,7 +59,9 @@ Besides the places, `struct net_client` holds these rooms and numbers.
 | --- | --- |
 | `saved` | A copy of the places, which a refused rollback puts back. |
 | `marks` | For each index, the take that last named it. With `checks`, the count of the takes, it finds an id twice in one datagram. It is scratch: no state reads it. |
+| `stalls` | How many datagrams the window refused since the last take. |
+| `late` | The step of the last datagram that the window refused. |
 | `taken` | The newest step that the client took, from `start`. The window counts from it. |
-| `top` | The newest step taken since the last apply, or 0. |
+| `top` | The newest step of a datagram that kept an entry since the last apply, or 0. |
 | `at` | The step of the last apply. |
 | `window` | The window of the steps. |

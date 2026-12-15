@@ -191,7 +191,10 @@ An entry whose step is not past the newest step at its index is old: a datagram 
 So a late datagram changes nothing, and the other entries of it are taken.
 
 The client refuses a datagram whose step passes the newest step that it took by more than `window`. Before the first datagram, that step is `start`.
-So a forged step can hold an index for at most `window` steps. The transport still authenticates the server: the client trusts what the server sends.
+Each datagram that the client takes moves that step. So each forged datagram that is taken holds each index that it names, for up to `window` steps past the newest step.
+A row of them moves further each time. Only the transport guards against it: it authenticates the server, and the client trusts what the server sends.
+
+A client past the window refuses each datagram, after a long loss or with a wrong `start`. `net_client_get_stalls` tells the host so.
 
 ## The datagrams
 
@@ -408,6 +411,8 @@ It destroys each entity that ended, spawns each new one at the id of the server,
 It gives 0. When the world or the chain refuses, it gives `NET_REFUSED`, and `why` tells the cause.
 
 With no `chain`, it writes at once. With a chain, it predicts. It restores the step of the newest state, writes, then runs each later step again.
+
+Only a datagram with an entry that the client kept moves that step. So a datagram of old entries only runs nothing again.
 The restored step is past the step of the last apply. So the image that it restores holds the writes of that apply.
 
 When that step is not before `now`, it writes at once. Each step that runs again takes its input, and the chain keeps it again.
@@ -423,6 +428,15 @@ A refusal:
 - `the chain cannot restore step <n>`
 - `step <n>: its input is gone`
 - `step <n>: the run again failed`
+
+## net_client_get_stalls
+
+`net_client_get_stalls` gives how many datagrams the client refused for the window since it last took one. 0 is no stall.
+Else it writes into `why` the step of the last such datagram, the newest step that the client took, and the window:
+
+- `<n> datagrams past the window since the last take: step <n> is past step <n> by more than <n> steps`
+
+A host that sees a stall that lasts opens the client again, with the step of the server as `start`.
 
 ## net_client_get_counts
 

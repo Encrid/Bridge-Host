@@ -72,5 +72,6 @@ int client_state(net_client_t *c, take_t *k)
         return (NET_REFUSED);
     if (k->apply)
         keep_state(c, k);
+    k->kept |= k->apply;
     return (0);
 }

@@ -28,32 +28,37 @@ static bool check_client(const net_client_config_t *c, const net_world_t *w,
     return (true);
 }
 
-static wide_t client_bytes(const net_client_t *c)
+static wide_t client_bytes(const net_client_t *c, const char *identity)
 {
     const shape_t *h = &c->s;
-    wide_t place = sizeof(place_t) + sizeof(uint64_t);
+    wide_t place = 2 * sizeof(place_t) + 2 * sizeof(uint64_t);
+    wide_t bytes = sizeof(net_client_t) + strlen(identity) + (wide_t)1;
 
     place += (wide_t)h->baselines * (sizeof(uint64_t) + h->record);
     place += (wide_t)h->types * sizeof(net_edit_t);
-    return (h->count * place + (wide_t)c->history
-        * (sizeof(uint64_t) + c->input_bytes) + 2 * h->mtu + 2 * h->record);
+    bytes += (wide_t)h->count * place;
+    bytes += (wide_t)c->history * (sizeof(uint64_t) + c->input_bytes);
+    return (bytes + (wide_t)2 * h->mtu + (wide_t)2 * h->record);
 }
 
 static bool take_memory(net_client_t *c, const char *identity)
 {
+    const size_t count = c->s.count;
+
     c->identity = malloc(strlen(identity) + 1);
     if (c->identity)
         memcpy(c->identity, identity, strlen(identity) + 1);
-    c->places = calloc(c->s.count, sizeof(place_t));
-    c->rings = calloc((size_t)c->s.count * c->s.baselines,
-        sizeof(uint64_t) + c->s.record);
-    c->edits = calloc((size_t)c->s.count * c->s.types, sizeof(net_edit_t));
-    c->ids = calloc(c->s.count, sizeof(uint64_t));
+    c->places = calloc(count, sizeof(place_t));
+    c->saved = calloc(count, sizeof(place_t));
+    c->rings = calloc(count * c->s.baselines, sizeof(uint64_t) + c->s.record);
+    c->edits = calloc(count * c->s.types, sizeof(net_edit_t));
+    c->ids = calloc(count, sizeof(uint64_t));
+    c->marks = calloc(count, sizeof(uint64_t));
     c->inputs = calloc(c->history, c->input_bytes);
     c->input_steps = calloc(c->history, sizeof(uint64_t));
-    return (c->identity && c->places && c->rings && c->edits && c->ids
-        && (!c->history || (c->inputs && c->input_steps))
-        && shape_room(&c->s));
+    return (c->identity && c->places && c->saved && c->rings && c->edits
+        && c->ids && c->marks && (!c->history || (c->inputs
+        && c->input_steps)) && shape_room(&c->s));
 }
 
 net_client_t *net_client_open(const net_client_config_t *c,
@@ -66,12 +71,12 @@ net_client_t *net_client_open(const net_client_config_t *c,
         return (nullptr);
     n = calloc(1, sizeof(*n));
     if (n) {
-        *n = (net_client_t){ .server = c->server,
-            .input_bytes = c->input_bytes, .history = c->history };
-        n->s.t = *t;
-        n->s.memory = c->memory ? c->memory : NET_REPLICA_MEMORY_DEFAULT;
+        *n = (net_client_t){ .taken = c->start, .server = c->server,
+            .input_bytes = c->input_bytes, .history = c->history,
+            .window = c->window ? c->window : NET_REPLICA_WINDOW_DEFAULT };
+        n->s = (shape_t){ .t = *t, .memory = c->memory };
         shaped = shape_open(&n->s, &c->replica, w, why)
-            && shape_bound(client_bytes(n), &n->s, 0, why);
+            && shape_bound(client_bytes(n, c->identity), &n->s, 0, why);
     }
     if (shaped && take_memory(n, c->identity))
         return (n);
@@ -87,6 +92,8 @@ void net_client_close(net_client_t *c)
         return;
     free(c->identity);
     free(c->places);
+    free(c->saved);
+    free(c->marks);
     free(c->rings);
     free(c->edits);
     free(c->ids);

@@ -56,27 +56,33 @@ static int roll(net_client_t *c, net_chain_t *chain, uint64_t now,
             (unsigned long long)c->at);
         return (NET_REFUSED);
     }
-    if (client_write(c, why))
-        return (NET_REFUSED);
-    return (rerun(c, chain, now, why));
+    memcpy(c->saved, c->places, (size_t)c->s.count * sizeof(place_t));
+    if (!client_write(c, why) && !rerun(c, chain, now, why))
+        return (0);
+    memcpy(c->places, c->saved, (size_t)c->s.count * sizeof(place_t));
+    return (NET_REFUSED);
 }
 
 int net_client_apply(net_client_t *c, net_chain_t *chain, uint64_t now,
     char *why)
 {
+    const uint64_t top = c->top;
+    const uint64_t last = c->at;
     uint64_t at = now;
+    int got = 0;
 
-    if (!c->top)
+    if (!top)
         return (0);
     if (chain)
-        at = c->top > c->at ? c->top : c->at + 1;
+        at = top > last ? top : last + 1;
     c->top = 0;
-    if (at < now) {
-        c->at = at;
-        return (roll(c, chain, now, why));
+    c->at = at < now ? at : now;
+    got = at < now ? roll(c, chain, now, why) : client_write(c, why);
+    if (got) {
+        c->top = top;
+        c->at = last;
     }
-    c->at = now;
-    return (client_write(c, why));
+    return (got);
 }
 
 int net_client_input(net_client_t *c, uint64_t step, const void *input)

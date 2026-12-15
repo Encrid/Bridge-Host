@@ -16,6 +16,7 @@ constexpr uint32_t NET_REPLICA_VERSION = 1;
 constexpr uint32_t NET_TYPES_MOST = 16;
 constexpr uint32_t NET_BASELINES_MOST = 32;
 constexpr uint64_t NET_REPLICA_MEMORY_DEFAULT = 1ULL << 30;
+constexpr uint32_t NET_REPLICA_WINDOW_DEFAULT = 1U << 16;
 
 enum net_field_kind : uint8_t {
     NET_FIELD_BYTES = 1,
@@ -87,10 +88,11 @@ typedef struct {
     net_replica_config_t replica;
     const char *identity;
     uint64_t memory;
+    uint64_t start;
     uint32_t server;
     uint32_t input_bytes;
     uint32_t history;
-    uint32_t pad;
+    uint32_t window;
 } net_client_config_t;
 
 typedef struct {

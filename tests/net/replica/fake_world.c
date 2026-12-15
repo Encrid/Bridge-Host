@@ -10,14 +10,14 @@
 static int find_type(void *ud, const char *name, net_found_t *out)
 {
     static const char *const NAMES[] = { "game:body", "game:mark",
-        "game:loose", "game:big", "game:huge" };
+        "game:loose", "game:big", "game:huge", "game:half" };
     static const uint32_t SIZES[] = { sizeof(body_t), sizeof(uint32_t),
-        sizeof(uint32_t), 1U << 29, UINT32_MAX - 5 };
+        sizeof(uint32_t), 1U << 29, UINT32_MAX - 5, 1U << 31 };
     const fake_t *f = ud;
 
     if (f->fault == 1)
         return (-1);
-    for (uint32_t i = 0; i < 5; i++)
+    for (uint32_t i = 0; i < 6; i++)
         if (!strcmp(name, NAMES[i])) {
             *out = (net_found_t){ i, SIZES[i], i != 2, {} };
             return (1);
@@ -72,8 +72,9 @@ static int read_column(void *ud, uint32_t table, uint32_t type,
     if (f->fault == 4 || table >= FAKE_TABLES || type > 2)
         return (-1);
     if (type == 0)
-        *out = (net_column_t){ f->bodies[table], nullptr, sizeof(body_t),
-            rows };
+        *out = (net_column_t){ f->bodies[table],
+            f->fault == 11 ? f->ids[table] : nullptr, sizeof(body_t),
+            rows - (f->fault == 12) };
     else if (type == 1 && table == 2)
         *out = (net_column_t){ f->marks[table], nullptr,
             f->fault == 5 ? 8 : sizeof(uint32_t), rows };

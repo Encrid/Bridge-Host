@@ -129,22 +129,21 @@ Bridge now gives these calls, which the net part needs to read and write a world
 
 - the reads of the storage: `bridge_list_tables`, `bridge_table_types`, `bridge_read_column` and `bridge_read_cells`;
 - a write as a module: `bridge_write`;
-- a range of ids: `bridge_spawn_in` for the entities that a client makes, and `bridge_spawn_at` for the ids that the server gives.
+- a range of ids: `bridge_spawn_in` for the entities that a client makes, and `bridge_spawn_at` for the ids that the server gives;
+- since Bridge v0.18.0, the tick and the changed read: `bridge_read_tick` and `bridge_read_changes`;
+- since Bridge v0.18.0, the images: `bridge_take_image`, `bridge_take_delta`, `bridge_checksum`, `bridge_apply_image` and `bridge_seed_image`.
 
-The net part needs calls that Bridge does not give yet. The main agent has the list:
-
-- the checksum, the snapshot and the restore;
-- the changed columns.
+The chain of `bridge_host_net_chain.h` binds the images and the checksum through `net_world_t`, a table of calls. Thus `net.a` needs no link with Bridge.
 
 The sockets of `net_udp` come from mosl v0.9.0, in the archive `net_udp.a`. Thus `net.a` stays free of mosl.
-Lockstep needs only the checksum, which the host gives as a number. Thus its cases run before Bridge gives the rest.
+Lockstep needs only the checksum, which the host gives as a number: the `sum` of a link of the chain.
 Thus the quantize, the delta and the schedule are in `net.a` now.
 
 ## 8. Conclusion
 
 Option D is chosen, as *7. Tailor* shapes it: one part with lockstep and replication, over a transport of the host.
 
-The world binding of replication writes the states into a world of Bridge, as a module. It starts when Bridge gives the net calls: the changed columns and the images.
+The world binding of replication writes the states into a world of Bridge, as a module. It reads the changed columns with `bridge_read_changes`, and keeps its rollback in the chain.
 Then it uses `bridge_spawn_at` for the ids that the server gives, and `bridge_spawn_in` for the entities that a client makes.
 
 ### The rulings of the owner

@@ -35,7 +35,7 @@ static bridge_config_t make_config(bridge_save_t *b)
         .phase_count = 1, .threads = 1, .budget = budget, .ranges = RANGES,
         .range_count = 1,
         .profile = BRIDGE_FALSE, .validate = BRIDGE_FALSE,
-        .track_changes = BRIDGE_FALSE,
+        .track_changes = b->track ? BRIDGE_TRUE : BRIDGE_FALSE,
         .observer_passes = 1, .stack = 1 << 20, .table_growth = 150,
         .table_hash_fill = 50, .table_retry = 50, .table_keep = 1 });
 }

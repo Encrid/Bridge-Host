@@ -10,11 +10,11 @@
 #include "bridge_host_inspector.h"
 #include "inspect.h"
 
-static void answer(bridge_world_t *w, const char *const *requests,
-    uint32_t count)
+static void answer(bridge_world_t *w, const char *identity,
+    const char *const *requests, uint32_t count)
 {
     inspector_source_t s = inspect_get_source(w);
-    inspector_config_t c = { &s, 256, 64, 0, 0, 0, 0, BRIDGE_SAVE_OWNER };
+    inspector_config_t c = { &s, 256, 64, 0, 0, 0, 0, identity };
     char why[INSPECTOR_WHY_MOST] = "";
     inspector_t *in = inspector_open(&c, why);
     const char *out = nullptr;
@@ -35,8 +35,9 @@ int bridge_save_inspect(bridge_save_t *b)
 
     if (!w)
         return (1);
-    if (bridge_save_fill(w))
-        answer(w, b->losses, b->loss_count);
+    if (bridge_save_fill(w) && (!b->grants || bridge_save_spy(b, w)))
+        answer(w, b->grants ? BRIDGE_SAVE_SPY : BRIDGE_SAVE_OWNER, b->losses,
+            b->loss_count);
     (void)bridge_destroy(w);
     return (0);
 }

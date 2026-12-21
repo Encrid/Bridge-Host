@@ -37,13 +37,16 @@ typedef struct {
     size_t len;
     bool twice;
     uint8_t grants;
-    uint8_t pad[6];
+    bool track;
+    uint8_t pad[5];
 } bridge_save_t;
 
 bridge_world_t *bridge_save_open(bridge_save_t *b, const char *module);
 
 bridge_artifact_t bridge_save_artifact(const char *module,
     const char *identity);
+
+void bridge_save_mode(bridge_save_t *b, const char *mode);
 
 bool bridge_save_spy(const bridge_save_t *b, bridge_world_t *w);
 

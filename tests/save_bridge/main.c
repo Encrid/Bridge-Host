@@ -72,13 +72,13 @@ static int run(int count, char **words)
     b = (bridge_save_t){ base[1], base[2], {}, {},
         (const char *const *)words + 4, (uint32_t)(count - 4),
         strncmp(words[3], "new", 3) ? SAVE_KEEP_IDS : SAVE_NEW_IDS, {}, {},
-        {}, {}, 0, !strcmp(words[3], "twice"), 0, {} };
-    b.grants = !strncmp(words[3], "newspy", 6) + !strcmp(words[3], "newspyall");
+        {}, {}, 0, !strcmp(words[3], "twice"), 0, false, {} };
+    bridge_save_mode(&b, words[3]);
     snprintf(b.from, BRIDGE_SAVE_PATH, "%s/%s%s", base[3], words[1],
         LIBRARY_SUFFIX);
     snprintf(b.into, BRIDGE_SAVE_PATH, "%s/%s%s", base[3], words[2],
         LIBRARY_SUFFIX);
-    if (!strcmp(words[3], "inspect"))
+    if (b.track)
         return (bridge_save_inspect(&b));
     if (!(strstr(words[1], ".save") ? bridge_save_read(&b, words[1])
         : save_from(&b)))

@@ -3,9 +3,9 @@ name = "net over UDP"
 run = ["{out}/net-udp-unit{exe}"]
 claims = { status = 0 }
 rows = [
-    { name = "2 peers in a mesh run lockstep over UDP, and agree", in = "run 2 mesh 40", claims = { line = ["peer 0: ran 40", "peer 1: ran 40", "agree: yes"] }, false = "run 2 mesh 39" },
-    { name = "8 peers in a mesh run lockstep over UDP, and agree", in = "run 8 mesh 60", claims = { line = ["peer 7: ran 60", "agree: yes"] }, false = "run 8 mesh 59" },
-    { name = "8 peers through a relay run lockstep over UDP, and agree", in = "run 8 relay 60", claims = { line = ["peer 7: ran 60", "agree: yes"] }, false = "run 8 relay 59" },
+    { name = "2 peers in a mesh run lockstep over UDP, and agree", in = "run 2 mesh 40", claims = { line = ["peer 0: ran 40", "peer 1: ran 40", "agree: yes", "sum: 12202742036551795512"] }, false = "run 2 mesh 39" },
+    { name = "8 peers in a mesh run lockstep over UDP, and agree", in = "run 8 mesh 60", claims = { line = ["peer 7: ran 60", "agree: yes", "sum: 14130361582182029152"] }, false = "run 8 mesh 59" },
+    { name = "8 peers through a relay run lockstep over UDP, and agree", in = "run 8 relay 60", claims = { line = ["peer 7: ran 60", "agree: yes", "sum: 14130361582182029152"] }, false = "run 8 relay 59" },
     { name = "a socket on the loopback opens", in = "open", claims = { line = ["open: taken"] }, false = "busy" },
     { name = "a port that a socket already holds is refused", in = "busy", claims = { has = ["open: no socket at port "] }, false = "open" },
     { name = "a book of 1 peer is refused", in = "book 1", claims = { line = ["book: peers is 1: from 2 to 64"] }, false = "book 2" },

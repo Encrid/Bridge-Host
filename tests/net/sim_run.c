@@ -28,10 +28,20 @@ static bool open_peers(sim_peer_t *peers, const sim_plan_t *plan,
     return (opened);
 }
 
+static void tell_desync(net_lockstep_t *l, uint32_t i)
+{
+    net_desync_t d;
+
+    if (net_lockstep_get_desync(l, &d))
+        printf("peer %u: desync at step %llu with peer %u, mine %llu, "
+            "theirs %llu, then %d\n", i, (unsigned long long)d.step, d.peer,
+            (unsigned long long)d.mine, (unsigned long long)d.theirs,
+            net_lockstep_check(l, 0));
+}
+
 static void tell(const sim_peer_t *peers, const sim_plan_t *plan,
     const mailbox_post_t *post)
 {
-    net_desync_t d;
     net_counts_t c;
     bool agree = true;
 
@@ -40,12 +50,13 @@ static void tell(const sim_peer_t *peers, const sim_plan_t *plan,
         agree = agree && peers[i].hash == peers[0].hash;
         printf("peer %u: ran %u, dropped %llu\n", i, peers[i].ran,
             (unsigned long long)c.dropped);
-        if (net_lockstep_get_desync(peers[i].l, &d))
-            printf("peer %u: desync at step %llu with peer %u, then %d\n",
-                i, (unsigned long long)d.step, d.peer,
-                net_lockstep_check(peers[i].l, 0));
+        tell_desync(peers[i].l, i);
     }
     printf("agree: %s\n", agree ? "yes" : "no");
+    printf("sum: %llu\n", (unsigned long long)peers[0].hash);
+    if (peers[0].seen)
+        printf("input 0 of peer 1: step %llu\n",
+            (unsigned long long)peers[0].seen - 1);
     printf("lost: %u of %u\n", post->lost, post->sends);
 }
 

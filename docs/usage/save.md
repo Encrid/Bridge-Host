@@ -23,5 +23,6 @@ The header includes `bridge.h` and `bridge_abi.h` of Bridge for the reads, the w
 4. Call `save_load` with the bytes, the losses that the load may make, and the mode of the ids.
    A field that a new build drops is a loss. `lost` of the result names each one.
 
-`save_world_open` builds the types from the descriptions of Bridge. A reference field keeps its saved id until Bridge gives the kinds of a reference.
+`save_world_open` builds the types from the descriptions of Bridge. A field of the kind keep, clear or cascade takes the id that the load gives its entity.
+A reference to an entity outside the save loads as 0, and `cuts` of the result counts it.
 `docs/extern/save/bridge_host_save.h.md` tells each type, each message and the format.

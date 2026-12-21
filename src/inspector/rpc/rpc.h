@@ -81,6 +81,10 @@ int32_t world_run_type(rpc_call_t *call);
 
 int32_t world_run_entities(rpc_call_t *call);
 
+int32_t world_run_tables(rpc_call_t *call);
+
+int32_t world_run_watch(rpc_call_t *call);
+
 int32_t world_run_entity(rpc_call_t *call);
 
 int32_t world_run_messages(rpc_call_t *call);

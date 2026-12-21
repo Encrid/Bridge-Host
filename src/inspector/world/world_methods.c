@@ -30,6 +30,14 @@ static bool can_message(const inspector_source_t *s, bool send)
     return (all_of(calls, sizeof(calls) / sizeof(calls[0])));
 }
 
+static bool can_watch(const inspector_source_t *s)
+{
+    const bool calls[] = { s->count_types, s->describe, s->read_tick,
+        s->read_changes };
+
+    return (all_of(calls, sizeof(calls) / sizeof(calls[0])));
+}
+
 rpc_run_t world_find_method(const rpc_call_t *call, int32_t method)
 {
     const inspector_source_t *s = &call->in->source;
@@ -37,6 +45,8 @@ rpc_run_t world_find_method(const rpc_call_t *call, int32_t method)
     const rpc_method_t methods[] = {
         { "world.types", read ? world_run_types : nullptr },
         { "world.type", read ? world_run_type : nullptr },
+        { "world.tables", read ? world_run_tables : nullptr },
+        { "world.watch", can_watch(s) ? world_run_watch : nullptr },
         { "world.entities", read ? world_run_entities : nullptr },
         { "world.entity", read ? world_run_entity : nullptr },
         { "world.messages", can_message(s, false) ? world_run_messages

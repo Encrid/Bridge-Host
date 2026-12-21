@@ -63,7 +63,8 @@ static bool open_net(rb_t *rb, const net_server_config_t *sc,
 bool rb_open(rb_t *rb)
 {
     net_server_config_t sc = {};
-    net_client_config_t cc = { .identity = RB_MODULE };
+    net_client_config_t cc = { .identity = rb->grant ? RB_LOOK
+        : RB_MODULE };
 
     if (!rb_open_world(rb, &rb->server, "net:ngrow")
         || !rb_open_world(rb, &rb->client, nullptr))

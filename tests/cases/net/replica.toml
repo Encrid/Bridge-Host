@@ -182,4 +182,5 @@ rows = [
     { name = "blend: on with 1 baseline is refused at the open, since a blend needs 2 states", in = "blend=0.5 baselines=1", claims = { line = ["client 0: blend is 0.5 and baselines is 1: a blend needs 2 baselines", "status 1"] }, false = "blend=0.5 baselines=2" },
     { name = "blend: on, the bound of the client counts a blended state of each entity", in = "blend=0.5 cmemory=30606 spawn:100:5 step", claims = { line = ["client 0: memory: 16 entities and a record of 8 bytes take 30607 bytes, past 30606", "status 1"] }, false = "cmemory=30606 spawn:100:5 step" },
     { name = "blend: no memory for the blended states refuses the open", in = "+refuse calloc=23 blend=0.5 spawn:100:5", claims = { line = ["client 0: no memory", "status 1"] }, false = "blend=0.5 spawn:100:5" },
+    { name = "blend: on, a float of 8 bytes blends as a float of 4 bytes does", in = "wide=1 blend=0.25 spawn:100:5 x:100:1 step pump apply x:100:3 step pump apply world", claims = { line = ["client 0: 100.1 wide 2.5"] }, false = "wide=1 blend=0 spawn:100:5 x:100:1 step pump apply x:100:3 step pump apply world" },
 ]

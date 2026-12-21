@@ -45,6 +45,8 @@ static void take_step(sim_peer_t *p, const sim_plan_t *plan)
     if (result)
         return;
     fold(p, inputs, plan->peers * SIM_INPUT);
+    if (!p->seen && inputs[SIM_INPUT])
+        p->seen = step + 1;
     p->ran++;
     p->check_due = !(step % SIM_CHECK_EVERY);
 }

@@ -5,7 +5,7 @@ A host links `save.a`, and gives the world through callbacks. The part opens no 
 
 ## The format
 
-Each number is little endian, of a fixed width. A name is a count of 4 bytes, then its bytes, with no zero.
+Each number is little endian, of a fixed width. Each name is in a description of `bridge_describe`.
 
 | Part | Content |
 | --- | --- |
@@ -278,6 +278,7 @@ A refusal of the target stops the load: the spawns and the values before it stay
 - `type <n> of the save has a bad description`
 - `the target gave a bad description of <type>`
 - `<type> does not carry to the layout of the world`
+- `the items of a list of <type> do not carry to the layout of the world`
 - `the losses of <type> pass 239 bytes of text`
 - `the losses of <type> do not read: <text>`
 - `a loss that the list lacks: <name>`

@@ -1051,29 +1051,45 @@ identity = "bridge-host:knock@1.0.0"
 
 [[case]]
 name = "an inspector with an identity writes as that module"
-process = "command"
+process = "helper"
 run = ["{out}/bridge-host{exe}", "{case}/i.toml"]
+env = { BRIDGE_HOST_DONE = "{case}/done" }
 
 [case.claims]
 status = 0
-has = ["as bridge-host:knock@1.0.0"]
+has = ["inspector: listening on 127.0.0.1:", "bridge-host:awaits@1.0.0/hear: heard 5 0"]
+
+[case.helper]
+run = ["{out}/inspector-serve-unit{exe}", "post", "{port}", "{case}/done", '{"jsonrpc":"2.0","id":1,"method":"world.send","params":{"name":"bridge-host:ping_t","value":{"n":5}}}']
+wait = "client: ready"
+
+[case.helper.claims]
+status = 0
+line = ['got: {"jsonrpc":"2.0","id":1,"result":{"sent":true}}']
 
 [case.folders]
-"{case}/mods" = ["knock"]
+"{case}/mods" = ["awaits", "knock"]
 
 [case.files]
 "{case}/i.toml" = '''
 presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
 phases = ["update"]
 again = {}
-rounds = 1
+rounds = 0
+live = true
+[budget]
+sparse_sets = 4
+messages = 4096
 [content]
 paths = ["mods"]
+[module.all]
+spawns = 4
 [backend.native]
 library = "{bb_native}/bridge_native"
 [inspector]
 socket = true
-identity = "bridge-host:knock@1.0.0"
+port = {port}
+identity = "bridge-host:awaits@1.0.0"
 '''
 
 [case.false.files]
@@ -1081,13 +1097,21 @@ identity = "bridge-host:knock@1.0.0"
 presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
 phases = ["update"]
 again = {}
-rounds = 1
+rounds = 0
+live = true
+[budget]
+sparse_sets = 4
+messages = 4096
 [content]
 paths = ["mods"]
+[module.all]
+spawns = 4
 [backend.native]
 library = "{bb_native}/bridge_native"
 [inspector]
 socket = true
+port = {port}
+identity = "bridge-host:knock@1.0.0"
 '''
 
 [[case]]

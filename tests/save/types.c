@@ -77,6 +77,22 @@ static const fake_field_t BAG_SHIFT[] = {
     { "steps", BRIDGE_FIELD_LIST, 10, 1, "uint8_t" },
     { "more", BRIDGE_FIELD_LIST, 20, 1, "uint8_t" }
 };
+static const fake_field_t PLAIN[] = {
+    { "at", BRIDGE_FIELD_STRUCT, 0, 0, "game:Vec3" },
+    { "hp", BRIDGE_FIELD_INT32, 12, 0, nullptr },
+    { "target", BRIDGE_FIELD_UINT64, 16, 0, nullptr },
+    { "aim", BRIDGE_FIELD_STRUCT, 24, 0, "game:Aim" }
+};
+static const fake_field_t AIM_PLAIN[] = {
+    { "at", BRIDGE_FIELD_UINT64, 0, 0, nullptr }
+};
+static const fake_field_t OVER_FIRST[] = {
+    { "far", BRIDGE_FIELD_REF_KEEP, 8, 0, nullptr },
+    { "pair", BRIDGE_FIELD_UINT8, 24, 2, nullptr },
+    { "at", BRIDGE_FIELD_STRUCT, 0, 0, "game:Vec3" },
+    { "hp", BRIDGE_FIELD_INT32, 12, 0, nullptr },
+    { "near", BRIDGE_FIELD_REF_CLEAR, 16, 0, nullptr }
+};
 static const fake_field_t BAD_KIND[] = {
     { "hp", (enum bridge_field_kind)(BRIDGE_FIELD_LIST + 1), 0, 0, nullptr }
 };
@@ -102,13 +118,17 @@ static const fake_type_t TYPES[] = {
     { "game:Bag", BRIDGE_STRUCT, 40, BRIDGE_TABLE, BAG_PAST, 1, 0 },
     { "game:Bag", BRIDGE_STRUCT, 40, BRIDGE_TABLE, BAG_SHIFT, 2, 0 },
     { "game:Body", BRIDGE_STRUCT, 16, BRIDGE_TOGGLE, BAD_KIND, 1, 0 },
-    { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, LINKED, 3, 0 }
+    { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, LINKED, 3, 0 },
+    { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, PLAIN, 4, 0 },
+    { "game:Aim", BRIDGE_STRUCT, 8, BRIDGE_TABLE, AIM_PLAIN, 1, 0 },
+    { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, OVER_FIRST, 5, 0 }
 };
 static const uint8_t SETS[][WORLD_SET + 1] = {
     { 2, 0, 5 }, { 1, 1 }, { 4, 2, 6, 7, 8 }, { 1, 3 }, { 1, 4 },
     { 2, 9, 5 }, { 1, 10 }, { 0 }, { 1, 0 }, { 3, 11, 5, 12 },
     { 2, 13, 5 }, { 2, 14, 5 }, { 2, 15, 5 }, { 1, 16 }, { 1, 17 },
-    { 1, 18 }, { 1, 19 }, { 1, 20 }, { 2, 21, 5 }
+    { 1, 18 }, { 1, 19 }, { 1, 20 }, { 2, 21, 5 }, { 3, 22, 5, 23 },
+    { 2, 24, 5 }
 };
 static const shape_t SHAPES[] = {
     { "same", { 0, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
@@ -134,9 +154,14 @@ static const shape_t SHAPES[] = {
     { "pastlist", { 0, 1, 2, 3, 4, 15 }, 6, RELAY_SAME, {} },
     { "shiftlists", { 0, 1, 2, 3, 4, 16 }, 6, RELAY_SAME, {} },
     { "badkind", { 17, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
-    { "links", { 18, 1, 2, 3, 4 }, 5, RELAY_SAME, {} }
+    { "links", { 18, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
+    { "plain", { 19, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
+    { "overfirst", { 20, 1, 2, 3, 4 }, 5, RELAY_SAME, {} }
 };
 constexpr uint32_t SHAPE_COUNT = sizeof(SHAPES) / sizeof(SHAPES[0]);
+static const char *const CHANGES[] = { "same", "tagged", "inved", "swapped",
+    "fit", "moved" };
+constexpr uint32_t CHANGE_COUNT = sizeof(CHANGES) / sizeof(CHANGES[0]);
 
 static void put_type(world_t *w, uint32_t i, uint32_t key)
 {
@@ -161,6 +186,15 @@ bool world_shape(world_t *w, const char *variant)
     for (uint32_t i = 0; i < w->type_count; i++)
         put_type(w, i, s->keys[i]);
     return (true);
+}
+
+enum setup_change world_find_change(const char *name)
+{
+    uint32_t k = 1;
+
+    while (k < CHANGE_COUNT && strcmp(CHANGES[k], name))
+        k++;
+    return (k < CHANGE_COUNT ? (enum setup_change)k : CHANGE_NONE);
 }
 
 save_target_t world_get_target(world_t *w)

@@ -16,6 +16,13 @@ static const bridge_system_row_t SYSTEMS[] = {
     { "game:ai@1.0.0", "think", "update", 0, 3, 2, 3 },
     { "game:ai@1.0.0", "on_say", nullptr, BRIDGE_ON_MESSAGE, 1, 0, 1 }
 };
+static const bridge_system_row_t SWAPPED[] = {
+    { "game:ai@1.0.0", "think", "update", 0, 3, 2, 3 },
+    { "game:core@1.0.0", "on_hit", nullptr, BRIDGE_ON_ENTER | BRIDGE_ON_LEAVE,
+        1, 0, 1 },
+    { "game:core@1.0.0", "move", "update", 0, 2, 1, 1 },
+    { "game:ai@1.0.0", "on_say", nullptr, BRIDGE_ON_MESSAGE, 1, 0, 1 }
+};
 static const bridge_system_term_t TERMS[] = {
     { 0, BRIDGE_WRITE, BRIDGE_AND, 0 }, { 7, BRIDGE_READ, BRIDGE_OPTIONAL, 0 },
     { 1, BRIDGE_READ, BRIDGE_NOT, 0 },
@@ -32,7 +39,8 @@ static int list_systems(void *ud, bridge_system_row_t *out, int max)
 
     if (fault == FAKE_SYSTEMS)
         return (-1);
-    memcpy(out, SYSTEMS, (size_t)n * sizeof(*out));
+    memcpy(out, fault == FAKE_SYSTEMS_SWAP ? SWAPPED : SYSTEMS,
+        (size_t)n * sizeof(*out));
     return (fault == FAKE_SYSTEMS_MANY ? max + 1 : 4);
 }
 

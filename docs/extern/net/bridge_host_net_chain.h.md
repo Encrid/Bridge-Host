@@ -6,7 +6,9 @@ It lives in `net.a`. It calls a world only through `net_world_t`, so the part ne
 ## The model
 
 The chain keeps one image of the world for each step that the host keeps. A step of the keyframe gets a full image, and each step between 2 keyframes gets a delta.
-A delta holds what changed since the link before it, so it costs the work of the step, and not the size of the world.
+A delta holds what changed since the link before it. That is each changed column whole and a header for each live table.
+It also holds the other sections of the world whole. So its size follows the changed columns and the count of tables.
+
 A restore to a step applies the last full image up to it, then each delta after that image, in order.
 The chain keeps the last `history` links only. Each link also keeps the checksum of the world at its take, which the host gives to `net_lockstep_check`.
 

@@ -1,0 +1,92 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+#include "world.h"
+
+static int32_t get_since(rpc_call_t *call, uint32_t *since)
+{
+    int32_t token = json_find(call->r, call->params, "since");
+
+    if (token < 0 || json_get_uint(call->r, token, since))
+        return (rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
+            "since is a whole number of 32 bits"));
+    return (0);
+}
+
+static int32_t take_changes(rpc_call_t *call, uint32_t since, int64_t *tick)
+{
+    inspector_t *in = call->in;
+    int count = 0;
+
+    *tick = in->source.read_tick(in->source.ud);
+    if (*tick < 0)
+        return (rpc_refuse(call, INSPECTOR_SOURCE_REFUSED,
+            "the source refused the tick of the world"));
+    count = in->source.read_changes(in->source.ud, since, in->rows,
+        (int)in->rows_most);
+    if (count < 0)
+        return (rpc_refuse(call, INSPECTOR_SOURCE_REFUSED,
+            "the source refused the changes: track_changes is off, or it "
+            "cannot read"));
+    if ((uint32_t)count > in->rows_most)
+        return (rpc_refuse(call, INSPECTOR_INTERNAL,
+            "the changes pass the room of the rows"));
+    return (count);
+}
+
+static int32_t put_change(world_t *wd, const bridge_changed_t *c, bool first)
+{
+    json_writer_t *w = wd->call->w;
+    bool rows = c->type == BRIDGE_CHANGED_ROWS;
+    world_type_t t = {};
+    int32_t code = rows ? 0 : world_describe(wd, nullptr, c->type, &t);
+
+    wd->used = 0;
+    if (code)
+        return (code > 0 ? world_bad(wd) : code);
+    json_put_text(w, first ? "{\"table\":" : ",{\"table\":");
+    json_put_uint(w, c->table);
+    json_put_text(w, ",\"type\":");
+    if (rows)
+        json_put_text(w, "null");
+    else
+        json_put_bytes(w, world_text(&t, t.d->declaration.name,
+            t.d->declaration.name_len), t.d->declaration.name_len);
+    json_put_text(w, "}");
+    return (0);
+}
+
+static int32_t take_since(rpc_call_t *call, rpc_page_t *page,
+    int64_t *tick)
+{
+    uint32_t since = 0;
+    int32_t code = rpc_get_page(call, page);
+
+    code = code ? code : get_since(call, &since);
+    return (code ? code : take_changes(call, since, tick));
+}
+
+int32_t world_run_watch(rpc_call_t *call)
+{
+    world_t wd = { call, {}, nullptr, nullptr, 0, 0, 0, 0 };
+    const bridge_changed_t *changes = call->in->rows;
+    rpc_page_t page = {};
+    int64_t tick = 0;
+    int32_t count = take_since(call, &page, &tick);
+    int32_t code = 0;
+
+    if (count < 0)
+        return (count);
+    page.count = (uint32_t)count;
+    json_put_text(call->w, "{\"tick\":");
+    json_put_int(call->w, tick);
+    json_put_text(call->w, ",\"changes\":[");
+    for (uint32_t i = page.from; !code && i < page.count
+        && i - page.from < page.most; i++)
+        code = put_change(&wd, &changes[i], i == page.from);
+    if (!code)
+        rpc_put_next(call, &page);
+    return (code);
+}

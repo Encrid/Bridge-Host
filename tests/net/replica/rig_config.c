@@ -70,8 +70,11 @@ static bool set_wide(rig_t *r, const char *key, const char *value)
         r->memory = strtoull(value, nullptr, 10);
     if (!strcmp(key, "cmemory"))
         r->cmemory = strtoull(value, nullptr, 10);
+    if (!strcmp(key, "blend"))
+        r->cc.blend = strtod(value, nullptr);
     return (!strcmp(key, "memory") || !strcmp(key, "cmemory")
-        || !strcmp(key, "name") || !strcmp(key, "identity"));
+        || !strcmp(key, "name") || !strcmp(key, "identity")
+        || !strcmp(key, "blend"));
 }
 
 bool rig_set(rig_t *r, const char *word)

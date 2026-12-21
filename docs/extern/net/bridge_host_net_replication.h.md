@@ -68,7 +68,7 @@ The states are in the order of the bytes of the machine. Each target of the part
 | `id` | The id of the entity on the server. |
 | `last_sent` | The step of the last send of this entity to this client, or 0. |
 | `priority` | Set by `net_schedule`: `importance` times the steps since `last_sent`. |
-| `importance` | The importance of the type of the entity, from the host. |
+| `importance` | The importance of the entity, from the host. The server gives one importance to each entity: `importance` of `net_server_config_t`. |
 | `bytes` | The bytes of its delta. |
 | `datagram` | Set by `net_schedule`: the number of the datagram, from 0, `NET_HELD` or `NET_TOO_LARGE`. |
 | `pad` | Unused. |
@@ -185,6 +185,16 @@ Thus the memory of the server is about clients times entities times the state ti
 The open counts each byte that it takes: the server or the client itself, each room, and the copy of `identity`. It counts each term in 128 bits.
 A server or a client past its `memory` is refused at the open, with the bytes in `why`.
 
+## The blend
+
+With `blend` above 0, the client writes a mix of the newest state and the state before it.
+Each float field is `newest + blend * (older - newest)`. So 0.25 writes a quarter of the way back to the older state.
+Each integer and each field of bytes takes the newest value, since a count or an id has no blend.
+An entity with 1 state, such as a new one, writes that state. A blend needs 2 kept states, so it needs `baselines` from 2.
+
+The blend shapes each write of `net_client_apply`, also the write of a rollback. So a client that predicts runs each step again from the blend.
+The client keeps a blended record for each entity. The open counts it against `memory`.
+
 ## The order of the steps
 
 An entry whose step is not past the newest step at its index is old: a datagram came late. The client reads it whole, checks it, and skips it.
@@ -287,6 +297,7 @@ It reads no byte past the length. A refused datagram leaves the states of the cl
 | `input_bytes` | The bytes of one input of the host, for the prediction. 0 keeps no input. |
 | `history` | How many steps of input the client keeps: 0 with no input, else from 1 to `NET_HISTORY_MOST`. |
 | `window` | How many steps a datagram can pass the newest step that the client took. 0 is `NET_REPLICA_WINDOW_DEFAULT`. A loss of more steps stops the replication. |
+| `blend` | The smoothing: from 0 to below 1. 0, the default, is off. *The blend* tells a value above 0. |
 
 ## net_datagram_t
 
@@ -368,6 +379,8 @@ It gives null when the open fails. The faults of the shared config are those of 
 - `the world or the transport lacks a call of the client`
 - `the client names no module`
 - `input_bytes is <n> and history is <n>: both 0, or history from 1 to 4096`
+- `blend is <x>: from 0 to below 1`: a negative value, 1 or more, or not a number. The open does not clamp it.
+- `blend is <x> and baselines is <n>: a blend needs 2 baselines`
 - `memory: <count> entities and a record of <n> bytes take <n> bytes, past <memory>`
 
 The client needs `find_type`, `spawn_at` and `write` of the world, and `run` for a rollback.

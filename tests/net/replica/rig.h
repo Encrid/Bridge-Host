@@ -68,7 +68,7 @@ typedef struct {
     uint32_t start;
     uint32_t bytes;
     uint32_t spoil;
-    uint32_t pad;
+    uint32_t wide;
 } rig_t;
 
 net_transport_t pipe_end(end_t *e);

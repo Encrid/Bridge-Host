@@ -24,13 +24,20 @@ void rig_world(rig_t *r, uint32_t client)
 {
     const fake_t *f = &r->worlds[client];
     const fake_entity_t *e = next_one(f, 0);
+    double wide = 0.0;
 
     if (!e)
         printf("client %u: none\n", client);
-    for (; e; e = next_one(f, (uint32_t)e->id))
-        printf("client %u: %u.%u hp %d x %g mark %u table %u\n", client,
-            (uint32_t)e->id, (uint32_t)(e->id >> 32), e->body.hp,
-            (double)e->body.x, e->mark, e->table);
+    for (; e; e = next_one(f, (uint32_t)e->id)) {
+        memcpy(&wide, &e->body, sizeof(wide));
+        if (r->wide)
+            printf("client %u: %u.%u wide %g\n", client, (uint32_t)e->id,
+                (uint32_t)(e->id >> 32), wide);
+        else
+            printf("client %u: %u.%u hp %d x %g mark %u table %u\n", client,
+                (uint32_t)e->id, (uint32_t)(e->id >> 32), e->body.hp,
+                (double)e->body.x, e->mark, e->table);
+    }
 }
 
 void rig_world_all(rig_t *r, const char *arg)

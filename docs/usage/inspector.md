@@ -9,7 +9,7 @@ This library holds that view, so each host of Bridge shows a world with the same
 
 This release gives the query language, which turns a text into the terms of a query of Bridge.
 It also gives the protocol: requests of JSON-RPC 2.0, served in the process or over HTTP, and a server on a socket of TCP.
-The requests read the modules, the profile, the usage, the types, and the components of each entity.
+The requests read the modules, the profile, the usage, the types, the tables, the components of each entity, and the changes since a tick.
 
 ## Install
 

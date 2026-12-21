@@ -54,4 +54,9 @@ int inspect_set_system(void *ud, uint32_t system, bool on);
 
 int inspect_system_on(void *ud, uint32_t system);
 
+int64_t inspect_read_tick(void *ud);
+
+int inspect_read_changes(void *ud, uint32_t since, bridge_changed_t *out,
+    int max);
+
 #endif

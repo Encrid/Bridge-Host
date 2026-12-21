@@ -76,6 +76,9 @@ typedef struct {
         bridge_buffer_t out);
     int (*set_system)(void *ud, uint32_t system, bool on);
     int (*system_on)(void *ud, uint32_t system);
+    int64_t (*read_tick)(void *ud);
+    int (*read_changes)(void *ud, uint32_t since, bridge_changed_t *out,
+        int max);
     void *ud;
 } inspector_source_t;
 

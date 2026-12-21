@@ -80,6 +80,15 @@ typedef struct {
     save_load_config_t c;
 } test_t;
 
+enum setup_change : uint8_t {
+    CHANGE_NONE = 0,
+    CHANGE_TAG = 1,
+    CHANGE_INV = 2,
+    CHANGE_SWAP = 3,
+    CHANGE_FIT = 4,
+    CHANGE_MOVED = 5
+};
+
 typedef struct {
     const char *name;
     const char *from;
@@ -90,6 +99,12 @@ typedef struct {
 } setup_t;
 
 void world_fill(world_t *w);
+
+void world_add_row(world_t *w, uint32_t type, uint64_t id, const void *cell);
+
+void world_change(world_t *w, enum setup_change change);
+
+enum setup_change world_find_change(const char *name);
 
 bool forge(const char *name, uint8_t *bytes, size_t *len);
 

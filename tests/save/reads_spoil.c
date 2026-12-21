@@ -30,7 +30,10 @@ static const fake_spoil_t SPOILS[] = {
     { FAKE_STRUCT_EMPTY, FIELDS + ROW + 24, "game:Body", 0, 0 },
     { FAKE_PTS_PAST, FIELDS + 6 * ROW + 8, "game:Body", 60, 0 },
     { FAKE_MODE_EMPTY, FIELDS + 2 * ROW + 24, "game:Body", 0, 0 },
-    { FAKE_TAGS_PAST, FIELDS + 5 * ROW + 8, "game:Body", 50, 0 }
+    { FAKE_TAGS_PAST, FIELDS + 5 * ROW + 8, "game:Body", 50, 0 },
+    { FAKE_FLAGS_PLAIN, FIELDS + 3 * ROW + 16, "game:Body", BRIDGE_FIELD_UINT16,
+        0 },
+    { FAKE_FLAGS_PLAIN, FIELDS + 3 * ROW + 24, "game:Body", 0, 0 }
 };
 constexpr size_t SPOIL_COUNT = sizeof(SPOILS) / sizeof(SPOILS[0]);
 

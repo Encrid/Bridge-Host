@@ -454,6 +454,9 @@ folder = "fixtures"
 sources = ["tests/modules/ngrow.c"]
 include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
 manifest = ["net:ngrow@1.0.0", "{own}"]
+variants = [
+    { name = "nlook", defines = ["LOOK"], manifest = ["look:nlook@1.0.0", "{own}"] },
+]
 
 [[artifact]]
 name = "nsave"

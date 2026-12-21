@@ -26,8 +26,9 @@ void nb_link(const net_chain_t *c, uint64_t step)
     if (net_chain_get_link(c, step, &link))
         printf("link %llu: none\n", (unsigned long long)step);
     else
-        printf("link %llu: %s, tick %u\n", (unsigned long long)step,
-            link.full ? "full" : "delta", link.tick);
+        printf("link %llu: %s, tick %u\nlink %llu: %llu bytes\n",
+            (unsigned long long)step, link.full ? "full" : "delta", link.tick,
+            (unsigned long long)step, (unsigned long long)link.bytes);
 }
 
 void nb_flip(nb_t *nb, const net_chain_t *c, uint64_t step, uint64_t at)

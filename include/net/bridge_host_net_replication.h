@@ -89,6 +89,7 @@ typedef struct {
     const char *identity;
     uint64_t memory;
     uint64_t start;
+    double blend;
     uint32_t server;
     uint32_t input_bytes;
     uint32_t history;

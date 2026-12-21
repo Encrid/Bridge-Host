@@ -122,6 +122,8 @@ struct net_client {
     uint8_t *inputs;
     uint64_t *input_steps;
     uint64_t *marks;
+    uint8_t *blended;
+    double blend;
     uint64_t checks;
     uint64_t stalls;
     uint64_t late;
@@ -209,5 +211,10 @@ uint8_t *server_ring(const net_server_t *s, uint32_t client, uint32_t slot);
 uint8_t *client_ring(const net_client_t *c, uint32_t slot);
 
 [[nodiscard]] int client_write(net_client_t *c, char *why);
+
+[[nodiscard]] bool client_check_blend(const net_client_config_t *c,
+    char *why);
+
+const uint8_t *client_blend(const net_client_t *c, uint32_t i);
 
 #endif

@@ -30,8 +30,10 @@ BRIDGE_NATIVE(init)
 
     *slot = BRIDGE_NATIVE_COMPONENT(api, "net:grow_t", grow_t,
         BRIDGE_DELETE, BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
+#ifndef LOOK
     BRIDGE_NATIVE_ADD_SYSTEM(api, "grow", "update", slot, 0, slot, 1,
         nullptr, 0);
+#endif
     return (0);
 }
 

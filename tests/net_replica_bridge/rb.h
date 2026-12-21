@@ -13,6 +13,7 @@
 
 constexpr uint32_t RB_PATH = 512;
 constexpr char RB_MODULE[] = "net:ngrow@1.0.0";
+constexpr char RB_LOOK[] = "look:nlook@1.0.0";
 constexpr uint32_t RB_FIRST = 1024;
 constexpr uint32_t RB_COUNT = 1024;
 constexpr uint32_t RB_BOX = 64;
@@ -64,12 +65,14 @@ typedef struct {
     const char *backend;
     const char *copies;
     char module[RB_PATH];
+    char look[RB_PATH];
     uint64_t step;
     uint64_t now;
     uint32_t first;
     bool norange;
     bool predict;
-    uint8_t pad[2];
+    uint8_t grant;
+    uint8_t pad[1];
 } rb_t;
 
 bool rb_open_world(rb_t *rb, rb_world_t *one, const char *module);

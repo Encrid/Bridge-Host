@@ -86,5 +86,7 @@ int main(int argc, char **argv)
     get_base()->copies = argv[3];
     snprintf(get_base()->module, RB_PATH, "%s/ngrow%s", argv[2],
         LIBRARY_SUFFIX);
+    snprintf(get_base()->look, RB_PATH, "%s/nlook%s", argv[2],
+        LIBRARY_SUFFIX);
     return (rows_run(run));
 }

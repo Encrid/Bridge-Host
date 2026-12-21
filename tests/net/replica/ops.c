@@ -20,6 +20,16 @@ static void spawn(rig_t *r, uint32_t index, int32_t hp)
     fake_touch(f, 1);
 }
 
+static void put_x(const rig_t *r, fake_entity_t *e, const char *value)
+{
+    const double wide = strtod(value, nullptr);
+
+    if (r->wide)
+        memcpy(&e->body, &wide, sizeof(wide));
+    else
+        e->body.x = strtof(value, nullptr);
+}
+
 static void change(rig_t *r, char op, uint32_t index, const char *value)
 {
     fake_t *f = &r->world;
@@ -36,7 +46,7 @@ static void change(rig_t *r, char op, uint32_t index, const char *value)
     if (op == 'h')
         e->body.hp = (int32_t)strtol(value, nullptr, 10);
     if (op == 'x')
-        e->body.x = strtof(value, nullptr);
+        put_x(r, e, value);
     if (op == 'm')
         e->mark = (uint32_t)strtoul(value, nullptr, 10);
     e->table = op == 'm' ? 2 : e->table;

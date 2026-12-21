@@ -109,4 +109,5 @@ void fake_add_world(inspector_source_t *s)
         : fake_read_value;
     fake_source(s);
     fake_add_systems(s);
+    fake_add_changes(s);
 }

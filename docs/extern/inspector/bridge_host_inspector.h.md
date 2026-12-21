@@ -111,10 +111,12 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 | `world.usage` | `from`, `most` | `used` and `most`: the 2 budgets of the world. `modules`: the usage of each module. |
 | `world.types` | `from`, `most` | `types`: the head of each type, with its `index`. |
 | `world.type` | `name` | The head of the type, then `fields` and `constants`. |
+| `world.tables` | `from`, `most` | `tables`: an object for each table with a row. `table` is its id, `rows` its count of rows, and `types` the name of each type that it holds. |
 | `world.entities` | `from`, `most` | `entities`: an object for each entity in a table, with `id` and `table`. |
 | `world.entity` | `id` | `id`, `table`, and `components`: the head and the `value` of each component of the entity. |
 | `world.value` | `id`, `name` | `id`, the head of the type, and the `value` that the entity carries. A toggle also gives `on`. The id 0 names a singleton. |
 | `world.query` | `query`, `from`, `most` | `entities`: the id of each entity that Bridge matches for the terms of the text, first walked first. *A query*. |
+| `world.watch` | `since`, `from`, `most` | `tick`: the tick to give as `since` in the next watch. `changes`: what changed at or after `since`. *The changes*. |
 | `world.messages` | `name`, `from`, `most` | `messages`: the value of each message of the type, from the batch of the last call of the world, in the order of the sends. |
 | `world.send` | `name`, `value` | `sent`: true. Sends a message of the type, with the value, as the module of `identity` of the config. |
 | `world.spawn` | `count` | `ids`: the id of each new entity. `count` is 1 when it is absent, and at most the rows of the config. |
@@ -161,6 +163,15 @@ A fault of the text gives `INSPECTOR_INVALID_PARAMS`, with the message of *Messa
 Bridge refuses a term of `~` or a target term, since a query of the host has no run before it and walks no reference. Its sink tells why, and the answer is `INSPECTOR_SOURCE_REFUSED`.
 
 `count` is the count of all the matched entities. The ids of one page come from the first `rows` of the config, so a page that passes them gives `INSPECTOR_INTERNAL`.
+
+## The changes
+
+`world.watch` reads `read_tick`, then `read_changes` since the tick `since`, a whole number of 32 bits.
+Each change holds `table` and `type`, in the order of `bridge_read_changes`. A `table` of 0 holds the types outside the tables.
+`type` is the name of the type whose column changed. It is null for a change of the rows: a spawn, a move, a destroy or a detach.
+
+A tool keeps `tick`, and gives it as `since` in its next watch. It then gets only the later changes.
+The world needs `track_changes`, else the source refuses the changes.
 
 ## The types and the values
 
@@ -245,13 +256,14 @@ The `id` of an error is null when the inspector cannot read it.
 ## inspector_source_t
 
 `inspector_source_t` holds the calls that read the world. Each one has the form and the results of the function of Bridge with the same name.
-A host gives these 21 functions of its world, each through a short wrapper:
+A host gives these 23 functions of its world, each through a short wrapper:
 
 - the views of the run: `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage`;
 - the reads of the world: `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bridge_table_types`, `bridge_read_column`, `bridge_read_cells`, `bridge_read_list` and `bridge_read_messages`;
 - the changes: `bridge_write` and `bridge_spawn`;
 - the systems: `bridge_list_systems`, `bridge_system_terms`, `bridge_system_after`, `bridge_set_system` and `bridge_system_on`;
-- the finds: `bridge_match` and `bridge_read_value`.
+- the finds: `bridge_match` and `bridge_read_value`;
+- the changes of the columns: `bridge_read_tick` and `bridge_read_changes`.
 
 The host part gives them all: `src/host/inspect`.
 
@@ -278,6 +290,8 @@ The host part gives them all: `src/host/inspect`.
 | `read_value` | Copies the value of a type that an entity carries, as `bridge_read_value`. Gives 1, or `BRIDGE_READ_OFF` for a toggle that is off. Gives 0 when a live entity lacks the type, `BRIDGE_READ_DEAD` for a dead id, or -1. |
 | `set_system` | Turns the system at an index off or on, as `bridge_set_system`. Gives 0, or 1 when it refuses. |
 | `system_on` | Tells the state of the system at an index, as `bridge_system_on`. Gives 1 for on, 0 for off, or -1. |
+| `read_tick` | Gives the tick of the world now, as `bridge_read_tick`, or a negative value. |
+| `read_changes` | Writes at most `max` items of what changed at or after `since`, as `bridge_read_changes`. Gives the count of all of them, or a negative value. |
 | `ud` | The value that each call gets. |
 
 A null call removes its method: `world.usage` needs both `usage` and `module_usage`.
@@ -286,9 +300,10 @@ A null call removes its method: `world.usage` needs both `usage` and `module_usa
 
 `world.set` needs `count_types`, `describe`, `read_value` and `write`. `world.value` needs `count_types`, `describe`, `read_value` and `read_list`.
 
-`world.query` needs `match`, `count_types` and `describe`.
+`world.query` needs `match`, `count_types` and `describe`. `world.watch` needs `count_types`, `describe`, `read_tick` and `read_changes`.
 `world.systems` and `world.observers` need `list_systems`. `world.system` needs `list_systems`, `system_terms`, `system_after`, `system_on`, `count_types` and `describe`. `world.switch` needs `list_systems`, `set_system` and `system_on`.
-The 4 methods of the types and of the entities need each of the 7 calls from `count_types` to `read_list`.
+
+The 5 methods of the types, of the tables and of the entities need each of the 7 calls from `count_types` to `read_list`.
 A count larger than `max` gives an error, since the inspector reads no part of a list.
 
 ## inspector_config_t
@@ -423,6 +438,10 @@ Connection: close\r
 - `the world holds more tables than rows`
 - `the source refused the types of a table, or gave more than rows`
 - `the source refused a column of the table`
+- `since is a whole number of 32 bits`
+- `the source refused the tick of the world`
+- `the source refused the changes: track_changes is off, or it cannot read`
+- `the changes pass the room of the rows`
 - `the source refused the cells of a type, or gave more than rows`
 - `the source refused a text`
 - `the source refused a list`

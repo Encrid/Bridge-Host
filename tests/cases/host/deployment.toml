@@ -337,7 +337,7 @@ phases = ["update"]
 again = {}
 rounds = 8
 [budget]
-references = 4
+references = 3.5
 [content]
 paths = ["mods"]
 [backend.native]

@@ -35,24 +35,32 @@ bool client_shape(net_client_t *n, const net_client_config_t *c,
     return (true);
 }
 
-const uint8_t *client_blend(const net_client_t *c, uint32_t i)
+static bool settle(const net_client_t *c, uint8_t *out,
+    const uint8_t *newest)
+{
+    for (uint32_t t = 0; t < c->s.types; t++)
+        if (!replica_blend_settled(&c->s.kinds[t].layout, out
+            + c->s.kinds[t].at, newest + c->s.kinds[t].at))
+            return (false);
+    memcpy(out, newest, c->s.record);
+    return (true);
+}
+
+const uint8_t *client_blend(net_client_t *c, uint32_t i)
 {
     const uint32_t b = c->s.baselines;
-    const place_t *p = &c->places[i];
-    uint8_t *ring = client_ring(c, i);
-    const uint8_t *newest = shape_kept(&c->s, ring, (p->next + b - 1) % b);
-    const uint8_t *older = nullptr;
-    uint8_t *out = nullptr;
+    place_t *p = &c->places[i];
+    const uint8_t *newest = shape_kept(&c->s, client_ring(c, i),
+        (p->next + b - 1) % b) + sizeof(uint64_t);
+    uint8_t *out = c->blended + (size_t)i * c->s.record;
 
-    if (c->blend <= 0.0)
-        return (newest + sizeof(uint64_t));
-    older = shape_kept(&c->s, ring, (p->next + b - 2) % b);
-    if (!get_u64(older))
-        return (newest + sizeof(uint64_t));
-    out = c->blended + (size_t)i * c->s.record;
-    memcpy(out, newest + sizeof(uint64_t), c->s.record);
+    if (c->blend <= 0.0 || c->chained)
+        return (newest);
+    if (p->shown == SHOWN_NONE)
+        memcpy(out, newest, c->s.record);
     for (uint32_t t = 0; t < c->s.types; t++)
         replica_blend_layout(&c->s.kinds[t].layout, out + c->s.kinds[t].at,
-            older + sizeof(uint64_t) + c->s.kinds[t].at, c->blend);
+            newest + c->s.kinds[t].at, c->blend);
+    p->shown = settle(c, out, newest) ? SHOWN_SETTLED : SHOWN_MOVING;
     return (out);
 }

@@ -13,6 +13,6 @@ The deltas apply to a copy of the base in the scratch record. The second walk ke
 | --- | --- |
 | `find_base(c, k, base)` | Gives the record of the base step, or null. |
 | `take_deltas(c, k, mask)` | Decodes the delta of each type of the mask. |
-| `keep_state(c, k)` | Keeps the state, and marks the place to write and to ack. A new id empties the ring first. |
+| `keep_state(c, k)` | Keeps the state, and marks the place to write and to ack. A new id empties the ring and drops the shown record first. |
 | `take_varints(c, k, base, mask)` | Reads the base step and the mask, and checks both. |
 | `client_state(c, k)` | Reads one state. |

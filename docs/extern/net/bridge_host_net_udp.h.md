@@ -56,6 +56,6 @@ A host with no other work can call it between 2 pumps, so it does not spin.
 
 `net_udp_open` and `net_udp_set_book` write these reasons into `why`:
 
-- `no memory`
+- `no memory for the transport`, or `no memory for the datagram`
 - `no socket at port <n>`
 - `peers is <n>: from 2 to 64`

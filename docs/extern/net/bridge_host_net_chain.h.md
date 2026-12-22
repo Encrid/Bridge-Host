@@ -49,7 +49,7 @@ The chain needs `read_tick`, `take_image`, `take_delta`, `checksum` and `apply`.
 
 - `the world lacks a call of the chain`
 - `keyframe is <n> and history is <n>: each from 1, and history at most 4096`
-- `no memory`
+- `no memory for the chain`, or `no memory for the links`
 
 ## net_chain_keep
 

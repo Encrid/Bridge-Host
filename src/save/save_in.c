@@ -13,7 +13,7 @@ const uint8_t *save_get(save_in_t *in, size_t len)
 {
     const uint8_t *at = in->bytes + in->at;
 
-    if (in->bad || len > in->len - in->at) {
+    if (in->bad || in->at > in->len || len > in->len - in->at) {
         in->bad = true;
         return (nullptr);
     }

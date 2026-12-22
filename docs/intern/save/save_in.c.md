@@ -5,6 +5,7 @@ This file gives the reads of a load, and writes the reason when a load refuses.
 ## The reads
 
 A read past the end sets `bad`, and gives null or 0. Each later read then fails too. So a caller checks `bad` once, after a group of reads.
+A read that starts past the end sets `bad` too. For example, the types and the ids of a damaged save can end inside its hash, past the end of the columns.
 
 ## Functions
 

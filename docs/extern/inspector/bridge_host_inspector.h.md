@@ -164,7 +164,7 @@ Bridge refuses a term of `~` or a target term, since a query of the host has no 
 ## The changes
 
 `world.watch` reads `read_tick`, then `read_changes` since the tick `since`, a whole number of 32 bits.
-A later page, with `from` above 0, reads no tick of the source. It needs `tick`, the tick of the first page, and gives it back.
+A later page, with `from` above 0, needs `tick`, the tick of the first page, and gives it back. A `tick` past the tick of the world now is refused, with `INSPECTOR_INVALID_PARAMS`.
 
 Each change holds `table` and `type`, in the order of `bridge_read_changes`. A `table` of 0 holds the types outside the tables.
 `type` is the name of the type whose column changed. It is null for a change of the rows: a spawn, a move, a destroy or a detach.

@@ -7,7 +7,7 @@
 #include <stdlib.h>
 
 #include "lockstep.h"
-#include "replica.h"
+#include "room.h"
 
 static const char *const PARTS[] = { "the streams", "the acks",
     "the datagram", nullptr };
@@ -34,7 +34,7 @@ static bool take_streams(net_lockstep_t *l, char *why)
     for (uint32_t o = 0; o < l->c.peers && taken; o++) {
         s = lockstep_get_stream(l, o, LOCKSTEP_INPUTS);
         inputs = take_stream(s, l->c.input_bytes, l->c.window);
-        taken = replica_room(why, (const void *[]){ inputs, inputs
+        taken = net_room(why, (const void *[]){ inputs, inputs
             ? take_stream(lockstep_get_stream(l, o, LOCKSTEP_SUMS),
             LOCKSTEP_SUM, sums) : inputs }, nullptr, STREAMS);
         s->have = l->c.input_delay;
@@ -52,7 +52,7 @@ static bool take_memory(net_lockstep_t *l, char *why)
     l->acked = calloc((size_t)peers * peers * LOCKSTEP_STREAMS,
         sizeof(*l->acked));
     l->datagram = malloc(l->c.mtu);
-    return (replica_room(why, (const void *[]){ l->streams, l->acked,
+    return (net_room(why, (const void *[]){ l->streams, l->acked,
         l->datagram }, nullptr, PARTS) && take_streams(l, why));
 }
 

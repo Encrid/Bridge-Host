@@ -7,6 +7,7 @@
 #include <stdlib.h>
 
 #include "replica.h"
+#include "room.h"
 
 static const char *const PARTS[] = { "the spots", "the records of now",
     "the seats", "the base records", "the rings of the states",
@@ -59,7 +60,7 @@ static bool take_memory(net_server_t *s, char *why)
     s->candidates = calloc(s->s.count, sizeof(net_candidate_t));
     s->tables = calloc(s->c.tables, sizeof(net_table_t));
     s->changes = calloc(s->c.changes, sizeof(net_changed_t));
-    return (replica_room(why, (const void *[]){ s->spots, s->now, s->seats,
+    return (net_room(why, (const void *[]){ s->spots, s->now, s->seats,
         s->base, s->rings, s->candidates, s->tables, s->changes }, nullptr,
         PARTS) && shape_room(&s->s, why));
 }

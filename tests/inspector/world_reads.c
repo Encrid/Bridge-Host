@@ -75,7 +75,7 @@ int world_test_run(int count, char **words)
     size_t n = 0;
 
     if (count < 6 || strcmp(words[1], "world"))
-        return (2);
+        return (watch_rule_run(count, words));
     fake_add_world(&source);
     in = inspector_open(&c, text);
     rpc_join(text, count, words, 5);

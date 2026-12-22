@@ -16,3 +16,8 @@ The tick comes first. A request runs between 2 phases, so no change comes betwee
 
 A later page gives back the tick of the first page, and reads no tick of the source.
 If each page read the tick again, a tool that keeps the tick of the last page would skip a change between the pages.
+
+`watch 1 64 first` of `inspector-unit` tests this rule over 64 seeds: `tests/inspector/watch_rule.c`.
+Each seed makes random tables, rows and pages, and changes the world at random points between the pages.
+A change that no later answer shows is a miss: the test writes the seed, the table, the tick and the page.
+`again` gives the tick of the world at each page, as each page read it again before, and must miss a change.

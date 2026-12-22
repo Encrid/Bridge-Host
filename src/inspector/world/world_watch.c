@@ -31,8 +31,7 @@ static int32_t take_changes(rpc_call_t *call, uint32_t since, int64_t *tick)
             "the source refused the changes: track_changes is off, or it "
             "cannot read"));
     if ((uint32_t)count > in->rows_most)
-        return (rpc_refuse(call, INSPECTOR_INTERNAL,
-            "the changes pass the room of the rows"));
+        return (rpc_refuse_rows(call, "the changes", (uint64_t)count));
     return (count);
 }
 
@@ -41,9 +40,10 @@ static int32_t put_change(world_t *wd, const bridge_changed_t *c, bool first)
     json_writer_t *w = wd->call->w;
     bool rows = c->type == BRIDGE_CHANGED_ROWS;
     world_type_t t = {};
-    int32_t code = rows ? 0 : world_describe(wd, nullptr, c->type, &t);
+    int32_t code = 0;
 
     wd->used = 0;
+    code = rows ? 0 : world_describe(wd, nullptr, c->type, &t);
     if (code)
         return (code > 0 ? world_bad(wd) : code);
     json_put_text(w, first ? "{\"table\":" : ",{\"table\":");

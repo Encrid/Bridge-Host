@@ -15,8 +15,22 @@ int32_t world_take_tables(rpc_call_t *call)
         return (rpc_refuse(call, INSPECTOR_SOURCE_REFUSED,
             "the source refused the list of the tables"));
     if ((uint32_t)count > in->rows_most)
-        return (rpc_refuse(call, INSPECTOR_INTERNAL,
-            "the world holds more tables than rows"));
+        return (rpc_refuse_rows(call, "the tables", (uint64_t)count));
+    return (count);
+}
+
+int32_t world_take_types(rpc_call_t *call, uint32_t table, uint32_t *out)
+{
+    inspector_t *in = call->in;
+    int count = in->source.table_types(in->source.ud, table, out,
+        (int)in->rows_most);
+
+    if (count < 0)
+        return (rpc_refuse(call, INSPECTOR_SOURCE_REFUSED,
+            "the source refused to list the types of a table"));
+    if ((uint32_t)count > in->rows_most)
+        return (rpc_refuse_rows(call, "the types of a table",
+            (uint64_t)count));
     return (count);
 }
 

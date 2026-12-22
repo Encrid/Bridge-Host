@@ -42,8 +42,8 @@ int32_t world_describe(world_t *wd, const char *name, uint32_t index,
     if (size <= 0)
         return (size ? world_bad(wd) : WORLD_NONE);
     if ((uint64_t)((size + 7) & ~7LL) > in->describe - wd->used)
-        return (rpc_refuse(wd->call, INSPECTOR_INTERNAL,
-            "a description passes the room of describe"));
+        return (rpc_refuse_describe(wd->call, wd->used
+            + (uint64_t)((size + 7) & ~7LL)));
     room.len = (uint64_t)size;
     if (in->source.describe(in->source.ud, name, index, room) != size
         || !check_type(&found))

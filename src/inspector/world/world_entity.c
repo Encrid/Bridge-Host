@@ -48,15 +48,10 @@ static int32_t put_column(world_t *wd, const world_place_t *p,
 
 static int32_t put_columns(world_t *wd, const world_place_t *p)
 {
-    inspector_t *in = wd->call->in;
-    uint32_t *types = in->rows;
-    int count = in->source.table_types(in->source.ud, p->table, types,
-        (int)in->rows_most);
-    int32_t code = 0;
+    uint32_t *types = wd->call->in->rows;
+    int32_t count = world_take_types(wd->call, p->table, types);
+    int32_t code = count < 0 ? count : 0;
 
-    if (count < 0 || (uint32_t)count > in->rows_most)
-        return (rpc_refuse(wd->call, INSPECTOR_SOURCE_REFUSED,
-            "the source refused the types of a table, or gave more than rows"));
     for (int i = 0; !code && i < count; i++) {
         wd->used = 0;
         json_put_text(wd->call->w, wd->shown++ ? ",{" : "{");

@@ -74,11 +74,11 @@ static size_t run_request(rpc_call_t *call)
     put_head(call, "result");
     code = run(call);
     json_put_text(call->w, "}");
+    if (!code && call->w->full)
+        code = rpc_refuse_past(call, "the bytes of the answer", call->in->room,
+            "room");
     if (code)
         return (put_error(call, code, call->error));
-    if (call->w->full)
-        return (put_error(call, INSPECTOR_INTERNAL,
-            "the answer is larger than the room"));
     return (call->w->len);
 }
 
@@ -86,19 +86,16 @@ size_t inspector_answer(inspector_t *in, const char *request, size_t len,
     const char **answer)
 {
     json_reader_t r = { request, in->tokens, (uint32_t)len, 0, 0,
-        in->tokens_most, 0, 0 };
+        in->tokens_most, 0, false, {} };
     json_writer_t w = { (char *)in->described + in->describe, in->room, 0,
         false, {} };
     rpc_call_t call = { in, &r, &w, -1, -1, nullptr };
+    int32_t code = rpc_read_request(&call, &r, len);
     size_t n = 0;
 
     *answer = w.out;
-    if (len > in->bytes)
-        return (put_error(&call, INSPECTOR_INVALID_REQUEST, "the request is "
-            "larger than the bytes of the inspector"));
-    if (json_read(&r))
-        return (put_error(&call, INSPECTOR_PARSE_ERROR, "the request is not "
-            "JSON, or it has more tokens than the inspector holds"));
+    if (code)
+        return (put_error(&call, code, call.error));
     n = run_request(&call);
     if (r.tokens[0].kind == JSON_OBJECT && json_find(&r, 0, "id") < 0)
         return (0);

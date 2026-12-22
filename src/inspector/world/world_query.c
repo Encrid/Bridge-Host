@@ -75,9 +75,10 @@ static int32_t put_ids(rpc_call_t *call, rpc_page_t *page, int count)
     uint64_t end = (uint64_t)page->from + page->most;
 
     page->count = (uint32_t)count;
-    if ((end < page->count ? end : page->count) > call->in->rows_most)
-        return (rpc_refuse(call, INSPECTOR_INTERNAL,
-            "the page passes the rows of the inspector"));
+    end = end < page->count ? end : page->count;
+    if (end > call->in->rows_most)
+        return (rpc_refuse_rows(call, "the ids up to the end of the page",
+            end));
     json_put_text(call->w, "{\"entities\":[");
     for (uint32_t i = page->from; i < page->count
         && i - page->from < page->most; i++) {

@@ -23,6 +23,7 @@ An object holds a key token, then the tokens of its value, for each member.
 | `at` | Where the reader is in the text. |
 | `count` | The tokens that the reader wrote. |
 | `depth` | The objects and the arrays that the reader is in. At most `JSON_DEPTH_MOST`, 32. |
+| `full` | True after a token that the room of the tokens did not hold. |
 | `pad` | Unused. |
 
 | Field of `json_writer_t` | Content |

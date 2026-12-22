@@ -23,15 +23,12 @@ static int32_t put_name(world_t *wd, uint32_t type, bool first)
 static int32_t put_table(world_t *wd, const bridge_table_row_t *row,
     bool first)
 {
-    inspector_t *in = wd->call->in;
-    uint32_t *types = in->places;
-    int count = in->source.table_types(in->source.ud, row->table, types,
-        (int)in->rows_most);
+    uint32_t *types = wd->call->in->places;
+    int32_t count = world_take_types(wd->call, row->table, types);
     int32_t code = 0;
 
-    if (count < 0 || (uint32_t)count > in->rows_most)
-        return (rpc_refuse(wd->call, INSPECTOR_SOURCE_REFUSED,
-            "the source refused the types of a table, or gave more than rows"));
+    if (count < 0)
+        return (count);
     json_put_text(wd->call->w, first ? "{\"table\":" : ",{\"table\":");
     json_put_uint(wd->call->w, row->table);
     json_put_text(wd->call->w, ",\"rows\":");

@@ -14,9 +14,12 @@ int32_t world_find_cell(world_t *wd, uint32_t type, uint64_t id,
         (int)in->rows_most);
 
     *cell = nullptr;
-    if (count < 0 || (uint32_t)count > in->rows_most)
+    if (count < 0)
         return (rpc_refuse(wd->call, INSPECTOR_SOURCE_REFUSED,
-            "the source refused the cells of a type, or gave more than rows"));
+            "the source refused to list the cells of a type"));
+    if ((uint32_t)count > in->rows_most)
+        return (rpc_refuse_rows(wd->call, "the cells of a type",
+            (uint64_t)count));
     for (int i = 0; i < count; i++)
         if (cells[i].id == id)
             *cell = &cells[i];

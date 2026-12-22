@@ -4,10 +4,10 @@ This file reads a request, runs its method, and writes the answer.
 
 ## The answer
 
-1. `inspector_answer` refuses a text larger than `bytes`, then reads the JSON. A text that is no JSON gives the parse error, with a null id.
+1. `inspector_answer` reads the text with `rpc_read_request`. A refused text gives its error, with a null id.
 2. `check_request` checks the envelope in this order: a batch, an object, the id, `jsonrpc`, and `method`.
 3. `run_request` checks `params`, finds the method, writes the head of the answer, and runs the method.
-4. An error of the method, or a full room, starts the answer again as an error.
+4. An error of the method, or a full room, starts the answer again as an error. A full room gives the limit of `room`.
 5. A request object with no `id` gives 0 bytes, whatever its answer was.
 
 The id is checked before `jsonrpc`. Thus an error of `jsonrpc` repeats a valid id.

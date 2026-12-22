@@ -45,8 +45,8 @@ static int32_t put_terms(world_t *wd, uint32_t system)
         return (rpc_refuse(wd->call, INSPECTOR_SOURCE_REFUSED,
             "the source refused the terms of the system"));
     if ((uint32_t)count > in->rows_most)
-        return (rpc_refuse(wd->call, INSPECTOR_INTERNAL,
-            "the terms pass the room of the rows"));
+        return (rpc_refuse_rows(wd->call, "the terms of the system",
+            (uint64_t)count));
     json_put_text(wd->call->w, ",\"terms\":[");
     for (int i = 0; !code && i < count; i++) {
         json_put_text(wd->call->w, i ? "," : "");
@@ -68,8 +68,8 @@ static int32_t put_after(rpc_call_t *call, uint32_t system)
         return (rpc_refuse(call, INSPECTOR_SOURCE_REFUSED,
             "the source refused the systems before the system"));
     if ((uint32_t)count > in->rows_most)
-        return (rpc_refuse(call, INSPECTOR_INTERNAL,
-            "the systems before the system pass the room of the rows"));
+        return (rpc_refuse_rows(call, "the systems before the system",
+            (uint64_t)count));
     json_put_text(call->w, ",\"after\":[");
     for (int i = 0; i < count; i++) {
         json_put_text(call->w, comma);

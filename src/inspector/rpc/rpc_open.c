@@ -40,6 +40,7 @@ static bool take_memory(inspector_t *in, const inspector_config_t *c)
     in->bytes = c->bytes ? c->bytes : RPC_BYTES_DEFAULT;
     in->room = c->room ? c->room : RPC_ROOM_DEFAULT;
     in->describe = (c->describe ? c->describe : RPC_DESCRIBE_DEFAULT) & ~7U;
+    in->describe_most = in->describe;
     in->tokens = calloc(c->tokens, sizeof(*in->tokens));
     in->rows = calloc(c->rows, sizeof(bridge_module_usage_row_t));
     in->places = calloc(c->rows, sizeof(*in->places));

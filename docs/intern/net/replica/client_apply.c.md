@@ -20,5 +20,5 @@ The next try restores the same step again, so the places must match the world of
 | `find_input(c, step, input)` | Finds the kept input of a step, or gives false. |
 | `rerun(c, chain, now, why)` | Runs each step after the write again, and keeps it in the chain. |
 | `roll(c, chain, now, why)` | Restores, writes, and runs again. It puts the places back on a refusal. |
-| `net_client_apply(c, chain, now, why)` | Writes each taken state, at once or by `roll`. |
+| `net_client_apply(c, chain, now, why)` | Writes each taken state, at once or by `roll`. With no chain, it first marks the shown records that move with `client_moving`, so the write moves them, also with no new state. |
 | `net_client_input(c, step, input)` | Keeps the input of a step, in the room of the step modulo `history`. |

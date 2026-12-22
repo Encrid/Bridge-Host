@@ -44,8 +44,10 @@ static void keep_state(net_client_t *c, const take_t *k)
     place_t *p = &c->places[k->slot];
     uint8_t *ring = client_ring(c, k->slot);
 
-    if (p->id != k->id || !p->alive)
+    if (p->id != k->id || !p->alive) {
         ring_clear(&c->s, ring, &p->next);
+        p->shown = SHOWN_NONE;
+    }
     memcpy(ring_push(&c->s, ring, &p->next, k->step), c->s.scratch,
         c->s.record);
     p->id = k->id;

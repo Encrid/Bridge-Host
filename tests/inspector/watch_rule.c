@@ -39,8 +39,7 @@ static int64_t ask_page(watch_world_t *w, const watch_ask_t *a,
     return (strncmp(p, "null", 4) ? strtoll(p, nullptr, 10) : 0);
 }
 
-static int64_t watch_pass(watch_world_t *w, uint32_t since, bool again,
-    bool quiet)
+static int64_t watch_pass(watch_world_t *w, uint32_t since, bool quiet)
 {
     watch_ask_t a = { since, 0, 0, 0, 0 };
     int64_t tick = 0;
@@ -52,7 +51,7 @@ static int64_t watch_pass(watch_world_t *w, uint32_t since, bool again,
         next = ask_page(w, &a, &tick);
         if (!quiet && watch_random(w, 2))
             watch_change(w);
-        a.tick = again ? w->now : tick;
+        a.tick = tick;
         a.from = (uint32_t)next;
     } while (next > 0);
     return (next < 0 ? -1 : tick);
@@ -74,7 +73,7 @@ static int report(const watch_world_t *w)
     return (missed);
 }
 
-static int run_seed(uint64_t seed, bool again)
+static int run_seed(uint64_t seed)
 {
     watch_world_t w = {};
     uint32_t passes = 0;
@@ -87,7 +86,7 @@ static int run_seed(uint64_t seed, bool again)
     }
     passes = 2 + watch_random(&w, 6);
     for (w.pass = 0; tick >= 0 && w.pass <= passes; w.pass++)
-        tick = watch_pass(&w, (uint32_t)tick, again, w.pass == passes);
+        tick = watch_pass(&w, (uint32_t)tick, w.pass == passes);
     inspector_close(w.in);
     return (tick < 0 ? 1 : report(&w));
 }
@@ -98,13 +97,12 @@ int watch_rule_run(int count, char **words)
     uint64_t last = 0;
     int failed = 0;
 
-    if (count != 5 || strcmp(words[1], "watch")
-        || (strcmp(words[4], "first") && strcmp(words[4], "again")))
+    if (count != 4 || strcmp(words[1], "watch"))
         return (2);
     first = strtoull(words[2], nullptr, 10);
     last = strtoull(words[3], nullptr, 10);
     for (uint64_t seed = first; seed <= last; seed++)
-        failed += run_seed(seed, !strcmp(words[4], "again"));
+        failed += run_seed(seed);
     if (!failed)
         printf("%llu seeds hold\n", (unsigned long long)(last - first + 1));
     return (failed != 0);

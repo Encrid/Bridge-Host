@@ -32,6 +32,9 @@ static int32_t take_changes(rpc_call_t *call, uint32_t from, uint32_t since,
 
     if (from == 0)
         *tick = in->source.read_tick(in->source.ud);
+#ifdef INSPECTOR_CUT_PAGE_TICK
+    *tick = in->source.read_tick(in->source.ud);
+#endif
     if (*tick < 0)
         return (rpc_refuse(call, INSPECTOR_SOURCE_REFUSED,
             "the source refused the tick of the world"));

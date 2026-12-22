@@ -10,6 +10,16 @@ The server keeps, for each client, the state that the client acked. For each ent
 The delta holds a mask of the fields that differ, then the value of each such field. The client decodes it onto the same acked state.
 The schedule then orders the entities of a client by priority, and fills the datagrams of one step under a budget of bytes.
 
+Relevancy and priority are the only filters. Each entity that a client sees has the `importance` of the server config, with no rate for each band of distance.
+The server sends a delta for each changed entity, with no replicated array for each client.
+No table maps the ids: *The ids*.
+
+| Not used | Add it only if |
+| --- | --- |
+| A rate for each band of distance | A profile shows that far entities take the budget that near ones need. |
+| A replicated array for each client, as Mass of Unreal sends | A host must speak the replication of Unreal to a server of Unreal. |
+| A table that maps the ids of the server to ids of the client | Bridge stops giving ranges of ids. |
+
 ## NET_FIELDS_MOST
 
 `NET_FIELDS_MOST`, 64, is the most fields of one layout. The mask of a delta has one bit for each field.

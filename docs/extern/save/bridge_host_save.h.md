@@ -29,6 +29,9 @@ The bit of a toggle is 1 byte, 0 or 1. A row of another storage has no bit.
 The place of the singleton entity, id 0, is `UINT32_MAX`. A tag holds no field: its row tells only that the entity has it.
 The order is fixed, so a world saved 2 times gives equal bytes.
 
+The save is binary only. A person reads a saved world through the inspector, as JSON.
+A text form is not used. Add it only if a game needs saves that a person merges: that is a format of content, not a save.
+
 ## SAVE_VERSION
 
 `SAVE_VERSION`, 1, is the version that this library writes and reads. A load refuses each other version.
@@ -262,6 +265,13 @@ A field of a reference kind holds an entity id, which the load sets after the re
 The load calls the relay on a zero value of each saved type with rows, before its first spawn. It thus knows each loss before it writes.
 The load checks the whole save, the types, the losses and the ids before its first spawn. Thus each fault of the save writes nothing.
 A refusal of the target stops the load: the spawns and the values before it stay.
+
+The load relays each field, also of a type whose layout did not change. Each load makes its own map of ids.
+
+| Not used | Add it only if |
+| --- | --- |
+| One copy of a column for a type whose layout did not change | A profile shows that the relay costs more than that copy. |
+| One map of ids across loads | A game loads parts of one world again and again, such as the sections of a level. |
 
 ## Messages
 

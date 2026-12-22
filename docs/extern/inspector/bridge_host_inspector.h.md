@@ -139,6 +139,16 @@ A list gives at most `most` items, from the item `from`. `from` is 0 when it is 
 Each list also gives `count`, the items that the source gave, and `next`, the `from` of the next page, or null after the last page.
 A budget and a row of usage hold each field of `bridge_budget_t` and of `bridge_module_usage_row_t`, by name, except `pad`.
 
+The views come only as JSON. Over HTTP, each method uses the one path `/`. `world.query` takes a text, not terms as JSON.
+The inspector sets no break on a write, since Bridge gives no hook on a write of a column.
+
+| Not used | Add it only if |
+| --- | --- |
+| A route of HTTP for each view | A tool needs an HTTP cache of each view. |
+| A C call for each view | A profile of a panel of a host shows that the parse of JSON costs too much. |
+| The terms of a query as JSON | A tool builds its queries by program, and the text costs it more. |
+| A break on a write of a type | Bridge gives a trace of each write of a column. |
+
 ## A query
 
 `query` is a text of the query language, of 1 to 1023 bytes, with no escape: *inspector_compile*. It holds at most 32 terms.

@@ -23,7 +23,7 @@ static enum fuzz_verdict try_load(test_t *t, fuzz_t *z, const char *mode)
     memcpy(&was, &t->into, sizeof(was));
     target = world_get_target(&t->into);
     t->c = (save_load_config_t){ z->bytes, z->len, nullptr, 0, SAVE_NEW_IDS };
-    if (!save_load(&target, &t->c, &r))
+    if (!fuzz_load(&target, &t->c, &r, !strcmp(mode, "past")))
         return (FUZZ_LOADED);
     memcpy(z->why, r.why, sizeof(z->why));
     z->why[0] = strcmp(mode, "mute") ? z->why[0] : '\0';

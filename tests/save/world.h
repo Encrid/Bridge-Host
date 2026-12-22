@@ -178,4 +178,7 @@ void fuzz_set_sizes(fuzz_t *z);
 
 void fuzz_report(const fuzz_t *z, enum fuzz_verdict verdict);
 
+int fuzz_load(const save_target_t *t, save_load_config_t *c,
+    save_result_t *r, bool past);
+
 #endif

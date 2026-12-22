@@ -140,14 +140,17 @@ Each list also gives `count`, the items that the source gave, and `next`, the `f
 A budget and a row of usage hold each field of `bridge_budget_t` and of `bridge_module_usage_row_t`, by name, except `pad`.
 
 The views come only as JSON. Over HTTP, each method of JSON-RPC uses the one path `/`. `world.query` takes a text, not terms as JSON.
-The inspector sets no break on a write, since Bridge gives no hook on a write of a column.
 
-| Not used | Add it only if |
-| --- | --- |
-| A route of HTTP for each view | A tool needs an HTTP cache of each view. |
-| A C call for each view | A profile of a panel of a host shows that the parse of JSON costs too much. |
-| The terms of a query as JSON | A tool builds its queries by program, and the text costs it more. |
-| A break on a write of a type | Bridge gives a trace of each write of a column. |
+| Not used | Why | The condition that brings it back |
+| --- | --- | --- |
+| A route of HTTP for each view | Each method of JSON-RPC uses the one path `/`, so a client knows one path. | A tool needs an HTTP cache of each view. |
+| A C call for each view | The views come only as JSON, so a host and a tool read one form. | A profile of a panel of a host shows that the parse of JSON costs too much. |
+| The terms of a query as JSON | A query has one form, the text of the query language. | A tool builds its queries by program, and the text costs it more. |
+| A break on a write of a type, as the write breakpoints of Mass | Bridge gives no hook on a write of a column, and a hook on each write costs time in each round. The need is Fast. | Bridge gives a trace of each write of a column. |
+| A journal of each structural change, as the journaling of Unity | A record of each change costs time in each round. `bridge_read_changes` and `bridge_take_delta` of Bridge give the changes by tick. The need is Fast. | A tool needs the order of the changes inside one tick. |
+| A capture of the commands of each frame, as the command capture of flecs | A copy of each command costs time in each round. The need is Fast. | A tool needs the commands of a frame, and the changes by tick do not give them. |
+| A console in the inspector, as the Shell of flecs | A console is a client of the inspector protocol, and a project of its own. The need is Modular. | A console needs a view that the inspector protocol cannot give. |
+| A step of the loop by the inspector, as the stepping of Bevy | The host owns the loop and calls one phase at a time. `world.switch` turns a system off and on, so the inspector does not drive the loop. The need is Modular. | A tool must step a host that gives it no control of its loop. |
 
 ## A query
 

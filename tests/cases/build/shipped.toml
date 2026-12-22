@@ -9,6 +9,6 @@ rows = [
     { name = "a shipped program that links a cut archive is a cut build", in = "link", claims = { line = ["shipped cut builds: 1 net-replica-shipped"] }, false = "unlinked" },
     { name = "a shipped program that links a test archive with a cut define and no -cut in its name is a cut build", in = "renamed", claims = { line = ["shipped cut builds: 1 net-replica-shipped"] }, false = "unlinked" },
     { name = "a mode that the check does not know is refused, and runs no check", in = "linked", claims = { line = ["cut_shipped.py: no mode linked: the modes are real, old, link, renamed, unlinked, stray"] }, false = "link" },
-    { name = "a shipped program that links a file under the build output that names no artifact is refused", in = "stray", claims = { line = ["cut_shipped.py: net-replica-shipped links {out}/net-gone.a, which names no artifact of the build"] }, false = "unlinked" },
+    { name = "a shipped program that links a file under the build output that names no artifact is refused", in = "stray", claims = { line = ["cut_shipped.py: net-replica-shipped links the file net-gone.a of the build output, which names no artifact"] }, false = "unlinked" },
     { name = "an empty row is refused with its own message", in = "", claims = { line = ["cut_shipped.py: an empty row names no mode"] }, false = "real" },
 ]

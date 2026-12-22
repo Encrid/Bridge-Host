@@ -215,6 +215,9 @@ uint8_t *client_ring(const net_client_t *c, uint32_t slot);
 [[nodiscard]] bool client_check_blend(const net_client_config_t *c,
     char *why);
 
+[[nodiscard]] bool client_shape(net_client_t *n, const net_client_config_t *c,
+    const net_world_t *w, char *why);
+
 const uint8_t *client_blend(const net_client_t *c, uint32_t i);
 
 #endif

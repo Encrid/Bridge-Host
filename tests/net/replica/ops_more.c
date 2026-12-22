@@ -4,6 +4,7 @@
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
 #include <stdio.h>
+#include <string.h>
 
 #include "rig.h"
 
@@ -46,4 +47,17 @@ uint8_t rig_forge_value(const uint8_t *values, uint32_t count,
     if (v < count)
         return (values[v]);
     return (was ^ (v == count ? 0x01 : 0x80));
+}
+
+double rig_read_float(const void *at, size_t size)
+{
+    float narrow = 0.0F;
+    double wide = 0.0;
+
+    if (size == sizeof(float)) {
+        memcpy(&narrow, at, sizeof(narrow));
+        return ((double)narrow);
+    }
+    memcpy(&wide, at, sizeof(wide));
+    return (wide);
 }

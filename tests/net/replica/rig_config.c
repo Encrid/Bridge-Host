@@ -35,6 +35,7 @@ void rig_defaults(rig_t *r)
     r->sc.replica = (net_replica_config_t){ r->types, 1, 100, 16, 4, 1200,
         0 };
     r->cc = (net_client_config_t){ .identity = FAKE_MODULE };
+    r->marks = 2;
 }
 
 static uint32_t *find_key(rig_t *r, const char *key)
@@ -43,7 +44,7 @@ static uint32_t *find_key(rig_t *r, const char *key)
         "baselines", "mtu", "budget", "types", "tables", "changes", "history",
         "input", "keyframe", "links", "fault", "cfault", "size", "nocall",
         "norel", "importance", "window", "start", "bytes", "spoil",
-        "wide" };
+        "wide", "marks", "rot" };
     uint32_t *const AT[] = { &r->sc.clients, &r->sc.replica.first,
         &r->sc.replica.count, &r->sc.replica.baselines, &r->sc.replica.mtu,
         &r->sc.budget, &r->sc.replica.type_count, &r->sc.tables,
@@ -51,7 +52,7 @@ static uint32_t *find_key(rig_t *r, const char *key)
         &r->chain.keyframe, &r->chain.history, &r->world.fault,
         &r->worlds[0].fault, &r->types[0].layout.size, &r->nocall,
         &r->norel, &r->sc.importance, &r->cc.window, &r->start, &r->bytes,
-        &r->spoil, &r->wide };
+        &r->spoil, &r->wide, &r->marks, &r->rot };
 
     for (uint32_t i = 0; i < sizeof(KEYS) / sizeof(KEYS[0]); i++)
         if (!strcmp(key, KEYS[i]))

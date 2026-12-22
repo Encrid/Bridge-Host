@@ -375,6 +375,14 @@ include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replicati
 defines = ["NET_CUT_KEEP_EARLY"]
 
 [[artifact]]
+name = "net-lockstep-alone"
+part = "net"
+kind = "archive"
+test = true
+sources = ["src/net/room/*.c", "src/net/lockstep/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep"]
+
+[[artifact]]
 name = "net_udp"
 part = "net"
 kind = "archive"

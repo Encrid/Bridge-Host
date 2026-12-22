@@ -116,4 +116,8 @@ uint8_t rig_forge_value(const uint8_t *values, uint32_t count, uint32_t v,
 
 size_t rig_hex(const char *hex, uint8_t *out, size_t most);
 
+bool rig_set_ref(rig_t *r, const char *word);
+
+void rig_ref(rig_t *r, bool show, const char *arg);
+
 #endif

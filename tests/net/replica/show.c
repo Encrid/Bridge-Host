@@ -83,8 +83,10 @@ bool rig_show_op(rig_t *r, const char *op, const char *arg)
         r->world.fault = n;
     if (!strcmp(op, "flood") || !strcmp(op, "sflood"))
         rig_flood(r, *op == 's' ? PIPE_SERVER : 0, n);
+    if (!strcmp(op, "ref") || !strcmp(op, "refs"))
+        rig_ref(r, op[3] == 's', arg);
     return (!strcmp(op, "counts") || !strcmp(op, "forge")
         || !strcmp(op, "forgeacks") || !strcmp(op, "inject")
         || !strcmp(op, "sfault") || !strcmp(op, "flood")
-        || !strcmp(op, "sflood"));
+        || !strcmp(op, "sflood") || !strcmp(op, "ref") || !strcmp(op, "refs"));
 }

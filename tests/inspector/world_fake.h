@@ -211,6 +211,8 @@ int fake_write(void *ud, const char *identity, const bridge_edit_t *edits,
 
 int world_test_run(int count, char **words);
 
+int watch_rule_run(int count, char **words);
+
 void fake_add_systems(inspector_source_t *s);
 
 const inspector_source_t *fake_source(const inspector_source_t *keep);

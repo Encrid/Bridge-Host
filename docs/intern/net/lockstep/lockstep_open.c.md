@@ -7,7 +7,7 @@ This file takes and frees the memory of a lockstep.
 1. `lockstep_check_config` checks the config.
 2. The open takes the lockstep, the streams, the acks and the datagram.
 3. `take_streams` takes the ring of each stream. An input stream and its acks start at `input_delay`, since each peer holds the zero inputs.
-4. When one of them fails, the open frees each part that it took, and gives null with `no memory for <part>`. `replica_room` of `say.c` names the first missing part, such as `the acks` or `the sums of a peer`.
+4. When one of them fails, the open frees each part that it took, and gives null with `no memory for <part>`. `net_room` of `src/net/room/room.c` names the first missing part, such as `the acks` or `the sums of a peer`.
 
 ## Functions
 

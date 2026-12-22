@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "replica.h"
+#include "room.h"
 
 static const char *const PARTS[] = { "the name of the module", "the places",
     "the saved places", "the rings of the states", "the edits", "the ids",
@@ -67,7 +68,7 @@ static bool take_memory(net_client_t *c, const char *identity,
     c->input_steps = calloc(c->history, sizeof(uint64_t));
     if (c->blend > 0.0)
         c->blended = calloc(c->s.count, (size_t)2 * c->s.record);
-    return (replica_room(why, (const void *[]){ c->identity, c->places,
+    return (net_room(why, (const void *[]){ c->identity, c->places,
         c->saved, c->rings, c->edits, c->ids, c->marks, c->inputs,
         c->input_steps, c->blended }, (const bool[10]){ [7] = !c->history,
         [8] = !c->history, [9] = c->blend <= 0.0 }, PARTS)

@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "replica.h"
+#include "room.h"
 
 static const char *const PARTS[] = { "the zero record", "the datagram",
     "the scratch record", "the entry", nullptr };
@@ -34,7 +35,7 @@ bool shape_room(shape_t *s, char *why)
     s->datagram = calloc(1, s->mtu);
     s->scratch = calloc(1, s->record);
     s->entry = calloc(1, s->mtu);
-    return (replica_room(why, (const void *[]){ s->zeros, s->datagram,
+    return (net_room(why, (const void *[]){ s->zeros, s->datagram,
         s->scratch, s->entry }, nullptr, PARTS));
 }
 

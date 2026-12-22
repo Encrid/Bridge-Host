@@ -1,4 +1,4 @@
-code = ["include/net/**", "src/net/replica/**", "src/net/replication/**", "src/net/chain/**", "tests/net_replica_bridge/**", "tests/modules/ngrow.c", "tests/modules/ngrow.h", ".toolchain/config/**"]
+code = ["include/net/**", "src/net/replica/**", "src/net/room/**", "src/net/replication/**", "src/net/chain/**", "tests/net_replica_bridge/**", "tests/modules/ngrow.c", "tests/modules/ngrow.h", ".toolchain/config/**"]
 
 [[case]]
 name = "the replication between 2 worlds of Bridge"

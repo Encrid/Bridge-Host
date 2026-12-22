@@ -11,6 +11,7 @@ It includes `replication.h`, for the varints, the reader and the deltas.
 | `ENTRY_STATE`, `ENTRY_GONE` | 1 and 2: the first byte of an entry of states. |
 | `STATE_HEADER` | 12: the version, the kind, the count of 2 bytes and the step of 8 bytes. |
 | `ACK_HEADER`, `ACK_ENTRY` | 4 and 16: the header of a datagram of acks, and one ack. |
+| `SHOWN_NONE`, `SHOWN_MOVING`, `SHOWN_SETTLED` | 0, 1 and 2: the state of the shown record of a place. |
 | `GONE_ENTRY` | 9: the kind and the id. Each entry starts with these bytes. |
 | `RECEIVE_MOST` | 256: the most datagrams that one step or one pump reads. |
 
@@ -50,6 +51,7 @@ A record holds the value of each type, each at a multiple of 8 bytes. A kept sta
 | `alive` | True when the newest entry is a state, and false after an end. |
 | `dirty` | True when the next apply writes the index. |
 | `ack` | True when the next pump acks the index. |
+| `shown` | `SHOWN_NONE`: no shown record yet. `SHOWN_MOVING`: the shown record moves at each apply. `SHOWN_SETTLED`: it is the newest state. |
 
 ## The client
 
@@ -58,7 +60,7 @@ Besides the places, `struct net_client` holds these rooms and numbers.
 | Field | Content |
 | --- | --- |
 | `saved` | A copy of the places, which a refused rollback puts back. |
-| `blended` | With a blend, a record for each index: the blend that the next write names. Null with no blend. |
+| `blended` | With a blend, the shown record of each index, which each write moves toward the newest state. Null with no blend. |
 | `blend` | The blend of the config: 0 writes the newest state. |
 | `marks` | For each index, the take that last named it. With `checks`, the count of the takes, it finds an id twice in one datagram. It is scratch: no state reads it. |
 | `stalls` | How many datagrams the window refused since the last take. |
@@ -67,3 +69,4 @@ Besides the places, `struct net_client` holds these rooms and numbers.
 | `top` | The newest step of a datagram that kept an entry since the last apply, or 0. |
 | `at` | The step of the last apply. |
 | `window` | The window of the steps. |
+| `chained` | True in an apply with a chain: then each write names the newest state, with no blend. |

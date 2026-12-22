@@ -61,6 +61,10 @@ typedef struct {
     uint32_t next;
 } seat_t;
 
+constexpr uint8_t SHOWN_NONE = 0;
+constexpr uint8_t SHOWN_MOVING = 1;
+constexpr uint8_t SHOWN_SETTLED = 2;
+
 typedef struct {
     uint64_t id;
     uint64_t newest;
@@ -69,7 +73,7 @@ typedef struct {
     bool alive;
     bool dirty;
     bool ack;
-    uint8_t pad;
+    uint8_t shown;
 } place_t;
 
 typedef struct {
@@ -134,6 +138,8 @@ struct net_client {
     uint32_t input_bytes;
     uint32_t history;
     uint32_t window;
+    bool chained;
+    uint8_t pad[7];
 };
 
 [[nodiscard]] bool shape_open(shape_t *s, const net_replica_config_t *c,
@@ -218,9 +224,18 @@ uint8_t *client_ring(const net_client_t *c, uint32_t slot);
 [[nodiscard]] bool client_shape(net_client_t *n, const net_client_config_t *c,
     const net_world_t *w, char *why);
 
-void replica_blend_layout(const net_layout_t *l, uint8_t *out,
-    const uint8_t *older, double blend);
+double replica_get_float(const net_field_t *f, const uint8_t *at);
 
-const uint8_t *client_blend(const net_client_t *c, uint32_t i);
+void replica_put_float(const net_field_t *f, uint8_t *at, double value);
+
+void replica_blend_layout(const net_layout_t *l, uint8_t *out,
+    const uint8_t *newest, double blend);
+
+bool replica_blend_settled(const net_layout_t *l, const uint8_t *out,
+    const uint8_t *newest);
+
+const uint8_t *client_blend(net_client_t *c, uint32_t i);
+
+uint32_t client_moving(net_client_t *c);
 
 #endif

@@ -19,7 +19,7 @@ static int run(int count, char **words)
     if (!r)
         return (2);
     rig_defaults(r);
-    while (i < count && rig_set(r, words[i]))
+    while (i < count && (rig_set(r, words[i]) || rig_set_ref(r, words[i])))
         i++;
     open = rig_open(r);
     for (; open && i < count; i++)

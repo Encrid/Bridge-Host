@@ -99,6 +99,8 @@ void rig_replay(const rig_t *r, net_client_t *c);
 
 uint64_t rig_client_print(const net_client_t *c, const fake_t *w);
 
+bool rig_spawns(rig_t *r, uint32_t first, const char *count);
+
 uint64_t rig_server_print(const net_server_t *s);
 
 void rig_counts(const rig_t *r);

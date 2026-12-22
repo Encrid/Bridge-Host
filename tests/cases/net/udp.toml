@@ -10,6 +10,7 @@ rows = [
     { name = "a port that a socket already holds is refused", in = "busy", claims = { has = ["open: no socket at port "] }, false = "open" },
     { name = "a book of 1 peer is refused", in = "book 1", claims = { line = ["book: peers is 1: from 2 to 64"] }, false = "book 2" },
     { name = "a book of 65 peers is refused", in = "book 65", claims = { line = ["book: peers is 65: from 2 to 64"] }, false = "book 64" },
+    { name = "a book row with no count of peers is a bad row with the status 2, and reads no missing word", in = "book", claims = { line = ["status 2"] }, false = "book 2" },
     { name = "a book of 64 peers is taken", in = "book 64", claims = { line = ["book: taken"] }, false = "book 65" },
     { name = "a datagram of a peer in the book is taken, with its number", in = "known", claims = { line = ["sent: 8", "wait: 0", "receive: 8, peer 1, skipped 0"] }, false = "stranger" },
     { name = "a datagram from an address out of the book is skipped", in = "stranger", claims = { line = ["sent: 8", "wait: 0", "receive: 0, peer 4294967295, skipped 1"] }, false = "known" },

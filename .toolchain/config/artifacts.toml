@@ -348,13 +348,31 @@ sources = ["src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c
 include = ["include/net", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
 
 [[artifact]]
-name = "net-cut"
+name = "net-cut-near"
 part = "net"
 kind = "archive"
 test = true
 sources = ["src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
 include = ["include/net", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
-defines = ["NET_CUT_NEAR_ONLY", "NET_CUT_KEEP_EARLY", "NET_CUT_QUAT_RAW"]
+defines = ["NET_CUT_NEAR_ONLY"]
+
+[[artifact]]
+name = "net-cut-quat"
+part = "net"
+kind = "archive"
+test = true
+sources = ["src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
+defines = ["NET_CUT_QUAT_RAW"]
+
+[[artifact]]
+name = "net-cut-keep"
+part = "net"
+kind = "archive"
+test = true
+sources = ["src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
+defines = ["NET_CUT_KEEP_EARLY"]
 
 [[artifact]]
 name = "net_udp"
@@ -394,14 +412,34 @@ flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/net.a"]
 
 [[artifact]]
-name = "net-replica-cut"
+name = "net-replica-cut-near"
 part = "net"
 kind = "program"
 test = true
 sources = ["tests/net/replica/*.c"]
 include = ["include/net", "src/net/replication", "src/net/replica", "tests/net/replica", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
-link = ["{out}/net-cut.a"]
+link = ["{out}/net-cut-near.a"]
+
+[[artifact]]
+name = "net-replica-cut-quat"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/replica/*.c"]
+include = ["include/net", "src/net/replication", "src/net/replica", "tests/net/replica", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net-cut-quat.a"]
+
+[[artifact]]
+name = "net-replica-cut-keep"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/replica/*.c"]
+include = ["include/net", "src/net/replication", "src/net/replica", "tests/net/replica", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net-cut-keep.a"]
 
 [[artifact]]
 name = "net-chain-unit"

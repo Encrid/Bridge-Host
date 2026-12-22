@@ -7,7 +7,6 @@ The library that saves a world of Bridge, or chosen entities, and loads it again
 A game keeps its world between 2 runs, and a tool moves entities from one world to another.
 This library holds the format and its checks, so each host of Bridge reads the saves of the others.
 
-
 ## Install
 
 Each release of the part `save` holds the archive `save.a` and the header `bridge_host_save.h` for each target.

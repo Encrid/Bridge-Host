@@ -10,6 +10,9 @@ A delta holds what changed since the link before it, so it costs the work of the
 A restore to a step applies the last full image up to it, then each delta after that image, in order.
 The chain keeps the last `history` links only. Each link also keeps the checksum of the world at its take, which the host gives to `net_lockstep_check`.
 
+The chain rolls back the whole world. It takes no full copy at each step, and it does not roll back only the predicted entities.
+The chain stays in this part, not in Bridge. Bridge applies one image at a time.
+
 ## NET_HISTORY_MOST
 
 `NET_HISTORY_MOST`, 4096, is the most links of one chain.

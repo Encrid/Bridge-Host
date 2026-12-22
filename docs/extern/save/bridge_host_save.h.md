@@ -267,12 +267,15 @@ The load checks the whole save, the types, the losses and the ids before its fir
 A refusal of the target stops the load: the spawns and the values before it stay.
 
 The load relays each field, also of a type whose layout did not change. Each load makes its own map of ids.
+A copy of entities into another world is a save and a load with `SAVE_NEW_IDS`, which remaps each reference.
+A move is that copy, then a destroy of each source, so it has no call of its own: Minimal.
 
 | Not used | Why | The condition that brings it back |
 | --- | --- | --- |
 | One copy of a column for a type whose layout did not change | The load has one path for each type, the relay, and no second path to keep. | A profile shows that the relay costs more than that copy. |
 | One map of ids across loads, as the `continuous_loader` of EnTT | Each load keeps no state after it, so the same save and world give the same ids. The needs are Deterministic and Minimal. | A game loads parts of one world again and again, such as the sections of a level. |
 | A filter of the types of a save, as the `WorldFilter` of Bevy | The caller gives `save_source_t`, so a wrapper of `count_types` and `get_type` filters the types with no change to the save. The needs are Extensible and Minimal. | A game needs a filter of types that a wrapper of `save_source_t` cannot give. |
+| A copy or a move between two worlds, as `CopyEntitiesFrom` and `MoveEntitiesFrom` of Unity | A save and a load with `SAVE_NEW_IDS` give the copy, and a destroy of each source gives the move. The need is Minimal. | A profile shows that a save and a load cost more than a copy of the rows. |
 
 ## Messages
 

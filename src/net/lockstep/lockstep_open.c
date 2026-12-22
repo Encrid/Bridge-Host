@@ -7,26 +7,36 @@
 #include <stdlib.h>
 
 #include "lockstep.h"
+#include "replica.h"
 
-static bool take_stream(lockstep_stream_t *s, uint32_t size, uint32_t slots)
+static const char *const PARTS[] = { "the streams", "the acks",
+    "the datagram", nullptr };
+
+static const char *const STREAMS[] = { "the inputs of a peer",
+    "the sums of a peer", nullptr };
+
+static const void *take_stream(lockstep_stream_t *s, uint32_t size,
+    uint32_t slots)
 {
     s->size = size;
     s->slots = slots;
     s->records = calloc(slots, size);
-    return (s->records != nullptr);
+    return (s->records);
 }
 
-static bool take_streams(net_lockstep_t *l)
+static bool take_streams(net_lockstep_t *l, char *why)
 {
     uint32_t sums = l->c.window / l->c.check_every + 2;
     lockstep_stream_t *s;
+    const void *inputs = nullptr;
     bool taken = true;
 
     for (uint32_t o = 0; o < l->c.peers && taken; o++) {
         s = lockstep_get_stream(l, o, LOCKSTEP_INPUTS);
-        taken = take_stream(s, l->c.input_bytes, l->c.window)
-            && take_stream(lockstep_get_stream(l, o, LOCKSTEP_SUMS),
-            LOCKSTEP_SUM, sums);
+        inputs = take_stream(s, l->c.input_bytes, l->c.window);
+        taken = replica_room(why, (const void *[]){ inputs, inputs
+            ? take_stream(lockstep_get_stream(l, o, LOCKSTEP_SUMS),
+            LOCKSTEP_SUM, sums) : inputs }, nullptr, STREAMS);
         s->have = l->c.input_delay;
         for (uint32_t d = 0; d < l->c.peers; d++)
             *lockstep_get_acked(l, d, o, LOCKSTEP_INPUTS) = l->c.input_delay;
@@ -34,7 +44,7 @@ static bool take_streams(net_lockstep_t *l)
     return (taken);
 }
 
-static bool take_memory(net_lockstep_t *l)
+static bool take_memory(net_lockstep_t *l, char *why)
 {
     uint32_t peers = l->c.peers;
 
@@ -42,7 +52,8 @@ static bool take_memory(net_lockstep_t *l)
     l->acked = calloc((size_t)peers * peers * LOCKSTEP_STREAMS,
         sizeof(*l->acked));
     l->datagram = malloc(l->c.mtu);
-    return (l->streams && l->acked && l->datagram && take_streams(l));
+    return (replica_room(why, (const void *[]){ l->streams, l->acked,
+        l->datagram }, nullptr, PARTS) && take_streams(l, why));
 }
 
 net_lockstep_t *net_lockstep_open(const net_lockstep_config_t *c,
@@ -57,9 +68,10 @@ net_lockstep_t *net_lockstep_open(const net_lockstep_config_t *c,
         l->c = *c;
         l->t = *t;
     }
-    if (l && take_memory(l))
+    if (l && take_memory(l, why))
         return (l);
-    snprintf(why, NET_WHY_MOST, "no memory");
+    if (!l)
+        snprintf(why, NET_WHY_MOST, "no memory for the lockstep");
     net_lockstep_close(l);
     return (nullptr);
 }

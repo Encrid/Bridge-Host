@@ -219,3 +219,7 @@ line = 29
 col = 9
 side = "true"
 why = "No caller of host_calloc asks for a product past SIZE_MAX, so ckd_mul never tells an overflow in a case."
+
+[[paths.exception]]
+paths = ["tests/cases/host/paths.toml"]
+why = "A case states a made-up absolute path on a drive Q, which no machine holds, to prove that the host refuses a folder that is not there."

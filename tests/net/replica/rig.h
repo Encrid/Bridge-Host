@@ -85,6 +85,21 @@ double rig_read_float(const void *at, size_t size);
 
 int rig_mix(const char *arg);
 
+constexpr uint32_t RIG_FAULT_MOST = 160;
+constexpr uint32_t RULE_ANGLE = 1;
+constexpr uint32_t RULE_CHAIN = 2;
+constexpr uint32_t RULE_SHORT = 4;
+constexpr uint32_t RULE_EACH = 8;
+constexpr uint32_t RULE_QUAT = 16;
+
+uint64_t rig_next(uint64_t *s);
+
+bool rig_rule_seed(uint64_t seed, uint32_t mode, char *fault);
+
+bool rig_quat_seed(uint64_t seed, uint32_t mode, char *fault);
+
+int rig_direct(const char *word);
+
 void rig_close(rig_t *r);
 
 bool rig_op(rig_t *r, const char *word);

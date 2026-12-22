@@ -14,6 +14,14 @@ This file runs a load.
 
 Step 6 is the first write. The memory is in `docs/intern/save/save_load_memory.c.md`.
 
+## The refusal rule
+
+In `tests/cases/save/save.toml`, a seed list makes damaged saves for the load.
+A refused load writes its reason, and writes nothing to the world.
+Each seed gives 4 saves: random bytes, a cut, flipped bytes, and a wrong size or count in the head.
+Each change of a size, and half of the other saves, get a correct hash. Thus the load reads past the hash.
+For each refusal, the rows compare an image of the world before and after the load.
+
 ## Functions
 
 | Function | Result |

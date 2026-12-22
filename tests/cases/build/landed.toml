@@ -1,0 +1,22 @@
+code = [".toolchain/tools/test.py", "tests/build/landed.py"]
+
+[[case]]
+name = "a put of 3 files lands each other file before the first file, so a program that sees the first file finds each file new"
+process = "script"
+run = ["{python}", "{root}/tests/build/landed.py", "{case}/a.txt", "{case}/b.txt", "{case}/c.txt"]
+script = [{ wait = "ready", put = { "{case}/a.txt" = "tests/build/landed.py", "{case}/b.txt" = "tests/build/landed.py", "{case}/c.txt" = "tests/build/landed.py" } }]
+
+[case.claims]
+status = 0
+line = ["the first file is new, and so are 2 of 2 other files"]
+
+[case.files]
+"{case}/a.txt" = "old\n"
+"{case}/b.txt" = "old\n"
+"{case}/c.txt" = "old\n"
+
+[case.false]
+script = [
+    { wait = "ready", put = { "{case}/a.txt" = "tests/build/landed.py" } },
+    { wait = "the first file is new", put = { "{case}/b.txt" = "tests/build/landed.py", "{case}/c.txt" = "tests/build/landed.py" } },
+]

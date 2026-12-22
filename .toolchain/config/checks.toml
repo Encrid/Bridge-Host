@@ -222,4 +222,5 @@ why = "No caller of host_calloc asks for a product past SIZE_MAX, so ckd_mul nev
 
 [[paths.exception]]
 paths = ["tests/cases/host/paths.toml"]
+texts = ["Q\u003A/no-such-abs-three"]
 why = "A case states a made-up absolute path on a drive Q, which no machine holds, to prove that the host refuses a folder that is not there."

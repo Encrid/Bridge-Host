@@ -23,10 +23,11 @@ static double mix_angle(double newest, double shown, double blend)
     return (out < 360.0 ? out : 0.0);
 }
 
-static void put_unit(const net_field_t *f, uint8_t *out, double *q)
+static bool put_unit(const net_field_t *f, uint8_t *out, double *q)
 {
     double top = 0.0;
     double length = 0.0;
+    bool moved = false;
 
     for (uint32_t k = 0; k < 4; k++)
         top = fabs(q[k]) > top ? fabs(q[k]) : top;
@@ -36,10 +37,11 @@ static void put_unit(const net_field_t *f, uint8_t *out, double *q)
     }
     length = length > 0.0 ? sqrt(length) : 1.0;
     for (uint32_t k = 0; k < 4; k++)
-        replica_put_float(&f[k], out, q[k] / length);
+        moved |= replica_put_float(&f[k], out, q[k] / length);
+    return (moved);
 }
 
-static void mix_quaternion(const net_field_t *f, uint8_t *out,
+static bool mix_quaternion(const net_field_t *f, uint8_t *out,
     const uint8_t *newest, double blend)
 {
     double n[4] = {};
@@ -53,37 +55,41 @@ static void mix_quaternion(const net_field_t *f, uint8_t *out,
     }
     for (uint32_t k = 0; k < 4; k++)
         n[k] = n[k] * (1.0 - blend) + (dot < 0.0 ? -s[k] : s[k]) * blend;
-    put_unit(f, out, n);
+    return (put_unit(f, out, n));
 }
 
-static void mix_field(const net_field_t *f, uint8_t *out,
+static bool mix_field(const net_field_t *f, uint8_t *out,
     const uint8_t *newest, double blend)
 {
     double n = 0.0;
-    double s = 0.0;
+    double v = 0.0;
 
     if (f->blend == NET_BLEND_NONE) {
         memcpy(out + f->offset, newest + f->offset, f->size);
-        return;
+        return (false);
     }
-    if (f->blend == NET_BLEND_QUATERNION) {
-        mix_quaternion(f, out, newest, blend);
-        return;
-    }
+    if (f->blend == NET_BLEND_QUATERNION)
+        return (mix_quaternion(f, out, newest, blend));
     n = replica_get_float(f, newest);
-    s = replica_get_float(f, out);
-    replica_put_float(f, out, f->blend == NET_BLEND_ANGLE ? mix_angle(n, s,
-        blend) : n * (1.0 - blend) + s * blend);
+    v = n * (1.0 - blend) + replica_get_float(f, out) * blend;
+    if (f->blend == NET_BLEND_ANGLE)
+        v = mix_angle(n, replica_get_float(f, out), blend);
+    if (f->blend == NET_BLEND_ANGLE && f->size == sizeof(float)
+        && (float)v >= 360.0F)
+        v = 0.0;
+    return (replica_put_float(f, out, v));
 }
 
-void replica_blend_layout(const net_layout_t *l, uint8_t *out,
+bool replica_blend_layout(const net_layout_t *l, uint8_t *out,
     const uint8_t *newest, double blend)
 {
     const net_field_t *f = nullptr;
+    bool moved = false;
 
     for (uint32_t i = 0; i < l->count; i += f->blend == NET_BLEND_QUATERNION
         ? 4 : 1) {
         f = &l->fields[i];
-        mix_field(f, out, newest, blend);
+        moved |= mix_field(f, out, newest, blend);
     }
+    return (moved);
 }

@@ -19,15 +19,25 @@ uint64_t rig_next(uint64_t *s)
 static uint32_t rule_mode(const char *name)
 {
     static const char *const NAMES[] = { "pos", "pos-short", "angle",
-        "angle-short", "chain", "chain-off", "quat", "quat-short" };
+        "angle-short", "chain", "chain-off", "quat", "quat-short",
+        "quat-any", "float" };
     static const uint32_t MODES[] = { 0, RULE_SHORT, RULE_ANGLE, RULE_ANGLE
         | RULE_SHORT, RULE_CHAIN | RULE_EACH, RULE_EACH, RULE_QUAT, RULE_QUAT
-        | RULE_SHORT };
+        | RULE_SHORT, RULE_QUAT | RULE_ANY, RULE_FLOAT };
 
     for (uint32_t i = 0; i < sizeof(NAMES) / sizeof(NAMES[0]); i++)
         if (!strcmp(name, NAMES[i]))
             return (MODES[i]);
     return (UINT32_MAX);
+}
+
+static bool rule_seed(uint64_t seed, uint32_t mode, char *fault)
+{
+    if (mode & RULE_QUAT)
+        return (rig_quat_seed(seed, mode, fault));
+    if (mode & RULE_FLOAT)
+        return (rig_float_seed(seed, mode, fault));
+    return (rig_rule_seed(seed, mode, fault));
 }
 
 static int rig_rule(const char *arg)
@@ -42,8 +52,7 @@ static int rig_rule(const char *arg)
     mode = rule_mode(name);
     count = mode == UINT32_MAX ? 0 : count;
     for (uint32_t seed = first; seed < first + count; seed++)
-        if (!(mode & RULE_QUAT ? rig_quat_seed : rig_rule_seed)(seed, mode,
-            fault)) {
+        if (!rule_seed(seed, mode, fault)) {
             printf("rule %s: %s\n", name, fault);
             return (1);
         }

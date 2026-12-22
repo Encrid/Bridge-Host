@@ -60,7 +60,7 @@ Besides the places, `struct net_client` holds these rooms and numbers.
 | Field | Content |
 | --- | --- |
 | `saved` | A copy of the places, which a refused rollback puts back. |
-| `blended` | With a blend, the shown record of each index, which each write moves toward the newest state. Null with no blend. |
+| `blended` | With a blend, 2 records of each index: first the shown record, then the record that the next write gives the world. A taken write makes the second record the shown one. Null with no blend. |
 | `blend` | The blend of the config: 0 writes the newest state. |
 | `marks` | For each index, the take that last named it. With `checks`, the count of the takes, it finds an id twice in one datagram. It is scratch: no state reads it. |
 | `stalls` | How many datagrams the window refused since the last take. |

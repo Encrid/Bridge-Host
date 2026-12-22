@@ -24,22 +24,12 @@ static int32_t get_since(rpc_call_t *call, uint32_t from, uint32_t *since,
     return (0);
 }
 
-static int32_t take_changes(rpc_call_t *call, uint32_t from, uint32_t since,
-    int64_t *tick)
+static int32_t take_changes(rpc_call_t *call, uint32_t since)
 {
     inspector_t *in = call->in;
-    int count = 0;
-
-    if (from == 0)
-        *tick = in->source.read_tick(in->source.ud);
-#ifdef INSPECTOR_CUT_PAGE_TICK
-    *tick = in->source.read_tick(in->source.ud);
-#endif
-    if (*tick < 0)
-        return (rpc_refuse(call, INSPECTOR_SOURCE_REFUSED,
-            "the source refused the tick of the world"));
-    count = in->source.read_changes(in->source.ud, since, in->rows,
+    int count = in->source.read_changes(in->source.ud, since, in->rows,
         (int)in->rows_most);
+
     if (count < 0)
         return (rpc_refuse(call, INSPECTOR_SOURCE_REFUSED,
             "the source refused the changes: track_changes is off, or it "
@@ -75,11 +65,23 @@ static int32_t put_change(world_t *wd, const bridge_changed_t *c, bool first)
 static int32_t take_since(rpc_call_t *call, rpc_page_t *page,
     int64_t *tick)
 {
+    const inspector_source_t *s = &call->in->source;
     uint32_t since = 0;
     int32_t code = rpc_get_page(call, page);
+    const int64_t now = code ? 0 : s->read_tick(s->ud);
 
     code = code ? code : get_since(call, page->from, &since, tick);
-    return (code ? code : take_changes(call, page->from, since, tick));
+    if (!code && now < 0)
+        return (rpc_refuse(call, INSPECTOR_SOURCE_REFUSED,
+            "the source refused the tick of the world"));
+    if (!code && page->from && *tick > now)
+        return (rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
+            "tick is past the tick of the world: the tick of the first page"));
+    *tick = page->from ? *tick : now;
+#ifdef INSPECTOR_CUT_PAGE_TICK
+    *tick = now;
+#endif
+    return (code ? code : take_changes(call, since));
 }
 
 int32_t world_run_watch(rpc_call_t *call)

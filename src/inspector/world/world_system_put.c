@@ -54,8 +54,7 @@ int32_t world_get_systems(rpc_call_t *call, int *count)
         return (rpc_refuse(call, INSPECTOR_SOURCE_REFUSED,
             "the source refused the list of the systems"));
     if ((uint32_t)*count > in->rows_most)
-        return (rpc_refuse(call, INSPECTOR_INTERNAL,
-            "the systems pass the room of the rows"));
+        return (rpc_refuse_rows(call, "the systems", (uint64_t)*count));
     return (0);
 }
 

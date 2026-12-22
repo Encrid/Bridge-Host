@@ -20,9 +20,9 @@ static int read_changes(void *ud, uint32_t since, bridge_changed_t *out,
 {
     int fault = *(int *)ud;
     const bridge_changed_t changes[] = {
-        { 0, fault == FAKE_CHANGE_TYPE ? 12U : 6U }, { 1, BRIDGE_CHANGED_ROWS },
-        { 1, 3 } };
-    int n = since > FAKE_TICK_CHANGED ? 0 : 3;
+        { 0, fault == FAKE_CHANGE_TYPE ? 12U : 6U }, { 0, 8 },
+        { 1, BRIDGE_CHANGED_ROWS }, { 1, 3 } };
+    int n = since > FAKE_TICK_CHANGED ? 0 : 4;
 
     if (fault == FAKE_CHANGES)
         return (-1);

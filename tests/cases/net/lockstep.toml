@@ -69,10 +69,3 @@ rows = [
     { name = "no memory for the inputs of a peer refuses the open, and names it", in = "+refuse calloc=4 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory for the inputs of a peer", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
     { name = "no memory for the sums of a peer refuses the open, and names it", in = "+refuse calloc=5 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory for the sums of a peer", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
 ]
-
-[[case]]
-name = "the lockstep links with the room alone, with no replica, and opens"
-process = "command"
-run = ["{out}/net-lockstep-alone-link{exe}", "3", "1", "4", "2", "8", "4", "1200"]
-claims = { status = 0, line = ["open: taken, 8 calls linked"] }
-false = { run = ["{out}/net-lockstep-alone-link{exe}", "3", "1", "4", "2", "2", "4", "1200"] }

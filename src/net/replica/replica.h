@@ -226,15 +226,20 @@ uint8_t *client_ring(const net_client_t *c, uint32_t slot);
 
 double replica_get_float(const net_field_t *f, const uint8_t *at);
 
-void replica_put_float(const net_field_t *f, uint8_t *at, double value);
+bool replica_put_float(const net_field_t *f, uint8_t *at, double value);
 
-void replica_blend_layout(const net_layout_t *l, uint8_t *out,
+bool replica_blend_layout(const net_layout_t *l, uint8_t *out,
     const uint8_t *newest, double blend);
 
 bool replica_blend_settled(const net_layout_t *l, const uint8_t *out,
     const uint8_t *newest);
 
+bool replica_blend_step(const net_layout_t *l, uint8_t *out,
+    const uint8_t *newest, double blend);
+
 const uint8_t *client_blend(net_client_t *c, uint32_t i);
+
+void client_blend_keep(net_client_t *c, uint32_t i);
 
 uint32_t client_moving(net_client_t *c);
 

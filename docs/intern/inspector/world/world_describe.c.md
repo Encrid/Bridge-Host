@@ -5,7 +5,7 @@ This file reads a description of the source into the room, and checks that it ho
 ## A description
 
 1. `world_describe` asks the size, with a room of 0 bytes, at the first free byte of the room.
-2. A size above the free bytes, cut up to a multiple of 8, gives `INSPECTOR_INTERNAL`.
+2. A size above the free bytes, up to a multiple of 8, gives the limit of `describe`.
 3. The second call writes the description. A size that changed is refused.
 4. `check_type` checks that the head, the fields, the constants and the name lie inside the description.
 5. The description keeps its bytes until the caller sets `used` back.

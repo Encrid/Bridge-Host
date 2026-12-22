@@ -52,8 +52,7 @@ int32_t world_take_top(world_t *wd, uint64_t len, uint8_t **out)
     uint64_t room = (len + 7) & ~7ULL;
 
     if (room > in->describe - wd->used)
-        return (rpc_refuse(wd->call, INSPECTOR_INTERNAL,
-            "the values pass the room of describe"));
+        return (rpc_refuse_describe(wd->call, wd->used + room));
     in->describe -= (uint32_t)room;
     *out = in->described + in->describe;
     return (0);

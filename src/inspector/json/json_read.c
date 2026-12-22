@@ -16,7 +16,8 @@ void json_skip_space(json_reader_t *r)
 
 int32_t json_take(json_reader_t *r, enum json_kind kind)
 {
-    if (r->count >= r->most)
+    r->full = r->count >= r->most;
+    if (r->full)
         return (-1);
     r->tokens[r->count] = (json_token_t){ r->at, 0, 0, 0, kind, {} };
     return ((int32_t)r->count++);
@@ -63,6 +64,7 @@ int json_read(json_reader_t *r)
     r->at = 0;
     r->count = 0;
     r->depth = 0;
+    r->full = false;
     if (json_read_value(r))
         return (-1);
     json_skip_space(r);

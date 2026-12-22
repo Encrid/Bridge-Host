@@ -159,7 +159,7 @@ The inspector compiles it, and gives each type its index, from the descriptions 
 A fault of the text gives `INSPECTOR_INVALID_PARAMS`, with the message of *Messages*.
 Bridge refuses a term of `~` or a target term, since a query of the host has no run before it and walks no reference. Its sink tells why, and the answer is `INSPECTOR_SOURCE_REFUSED`.
 
-`count` is the count of all the matched entities. The ids of one page come from the first `rows` of the config, so a page that passes them gives `INSPECTOR_INTERNAL`.
+`count` is the count of all the matched entities. The ids of one page come from the first `rows` of the config, so a page that passes them gives `INSPECTOR_LIMIT`.
 
 ## The changes
 
@@ -169,6 +169,9 @@ Each change holds `table` and `type`, in the order of `bridge_read_changes`. A `
 
 A tool keeps `tick`, and gives it as `since` in its next watch. It then gets only the later changes.
 The world needs `track_changes`, else the source refuses the changes.
+
+`read_changes`, as `bridge_read_changes`, takes no first item: it writes the changes from the first one.
+Thus a page cuts only the changes that fit `rows` of the config. More changes than `rows` give `INSPECTOR_LIMIT`, with their count.
 
 ## The types and the values
 
@@ -230,19 +233,20 @@ With no `identity` in the config, the inspector is read only, and a change gives
 - An `id` is a string, a number or null. The answer repeats its text as the request wrote it.
 - A batch, an array of requests, gets one error. Send one request at a time.
 - The inspector compares the `method` and the keys byte by byte, with no escape read. For 2 equal keys, the first one counts.
-- An answer that does not fit `room` of the config becomes the error `INSPECTOR_INTERNAL`.
+- An answer that does not fit `room` of the config becomes the error `INSPECTOR_LIMIT`.
 
 ## The errors
 
 | Constant | Code | When |
 | --- | --- | --- |
-| `INSPECTOR_PARSE_ERROR` | -32700 | The text is no JSON, it nests more than 32 levels, or it holds more tokens than `tokens` of the config. |
-| `INSPECTOR_INVALID_REQUEST` | -32600 | The text is larger than `bytes` of the config, or the JSON is no request: *Messages of the protocol*. |
+| `INSPECTOR_PARSE_ERROR` | -32700 | The text is no JSON, or it nests more than 32 levels. |
+| `INSPECTOR_INVALID_REQUEST` | -32600 | The JSON is no request: *Messages of the protocol*. |
 | `INSPECTOR_NO_METHOD` | -32601 | No method has the name, or the source gives no call for it. |
 | `INSPECTOR_INVALID_PARAMS` | -32602 | `params` is no object, or a param is wrong, or the world holds no such type or entity. |
-| `INSPECTOR_INTERNAL` | -32603 | The answer is larger than the room, or a room of the config is too small. |
+| `INSPECTOR_INTERNAL` | -32603 | The code of JSON-RPC 2.0 for a fault of the server. The inspector gives no such error: a room that is too small gives `INSPECTOR_LIMIT`. |
 | `INSPECTOR_SOURCE_REFUSED` | -32000 | A call of the source gave a negative value, or a description that does not hold together. |
 | `INSPECTOR_SKIPPED` | -32001 | `write` applied the change, but the entity is not alive, so it changed nothing: `the entity is not alive: Bridge changed nothing`. |
+| `INSPECTOR_LIMIT` | -32002 | A request, an answer or a read of the source needs more than a setting of the config gives: `tokens`, `rows`, `bytes`, `room` or `describe`. The message names the setting: *Messages of a limit*. |
 
 The `id` of an error is null when the inspector cannot read it.
 
@@ -313,7 +317,7 @@ A count larger than `max` gives an error, since the inspector reads no part of a
 | `tokens` | The most tokens of JSON in one request, from 16. A string, a number, an object and an array are one token each. |
 | `rows` | The most rows that the inspector reads from one call of the source, from 1. |
 | `page` | The default and the largest `most` of a list. 0 gives 64. |
-| `bytes` | The most bytes of a request. 0 gives 65536. A larger request gets `INSPECTOR_INVALID_REQUEST`. |
+| `bytes` | The most bytes of a request. 0 gives 65536. A larger request gets `INSPECTOR_LIMIT`. |
 | `room` | The bytes of the room for an answer. 0 gives 65536. |
 | `describe` | The bytes of the room for the descriptions of one answer, cut down to a multiple of 8. 0 gives 16384. The messages of `world.messages` and the value of `world.send` take room from it. |
 | `identity` | The identity of the running module that each change writes as, or null for an inspector that is read only. The open keeps the pointer. |
@@ -403,10 +407,9 @@ Connection: close\r
 
 ## Messages of the protocol
 
-`inspector_answer` writes these texts into the `message` of an error:
+`inspector_answer` writes these texts into the `message` of an error. *Messages of a limit* gives the others.
 
-- `the request is larger than the bytes of the inspector`
-- `the request is not JSON, or it has more tokens than the inspector holds`
+- `the request is not JSON, or it nests more than 32 levels`
 - `a batch is not served: send one request at a time`
 - `a request is a JSON object`
 - `id is a string, a number or null`
@@ -416,36 +419,29 @@ Connection: close\r
 - `params is an object`
 - `from is a whole number`
 - `most is a whole number, from 1 to the page of the inspector`
-- `the answer is larger than the room`
 - `the source refused the list of the modules`, `the source refused the profile`, `the source refused the usage`
-- `the source gave more rows than the rows of the inspector`
 - `name is a string of 1 to 127 bytes, with no escape`
 - `id is a whole number of 64 bits`
 - `the world holds no type of this name`
 - `the world shows no entity with this id`
 - `query is a string of 1 to 1023 bytes, with no escape`
 - `Bridge refused the query: its sink tells why`
-- `the page passes the rows of the inspector`
 - each message of *Messages*, for a fault of the text of a query
 - `the source refused the count of the types`
 - `the source refused a description, or gave a bad one`
-- `a description passes the room of describe`
 - `a type nests more than 8 types deep`
 - `the source refused the list of the tables`
-- `the world holds more tables than rows`
-- `the source refused the types of a table, or gave more than rows`
+- `the source refused to list the types of a table`
 - `the source refused a column of the table`
 - `since is a whole number of 32 bits`
 - `the source refused the tick of the world`
 - `the source refused the changes: track_changes is off, or it cannot read`
-- `the changes pass the room of the rows`
-- `the source refused the cells of a type, or gave more than rows`
+- `the source refused to list the cells of a type`
 - `the source refused a text`
 - `the source refused a list`
 - `the type is no message`
 - `the source refused the messages`
 - `the source changed while it was read`
-- `the values pass the room of describe`
 - `the inspector is read only: the host names no module`
 - `value does not fit the type`
 - `Bridge refused the send: its sink tells why`
@@ -461,14 +457,37 @@ Connection: close\r
 - `the source refused the read of the value`
 - `the type is a message: read it with world.messages`
 - `the source refused the list of the systems`
-- `the systems pass the room of the rows`
 - `index is a whole number of 32 bits`
 - `the world holds no system at this index`
 - `on is true or false`
 - `Bridge refused the switch of the system: its sink tells why`
 - `the source refused the state of the system`
 - `the source refused the terms of the system`
-- `the terms pass the room of the rows`
 - `the source gave a term of no known access or operator`
 - `the source refused the systems before the system`
-- `the systems before the system pass the room of the rows`
+
+## Messages of a limit
+
+A limit gives `INSPECTOR_LIMIT`, with one of 2 messages:
+
+- `<what> are <count>, past the <most> of [inspector] <setting>`: the inspector knows the count that it needs.
+- `<what> pass the <most> of [inspector] <setting>`: the inspector stops at the limit, so it does not know the count.
+
+`<most>` is the value of the setting in the config, and `[inspector] <setting>` is its key in a config of Bridge-Host: `docs/usage/host.md`.
+A larger value of the setting lets the request pass.
+
+| `<what>` | `<setting>` | Where |
+| --- | --- | --- |
+| `the bytes of the request` | `bytes` | Each request. |
+| `the tokens of the request` | `tokens` | Each request. |
+| `the bytes of the answer` | `room` | Each answer. |
+| `the items of the list` | `rows` | `world.modules`, `world.profile` and `world.usage`. |
+| `the tables` | `rows` | `world.tables`, `world.entities` and `world.entity`. |
+| `the types of a table` | `rows` | `world.tables` and `world.entity`. |
+| `the cells of a type` | `rows` | `world.entity`. |
+| `the ids up to the end of the page` | `rows` | `world.query`. |
+| `the changes` | `rows` | `world.watch`. |
+| `the systems` | `rows` | `world.systems`, `world.observers`, `world.system` and `world.switch`. |
+| `the terms of the system` | `rows` | `world.system`. |
+| `the systems before the system` | `rows` | `world.system`. |
+| `the bytes of the descriptions and the values` | `describe` | Each method that reads a description, and the values of `world.messages`, `world.send` and `world.set`. |

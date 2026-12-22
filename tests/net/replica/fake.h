@@ -9,7 +9,7 @@
 
     #include "bridge_host_net_replication.h"
 
-constexpr uint32_t FAKE_MOST = 64;
+constexpr uint32_t FAKE_MOST = 1024;
 constexpr uint32_t FAKE_TABLES = 3;
 constexpr char FAKE_MODULE[] = "game:net@1.0.0";
 

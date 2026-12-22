@@ -46,8 +46,9 @@ static void change(rig_t *r, char op, uint32_t index, const char *value)
 
 static bool server_op(rig_t *r, const char *op, uint32_t a, const char *b)
 {
-    if (!strcmp(op, "spawn")) {
-        spawn(r, a, (int32_t)strtol(b, nullptr, 10));
+    if (!strcmp(op, "spawn") || !strcmp(op, "spawns")) {
+        for (uint32_t i = 0; i < (op[5] ? strtoul(b, nullptr, 10) : 1); i++)
+            spawn(r, a + i, op[5] ? 5 : (int32_t)strtol(b, nullptr, 10));
         return (true);
     }
     if (!strcmp(op, "hp") || !strcmp(op, "x") || !strcmp(op, "mark")

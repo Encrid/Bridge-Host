@@ -267,11 +267,14 @@ The load checks the whole save, the types, the losses and the ids before its fir
 A refusal of the target stops the load: the spawns and the values before it stay.
 
 The load relays each field, also of a type whose layout did not change. Each load makes its own map of ids.
+A copy of entities into another world is a save and a load with `SAVE_NEW_IDS`, which remaps each reference.
+A move is that copy, then a destroy of each source, so it has no call of its own: Minimal.
 
 | Not used | Add it only if |
 | --- | --- |
 | One copy of a column for a type whose layout did not change | A profile shows that the relay costs more than that copy. |
 | One map of ids across loads | A game loads parts of one world again and again, such as the sections of a level. |
+| A copy or a move between two worlds, as `CopyEntitiesFrom` and `MoveEntitiesFrom` of Unity | A profile shows that a save and a load cost more than a copy of the rows. |
 
 ## Messages
 

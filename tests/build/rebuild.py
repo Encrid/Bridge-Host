@@ -76,9 +76,11 @@ def row(root, case, target, words):
 
 def main():
     root, case, target = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
-    for line in sys.stdin:
+    for number, line in enumerate(sys.stdin):
+        print('row %d:' % (number + 1), flush=True)
         row(root, case, target, line.split())
-        print('status 0\n', flush=True)
+        print('status 0')
+        print('row %d done' % (number + 1), flush=True)
 
 
 if __name__ == '__main__':

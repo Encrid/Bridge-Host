@@ -383,6 +383,16 @@ sources = ["src/net/room/*.c", "src/net/lockstep/*.c"]
 include = ["include/net", "src/net/room", "src/net/lockstep"]
 
 [[artifact]]
+name = "net-lockstep-alone-link"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/lockstep_alone/*.c"]
+include = ["include/net"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net-lockstep-alone.a"]
+
+[[artifact]]
 name = "net_udp"
 part = "net"
 kind = "archive"

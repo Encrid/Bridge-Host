@@ -9,6 +9,11 @@
 
 #include "replica.h"
 
+static const char *const PARTS[] = { "the name of the module", "the places",
+    "the saved places", "the rings of the states", "the edits", "the ids",
+    "the marks", "the inputs", "the steps of the inputs",
+    "the blended records", nullptr };
+
 static bool check_client(const net_client_config_t *c, const net_world_t *w,
     const net_transport_t *t, char *why)
 {
@@ -44,28 +49,29 @@ static wide_t client_bytes(const net_client_t *c,
     return (bytes + (wide_t)2 * h->mtu + (wide_t)2 * h->record);
 }
 
-static bool take_memory(net_client_t *c, const char *identity, double blend)
+static bool take_memory(net_client_t *c, const char *identity,
+    double blend, char *why)
 {
-    const size_t count = c->s.count;
-
     c->blend = blend;
     c->identity = malloc(strlen(identity) + 1);
     if (c->identity)
         memcpy(c->identity, identity, strlen(identity) + 1);
-    c->places = calloc(count, sizeof(place_t));
-    c->saved = calloc(count, sizeof(place_t));
-    c->rings = calloc(count * c->s.baselines, sizeof(uint64_t) + c->s.record);
-    c->edits = calloc(count * c->s.types, sizeof(net_edit_t));
-    c->ids = calloc(count, sizeof(uint64_t));
-    c->marks = calloc(count, sizeof(uint64_t));
+    c->places = calloc(c->s.count, sizeof(place_t));
+    c->saved = calloc(c->s.count, sizeof(place_t));
+    c->rings = calloc(c->s.count * c->s.baselines, sizeof(uint64_t)
+        + c->s.record);
+    c->edits = calloc(c->s.count * c->s.types, sizeof(net_edit_t));
+    c->ids = calloc(c->s.count, sizeof(uint64_t));
+    c->marks = calloc(c->s.count, sizeof(uint64_t));
     c->inputs = calloc(c->history, c->input_bytes);
     c->input_steps = calloc(c->history, sizeof(uint64_t));
     if (c->blend > 0.0)
-        c->blended = calloc(count, (size_t)2 * c->s.record);
-    return (c->identity && c->places && c->saved && c->rings && c->edits
-        && c->ids && c->marks && (!c->history || (c->inputs
-        && c->input_steps)) && (c->blend <= 0.0 || c->blended)
-        && shape_room(&c->s));
+        c->blended = calloc(c->s.count, (size_t)2 * c->s.record);
+    return (replica_room(why, (const void *[]){ c->identity, c->places,
+        c->saved, c->rings, c->edits, c->ids, c->marks, c->inputs,
+        c->input_steps, c->blended }, (const bool[10]){ [7] = !c->history,
+        [8] = !c->history, [9] = c->blend <= 0.0 }, PARTS)
+        && shape_room(&c->s, why));
 }
 
 net_client_t *net_client_open(const net_client_config_t *c,
@@ -85,10 +91,10 @@ net_client_t *net_client_open(const net_client_config_t *c,
         shaped = client_shape(n, c, w, why)
             && shape_bound(client_bytes(n, c), &n->s, 0, why);
     }
-    if (shaped && take_memory(n, c->identity, c->blend))
+    if (shaped && take_memory(n, c->identity, c->blend, why))
         return (n);
-    if (shaped || !n)
-        (void)replica_say(why, "no memory");
+    if (!n)
+        (void)replica_say(why, "no memory for the client");
     net_client_close(n);
     return (nullptr);
 }

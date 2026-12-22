@@ -357,7 +357,7 @@ It gives null on a fault. Then `why`, of `NET_WHY_MOST` bytes, holds the reason:
 - `the types take more than 4294967295 bytes`: the record of an entity holds at most 32 bits of bytes
 - `budget is <n>: the largest entry needs <n> bytes with its header`
 - `memory: <clients> clients, <count> entities and a record of <n> bytes take <n> bytes, past <memory>`
-- `no memory`
+- `no memory for <part>`: the first room that it could not take, such as `the server`, `the seats` or `the entry`
 
 The server needs `read_tick`, `find_type`, `read_changes`, `list_tables` and `read_column` of the world.
 
@@ -415,6 +415,7 @@ It gives null when the open fails. The faults of the shared config are those of 
 - `blend is <x> and baselines is <n>: a blend needs 2 baselines`
 - `blend is <x> and no field has a blend: mark the positions and the rotations`
 - `memory: <count> entities and a record of <n> bytes take <n> bytes, past <memory>`
+- `no memory for <part>`: the first room that it could not take, such as `the client`, `the places` or `the blended records`
 
 The client needs `find_type`, `spawn_at` and `write` of the world, and `run` for a rollback.
 

@@ -6,4 +6,5 @@ run = ["{python}", "{root}/tests/build/cut_shipped.py", "{root}"]
 claims = { status = 0 }
 rows = [
     { name = "no package ships a cut build, as each archive and program with a cut is a test artifact", in = "real", claims = { line = ["shipped cut builds: 0"] }, false = "old" },
+    { name = "a shipped program that links a cut archive is a cut build", in = "link", claims = { line = ["shipped cut builds: 1 net-replica-shipped"] }, false = "unlinked" },
 ]

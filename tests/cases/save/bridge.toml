@@ -2,7 +2,7 @@ code = ["include/save/**", "src/save/**", "tests/save/show.c", "tests/save/show_
 
 [[case]]
 name = "the save and the load over a world of Bridge"
-run = ["{out}/save-bridge{exe}", "{bb_native}/bridge_native{library}", "{case}", "{out}/fixtures"]
+run = ["{out}/save-bridge{exe}", "{bb_native}/bridge_native{library}", "{case}", "{out}/nsave"]
 claims = { status = 0 }
 rows = [
     { name = "a save reads the cells of a sparse set, a direct-indexed component and a singleton, and the load writes each one back", in = "nsave_cells nsave_cells keep", claims = { line = ["loaded: types 10, entities 2, values 9, losses 0", "save:pin_t 4294968296: n=3", "save:slot_t 4294968297: n=4", "save:tick_t 0: n=5", "status 0"] }, false = "nsave_cells nsave keep" },
@@ -25,7 +25,7 @@ rows = [
 
 [[case]]
 name = "saves whose descriptions have another size"
-run = ["{out}/save-bridge{exe}", "{bb_native}/bridge_native{library}", "{case}", "{out}/fixtures"]
+run = ["{out}/save-bridge{exe}", "{bb_native}/bridge_native{library}", "{case}", "{out}/nsave"]
 claims = { status = 0 }
 rows = [
     { name = "a save that Bridge v0.13.0 wrote, kept frozen, loads each value on each later Bridge", in = "{root}/tests/save_bridge/fixtures/v0.13.0.save nsave new", claims = { line = ["read: 1270 bytes", "loaded: types 5, entities 2, values 5, losses 0", "save:body_t 4294967297: at.x=1.5 at.y=3 hp=-3 team=7 label='hero'", "save:body_t 4294967298: at.x=4 at.y=8 hp=-12 team=7 label=''", "save:body 4294967298:", "save:lit_t 4294967297: level=1", "save:lit_t 4294967298: level=2 off", "status 0"] }, false = "{root}/tests/save_bridge/fixtures/v0.13.0.save nsave_wide new" },

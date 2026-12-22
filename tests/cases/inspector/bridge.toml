@@ -2,7 +2,7 @@ code = ["include/inspector/**", "src/inspector/**", "include/save/**", "src/save
 
 [[case]]
 name = "the inspector over a world of Bridge"
-run = ["{out}/save-bridge{exe}", "{bb_native}/bridge_native{library}", "{case}", "{out}/fixtures"]
+run = ["{out}/save-bridge{exe}", "{bb_native}/bridge_native{library}", "{case}", "{out}/nsave"]
 claims = { status = 0 }
 rows = [
     { name = "world.type reads the description that Bridge writes, with each field at its offset", in = 'nsave nsave inspect {"jsonrpc":"2.0","id":1,"method":"world.type","params":{"name":"save:body_t"}}', claims = { line = ['answer: {"jsonrpc":"2.0","id":1,"result":{"name":"save:body_t","kind":"struct","size":24,"align":4,"storage":"table","fields":[{"name":"at","kind":"struct","offset":0,"count":0,"type":"save:vec2_t"},{"name":"hp","kind":"int32","offset":8,"count":0,"type":null},{"name":"team","kind":"enum","offset":12,"count":0,"type":"save:team_t"},{"name":"label","kind":"text","offset":16,"count":0,"type":null}],"constants":[]}}'] }, false = 'nsave nsave inspect {"jsonrpc":"2.0","id":1,"method":"world.type","params":{"name":"save:lit_t"}}' },

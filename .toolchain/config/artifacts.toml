@@ -344,16 +344,16 @@ link = ["{out}/inspector_serve.a", "{out}/inspector.a", "{bridge_os}/os.a"]
 name = "net"
 part = "net"
 kind = "archive"
-sources = ["src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
-include = ["include/net", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
+sources = ["src/net/room/*.c", "src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
 
 [[artifact]]
 name = "net-cut-near"
 part = "net"
 kind = "archive"
 test = true
-sources = ["src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
-include = ["include/net", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
+sources = ["src/net/room/*.c", "src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
 defines = ["NET_CUT_NEAR_ONLY"]
 
 [[artifact]]
@@ -361,8 +361,8 @@ name = "net-cut-quat"
 part = "net"
 kind = "archive"
 test = true
-sources = ["src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
-include = ["include/net", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
+sources = ["src/net/room/*.c", "src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
 defines = ["NET_CUT_QUAT_RAW"]
 
 [[artifact]]
@@ -370,8 +370,8 @@ name = "net-cut-keep"
 part = "net"
 kind = "archive"
 test = true
-sources = ["src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
-include = ["include/net", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
+sources = ["src/net/room/*.c", "src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
 defines = ["NET_CUT_KEEP_EARLY"]
 
 [[artifact]]

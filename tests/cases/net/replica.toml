@@ -1,4 +1,4 @@
-code = ["include/net/**", "src/net/replica/**", "src/net/replication/**", "tests/net/replica/**", ".toolchain/config/**"]
+code = ["include/net/**", "src/net/replica/**", "src/net/room/**", "src/net/replication/**", "tests/net/replica/**", ".toolchain/config/**"]
 
 [[case]]
 name = "the replication of a world"

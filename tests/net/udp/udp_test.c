@@ -28,7 +28,7 @@ static int run(int count, char **words)
         return (udp_run(&plan));
     }
     if (count >= 2 && count <= 3)
-        return (udp_alone(words));
+        return (udp_alone(count, words));
     return (2);
 }
 

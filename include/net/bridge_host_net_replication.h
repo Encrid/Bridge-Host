@@ -29,7 +29,8 @@ typedef struct {
     uint32_t offset;
     uint32_t size;
     enum net_field_kind kind;
-    uint8_t pad[7];
+    uint8_t blend;
+    uint8_t pad[6];
 } net_field_t;
 
 typedef struct {

@@ -69,6 +69,8 @@ typedef struct {
     uint32_t bytes;
     uint32_t spoil;
     uint32_t wide;
+    uint32_t marks;
+    uint32_t rot;
 } rig_t;
 
 net_transport_t pipe_end(end_t *e);
@@ -78,6 +80,8 @@ void rig_defaults(rig_t *r);
 bool rig_set(rig_t *r, const char *word);
 
 bool rig_open(rig_t *r);
+
+double rig_read_float(const void *at, size_t size);
 
 void rig_close(rig_t *r);
 

@@ -40,7 +40,7 @@ Bridge docs/decisions/reflection.md, *1. The problem*
 
 ## 3. References
 
-The references below were read on 2026-12-10.
+The references below come from rows D2, E3 and E7 of the research reports, read on 2026-12-10.
 
 | Reference | Format | A change of a layout | The ids |
 | --- | --- | --- | --- |

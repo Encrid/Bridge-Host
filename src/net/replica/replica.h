@@ -153,7 +153,7 @@ struct net_client {
 [[nodiscard]] bool shape_bound(wide_t bytes, const shape_t *s,
     uint32_t clients, char *why);
 
-[[nodiscard]] bool shape_room(shape_t *s);
+[[nodiscard]] bool shape_room(shape_t *s, char *why);
 
 void shape_close(shape_t *s);
 
@@ -198,6 +198,9 @@ uint8_t *server_ring(const net_server_t *s, uint32_t client, uint32_t slot);
 
 [[gnu::format(printf, 2, 3)]] bool replica_say(char *why, const char *fault,
     ...);
+
+[[nodiscard]] bool replica_room(char *why, const void *const *held,
+    const bool *skip, const char *const *names);
 
 [[gnu::format(printf, 2, 3)]] int replica_fail(char *why, const char *fault,
     ...);

@@ -458,9 +458,9 @@ part = "save"
 kind = "program"
 test = true
 sources = ["tests/save/*.c"]
-include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime"]
+include = ["{bridge}/include", "include/save", "tests/save", "{bridge_os}/include", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
-link = ["{out}/save.a"]
+link = ["{out}/save.a", "{bridge_os}/os.a"]
 
 [[artifact]]
 name = "save-bridge"

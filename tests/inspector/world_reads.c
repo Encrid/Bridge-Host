@@ -65,17 +65,18 @@ int64_t fake_read_list(void *ud, bridge_list_ref_t ref, const void **items,
 int world_test_run(int count, char **words)
 {
     static char text[RPC_TEXT_MOST];
-    int fault = count >= 6 ? atoi(words[2]) : 0;
+    int fault = count < 6 ? 0 : atoi(words[2]);
     inspector_source_t source = rpc_get_source(&fault, "full");
-    inspector_config_t c = { &source, 256, (uint32_t)atoi(words[3]), 2,
-        RPC_TEXT_MOST, RPC_TEXT_MOST, (uint32_t)atoi(words[4]),
-        fault == FAKE_READ_ONLY ? nullptr : "game:tools@1.0.0" };
+    inspector_config_t c = {};
     inspector_t *in = nullptr;
     const char *out = nullptr;
     size_t n = 0;
 
     if (count < 6 || strcmp(words[1], "world"))
         return (watch_rule_run(count, words));
+    c = (inspector_config_t){ &source, 256, (uint32_t)atoi(words[3]), 2,
+        RPC_TEXT_MOST, RPC_TEXT_MOST, (uint32_t)atoi(words[4]),
+        fault == FAKE_READ_ONLY ? nullptr : "game:tools@1.0.0" };
     fake_add_world(&source);
     in = inspector_open(&c, text);
     rpc_join(text, count, words, 5);

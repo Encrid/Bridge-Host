@@ -17,6 +17,25 @@ constexpr uint32_t RIG_HIDDEN = 64;
 constexpr uint32_t RIG_INDICES = 4096;
 constexpr uint32_t PIPE_SERVER = UINT32_MAX;
 constexpr uint32_t RIG_ARG = 8192;
+constexpr uint32_t FUZZ_KINDS = 7;
+
+enum fuzz_kind : uint32_t {
+    FUZZ_RANDOM = 0,
+    FUZZ_CUT = 1,
+    FUZZ_FLIP = 2,
+    FUZZ_KIND = 3,
+    FUZZ_COUNT = 4,
+    FUZZ_INDEX = 5,
+    FUZZ_STEP = 6
+};
+
+enum fuzz_verdict : uint32_t {
+    FUZZ_TAKEN = 0,
+    FUZZ_REFUSED = 1,
+    FUZZ_MUTE = 2,
+    FUZZ_CHANGED = 3,
+    FUZZ_SHUT = 4
+};
 
 typedef struct {
     uint8_t bytes[PIPE_BYTES];
@@ -71,7 +90,16 @@ typedef struct {
     uint32_t wide;
     uint32_t marks;
     uint32_t rot;
+    uint32_t mute;
 } rig_t;
+
+typedef struct {
+    uint8_t bytes[PIPE_BYTES];
+    size_t len;
+    uint64_t x;
+    uint32_t seed;
+    enum fuzz_kind kind;
+} fuzz_t;
 
 net_transport_t pipe_end(end_t *e);
 
@@ -140,6 +168,20 @@ uint8_t rig_forge_value(const uint8_t *values, uint32_t count, uint32_t v,
 size_t rig_hex(const char *hex, uint8_t *out, size_t most);
 
 bool rig_set_ref(rig_t *r, const char *word);
+
+void rig_fuzz(rig_t *r, bool acks, const char *arg);
+
+uint64_t fuzz_next(uint64_t *x);
+
+void fuzz_corrupt(const rig_t *r, fuzz_t *z, const packet_t *p, bool acks);
+
+void fuzz_field(const rig_t *r, fuzz_t *z, bool acks);
+
+enum fuzz_verdict fuzz_try(rig_t *r, const fuzz_t *z, bool acks);
+
+uint8_t *fuzz_hold(net_server_t *s);
+
+void fuzz_restore(net_server_t *s, uint8_t *kept);
 
 void rig_ref(rig_t *r, bool show, const char *arg);
 

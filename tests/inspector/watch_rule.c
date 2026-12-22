@@ -35,8 +35,8 @@ static int64_t ask_page(watch_world_t *w, const watch_ask_t *a,
     for (p = strstr(got, "{\"table\":"); p; p = strstr(p + 1, "{\"table\":"))
         w->pending[(strtoul(p + 9, nullptr, 10) - 1) % WATCH_TABLES_MOST] =
             false;
-    p = strstr(got, "\"next\":") + 7;
-    return (strncmp(p, "null", 4) ? strtoll(p, nullptr, 10) : 0);
+    p = strstr(got, "\"next\":");
+    return (p && strncmp(p + 7, "null", 4) ? strtoll(p + 7, nullptr, 10) : 0);
 }
 
 static int64_t watch_pass(watch_world_t *w, uint32_t since, bool quiet)

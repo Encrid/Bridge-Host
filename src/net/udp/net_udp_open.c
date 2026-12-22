@@ -22,7 +22,8 @@ net_udp_t *net_udp_open(const os_address_t *at, char *why)
     if (u && u->datagram)
         snprintf(why, NET_WHY_MOST, "no socket at port %u", at->port);
     else
-        snprintf(why, NET_WHY_MOST, "no memory");
+        snprintf(why, NET_WHY_MOST, "no memory for %s", u ? "the datagram"
+            : "the transport");
     net_udp_close(u);
     return (nullptr);
 }

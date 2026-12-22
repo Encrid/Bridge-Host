@@ -7,6 +7,13 @@ This file takes one datagram of acks.
 The take checks the whole datagram first: its kind, its length and each id. Then it takes each ack.
 An ack of an id that the seat does not hold, or of a step that the ring no longer keeps, changes nothing.
 
+## The refusal rule
+
+In `tests/cases/net/replica.toml`, a seed list makes datagrams of acks for the server.
+The server must give a reason for each refusal, and keep its seats, base, rings and `received`.
+Only `dropped` changes, by 1.
+After each datagram, the rows put back the state of the server. Thus each datagram starts from the same state.
+
 ## Functions
 
 | Function | Result |

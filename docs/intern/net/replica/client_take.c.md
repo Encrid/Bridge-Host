@@ -13,6 +13,16 @@ The step of a datagram can pass `taken`, the newest step that the client took, b
 Each refusal for the window adds to `stalls`, and keeps its step in `late`. A take sets `stalls` to 0.
 The take moves `top` only when it kept an entry, so a datagram of old entries only starts no rollback.
 
+## The refusal rule
+
+The rows of the refusal rule in `tests/cases/net/replica.toml` give generated datagrams of states to a client.
+Each refusal must write a reason into `why`, and must not change the client.
+Each seed gives 7 datagrams: random bytes, a cut, flipped bytes, a wrong kind, a count, a bad id, and a step.
+
+For each refusal, the rows compare the client before the take and after an apply.
+They compare the world, the places, the rings, `received` and `dropped`.
+Only `dropped` changes, by 1. The row prints the seed and the bytes of each datagram that breaks the rule.
+
 ## Functions
 
 | Function | Result |

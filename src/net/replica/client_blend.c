@@ -35,32 +35,38 @@ bool client_shape(net_client_t *n, const net_client_config_t *c,
     return (true);
 }
 
-static bool settle(const net_client_t *c, uint8_t *out,
-    const uint8_t *newest)
+static const uint8_t *newest_of(const net_client_t *c, uint32_t i)
 {
-    for (uint32_t t = 0; t < c->s.types; t++)
-        if (!replica_blend_settled(&c->s.kinds[t].layout, out
-            + c->s.kinds[t].at, newest + c->s.kinds[t].at))
-            return (false);
-    memcpy(out, newest, c->s.record);
-    return (true);
+    const uint32_t b = c->s.baselines;
+
+    return (shape_kept(&c->s, client_ring(c, i), (c->places[i].next + b - 1)
+        % b) + sizeof(uint64_t));
 }
 
 const uint8_t *client_blend(net_client_t *c, uint32_t i)
 {
-    const uint32_t b = c->s.baselines;
-    place_t *p = &c->places[i];
-    const uint8_t *newest = shape_kept(&c->s, client_ring(c, i),
-        (p->next + b - 1) % b) + sizeof(uint64_t);
-    uint8_t *out = c->blended + (size_t)i * c->s.record;
+    const uint8_t *newest = newest_of(c, i);
+    uint8_t *shown = c->blended + (size_t)i * 2 * c->s.record;
+    uint8_t *next = shown + c->s.record;
 
     if (c->blend <= 0.0 || c->chained)
         return (newest);
-    if (p->shown == SHOWN_NONE)
-        memcpy(out, newest, c->s.record);
+    if (c->places[i].shown == SHOWN_NONE)
+        memcpy(shown, newest, c->s.record);
+    memcpy(next, shown, c->s.record);
     for (uint32_t t = 0; t < c->s.types; t++)
-        replica_blend_layout(&c->s.kinds[t].layout, out + c->s.kinds[t].at,
-            newest + c->s.kinds[t].at, c->blend);
-    p->shown = settle(c, out, newest) ? SHOWN_SETTLED : SHOWN_MOVING;
-    return (out);
+        (void)replica_blend_step(&c->s.kinds[t].layout, next
+            + c->s.kinds[t].at, newest + c->s.kinds[t].at, c->blend);
+    return (next);
+}
+
+void client_blend_keep(net_client_t *c, uint32_t i)
+{
+    uint8_t *shown = c->blended + (size_t)i * 2 * c->s.record;
+
+    if (c->blend <= 0.0 || c->chained)
+        return;
+    memcpy(shown, shown + c->s.record, c->s.record);
+    c->places[i].shown = memcmp(shown, newest_of(c, i), c->s.record)
+        ? SHOWN_MOVING : SHOWN_SETTLED;
 }

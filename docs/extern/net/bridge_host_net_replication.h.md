@@ -204,14 +204,20 @@ With `blend` above 0, the client shows a smooth path to the newest state. The bl
 The client keeps a shown record for each entity. Each apply moves it from the shown value toward the newest state, and writes it. The `blend` of each field tells the move:
 
 - 1, a position: `newest * (1 - blend) + shown * blend`. So at 0.25, the shown value keeps a quarter of its distance to the newest one.
-- 2, an angle in degrees: the arc from the newest to the shown angle is wrapped into -180 to 180. So the move takes the short arc. The result is wrapped into 0 to below 360. So 1 and a shown 359 give 0 at 0.5.
+- 2, an angle in degrees: the arc from the newest to the shown angle is wrapped into -180 to 180. So the move takes the short arc. The result is wrapped into 0 to below 360. So 1 and a shown 359 give 0 at 0.5. A float of 4 bytes that rounds up to 360 is written as 0.
 - 3, a quaternion: when the dot product of the 2 quaternions is below 0, the shown one is flipped, since both give the same rotation. Then the mix of each part, and a normalize to unit length.
 - 0: the newest value. A count or an id has no blend, so each integer and each field of bytes takes 0.
 
 The mix is in doubles, in a form that stays finite for finite values. A float of 4 bytes is rounded once, at the write.
 
-Each apply moves the shown record, also an apply with no new state. A field is near when it is within `0.5 / scale` of the newest value, half a step of its quantization. When each field of a blend is near, the client writes the newest state exactly. The entity is then settled, and an apply with no new state writes it no more.
-So the host calls `net_client_apply` once a frame, and each moved entity comes to rest on the newest state.
+Each apply moves the shown record, also an apply with no new state. A field is near when it is within `0.5 / scale` of the newest value, half a step of its quantization.
+The client writes the newest state exactly when each field of a blend of a type is near. It also does so when the mix leaves the stored bytes of each such field as they were.
+A mix can stop short of the newest value: when its step is below half a step of the float.
+
+The mix gives a quaternion of unit length. So a quaternion is near when each part is within `0.5 / scale` of the newest one scaled to length 1. Each quaternion is near a newest one of length 0.
+
+The entity is then settled, and an apply with no new state writes it no more. So the host calls `net_client_apply` once a frame, and each moved entity comes to rest on the newest state.
+The shown record moves only when the world takes the write. So a refused write and its retry move it once.
 
 A straight mix of a rotation is wrong: the angles 359 and 1 mix to 180, and a mixed quaternion is not of unit length. So mark an angle 2 and a quaternion 3, never 1.
 A blend above 0 with no field of a blend is refused at the open.
@@ -219,7 +225,7 @@ A blend above 0 with no field of a blend is refused at the open.
 An entity with 1 state, such as a new one, writes that state. A blend needs 2 kept states, so it needs `baselines` from 2.
 
 With a chain, the world holds the state that the steps run from. So an apply with a chain writes the newest state with no blend, also in a rollback and in each step that runs again. A predicting client smooths its view in the host.
-The open counts the shown records against `memory`.
+The open counts 2 records of each entity against `memory`: the shown record, and the next one that a write names.
 
 ## The order of the steps
 

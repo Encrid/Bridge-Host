@@ -119,12 +119,20 @@ constexpr uint32_t RULE_CHAIN = 2;
 constexpr uint32_t RULE_SHORT = 4;
 constexpr uint32_t RULE_EACH = 8;
 constexpr uint32_t RULE_QUAT = 16;
+constexpr uint32_t RULE_FLOAT = 32;
+constexpr uint32_t RULE_ANY = 64;
+constexpr uint32_t RIG_NAIVE = 8;
 
 uint64_t rig_next(uint64_t *s);
 
 bool rig_rule_seed(uint64_t seed, uint32_t mode, char *fault);
 
 bool rig_quat_seed(uint64_t seed, uint32_t mode, char *fault);
+
+void rig_frames(const net_layout_t *l, uint8_t *shown,
+    const uint8_t *newest, uint64_t count);
+
+bool rig_float_seed(uint64_t seed, uint32_t mode, char *fault);
 
 int rig_direct(const char *word);
 

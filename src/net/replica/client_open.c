@@ -40,7 +40,7 @@ static wide_t client_bytes(const net_client_t *c,
     place += (wide_t)h->types * sizeof(net_edit_t);
     bytes += (wide_t)h->count * place;
     bytes += (wide_t)c->history * (sizeof(uint64_t) + c->input_bytes);
-    bytes += config->blend > 0.0 ? (wide_t)h->count * h->record : 0;
+    bytes += config->blend > 0.0 ? (wide_t)2 * h->count * h->record : 0;
     return (bytes + (wide_t)2 * h->mtu + (wide_t)2 * h->record);
 }
 
@@ -61,7 +61,7 @@ static bool take_memory(net_client_t *c, const char *identity, double blend)
     c->inputs = calloc(c->history, c->input_bytes);
     c->input_steps = calloc(c->history, sizeof(uint64_t));
     if (c->blend > 0.0)
-        c->blended = calloc(count, c->s.record);
+        c->blended = calloc(count, (size_t)2 * c->s.record);
     return (c->identity && c->places && c->saved && c->rings && c->edits
         && c->ids && c->marks && (!c->history || (c->inputs
         && c->input_steps)) && (c->blend <= 0.0 || c->blended)

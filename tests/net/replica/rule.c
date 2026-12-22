@@ -40,8 +40,8 @@ static void move(rig_t *r, uint64_t *s, uint32_t mode)
     if (mode & RULE_ANGLE)
         (void)put(r, false, "hp:100:%g", (double)(rig_next(s) % 1440) / 4.0);
     else
-        (void)put(r, false, "x:100:%g", (double)(rig_next(s) % 4001) / 4.0
-            - 500.0);
+        (void)put(r, false, "x:100:%.2f", (double)(rig_next(s) % 800001)
+            / 4.0 - 100000.0);
     if (rig_op(r, "step") && rig_op(r, "pump"))
         (void)rig_op(r, "apply");
 }

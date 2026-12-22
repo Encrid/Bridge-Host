@@ -49,7 +49,8 @@ def judged(every, mode, values):
     links = {artifact['name']: linked_of(artifact, named, values) for artifact in shipped}
     stray = [(name, link[1]) for name, link in links.items() if link[1]]
     if stray:
-        print('cut_shipped.py: %s links %s, which names no artifact of the build' % stray[0])
+        print('cut_shipped.py: %s links the file %s of the build output, which names no artifact'
+              % (stray[0][0], PurePosixPath(stray[0][1]).name))
         return
     cuts = sorted(artifact['name'] for artifact in shipped if is_cut(artifact)
                   or any(a.get('test') or is_cut(a) for a in links[artifact['name']][0]))

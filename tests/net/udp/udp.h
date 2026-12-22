@@ -48,7 +48,7 @@ int udp_run(const udp_plan_t *plan);
 
 bool udp_turn(udp_peer_t *p, const udp_plan_t *plan);
 
-int udp_alone(char **words);
+int udp_alone(int count, char **words);
 
 int udp_talk(const char *kind, udp_pair_t *pair);
 

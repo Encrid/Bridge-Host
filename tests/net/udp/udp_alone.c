@@ -61,7 +61,7 @@ static int open_pair(udp_pair_t *pair)
     return (0);
 }
 
-int udp_alone(char **words)
+int udp_alone(int count, char **words)
 {
     udp_pair_t pair = {};
     int result = 0;
@@ -69,7 +69,7 @@ int udp_alone(char **words)
     if (!strcmp(words[1], "open") || !strcmp(words[1], "busy"))
         return (open_some(!strcmp(words[1], "busy")));
     if (!strcmp(words[1], "book"))
-        return (set_book(words[2]));
+        return (count == 3 ? set_book(words[2]) : 2);
     if (!open_pair(&pair))
         result = udp_talk(words[1], &pair);
     os_socket_close(pair.other);

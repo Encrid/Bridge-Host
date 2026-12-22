@@ -16,6 +16,11 @@ static void settle(rig_t *r)
     if (r->wide)
         r->fields[0] = (net_field_t){ .scale = 100.0, .size = sizeof(double),
             .kind = NET_FIELD_FLOAT };
+    if (r->rot)
+        r->fields[0] = (net_field_t){ .scale = 100.0, .size = sizeof(float),
+            .kind = NET_FIELD_FLOAT };
+    r->fields[0].blend = (uint8_t)(r->marks & 1);
+    r->fields[1].blend = (uint8_t)(r->marks >> 1 & 1);
     r->types[0].layout.count = r->wide ? 1 : r->types[0].layout.count;
     r->cc.replica = r->sc.replica;
     r->cc.memory = r->cmemory;

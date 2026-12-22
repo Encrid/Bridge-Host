@@ -7,4 +7,6 @@ claims = { status = 0 }
 rows = [
     { name = "no package ships a cut build, as each archive and program with a cut is a test artifact", in = "real", claims = { line = ["shipped cut builds: 0"] }, false = "old" },
     { name = "a shipped program that links a cut archive is a cut build", in = "link", claims = { line = ["shipped cut builds: 1 net-replica-shipped"] }, false = "unlinked" },
+    { name = "a shipped program that links a test archive with a cut define and no -cut in its name is a cut build", in = "renamed", claims = { line = ["shipped cut builds: 1 net-replica-shipped"] }, false = "unlinked" },
+    { name = "a mode that the check does not know is refused, and runs no check", in = "linked", claims = { line = ["cut_shipped.py: no mode linked: the modes are real, old, link, renamed, unlinked"] }, false = "link" },
 ]

@@ -5,22 +5,33 @@
 */
 #include "world.h"
 
-static int32_t get_since(rpc_call_t *call, uint32_t *since)
+static int32_t get_since(rpc_call_t *call, uint32_t from, uint32_t *since,
+    int64_t *tick)
 {
     int32_t token = json_find(call->r, call->params, "since");
+    uint32_t given = 0;
 
     if (token < 0 || json_get_uint(call->r, token, since))
         return (rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
             "since is a whole number of 32 bits"));
+    if (from == 0)
+        return (0);
+    token = json_find(call->r, call->params, "tick");
+    if (token < 0 || json_get_uint(call->r, token, &given))
+        return (rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
+            "tick is a whole number of 32 bits: the tick of the first page"));
+    *tick = given;
     return (0);
 }
 
-static int32_t take_changes(rpc_call_t *call, uint32_t since, int64_t *tick)
+static int32_t take_changes(rpc_call_t *call, uint32_t from, uint32_t since,
+    int64_t *tick)
 {
     inspector_t *in = call->in;
     int count = 0;
 
-    *tick = in->source.read_tick(in->source.ud);
+    if (from == 0)
+        *tick = in->source.read_tick(in->source.ud);
     if (*tick < 0)
         return (rpc_refuse(call, INSPECTOR_SOURCE_REFUSED,
             "the source refused the tick of the world"));
@@ -64,8 +75,8 @@ static int32_t take_since(rpc_call_t *call, rpc_page_t *page,
     uint32_t since = 0;
     int32_t code = rpc_get_page(call, page);
 
-    code = code ? code : get_since(call, &since);
-    return (code ? code : take_changes(call, since, tick));
+    code = code ? code : get_since(call, page->from, &since, tick);
+    return (code ? code : take_changes(call, page->from, since, tick));
 }
 
 int32_t world_run_watch(rpc_call_t *call)

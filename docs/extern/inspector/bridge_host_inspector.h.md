@@ -116,7 +116,7 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 | `world.entity` | `id` | `id`, `table`, and `components`: the head and the `value` of each component of the entity. |
 | `world.value` | `id`, `name` | `id`, the head of the type, and the `value` that the entity carries. A toggle also gives `on`. The id 0 names a singleton. |
 | `world.query` | `query`, `from`, `most` | `entities`: the id of each entity that Bridge matches for the terms of the text, first walked first. *A query*. |
-| `world.watch` | `since`, `from`, `most` | `tick`: the tick to give as `since` in the next watch. `changes`: what changed at or after `since`. *The changes*. |
+| `world.watch` | `since`, `from`, `most`, `tick` | `tick`: the tick of the first page, to give as `since` in the next watch. `changes`: what changed at or after `since`. *The changes*. |
 | `world.messages` | `name`, `from`, `most` | `messages`: the value of each message of the type, from the batch of the last call of the world, in the order of the sends. |
 | `world.send` | `name`, `value` | `sent`: true. Sends a message of the type, with the value, as the module of `identity` of the config. |
 | `world.spawn` | `count` | `ids`: the id of each new entity. `count` is 1 when it is absent, and at most the rows of the config. |
@@ -167,10 +167,13 @@ Bridge refuses a term of `~` or a target term, since a query of the host has no 
 ## The changes
 
 `world.watch` reads `read_tick`, then `read_changes` since the tick `since`, a whole number of 32 bits.
+A later page, with `from` above 0, reads no tick of the source. It needs `tick`, the tick of the first page, and gives it back.
+
 Each change holds `table` and `type`, in the order of `bridge_read_changes`. A `table` of 0 holds the types outside the tables.
 `type` is the name of the type whose column changed. It is null for a change of the rows: a spawn, a move, a destroy or a detach.
 
-A tool keeps `tick`, and gives it as `since` in its next watch. It then gets only the later changes.
+A tool keeps `tick` of the first page. It gives it as `tick` in each later page, and as `since` in its next watch.
+Thus a change that comes between 2 pages comes again in the next watch. A change can come twice, but the tool loses no change.
 The world needs `track_changes`, else the source refuses the changes.
 
 `read_changes`, as `bridge_read_changes`, takes no first item: it writes the changes from the first one.
@@ -437,6 +440,7 @@ Connection: close\r
 - `the source refused to list the types of a table`
 - `the source refused a column of the table`
 - `since is a whole number of 32 bits`
+- `tick is a whole number of 32 bits: the tick of the first page`
 - `the source refused the tick of the world`
 - `the source refused the changes: track_changes is off, or it cannot read`
 - `the source refused to list the cells of a type`

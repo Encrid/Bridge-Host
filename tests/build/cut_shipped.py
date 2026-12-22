@@ -3,10 +3,10 @@
 # Under the GNU Affero General Public License, version 3 only: see license.
 import argparse
 import sys
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 
-MODES = ('real', 'old', 'link', 'renamed', 'unlinked', 'stray')
+MODES = ('real', 'old', 'link', 'renamed', 'unlinked', 'stray', 'dist', 'outside')
 
 
 def is_cut(artifact):
@@ -15,29 +15,32 @@ def is_cut(artifact):
 
 
 def linked_of(artifact, named, values):
-    """Gives the artifacts that the artifact links under {out}, each found by the file of its expanded path, and the
-    first link under {out} that names no artifact. A link outside {out} is not of this build."""
+    """Gives the artifacts that the artifact links in the build output, and the first link there that names none. Each
+    link is expanded and resolved, so any spelling of the out folder counts. A link outside it is not of this build."""
     import shared
-    found, stray = [], None
-    for path in [p for p in artifact.get('link', []) if p.startswith('{out}/')]:
-        name = PurePosixPath(shared.expanded([path], values)[0]).name.split('.')[0]
-        if name in named:
+    out, found, stray = Path(values['out']).resolve(), [], None
+    for path in artifact.get('link', []):
+        file = Path(shared.expanded([path], values)[0]).resolve()
+        name = file.name.split('.')[0]
+        if file.is_relative_to(out) and name in named:
             found.append(named[name])
-        stray = stray or (None if name in named else path)
+        stray = stray or (file.name if file.is_relative_to(out) and name not in named else None)
     return found, stray
 
 
 def shipped_as(every, mode):
     """Gives the shipped artifacts. old drops test from the cut archives. link ships a program that links a cut archive;
     renamed ships one that links a test archive with a cut define and no -cut in its name; stray ships one that links a
-    file of no artifact; unlinked drops the link."""
+    file of no artifact; dist links net-cut-near by another spelling of the out folder, and outside links a file of that
+    name outside it; unlinked drops the link."""
     every = every + ([{'name': 'net-relay-near', 'kind': 'archive', 'test': True, 'defines': ['NET_CUT_NEAR_ONLY']}]
                      if mode == 'renamed' else [])
     shipped = [artifact for artifact in every if not artifact.get('test')
                or (mode == 'old' and is_cut(artifact) and artifact['kind'] == 'archive')]
-    if mode in ('link', 'renamed', 'unlinked', 'stray'):
+    if mode in ('link', 'renamed', 'unlinked', 'stray', 'dist', 'outside'):
         link = {'link': ['{out}/net-cut-near{library}'], 'renamed': ['{out}/net-relay-near.a'],
-                'stray': ['{out}/net-gone.a']}.get(mode, [])
+                'stray': ['{out}/net-gone.a'], 'dist': ['{dist}/scratch/net-cut-near.a'],
+                'outside': ['{dist}/net-cut-near.a']}.get(mode, [])
         shipped.append({'name': 'net-replica-shipped', 'kind': 'program', 'link': link})
     return every, shipped
 
@@ -49,8 +52,7 @@ def judged(every, mode, values):
     links = {artifact['name']: linked_of(artifact, named, values) for artifact in shipped}
     stray = [(name, link[1]) for name, link in links.items() if link[1]]
     if stray:
-        print('cut_shipped.py: %s links the file %s of the build output, which names no artifact'
-              % (stray[0][0], PurePosixPath(stray[0][1]).name))
+        print('cut_shipped.py: %s links the file %s of the build output, which names no artifact' % stray[0])
         return
     cuts = sorted(artifact['name'] for artifact in shipped if is_cut(artifact)
                   or any(a.get('test') or is_cut(a) for a in links[artifact['name']][0]))
@@ -61,8 +63,10 @@ def main():
     root = Path(sys.argv[1])
     sys.path.insert(0, str(root / '.toolchain' / 'tools'))
     import build
+    import fetch
     config, values = build.prepared(argparse.Namespace(root=root, target=sys.argv[2], debug=False, out=None, set=[],
                                                        part=None))
+    fetch.sources(config, values, False)
     every = build.artifacts(config)
     for line in sys.stdin:
         if not line.strip():

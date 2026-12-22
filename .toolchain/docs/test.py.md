@@ -29,7 +29,8 @@
 | `sources_of(item, outputs, values)` | Gives the files of 1 item of `folders`: the artifact or the file, or each file of the project that a pattern with `*` matches. It stops the run if a pattern matches no file. |
 | `cleared(folder)` | Removes a folder with all its files, also a file that is read-only on Windows, such as an object of git. It changes the mode of no other file, so a link keeps the mode of its build output. |
 | `renamed(source, target)` | Renames a file onto its target. On Windows, it renames with the POSIX semantics, so the rename succeeds while a program holds the target open with a share of the delete. If the file system refuses it, it renames with `os.replace`. |
-| `scripted(running, script, outputs, values)` | Does the steps of a script. It stops the command, and then stops `test`, when a file that `remove` names does not exist. |
+| `script_stop(running, text)` | Stops the command of a script, and then stops `test` with the text. |
+| `scripted(running, script, outputs, values)` | Does the steps of a script. It calls `script_stop` when a source of `put` is missing or is no file, or when a file that `remove` names does not exist. |
 | `expanded_hold(hold, values)` | Gives the hold with the variables replaced in `file`, `call` and `until`: *The hold*. |
 | `held(hold, values)` | Gives the text of a hold in `C23_FAIL`, or the empty text with no hold: *The hold*. |
 | `hold_checked(hold, name, path, calls, values)` | Stops if the hold of the case `name` of the file `path` has a fault: *The hold*. |
@@ -165,8 +166,18 @@ Then it renames each copy onto its target, the last file of the step first.
 So a program that runs always finds the old file or the whole new file, and never a missing or a partial file.
 A copy can take long, for example when the antivirus scans the new file. Thus no copy runs between 2 renames of a step.
 
-A rename changes only the entries of the folders, and copies no content. So no scan of the antivirus runs between 2 renames, and the files of a step land close together.
-A program that sees the first file of a step new finds each other file of the step new too. `tests/build/landed.py` proves it in each copy of its case.
+Each copy reads its source before a file of the step lands. So a source that is also a target of the step gives its old file.
+When 2 keys name the same file, the first key lands last, and its file stays.
+Before the first copy, `scripted` checks that each source exists and is a file. So a missing source or a folder leaves no copy.
+
+A rename changes only the entries of the folders, and copies no content. So the files of a step land close together.
+A program that sees the first file of a step new finds each other file of the step new too.
+`tests/build/landed.py` proves it in each copy of its case.
+
+The case also catches a put that copies and renames each file in turn. When such a put lands a file, the copy of the next file is missing or partial.
+The program can see the landed file late, after the next copy ended. Then it misses such a put, and it misses more under load.
+The true case does not depend on this time: each copy ends before the first rename, so the claim holds at each moment.
+
 A rename does not write into the old file, so a put never writes into a linked file.
 On Windows, `renamed` uses the POSIX semantics, so a put also replaces a file that the program holds open, if its handle shares the delete.
 

@@ -24,6 +24,13 @@ enum net_field_kind : uint8_t {
     NET_FIELD_FLOAT = 3
 };
 
+enum net_blend : uint8_t {
+    NET_BLEND_NONE = 0,
+    NET_BLEND_LINEAR = 1,
+    NET_BLEND_ANGLE = 2,
+    NET_BLEND_QUATERNION = 3
+};
+
 typedef struct {
     double scale;
     uint32_t offset;

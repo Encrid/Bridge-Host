@@ -83,6 +83,8 @@ bool rig_open(rig_t *r);
 
 double rig_read_float(const void *at, size_t size);
 
+int rig_mix(const char *arg);
+
 void rig_close(rig_t *r);
 
 bool rig_op(rig_t *r, const char *word);

@@ -139,7 +139,7 @@ A list gives at most `most` items, from the item `from`. `from` is 0 when it is 
 Each list also gives `count`, the items that the source gave, and `next`, the `from` of the next page, or null after the last page.
 A budget and a row of usage hold each field of `bridge_budget_t` and of `bridge_module_usage_row_t`, by name, except `pad`.
 
-The views come only as JSON. Over HTTP, each method uses the one path `/`. `world.query` takes a text, not terms as JSON.
+The views come only as JSON. Over HTTP, each method of JSON-RPC uses the one path `/`. `world.query` takes a text, not terms as JSON.
 The inspector sets no break on a write, since Bridge gives no hook on a write of a column.
 
 | Not used | Add it only if |

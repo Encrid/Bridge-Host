@@ -210,6 +210,8 @@ A server or a client past its `memory` is refused at the open, with the bytes in
 
 ## The blend
 
+The blend is the ruling of the owner: a blend of 2 states of the server in the part, as a setting, off by default. It smooths the view toward the newest state of the server.
+
 With `blend` above 0, the client shows a smooth path to the newest state. The blend is for the view only: the newest state of the server stays the state of the client.
 The client keeps a shown record for each entity. Each apply moves it from the shown value toward the newest state, and writes it. The `blend` of each field tells the move:
 

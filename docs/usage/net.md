@@ -53,7 +53,7 @@ Each release of the part `net` holds the archives `net.a` and `net_udp.a`, and t
    Open `net_client_open` with the same types and range.
 3. At each frame of the client, call `net_client_pump`. It takes the states of the server, and sends the acks.
 4. Call `net_client_apply` to write the states into the world, as the module `identity`. With a chain, it predicts: give each input with `net_client_input`.
-5. To smooth the states, set `blend` of the client config, from 0 to below 1. The default, 0, is off. Mark the position fields with `blend` 1: `docs/extern/net/bridge_host_net_replication.h.md`, *The blend*, tells why a rotation stays unmarked.
+5. To smooth the states, set `blend` of the client config, from 0 to below 1. The default, 0, is off. Mark each position field with `blend` 1, and an angle with 2. Mark the first float of a quaternion with 3: `docs/extern/net/bridge_host_net_replication.h.md`, *The blend*.
 
 ### The blocks of replication
 

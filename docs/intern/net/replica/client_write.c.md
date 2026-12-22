@@ -12,8 +12,6 @@ So a spawn finds its index free when the old entity there ended. The attaches na
 The client keeps the result of a phase only after the world took it. A refused phase changes no place, and each later phase waits.
 A place stays `dirty` until its attaches are taken, so the next apply writes it again. The ack of the client does not change that.
 
-The test archive `net-cut` builds this file with `NET_CUT_KEEP_EARLY`. Then `put_one` keeps the blend of a place before the world takes the write, as before the fix.
-
 ## Functions
 
 | Function | Result |

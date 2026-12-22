@@ -2,7 +2,10 @@
 
 This file reads and writes a float field of a record, and tells whether a shown record has come to its newest record.
 
-The test archive `net-cut` builds it with `NET_CUT_NEAR_ONLY` and `NET_CUT_QUAT_RAW`. Then `replica_blend_step` settles only on the near test, and a quaternion is near only to the newest one as it is, as before the fix. The false variants of the blend rules run on that archive.
+The test archive `net-cut-near` builds it with `NET_CUT_NEAR_ONLY`. Then `replica_blend_step` settles only on the near test, as before the fix. The false variant of the float rule runs on that archive.
+
+The test archive `net-cut-quat` builds it with `NET_CUT_QUAT_RAW`. Then a quaternion is near only to the newest one as it is, as before the fix. The false variant of the quaternion rule runs on that archive.
+Each archive holds one cut, so each false variant fails by its own cut alone.
 
 ## Functions
 

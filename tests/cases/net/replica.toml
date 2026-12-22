@@ -177,6 +177,7 @@ rows = [
     { name = "no memory for the client at allocation 24 refuses the open", in = "+refuse calloc=24 spawn:100:5", claims = { line = ["client 0: no memory", "status 1"] }, false = "spawn:100:5" },
     { name = "no memory for the client at allocation 25 refuses the open", in = "+refuse calloc=25 spawn:100:5", claims = { line = ["client 0: no memory", "status 1"] }, false = "spawn:100:5" },
     { name = "no memory for the client at allocation 26 refuses the open", in = "+refuse calloc=26 spawn:100:5", claims = { line = ["client 0: no memory", "status 1"] }, false = "spawn:100:5" },
+    { name = "no memory for the blend of the client, at allocation 23 with a blend, refuses the open", in = "+refuse calloc=23 marks=4 blend=0.5 spawn:100:5", claims = { line = ["client 0: no memory", "status 1"] }, false = "marks=4 blend=0.5 spawn:100:5" },
     { name = "no memory for the name of the module refuses the open", in = "+refuse malloc=1 spawn:100:5", claims = { line = ["client 0: no memory", "status 1"] }, false = "spawn:100:5" },
     { name = "blend: off by default, the client writes the newest state of the server", in = "spawn:100:5 x:100:1 step pump apply x:100:3 step pump apply world", claims = { line = ["client 0: 100.1 hp 5 x 3 mark 0 table 1"] }, false = "blend=0.5 spawn:100:5 x:100:1 step pump apply x:100:3 step pump apply world" },
     { name = "blend: on, the client writes each float as the blend of the newest state and the state before it, and each other field as the newest", in = "blend=0.25 spawn:100:5 x:100:1 step pump apply hp:100:9 x:100:3 step pump apply world", claims = { line = ["client 0: 100.1 hp 9 x 2.5 mark 0 table 1"] }, false = "blend=0 spawn:100:5 x:100:1 step pump apply hp:100:9 x:100:3 step pump apply world" },
@@ -198,6 +199,8 @@ rows = [
     { name = "rule: for generated quaternions and frames, a blended quaternion comes to the newest one exactly, seeds 1 to 64", in = "rule:quat:1:64", claims = { line = ["rule quat: 64 seeds hold"] }, false = "rule:quat-short:1:64" },
     { name = "rule: with a chain, the world after each apply holds the newest state of the server, never a blend, seeds 1 to 64", in = "rule:chain:1:64", claims = { line = ["rule chain: 64 seeds hold"] }, false = "rule:chain-off:1:64" },
     { name = "blend: an angle of 4 bytes that the mix rounds up to 360 is written as 0, so it stays below 360", in = "mix:0.5:2:4:0,0,0,0:359.99997,0,0,0", claims = { line = ["mix: 0 0 0 0, length 0"] }, false = "mix:0.5:2:4:0,0,0,0:359.99,0,0,0" },
+    { name = "blend: an angle of 8 bytes that the mix rounds up to 360 is written as 0, so it stays below 360", in = "mix:0.25:2:8:0,0,0,0:359.99999999999994,0,0,0", claims = { line = ["mix: 0 0 0 0, length 0"] }, false = "mix:0.25:2:8:0,0,0,0:359.9,0,0,0" },
+    { name = "blend: an angle of 4 bytes mixes on the short arc across 0, and stays below 360", in = "mix:0.5:2:4:20,0,0,0:350,0,0,0", claims = { line = ["mix: 5 0 0 0, length 5"] }, false = "mix:0.5:2:4:20,0,0,0:30,0,0,0" },
     { name = "blend: on, a float of 8 bytes blends as a float of 4 bytes does", in = "wide=1 marks=1 blend=0.25 spawn:100:5 x:100:1 step pump apply x:100:3 step pump apply world", claims = { line = ["client 0: 100.1 wide 2.5"] }, false = "wide=1 marks=1 blend=0 spawn:100:5 x:100:1 step pump apply x:100:3 step pump apply world" },
     { name = "blend: on, a field with blend 1 blends, and a field with blend 0, such as a rotation, takes the newest value", in = "rot=1 blend=0.25 spawn:100:0 hp:100:359 x:100:1 step pump apply hp:100:1 x:100:3 step pump apply world", claims = { line = ["client 0: 100.1 rot 1 x 2.5"] }, false = "rot=1 marks=5 blend=0.25 spawn:100:0 hp:100:359 x:100:1 step pump apply hp:100:1 x:100:3 step pump apply world" },
     { name = "blend: on with no field of a blend is refused at the open", in = "marks=0 blend=0.5", claims = { line = ["client 0: blend is 0.5 and no field has a blend: mark the positions and the rotations", "status 1"] }, false = "marks=4 blend=0.5" },
@@ -212,7 +215,7 @@ run = ["{out}/net-replica-unit{exe}"]
 process = "script"
 stdin = "rule:float:1:64\n"
 claims = { line = ["rule float: 64 seeds hold"] }
-false = { run = ["{out}/net-replica-cut{exe}"] }
+false = { run = ["{out}/net-replica-cut-near{exe}"] }
 
 [[case]]
 name = "rule: a quaternion of 4-byte floats, quantized at scale 10000 and 1000000, of another length or zero, comes to rest on the newest one exactly, seeds 1 to 64"
@@ -220,7 +223,7 @@ run = ["{out}/net-replica-unit{exe}"]
 process = "script"
 stdin = "rule:quat-any:1:64\n"
 claims = { line = ["rule quat-any: 64 seeds hold"] }
-false = { run = ["{out}/net-replica-cut{exe}"] }
+false = { run = ["{out}/net-replica-cut-quat{exe}"] }
 
 [[case]]
 name = "blend: a write that the world refuses leaves the shown state as it was, so the retry blends once"
@@ -228,4 +231,4 @@ run = ["{out}/net-replica-unit{exe}"]
 process = "script"
 stdin = "blend=0.5 spawn:100:1 step pump apply x:100:3 step pump break:9 apply break:0 apply world\n"
 claims = { line = ["client 0: 100.1 hp 1 x 1.5 mark 0 table 1"] }
-false = { run = ["{out}/net-replica-cut{exe}"] }
+false = { run = ["{out}/net-replica-cut-keep{exe}"] }

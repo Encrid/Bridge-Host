@@ -79,7 +79,7 @@ bool rig_show_op(rig_t *r, const char *op, const char *arg)
     if (!strcmp(op, "counts"))
         rig_counts(r);
     if (!strcmp(op, "forge") || !strcmp(op, "forgeacks"))
-        rig_forge(r, op[5] == 'a');
+        rig_fuzz(r, op[5] == 'a', arg);
     if (!strcmp(op, "inject"))
         rig_inject(r, arg);
     if (!strcmp(op, "sfault"))

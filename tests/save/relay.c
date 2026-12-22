@@ -30,7 +30,7 @@ int64_t world_relay(void *ud, const bridge_relay_t *r)
 
     if (!strcmp(show_name(&was), "game:Body"))
         mode = w->relay;
-    if (r->lost.at)
+    if (r->lost.at && !w->quiet)
         printf("probe %s: %u descriptions, %u bytes into %llu\n",
             show_name(&was), r->was_count, r->len,
             (unsigned long long)r->out.len);

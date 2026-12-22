@@ -123,7 +123,7 @@ static int run(int count, char **words)
     while (count >= 4 && s < SETUPS + SETUP_COUNT && strcmp(s->name, name))
         s++;
     if (count < 4 || s == SETUPS + SETUP_COUNT)
-        return (reads_run(count, words));
+        return (save_run_other(count, words));
     t = (test_t){};
     if (!world_shape(&t.from, s->from) || !world_shape(&t.into, s->shape))
         return (2);

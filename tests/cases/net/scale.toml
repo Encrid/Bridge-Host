@@ -1,0 +1,14 @@
+code = ["include/net/**", "src/net/replica/**", "src/net/replication/**", "tests/net/replica/**", "tests/cases/net/scale.toml"]
+
+# The bytes that the server sends for 1 changed entity follow the change, not
+# the world: the need Scalable of docs/contributing/needs.md. Each row first
+# sends each entity and takes the acks, then changes 1 entity. The difference
+# of the 2 counts is the bytes of the change: 25 at 4 and at 40 entities.
+[[case]]
+name = "the bytes of 1 change at 2 sizes of the world"
+run = ["{out}/net-replica-unit{exe}"]
+claims = { status = 0 }
+rows = [
+    { name = "a change of 1 entity among 4 sends 25 bytes more", in = "count=64 spawn:100:5 spawn:101:5 spawn:102:5 spawn:103:5 step pump apply step pump apply step pump apply step pump apply counts hp:100:6 step pump apply counts", claims = { line = ["server: sent 1, received 1, dropped 0, bytes 64", "server: sent 2, received 1, dropped 0, bytes 89"] }, false = "count=64 spawn:100:5 spawn:101:5 spawn:102:5 spawn:103:5 step pump apply step pump apply step pump apply step pump apply counts hp:100:6 hp:101:6 hp:102:6 hp:103:6 step pump apply counts" },
+    { name = "a change of 1 entity among 40 sends 25 bytes more, as among 4", in = "count=64 spawn:100:5 spawn:101:5 spawn:102:5 spawn:103:5 spawn:104:5 spawn:105:5 spawn:106:5 spawn:107:5 spawn:108:5 spawn:109:5 spawn:110:5 spawn:111:5 spawn:112:5 spawn:113:5 spawn:114:5 spawn:115:5 spawn:116:5 spawn:117:5 spawn:118:5 spawn:119:5 spawn:120:5 spawn:121:5 spawn:122:5 spawn:123:5 spawn:124:5 spawn:125:5 spawn:126:5 spawn:127:5 spawn:128:5 spawn:129:5 spawn:130:5 spawn:131:5 spawn:132:5 spawn:133:5 spawn:134:5 spawn:135:5 spawn:136:5 spawn:137:5 spawn:138:5 spawn:139:5 step pump apply step pump apply step pump apply step pump apply counts hp:100:6 step pump apply counts", claims = { line = ["server: sent 1, received 1, dropped 0, bytes 532", "server: sent 2, received 1, dropped 0, bytes 557"] }, false = "count=64 spawn:100:5 spawn:101:5 spawn:102:5 spawn:103:5 spawn:104:5 spawn:105:5 spawn:106:5 spawn:107:5 spawn:108:5 spawn:109:5 spawn:110:5 spawn:111:5 spawn:112:5 spawn:113:5 spawn:114:5 spawn:115:5 spawn:116:5 spawn:117:5 spawn:118:5 spawn:119:5 spawn:120:5 spawn:121:5 spawn:122:5 spawn:123:5 spawn:124:5 spawn:125:5 spawn:126:5 spawn:127:5 spawn:128:5 spawn:129:5 spawn:130:5 spawn:131:5 spawn:132:5 spawn:133:5 spawn:134:5 spawn:135:5 spawn:136:5 spawn:137:5 spawn:138:5 spawn:139:5 step pump apply step pump apply step pump apply step pump apply counts hp:100:6 hp:101:6 hp:102:6 hp:103:6 step pump apply counts" },
+]

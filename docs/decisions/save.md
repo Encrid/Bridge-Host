@@ -40,7 +40,7 @@ Bridge docs/decisions/reflection.md, *1. The problem*
 
 ## 3. References
 
-The research of 2026-12-10 holds each path below, in its rows D2, E3 and E7. Its folder is D:/Work/m42/research.
+Each reference below was read on 2026-12-10.
 
 | Reference | Format | A change of a layout | The ids |
 | --- | --- | --- | --- |

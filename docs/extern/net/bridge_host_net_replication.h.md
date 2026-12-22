@@ -425,7 +425,7 @@ It gives null when the open fails. The faults of the shared config are those of 
 - `blend is <x> and baselines is <n>: a blend needs 2 baselines`
 - `blend is <x> and no field has a blend: mark the positions and the rotations`
 - `memory: <count> entities and a record of <n> bytes take <n> bytes, past <memory>`
-- `no memory for <part>`: the first room that it could not take, such as `the client`, `the places` or `the blended records`
+- `no memory for <part>`, the first missing room of the client, such as `the client`, `the places` or `the blended records`
 
 The client needs `find_type`, `spawn_at` and `write` of the world, and `run` for a rollback.
 

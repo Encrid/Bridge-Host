@@ -62,10 +62,10 @@ claims = { status = 0 }
 sweep = ["calloc", "malloc"]
 rows = [
     { name = "each refused call of memory refuses the open, and frees what it took", in = "open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: taken"] }, false = "open 3 1 4 2 2 4 1200 0 mesh" },
-    { name = "no memory for the lockstep refuses the open", in = "+refuse calloc=1 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
-    { name = "no memory for the streams refuses the open", in = "+refuse calloc=2 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
-    { name = "no memory for the acks refuses the open", in = "+refuse calloc=3 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
-    { name = "no memory for the datagram refuses the open", in = "+refuse malloc=1 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
-    { name = "no memory for the inputs of a peer refuses the open", in = "+refuse calloc=4 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
-    { name = "no memory for the sums of a peer refuses the open", in = "+refuse calloc=5 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
+    { name = "no memory for the lockstep refuses the open, and names it", in = "+refuse calloc=1 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory for the lockstep", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
+    { name = "no memory for the streams refuses the open, and names it", in = "+refuse calloc=2 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory for the streams", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
+    { name = "no memory for the acks refuses the open, and names it", in = "+refuse calloc=3 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory for the acks", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
+    { name = "no memory for the datagram refuses the open, and names it", in = "+refuse malloc=1 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory for the datagram", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
+    { name = "no memory for the inputs of a peer refuses the open, and names it", in = "+refuse calloc=4 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory for the inputs of a peer", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
+    { name = "no memory for the sums of a peer refuses the open, and names it", in = "+refuse calloc=5 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory for the sums of a peer", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
 ]

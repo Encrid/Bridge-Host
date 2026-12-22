@@ -263,6 +263,13 @@ The load calls the relay on a zero value of each saved type with rows, before it
 The load checks the whole save, the types, the losses and the ids before its first spawn. Thus each fault of the save writes nothing.
 A refusal of the target stops the load: the spawns and the values before it stay.
 
+A copy of entities into another world is a save and a load with `SAVE_NEW_IDS`, which remaps each reference.
+A move is that copy, then a destroy of each source, so it has no call of its own: Minimal.
+
+| Not used | Add it only if |
+| --- | --- |
+| A copy or a move between two worlds, as `CopyEntitiesFrom` and `MoveEntitiesFrom` of Unity | A profile shows that a save and a load cost more than a copy of the rows. |
+
 ## Messages
 
 `save_load` writes these reasons into `why`:

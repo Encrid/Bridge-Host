@@ -35,7 +35,7 @@ void rig_defaults(rig_t *r)
     r->sc.replica = (net_replica_config_t){ r->types, 1, 100, 16, 4, 1200,
         0 };
     r->cc = (net_client_config_t){ .identity = FAKE_MODULE };
-    r->marks = 2;
+    r->marks = 4;
 }
 
 static uint32_t *find_key(rig_t *r, const char *key)

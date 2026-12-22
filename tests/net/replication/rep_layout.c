@@ -29,7 +29,9 @@ static void take_field(net_field_t *f, char *word)
     f->offset = (uint32_t)strtoul(end + 1, &end, 10);
     f->size = (uint32_t)strtoul(end + 1, &end, 10);
     if (*end == ':')
-        f->scale = strtod(end + 1, nullptr);
+        f->scale = strtod(end + 1, &end);
+    if (*end == ':')
+        f->blend = (uint8_t)strtoul(end + 1, nullptr, 10);
 }
 
 static int tiny(char **words)

@@ -12,10 +12,13 @@
 
 static int run(int count, char **words)
 {
-    rig_t *r = calloc(1, sizeof(*r));
+    rig_t *r = nullptr;
     bool open = false;
     int i = 1;
 
+    if (count == 2 && !strncmp(words[1], "mix:", 4))
+        return (rig_mix(words[1] + 4));
+    r = calloc(1, sizeof(*r));
     if (!r)
         return (2);
     rig_defaults(r);

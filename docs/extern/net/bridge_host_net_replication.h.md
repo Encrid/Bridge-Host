@@ -45,6 +45,17 @@ No table maps the ids: *The ids*.
 A varint holds 7 bits in each byte, the low bits first. Each byte but the last has its high bit set.
 A difference is first zigzagged: 0 is 0, -1 is 1, 1 is 2, -2 is 3. A small change then costs 1 byte.
 
+## net_blend
+
+`enum net_blend` tells how the client blends a field, as *The blend* tells. It is the value of `net_field_t.blend`.
+
+| Value | Field | Blend |
+| --- | --- | --- |
+| `NET_BLEND_NONE`, 0 | Any field. | None: the newest value. |
+| `NET_BLEND_LINEAR`, 1 | A float, such as one axis of a position. | A straight mix. |
+| `NET_BLEND_ANGLE`, 2 | A float that holds an angle in degrees. | A mix on the short arc, then a wrap into 0 to below 360. |
+| `NET_BLEND_QUATERNION`, 3 | The first of 4 adjacent floats of one size: x, y, z and w. | A mix on the short way, then a normalize. |
+
 ## net_field_t
 
 `net_field_t` tells one field of the state of an entity.
@@ -55,7 +66,7 @@ A difference is first zigzagged: 0 is 0, -1 is 1, 1 is 2, -2 is 3. A small chang
 | `offset` | The first byte of the field in the state. |
 | `size` | The bytes of the field. |
 | `kind` | A value of `enum net_field_kind`. |
-| `blend` | 1: the client blends this float field, as *The blend* tells. 0: the client writes its newest value. Only a float takes 1. |
+| `blend` | A value of `enum net_blend`. 0: the client writes the newest value of the field. |
 | `pad` | Unused. |
 
 ## net_layout_t
@@ -116,7 +127,7 @@ The rounding uses only `floor`, `fmod` and exact operations, so each target give
 | No field, or more than `NET_FIELDS_MOST`. | `count is <count>: from 1 to <most>` |
 | A field of an unknown kind or of a size that its kind does not take. A float whose scale is not finite and above 0. | `field <index>: kind <kind> of <size> bytes, scale <scale>` |
 | A field that starts before the end of the field before it, or ends past the size. | `field <index>: bytes <start> to <end>, out of order or past <size>` |
-| A `blend` above 1, or 1 on a field that is no float. | `field <index>: blend <blend>: 1 only for a float, else 0` |
+| A `blend` past `NET_BLEND_QUATERNION`, 1 or 2 on a field that is no float, or 3 with no 4 adjacent floats of one size. The 3 fields after a 3 have `blend` 0. | `field <index>: blend <blend>: 1 or 2 on a float, 3 on the first of 4 adjacent floats of one size, else 0` |
 
 ## net_delta_most
 
@@ -200,11 +211,15 @@ A server or a client past its `memory` is refused at the open, with the bytes in
 ## The blend
 
 With `blend` above 0, the client writes a mix of the newest state and the state before it.
-Each float field whose `blend` is 1 is `newest + blend * (older - newest)`. So 0.25 writes a quarter of the way back to the older state.
-Each other field takes the newest value. That is each integer and each field of bytes, since a count or an id has no blend. It is also each float whose `blend` is 0.
+The `blend` of each field tells the mix:
 
-The blend mixes each float alone. That is right for a position, and wrong for a rotation. A mixed quaternion is not of unit length, and the angles 359 and 1 mix to 180.
-So give `blend` 1 to the fields of a position, and never to a rotation. A blend above 0 with no field of `blend` 1 is refused at the open.
+- 1, a position: `newest + blend * (older - newest)`. So 0.25 writes a quarter of the way back to the older state.
+- 2, an angle in degrees: the arc from the newest to the older angle is wrapped into -180 to 180. So the mix takes the short arc. The result is wrapped into 0 to below 360. So 359 and 1 mix to 0 at 0.5.
+- 3, a quaternion: when the dot product of the 2 quaternions is below 0, the older one is flipped, since both give the same rotation. Then the mix of each part, and a normalize to unit length.
+- 0: the newest value. A count or an id has no blend, so each integer and each field of bytes takes 0.
+
+A straight mix of a rotation is wrong: the angles 359 and 1 mix to 180, and a mixed quaternion is not of unit length. So mark an angle 2 and a quaternion 3, never 1.
+A blend above 0 with no field of a blend is refused at the open.
 
 An entity with 1 state, such as a new one, writes that state. A blend needs 2 kept states, so it needs `baselines` from 2.
 
@@ -397,7 +412,7 @@ It gives null when the open fails. The faults of the shared config are those of 
 - `input_bytes is <n> and history is <n>: both 0, or history from 1 to 4096`
 - `blend is <x>: from 0 to below 1`: a negative value, 1 or more, or not a number. The open does not clamp it.
 - `blend is <x> and baselines is <n>: a blend needs 2 baselines`
-- `blend is <x> and no field has blend 1: mark each position to blend`
+- `blend is <x> and no field has a blend: mark the positions and the rotations`
 - `memory: <count> entities and a record of <n> bytes take <n> bytes, past <memory>`
 
 The client needs `find_type`, `spawn_at` and `write` of the world, and `run` for a rollback.

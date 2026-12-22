@@ -305,6 +305,7 @@ def scripted(running, script, outputs, values):
             if not located(path, values).exists():
                 running['watch'].cancel()
                 running['proc'].kill()
+                running['proc'].wait()
                 die('the script removes %s, and it does not exist' % located(path, values).as_posix())
             located(path, values).unlink()
         if 'type' in step:

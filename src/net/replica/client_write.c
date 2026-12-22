@@ -20,6 +20,10 @@ static uint32_t put_one(net_client_t *c, uint32_t i, uint32_t phase,
     const place_t *p = &c->places[i];
     const uint8_t *state = phase == 2 ? client_blend(c, i) : nullptr;
 
+#ifdef NET_CUT_KEEP_EARLY
+    if (phase == 2)
+        client_blend_keep(c, i);
+#endif
     if (phase == 0)
         c->edits[n] = (net_edit_t){ NET_EDIT_DESTROY, 0, p->world, nullptr };
     if (phase == 1)
@@ -50,6 +54,8 @@ static void commit(net_client_t *c, uint32_t phase)
             p->world = 0;
         if (phase == 1 && wants(p, 1))
             p->world = p->id;
+        if (phase == 2 && wants(p, 2))
+            client_blend_keep(c, i);
         if (phase == 2)
             p->dirty = false;
     }

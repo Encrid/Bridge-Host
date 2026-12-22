@@ -39,6 +39,7 @@ rows = [
     { name = "an integer of 3 bytes is refused", in = "layout 8 i:0:3", claims = { line = ["layout: field 0: kind 2 of 3 bytes, scale 0"] }, false = "layout 8 i:0:4" },
     { name = "a float of 2 bytes is refused", in = "layout 8 f:0:2:1", claims = { line = ["layout: field 0: kind 3 of 2 bytes, scale 1"] }, false = "layout 8 f:0:4:1" },
     { name = "a float with a scale of 0 is refused", in = "layout 8 f:0:4:0", claims = { line = ["layout: field 0: kind 3 of 4 bytes, scale 0"] }, false = "layout 8 f:0:4:1" },
+    { name = "blend 1 on a field that is no float is refused", in = "layout 8 I:0:4", claims = { line = ["layout: field 0: blend 1: 1 only for a float, else 0"] }, false = "layout 8 F:0:4:1" },
     { name = "a float with an infinite scale is refused", in = "layout 8 f:0:4:inf", claims = { line = ["layout: field 0: kind 3 of 4 bytes, scale inf"] }, false = "layout 8 f:0:4:1" },
     { name = "a field of 0 bytes is refused", in = "layout 8 b:0:0", claims = { line = ["layout: field 0: kind 1 of 0 bytes, scale 0"] }, false = "layout 8 b:0:1" },
     { name = "a field of an unknown kind is refused", in = "layout 8 x:0:1", claims = { line = ["layout: field 0: kind 9 of 1 bytes, scale 0"] }, false = "layout 8 b:0:1" },

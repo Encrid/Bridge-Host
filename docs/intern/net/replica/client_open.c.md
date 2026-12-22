@@ -14,5 +14,5 @@ It takes `history` inputs, a blended record for each entity when `blend` is abov
 | `check_client(c, w, t, why)` | Checks the calls, the identity, `input_bytes` and `history`, then the blend with `client_check_blend`. |
 | `client_bytes(c, identity)` | Gives the bytes that the client takes. |
 | `take_memory(c, identity, blend)` | Keeps the blend, takes each room, and copies the identity. |
-| `net_client_open(c, w, t, why)` | Opens the client, or gives null with the reason. |
+| `net_client_open(c, w, t, why)` | Opens the client, or gives null with the reason. It opens the shape and checks the fields of the blend with `client_shape`. |
 | `net_client_close(c)` | Frees the client. |

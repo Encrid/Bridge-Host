@@ -35,6 +35,15 @@ static bool check_field(const net_layout_t *l, uint32_t i, uint32_t from,
     return (false);
 }
 
+static bool check_blend(const net_field_t *f, uint32_t i, char *why)
+{
+    if (f->blend <= (f->kind == NET_FIELD_FLOAT))
+        return (true);
+    snprintf(why, NET_WHY_MOST, "field %u: blend %u: 1 only for a float, "
+        "else 0", i, f->blend);
+    return (false);
+}
+
 int net_layout_check(const net_layout_t *l, char *why)
 {
     uint32_t from = 0;
@@ -45,7 +54,8 @@ int net_layout_check(const net_layout_t *l, char *why)
         return (NET_REFUSED);
     }
     for (uint32_t i = 0; i < l->count; i++) {
-        if (!check_field(l, i, from, why))
+        if (!check_field(l, i, from, why)
+            || !check_blend(&l->fields[i], i, why))
             return (NET_REFUSED);
         from = l->fields[i].offset + l->fields[i].size;
     }

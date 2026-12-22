@@ -7,29 +7,24 @@
 
 #include "replica.h"
 
-static double mix(double newest, double older, double blend)
-{
-    return (newest + blend * (older - newest));
-}
-
 static void blend_field(const net_field_t *f, uint8_t *out,
     const uint8_t *older, double blend)
 {
     float narrow[2] = {};
     double wide[2] = {};
 
-    if (f->kind != NET_FIELD_FLOAT)
+    if (!f->blend)
         return;
     if (f->size == sizeof(float)) {
         memcpy(&narrow[0], out + f->offset, sizeof(float));
         memcpy(&narrow[1], older + f->offset, sizeof(float));
-        narrow[0] = (float)mix(narrow[0], narrow[1], blend);
+        narrow[0] += (float)(blend * ((double)narrow[1] - narrow[0]));
         memcpy(out + f->offset, &narrow[0], sizeof(float));
         return;
     }
     memcpy(&wide[0], out + f->offset, sizeof(double));
     memcpy(&wide[1], older + f->offset, sizeof(double));
-    wide[0] = mix(wide[0], wide[1], blend);
+    wide[0] += blend * (wide[1] - wide[0]);
     memcpy(out + f->offset, &wide[0], sizeof(double));
 }
 
@@ -54,6 +49,23 @@ bool client_check_blend(const net_client_config_t *c, char *why)
     if (c->blend > 0.0 && c->replica.baselines == 1)
         return (replica_say(why, "blend is %g and baselines is %u: a blend "
             "needs 2 baselines", c->blend, c->replica.baselines));
+    return (true);
+}
+
+bool client_shape(net_client_t *n, const net_client_config_t *c,
+    const net_world_t *w, char *why)
+{
+    const double blend = c->blend;
+    uint32_t marked = 0;
+
+    if (!shape_open(&n->s, &c->replica, w, why))
+        return (false);
+    for (uint32_t t = 0; t < n->s.types; t++)
+        for (uint32_t f = 0; f < n->s.kinds[t].layout.count; f++)
+            marked += n->s.kinds[t].layout.fields[f].blend;
+    if (blend > 0.0 && !marked)
+        return (replica_say(why, "blend is %g and no field has blend 1: mark "
+            "each position to blend", blend));
     return (true);
 }
 

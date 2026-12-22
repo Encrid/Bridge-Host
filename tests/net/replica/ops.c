@@ -20,14 +20,20 @@ static void spawn(rig_t *r, uint32_t index, int32_t hp)
     fake_touch(f, 1);
 }
 
-static void put_x(const rig_t *r, fake_entity_t *e, const char *value)
+static void put_value(const rig_t *r, fake_entity_t *e, char op,
+    const char *value)
 {
     const double wide = strtod(value, nullptr);
+    const float narrow = (float)wide;
 
-    if (r->wide)
+    if (op == 'x' && r->wide)
         memcpy(&e->body, &wide, sizeof(wide));
-    else
-        e->body.x = strtof(value, nullptr);
+    if (op == 'x' && !r->wide)
+        e->body.x = narrow;
+    if (op == 'h' && r->rot)
+        memcpy(&e->body.hp, &narrow, sizeof(narrow));
+    if (op == 'h' && !r->rot)
+        e->body.hp = (int32_t)strtol(value, nullptr, 10);
 }
 
 static void change(rig_t *r, char op, uint32_t index, const char *value)
@@ -43,10 +49,8 @@ static void change(rig_t *r, char op, uint32_t index, const char *value)
         fake_touch(f, from);
         return;
     }
-    if (op == 'h')
-        e->body.hp = (int32_t)strtol(value, nullptr, 10);
-    if (op == 'x')
-        put_x(r, e, value);
+    if (op == 'h' || op == 'x')
+        put_value(r, e, op, value);
     if (op == 'm')
         e->mark = (uint32_t)strtoul(value, nullptr, 10);
     e->table = op == 'm' ? 2 : e->table;

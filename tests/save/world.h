@@ -45,7 +45,8 @@ typedef struct {
     uint32_t refuse;
     uint32_t relays;
     enum world_relay relay;
-    uint8_t pad[3];
+    bool quiet;
+    uint8_t pad[2];
     char arena[WORLD_ARENA];
     uint32_t arena_used;
     uint32_t pad2;
@@ -88,6 +89,32 @@ enum setup_change : uint8_t {
     CHANGE_FIT = 4,
     CHANGE_MOVED = 5
 };
+
+constexpr uint32_t FUZZ_KINDS = 4;
+constexpr size_t FUZZ_HEAD = 32;
+
+enum fuzz_kind : uint32_t {
+    FUZZ_RANDOM = 0,
+    FUZZ_CUT = 1,
+    FUZZ_FLIP = 2,
+    FUZZ_SIZES = 3
+};
+
+enum fuzz_verdict : uint32_t {
+    FUZZ_LOADED = 0,
+    FUZZ_REFUSED = 1,
+    FUZZ_MUTE = 2,
+    FUZZ_CHANGED = 3
+};
+
+typedef struct {
+    uint8_t bytes[SAVE_ROOM];
+    size_t len;
+    uint64_t x;
+    uint32_t seed;
+    enum fuzz_kind kind;
+    char why[SAVE_WHY_MOST];
+} fuzz_t;
 
 typedef struct {
     const char *name;
@@ -138,5 +165,17 @@ bool world_set_on(void *ud, uint64_t id, uint32_t type, bool on);
 int64_t world_relay(void *ud, const bridge_relay_t *r);
 
 bool world_finish(void *ud);
+
+int save_run_other(int count, char **words);
+
+uint64_t fuzz_next(uint64_t *x);
+
+void fuzz_corrupt(fuzz_t *z, const uint8_t *clean, size_t len);
+
+void fuzz_seal(fuzz_t *z, bool stated);
+
+void fuzz_set_sizes(fuzz_t *z);
+
+void fuzz_report(const fuzz_t *z, enum fuzz_verdict verdict);
 
 #endif

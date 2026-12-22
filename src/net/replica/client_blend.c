@@ -57,6 +57,9 @@ const uint8_t *client_blend(net_client_t *c, uint32_t i)
     for (uint32_t t = 0; t < c->s.types; t++)
         (void)replica_blend_step(&c->s.kinds[t].layout, next
             + c->s.kinds[t].at, newest + c->s.kinds[t].at, c->blend);
+#ifdef NET_CUT_KEEP_EARLY
+    client_blend_keep(c, i);
+#endif
     return (next);
 }
 

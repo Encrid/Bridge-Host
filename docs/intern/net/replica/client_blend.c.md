@@ -10,6 +10,8 @@ A place with no shown record yet, `SHOWN_NONE`, takes a copy of the newest state
 Only when the world takes the write does `client_blend_keep` copy the next record over the shown one. So a refused write leaves the shown record as it was.
 The place is then `SHOWN_SETTLED` when the shown record is the newest state, else `SHOWN_MOVING`, and `client_moving` of `client_settle.c` marks it for the next apply.
 
+The test archive `net-cut-keep` builds this file with `NET_CUT_KEEP_EARLY`, and no other cut. Then `client_blend` keeps the blend of a place before the world takes the write, as before the fix. The cut has no condition, so the measure of the branches sees no branch of it.
+
 ## Functions
 
 | Function | Result |

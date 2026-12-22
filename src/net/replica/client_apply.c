@@ -71,10 +71,13 @@ int net_client_apply(net_client_t *c, net_chain_t *chain, uint64_t now,
     uint64_t at = now;
     int got = 0;
 
+    c->chained = chain != nullptr;
     if (!top)
-        return (0);
+        return (!chain && client_moving(c) ? client_write(c, why) : 0);
     if (chain)
         at = top > last ? top : last + 1;
+    else
+        (void)client_moving(c);
     c->top = 0;
     c->at = at < now ? at : now;
     got = at < now ? roll(c, chain, now, why) : client_write(c, why);

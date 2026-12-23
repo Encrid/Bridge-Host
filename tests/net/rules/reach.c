@@ -13,7 +13,7 @@ static const char *const REACH_NAMES[R_COUNT] = {
     "cut", "bit-past-last", "mask-0", "long-varint", "tenth-byte",
     "not-a-number-acked", "float-past-largest",
     "count-0", "count-past-64", "int-size", "float-size", "scale",
-    "bytes-0", "kind", "overlap", "past-state",
+    "bytes-0", "kind", "overlap", "past-state", "infinite-scale",
     "mtu-past-largest", "header-fills", "held", "too-large",
     "second-datagram", "tie", "age-cap",
 };

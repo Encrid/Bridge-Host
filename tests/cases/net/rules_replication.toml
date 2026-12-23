@@ -66,3 +66,21 @@ seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "schedule\n"
 claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule schedule: 8 seeds pass"] }
 false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "a cut of the refusal of a field that overlaps the one before it fails the layout rule"
+process = "script"
+run = ["{out}/net-rules-cut-overlap{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "layout\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule layout: 8 seeds pass"] }
+false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "a cut of the refusal of an infinite scale fails the layout rule"
+process = "script"
+run = ["{out}/net-rules-cut-inf-scale{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "layout\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule layout: 8 seeds pass"] }
+false = { run = ["{out}/net-rules{exe}", "{seeds}"] }

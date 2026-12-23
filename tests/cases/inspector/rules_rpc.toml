@@ -13,10 +13,27 @@ rows = [
 
 [[case]]
 name = "JSON-RPC rules on the cut of the depth limit of the JSON reader"
+process = "script"
 run = ["{out}/inspector-rules-deep{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
-claims = { status = 0 }
+stdin = "parse\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule parse: 8 seeds pass"] }
 false = { run = ["{out}/inspector-rules{exe}", "{seeds}"] }
-rows = [
-    { name = "a JSON reader that reads 33 levels breaks the parse rule", in = "parse", claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule parse: 8 seeds pass"] } },
-]
+
+[[case]]
+name = "JSON-RPC rules on the cut of the refusal of a batch"
+process = "script"
+run = ["{out}/inspector-rules-batch{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "request\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule request: 8 seeds pass"] }
+false = { run = ["{out}/inspector-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "JSON-RPC rules on the cut of the refusal of a method that is not a string"
+process = "script"
+run = ["{out}/inspector-rules-method-kind{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "request\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule request: 8 seeds pass"] }
+false = { run = ["{out}/inspector-rules{exe}", "{seeds}"] }

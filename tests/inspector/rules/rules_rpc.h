@@ -28,6 +28,9 @@ enum rules_reach : uint32_t {
     REACH_FIT
 };
 
+constexpr uint32_t REACH_EMPTY_BATCH = 6;
+constexpr uint32_t REACH_METHOD_KIND = 7;
+
 typedef struct {
     char text[RULES_TEXT];
     size_t len;

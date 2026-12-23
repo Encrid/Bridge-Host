@@ -26,3 +26,12 @@ stdin = "refuse\n"
 process = "script"
 claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule refuse: 8 seeds pass"] }
 false = { run = ["{out}/inspector-world-rules{exe}", "{seeds}", "tests/inspector/rules/world_refusals.txt"] }
+
+[[case]]
+name = "a cut of the page limit to the page and 1 fails the page rule"
+run = ["{out}/inspector-world-rules-page{exe}", "{seeds}", "tests/inspector/rules/world_refusals.txt"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "page\n"
+process = "script"
+claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule page: 8 seeds pass"] }
+false = { run = ["{out}/inspector-world-rules{exe}", "{seeds}", "tests/inspector/rules/world_refusals.txt"] }

@@ -12,14 +12,14 @@
 static const char *const PARSE[] = { "valid", "cut", "tail", "deep",
     "shallow", "over", "fit" };
 static const char *const REQUEST[] = { "batch", "scalar", "id", "jsonrpc",
-    "method", "bytes" };
+    "method", "bytes", "empty-batch", "method-kind" };
 static const char *const METHOD[] = { "name", "escape" };
 static const char *const PARAMS[] = { "params", "from", "most" };
 static const char *const ID[] = { "number", "string", "null", "none" };
 
 static const rule_t RULES[] = {
     { "parse", rule_parse, PARSE, 7 },
-    { "request", rule_request, REQUEST, 6 },
+    { "request", rule_request, REQUEST, 8 },
     { "method", rule_method, METHOD, 2 },
     { "params", rule_params, PARAMS, 3 },
     { "id", rule_id, ID, 4 }

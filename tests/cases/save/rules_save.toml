@@ -13,30 +13,27 @@ rows = [
 
 [[case]]
 name = "when the hash check of the load is cut, the damage rule fails"
+process = "script"
 run = ["{out}/save-rules-nohash{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
-claims = { status = 0 }
+stdin = "damage\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule damage: 8 seeds pass"] }
 false = { run = ["{out}/save-rules{exe}", "{seeds}"] }
-rows = [
-    { name = "the damage rule finds the cut that proves the row 'a damaged save refuses the load, and writes nothing'", in = "damage", claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule damage: 8 seeds pass"] } },
-]
 
 [[case]]
 name = "when the set of the toggle bit of the load is cut, the roundtrip rule fails"
+process = "script"
 run = ["{out}/save-rules-nobit{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
-claims = { status = 0 }
+stdin = "roundtrip\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule roundtrip: 8 seeds pass"] }
 false = { run = ["{out}/save-rules{exe}", "{seeds}"] }
-rows = [
-    { name = "the roundtrip rule finds the cut that proves the row 'each row of a toggle keeps its bit'", in = "roundtrip", claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule roundtrip: 8 seeds pass"] } },
-]
 
 [[case]]
 name = "when the filter of chosen ids of the save is cut, the only rule fails"
+process = "script"
 run = ["{out}/save-rules-noonly{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
-claims = { status = 0 }
+stdin = "only\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule only: 8 seeds pass"] }
 false = { run = ["{out}/save-rules{exe}", "{seeds}"] }
-rows = [
-    { name = "the only rule finds the cut that proves the row 'a save of chosen ids holds only them, and no singleton'", in = "only", claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule only: 8 seeds pass"] } },
-]

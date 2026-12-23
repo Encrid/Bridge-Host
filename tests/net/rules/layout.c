@@ -90,6 +90,7 @@ static bool layout_one(rng_t *r, bool mutant, char *fault, world_t *w)
         return (sprintf(fault, "a valid layout of %u fields: '%s', most %zu",
             w->l.count, why, net_delta_most(&w->l)), false);
     trigger(r, w, text, mutant);
+    reach_hit(strstr(text, "scale inf") ? R_L_INF : R_COUNT);
     memcpy(copy, w->fields, sizeof(copy));
     if (net_layout_check(&w->l, why) != NET_REFUSED || strcmp(why, text))
         return (sprintf(fault, "layout gives '%s', not '%s'", why, text),

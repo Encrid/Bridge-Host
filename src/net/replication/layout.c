@@ -8,13 +8,30 @@
 
 #include "replication.h"
 
+#if defined(BH_TEST_CUT_OVERLAP) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_OVERLAP is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_OVERLAP
+constexpr bool CUT_OVERLAP = true;
+#else
+constexpr bool CUT_OVERLAP = false;
+#endif
+#if defined(BH_TEST_CUT_INF_SCALE) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_INF_SCALE is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_INF_SCALE
+constexpr bool CUT_INF_SCALE = true;
+#else
+constexpr bool CUT_INF_SCALE = false;
+#endif
+
 static bool check_size(const net_field_t *f)
 {
     if (f->kind == NET_FIELD_INT)
         return (f->size == 1 || f->size == 2 || f->size == 4 || f->size == 8);
     if (f->kind == NET_FIELD_FLOAT)
         return ((f->size == 4 || f->size == 8) && f->scale > 0.0
-            && f->scale < INFINITY);
+            && (CUT_INF_SCALE || f->scale < INFINITY));
     return (f->kind == NET_FIELD_BYTES && f->size > 0);
 }
 
@@ -26,7 +43,7 @@ static bool check_field(const net_layout_t *l, uint32_t i, uint32_t from,
     if (!check_size(f))
         snprintf(why, NET_WHY_MOST, "field %u: kind %u of %u bytes, scale %g",
             i, f->kind, f->size, f->scale);
-    else if (f->offset < from || f->size > l->size
+    else if ((!CUT_OVERLAP && f->offset < from) || f->size > l->size
         || f->offset > l->size - f->size)
         snprintf(why, NET_WHY_MOST, "field %u: bytes %u to %u, out of order "
             "or past %u", i, f->offset, f->offset + f->size, l->size);

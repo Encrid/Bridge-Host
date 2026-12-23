@@ -640,3 +640,236 @@ include = ["{bridge}/include", "include/manifest", "include/deployment", "src/de
 defines = ['LIBRARY_SUFFIX="{library}"']
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "save-rules-nohash"
+part = "save"
+kind = "program"
+test = true
+sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c", "src/save/*.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
+defines = ["BH_TEST_CUT_HASH=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "save-rules-noonly"
+part = "save"
+kind = "program"
+test = true
+sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c", "src/save/*.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
+defines = ["BH_TEST_CUT_ONLY=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "save-rules-nobit"
+part = "save"
+kind = "program"
+test = true
+sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c", "src/save/*.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
+defines = ["BH_TEST_CUT_BIT=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "manifest_rules_cut_pe"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_rules/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest", "{toolchain}/runtime"]
+defines = ["BH_TEST_CUT_PE=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "manifest_rules_cut_elf"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_rules/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest", "{toolchain}/runtime"]
+defines = ["BH_TEST_CUT_ELF=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "manifest_rules_cut_identity"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_rules/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest", "{toolchain}/runtime"]
+defines = ["BH_TEST_CUT_IDENTITY=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-rules-deep"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_rpc*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["BH_TEST_CUT_DEPTH=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-world-rules-namelong"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_world*.c", "tests/inspector/http_test.c", "tests/inspector/rpc_*.c", "tests/inspector/world_*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/rules", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["BH_TEST_CUT_NAME_LONG=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-world-rules-counttext"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_world*.c", "tests/inspector/http_test.c", "tests/inspector/rpc_*.c", "tests/inspector/world_*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/rules", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["BH_TEST_CUT_COUNT_TEXT=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-round"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_ROUND=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-tenth"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_TENTH=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-mask"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_MASK=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-fits"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_FITS=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-tie"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_TIE=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-age"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_AGE=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "host-config-rules-cut-twice"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_rules/*.c", "src/deployment/**/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"', "BH_TEST_CUT_TWICE=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "host-config-rules-cut-unknown"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_rules/*.c", "src/deployment/**/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"', "BH_TEST_CUT_UNKNOWN=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "host-config-rules-cut-key-length"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_rules/*.c", "src/deployment/**/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"', "BH_TEST_CUT_KEY_LENGTH=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "inspector-rules-batch"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_rpc*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["BH_TEST_CUT_BATCH=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-rules-method-kind"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_rpc*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["BH_TEST_CUT_METHOD_KIND=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-world-rules-page"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_world*.c", "tests/inspector/http_test.c", "tests/inspector/rpc_*.c", "tests/inspector/world_*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/rules", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["BH_TEST_CUT_PAGE=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-overlap"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_OVERLAP=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-inf-scale"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_INF_SCALE=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]

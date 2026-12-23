@@ -128,8 +128,7 @@ def main():
             print(one)
         print('the shape rule, %s: %d seeds, %d fail, reach: %d drops, %d moves, %d system keeps' % (
             mode, len(seeds), len(failed), counts['drops'], counts['moves'], counts['system']))
-        print('row %d done' % (number + 1))
-        print('', flush=True)
+        print('row %d done' % (number + 1), flush=True)
 
 
 if __name__ == '__main__':

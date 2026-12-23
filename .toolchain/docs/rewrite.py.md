@@ -18,7 +18,7 @@ It holds the parts that these runs share.
    It makes `{jobs}` trees at the same time: `.toolchain/docs/toolchain.toml.md`, *The jobs*.
    It gives each tree to the run, and gives the parts of the file with its result.
 4. `united` joins the results of `found` for 1 file: the functions that each tree uses, and their declarations.
-5. `copied` copies `src` and `include` into `<build>/<run>/tree`, and writes the area: *The area*. The run then writes its changes into the copies.
+5. `copied` copies `src` and `include` into `<build>/<run>/tree.new`, and writes the area: *The area*. The run then writes its changes into the copies.
 
 `settled` then moves into `<build>/<run>/tree` only each copy that changed: *The tree*.
 `test.py` then builds the copies, and runs the cases: `.toolchain/docs/test.py.md`.

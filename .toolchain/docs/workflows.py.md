@@ -57,7 +57,7 @@ Thus a kept object or tree gives the same result as a new one.
 A run of a pull request can read the caches of its base branch: https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching.
 Thus each pull request into `dev` starts with the cache of `warm.yml`.
 
-`warm.yml` runs `test --build` after `build`, so it makes the trees of `fail` for the head of `dev`. Thus a pull request into `dev` dumps only the trees of the files that it changes.
+`warm.yml` runs `test --build` after `build`, so it makes the trees of `fail` for the head of `dev`. Thus the gate `test` of a pull request into `dev` dumps only the trees of the files that it changes.
 
 ## The release
 

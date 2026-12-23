@@ -14,7 +14,9 @@ static const rule_t RULES[] = {
     { "roundtrip", seed_roundtrip, "spoil",
         { "kept-ids", "new-ids", "bit-on", "bit-off" } },
     { "only", seed_only, "all", { "chosen-9", "chosen-12", nullptr, nullptr } },
-    { "damage", seed_damage, "none", { "cut", "flip", "past-len", nullptr } }
+    { "damage", seed_damage, "none", { "cut", "flip", "past-len", nullptr } },
+    { "remap", seed_remap, "lost",
+        { "to-saved", "outside", "zero", "kept-saved" } }
 };
 constexpr uint32_t RULE_COUNT = sizeof(RULES) / sizeof(RULES[0]);
 
@@ -58,8 +60,8 @@ static int run(int count, char **words)
     bool mutant = rule && count > 2 && !strcmp(words[2], rule->mutant);
     int broken = 0;
 
-    if (!rule)
-        return (printf("no such rule\n"), 2);
+    if (!rule || (count > 2 && !mutant))
+        return (printf("no such rule or mutant\n"), 2);
     for (int i = 0; i < g->count; i++) {
         rule_reach()->index = i;
         fault = rule->check(g->seeds[i], mutant);

@@ -14,7 +14,7 @@ constexpr int RULES_KEYS = 400;
 constexpr size_t RULES_TEXT = 16'384;
 constexpr size_t RULES_PATH = 1024;
 constexpr size_t RULES_FAULT = 256;
-constexpr int RULES_REACH = 4;
+constexpr int RULES_REACH = 5;
 constexpr size_t RULES_WHOLE_SAID = 255;
 
 constexpr int TWICE_REFUSED = 0;
@@ -25,6 +25,7 @@ constexpr int UNKNOWN_REFUSED = 0;
 constexpr int UNKNOWN_LONG = 1;
 constexpr int UNKNOWN_SHORT = 2;
 constexpr int UNKNOWN_FIRST = 3;
+constexpr int UNKNOWN_TABLE = 4;
 
 typedef struct {
     char text[RULES_HEARD];
@@ -44,6 +45,7 @@ typedef bool rules_fn_t(rules_try_t *t);
 typedef struct {
     const char *name;
     rules_fn_t *check;
+    const char *mutant;
     const char *reach[RULES_REACH];
 } rules_rule_t;
 

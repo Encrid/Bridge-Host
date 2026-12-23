@@ -9,7 +9,7 @@
 
     #include "world.h"
 
-constexpr int RULE_SEEDS = 64;
+constexpr int RULE_SEEDS = 4096;
 constexpr int RULE_TRIALS = 24;
 constexpr int RULE_REACH = 4;
 
@@ -57,5 +57,7 @@ const char *seed_roundtrip(uint64_t x, bool mutant);
 const char *seed_only(uint64_t x, bool mutant);
 
 const char *seed_damage(uint64_t x, bool mutant);
+
+const char *seed_remap(uint64_t x, bool mutant);
 
 #endif

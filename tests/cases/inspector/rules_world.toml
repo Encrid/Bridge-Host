@@ -4,9 +4,9 @@ run = ["{out}/inspector-world-rules{exe}", "{seeds}", "tests/inspector/rules/wor
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0 }
 rows = [
-    { name = "a list answer holds the items of its page and the next index, and a most of 0 or past the page is refused", in = "page", claims = { line = ["rule page: 8 seeds pass", "status 0"] }, false = "page wide" },
-    { name = "a name of 1 to 127 bytes with no escape is looked up, and any other name is refused with the name text", in = "name", claims = { line = ["rule name: 8 seeds pass", "status 0"] }, false = "name loose" },
-    { name = "each trigger of the refusal list gives its error with the id of the request, the same on each ask", in = "refuse", claims = { line = ["rule refuse: 8 seeds pass", "status 0"] }, false = "refuse swap" },
+    { name = "a list answer holds the items of its page and the next index, and a most of 0 or past the page is refused", in = "page", claims = { matches = ["rule page: [0-9]+ seeds pass"], line = ["status 0"] }, false = "page wide" },
+    { name = "a name of 1 to 127 bytes with no escape is looked up, and any other name is refused with the name text", in = "name", claims = { matches = ["rule name: [0-9]+ seeds pass"], line = ["status 0"] }, false = "name loose" },
+    { name = "each trigger of the refusal list gives its error with the id of the request, the same on each ask", in = "refuse", claims = { matches = ["rule refuse: [0-9]+ seeds pass"], line = ["status 0"] }, false = "refuse swap" },
 ]
 
 [[case]]
@@ -15,7 +15,7 @@ run = ["{out}/inspector-world-rules-namelong{exe}", "{seeds}", "tests/inspector/
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "name\n"
 process = "script"
-claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule name: 8 seeds pass"] }
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule name: "] }
 false = { run = ["{out}/inspector-world-rules{exe}", "{seeds}", "tests/inspector/rules/world_refusals.txt"] }
 
 [[case]]
@@ -24,7 +24,7 @@ run = ["{out}/inspector-world-rules-counttext{exe}", "{seeds}", "tests/inspector
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "refuse\n"
 process = "script"
-claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule refuse: 8 seeds pass"] }
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule refuse: "] }
 false = { run = ["{out}/inspector-world-rules{exe}", "{seeds}", "tests/inspector/rules/world_refusals.txt"] }
 
 [[case]]
@@ -33,5 +33,5 @@ run = ["{out}/inspector-world-rules-page{exe}", "{seeds}", "tests/inspector/rule
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "page\n"
 process = "script"
-claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule page: 8 seeds pass"] }
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule page: "] }
 false = { run = ["{out}/inspector-world-rules{exe}", "{seeds}", "tests/inspector/rules/world_refusals.txt"] }

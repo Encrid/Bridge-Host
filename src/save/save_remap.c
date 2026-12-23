@@ -8,6 +8,15 @@
 
 #include "save.h"
 
+#if defined(BH_TEST_CUT_REMAP) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_REMAP is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_REMAP
+constexpr bool CUT_REMAP = true;
+#else
+constexpr bool CUT_REMAP = false;
+#endif
+
 static uint32_t find_place(const save_load_t *l, uint64_t id)
 {
     uint32_t lo = 0;
@@ -50,7 +59,10 @@ void save_remap(save_load_t *l, const save_type_in_t *t)
         place = find_place(l, id);
         if (id && place == SAVE_NONE)
             note_cut(l, t, l->refs[i]);
-        id = place == SAVE_NONE ? 0 : l->map[place];
+        if (place == SAVE_NONE)
+            id = 0;
+        else if (!CUT_REMAP)
+            id = l->map[place];
         memcpy(l->value + l->refs[i], &id, sizeof(id));
     }
 }

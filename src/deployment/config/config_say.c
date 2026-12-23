@@ -3,6 +3,7 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <limits.h>
 #include <string.h>
 
 #include "config.h"
@@ -27,13 +28,12 @@ static bool is_bare(const char *name)
 
 void config_say_key(const char *const *names, uint32_t depth)
 {
+    const int most = CUT_KEY_LENGTH ? 255 : INT_MAX;
+
     for (uint32_t i = 0; i < depth; i++) {
         if (i)
             say_part(".");
-        if (CUT_KEY_LENGTH)
-            say_part("%.255s", names[i]);
-        else
-            say_part(is_bare(names[i]) ? "%s" : "\"%s\"", names[i]);
+        say_part(is_bare(names[i]) ? "%.*s" : "\"%.*s\"", most, names[i]);
     }
 }
 

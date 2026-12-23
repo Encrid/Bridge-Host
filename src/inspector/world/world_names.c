@@ -27,12 +27,14 @@ int32_t world_get_name(rpc_call_t *call, char *name)
     const char *text = t ? call->r->text + t->start : nullptr;
     bool good = t && t->kind == JSON_STRING
         && t->len - 1 < NAME_LAST;
+    uint32_t len = 0;
 
     if (!good || memchr(text, '\\', t->len))
         return (rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
             "name is a string of 1 to 127 bytes, with no escape"));
-    memcpy(name, text, t->len);
-    name[t->len] = '\0';
+    len = t->len < WORLD_NAME_MOST ? t->len : WORLD_NAME_MOST - 1;
+    memcpy(name, text, len);
+    name[len] = '\0';
     return (0);
 }
 

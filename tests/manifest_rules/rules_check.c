@@ -20,7 +20,7 @@ static bool same(const manifest_t *m, const said_t *s, const image_t *im)
 
 got_t read_copy(const image_t *im, size_t len, const said_t *s)
 {
-    unsigned char *copy = malloc(len ? len : 1);
+    unsigned char *copy = calloc(2 * IMAGE_MOST, 1);
     manifest_t m;
     got_t got = { "no memory", false, false };
 

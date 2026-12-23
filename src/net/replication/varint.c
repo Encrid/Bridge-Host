@@ -36,7 +36,7 @@ bool varint_get(reader_t *r, uint64_t *value)
         if (r->used == r->len)
             return (false);
         byte = r->at[r->used++];
-        if (!CUT_TENTH && shift == 63 && byte > 1)
+        if (shift == 63 && byte > (CUT_TENTH ? 0x7FU : 1U))
             return (false);
         *value |= (byte & 0x7F) << shift;
         shift += 7;

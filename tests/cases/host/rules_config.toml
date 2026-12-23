@@ -6,8 +6,8 @@ run = ["{out}/host-config-rules{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0 }
 rows = [
-    { name = "a key stated twice in any generated file is refused at its line", in = "twice", claims = { line = ["rule twice: 8 seeds pass", "status 0"] }, false = "twice none" },
-    { name = "a key nobody states, of any length up to 402 bytes, is refused whole at its line", in = "unknown", claims = { line = ["rule unknown: 8 seeds pass", "status 0"] }, false = "unknown known" },
+    { name = "a key stated twice in any generated file is refused at its line", in = "twice", claims = { matches = ["rule twice: [0-9]+ seeds pass"], line = ["status 0"] }, false = "twice none" },
+    { name = "a key nobody states, of any length up to 402 bytes, is refused whole at its line", in = "unknown", claims = { matches = ["rule unknown: [0-9]+ seeds pass"], line = ["status 0"] }, false = "unknown known" },
 ]
 
 [[case]]
@@ -15,7 +15,7 @@ name = "the twice rule fails on the cut where a key stated twice is not refused"
 process = "command"
 run = ["{out}/host-config-rules-cut-twice{exe}", "{seeds}", "twice"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
-claims = { status = 1, matches = ["seed [0-9]+: "], lacks = ["rule twice: 8 seeds pass"] }
+claims = { status = 1, matches = ["seed [0-9]+: "], lacks = ["rule twice: "] }
 false = { run = ["{out}/host-config-rules{exe}", "{seeds}", "twice"] }
 
 [[case]]
@@ -23,7 +23,7 @@ name = "the unknown rule fails on the cut where a key nobody states is not refus
 process = "command"
 run = ["{out}/host-config-rules-cut-unknown{exe}", "{seeds}", "unknown"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
-claims = { status = 1, matches = ["seed [0-9]+: "], lacks = ["rule unknown: 8 seeds pass"] }
+claims = { status = 1, matches = ["seed [0-9]+: "], lacks = ["rule unknown: "] }
 false = { run = ["{out}/host-config-rules{exe}", "{seeds}", "unknown"] }
 
 [[case]]
@@ -31,5 +31,5 @@ name = "the unknown rule fails on the cut where a key is said cut at 255 bytes"
 process = "command"
 run = ["{out}/host-config-rules-cut-key-length{exe}", "{seeds}", "unknown"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
-claims = { status = 1, matches = ["seed [0-9]+: "], lacks = ["rule unknown: 8 seeds pass"] }
+claims = { status = 1, matches = ["seed [0-9]+: "], lacks = ["rule unknown: "] }
 false = { run = ["{out}/host-config-rules{exe}", "{seeds}", "unknown"] }

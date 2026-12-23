@@ -10,7 +10,7 @@
 
     #include "world_fake.h"
 
-constexpr int SEEDS_MOST = 64;
+constexpr int SEEDS_MOST = 4096;
 constexpr int TRIES = 64;
 constexpr size_t ASK_MOST = 4096;
 constexpr uint32_t ENTITY_COUNT = 4;

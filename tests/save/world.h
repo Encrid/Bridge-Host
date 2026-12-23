@@ -43,13 +43,11 @@ typedef struct {
     uint64_t spawned[WORLD_ROWS * WORLD_TYPES];
     uint32_t spawn_count;
     uint32_t refuse;
-    uint32_t relays;
     enum world_relay relay;
     bool quiet;
     uint8_t pad[2];
     char arena[WORLD_ARENA];
     uint32_t arena_used;
-    uint32_t pad2;
 } world_t;
 
 typedef struct {

@@ -7,13 +7,13 @@
 
 #include "save.h"
 
-static void mark(save_load_t *l, const uint32_t *head, uint32_t i,
+static void keep(save_load_t *l, const uint32_t *head, uint32_t i,
     save_items_t found)
 {
-    bridge_items_t h = { i + 1, found.count };
+    const bridge_items_t none = {};
 
     l->found[i] = found;
-    memcpy(l->old + head[0], &h, sizeof(h));
+    memcpy(l->old + head[0], &none, sizeof(none));
 }
 
 bool save_read_lists(save_load_t *l, const save_type_in_t *t, bool write)
@@ -26,7 +26,7 @@ bool save_read_lists(save_load_t *l, const save_type_in_t *t, bool write)
         count = save_get_u32(&l->in);
         items = save_get(&l->in, (size_t)count * head[1]);
         if (items && write)
-            mark(l, head, i, (save_items_t){ items, count, 0 });
+            keep(l, head, i, (save_items_t){ items, count, 0 });
         head += SAVE_HEAD_WORDS;
     }
     return (!l->in.bad);

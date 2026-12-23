@@ -120,6 +120,7 @@ rows = [
     { name = "no memory for a value of the world refuses the load", in = "+refuse calloc=7 same keep -", claims = { line = ["refused: no memory"] }, false = "same keep -" },
     { name = "no memory for the places of the references refuses the load", in = "+refuse calloc=8 refs keep -", claims = { line = ["refused: no memory"] }, false = "refs keep -" },
     { name = "no memory for the heads of the lists of the world refuses the load", in = "+refuse calloc=9 lists keep -", claims = { line = ["refused: no memory"] }, false = "lists keep -" },
-    { name = "no memory for the saved lists of a row refuses the load", in = "+refuse calloc=10 lists keep -", claims = { line = ["refused: no memory"] }, false = "lists keep -" },
-    { name = "no memory for the descriptions of a relay of items refuses the load", in = "+refuse calloc=11 lists keep -", claims = { line = ["refused: no memory"] }, false = "lists keep -" },
+    { name = "no memory for the saved list of each head of the world refuses the load", in = "+refuse calloc=10 lists keep -", claims = { line = ["refused: no memory"] }, false = "lists keep -" },
+    { name = "no memory for the saved lists of a row refuses the load", in = "+refuse calloc=11 lists keep -", claims = { line = ["refused: no memory"] }, false = "lists keep -" },
+    { name = "no memory for the descriptions of a relay of items refuses the load", in = "+refuse calloc=12 lists keep -", claims = { line = ["refused: no memory"] }, false = "lists keep -" },
 ]

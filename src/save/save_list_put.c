@@ -40,18 +40,18 @@ static bool relay_items(save_load_t *l, const save_type_in_t *t,
     return (good);
 }
 
-static bool place(save_load_t *l, const save_type_in_t *t,
-    const uint32_t *now, bridge_items_t *h)
+static bool place(save_load_t *l, const save_type_in_t *t, uint32_t j,
+    bridge_items_t *h)
 {
-    uint32_t i = h->at - 1;
+    const uint32_t *now = l->heads + (size_t)SAVE_HEAD_WORDS * j;
+    uint32_t i = l->from[j];
     bool good = true;
 
-    if (!h->at || i >= t->text_count || !l->found[i].count) {
-        *h = (bridge_items_t){ 0, 0 };
+    *h = (bridge_items_t){ 0, 0 };
+    if (i == SAVE_NONE || !l->found[i].count)
         return (true);
-    }
     l->tail = (l->tail + 7) & ~(size_t)7;
-    good = relay_items(l, t, l->texts + SAVE_HEAD_WORDS * i, now);
+    good = relay_items(l, t, l->texts + (size_t)SAVE_HEAD_WORDS * i, now);
     *h = (bridge_items_t){ (uint32_t)l->tail, l->found[i].count };
     l->tail += (size_t)h->count * now[1];
     return (good);
@@ -61,15 +61,12 @@ static bool grow(save_load_t *l, const save_type_in_t *t)
 {
     const uint32_t *now = l->heads;
     size_t need = t->world_size;
-    bridge_items_t h = {};
     uint8_t *value = nullptr;
 
-    for (uint32_t j = 0; j < t->head_count; j++, now += SAVE_HEAD_WORDS) {
-        memcpy(&h, l->value + now[0], sizeof(h));
-        if (h.at && h.at <= t->text_count)
+    for (uint32_t j = 0; j < t->head_count; j++, now += SAVE_HEAD_WORDS)
+        if (l->from[j] != SAVE_NONE)
             need = ((need + 7) & ~(size_t)7)
-                + (size_t)l->found[h.at - 1].count * now[1];
-    }
+                + (size_t)l->found[l->from[j]].count * now[1];
     if (need <= l->value_room)
         return (true);
     value = realloc(l->value, need);
@@ -81,16 +78,13 @@ static bool grow(save_load_t *l, const save_type_in_t *t)
 
 bool save_put_lists(save_load_t *l, const save_type_in_t *t)
 {
-    const uint32_t *now = l->heads;
     bridge_items_t h = {};
     bool good = grow(l, t);
 
     l->tail = t->world_size;
     for (uint32_t j = 0; good && j < t->head_count; j++) {
-        memcpy(&h, l->value + now[0], sizeof(h));
-        good = place(l, t, now, &h);
-        memcpy(l->value + now[0], &h, sizeof(h));
-        now += SAVE_HEAD_WORDS;
+        good = place(l, t, j, &h);
+        memcpy(l->value + l->heads[SAVE_HEAD_WORDS * j], &h, sizeof(h));
     }
     return (good);
 }

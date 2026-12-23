@@ -39,9 +39,10 @@ static int64_t describe(void *ud, const char *name, uint32_t index,
 static int list_tables(void *ud, bridge_table_row_t *out, int max)
 {
     int fault = ((fake_t *)ud)->fault;
-    const bridge_table_row_t rows[] = { { 1, 2, IDS_ONE }, { 2, 1, IDS_TWO } };
-    const bridge_table_row_t huge[] = { { 1, (1U << 31) + 1, IDS_ONE },
-        { 2, (1U << 31) + 1, IDS_TWO } };
+    const bridge_table_row_t rows[] = { { 1, 2, IDS_ONE, 0, {} },
+        { 2, 1, IDS_TWO, 0, {} } };
+    const bridge_table_row_t huge[] = { { 1, (1U << 31) + 1, IDS_ONE, 0,
+        {} }, { 2, (1U << 31) + 1, IDS_TWO, 0, {} } };
 
     if (fault == FAKE_TABLES)
         return (-1);

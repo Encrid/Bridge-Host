@@ -1,0 +1,12 @@
+code = ["include/**", "src/manifest/**", "tests/manifest_rules/rules_image.c", ".toolchain/runtime/rows.h", ".toolchain/config/**", ".toolchain/project.toml"]
+
+[[case]]
+name = "manifest image rules"
+run = ["{out}/manifest-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "any generated PE, ELF, Mach-O or wasm image reads back the generated manifest", in = "read", claims = { line = ["rule read: 8 seeds pass", "status 0"] }, false = "read past" },
+    { name = "an image cut at any byte before its end is refused with no identity, and the whole image is read", in = "cut", claims = { line = ["rule cut: 8 seeds pass", "status 0"] }, false = "cut short" },
+    { name = "each refusal text of the reader comes from its generated trigger of 1 changed byte, word or limit edge", in = "refuse", claims = { line = ["rule refuse: 8 seeds pass", "status 0"] }, false = "refuse none" },
+]

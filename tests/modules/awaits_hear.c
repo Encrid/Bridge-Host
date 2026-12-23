@@ -12,6 +12,13 @@ uint32_t *awaits_slots(void)
     return (slots);
 }
 
+char *awaits_done(void)
+{
+    static char path[AWAITS_PATH];
+
+    return (path);
+}
+
 BRIDGE_NATIVE(watch)
 {
     return (0);

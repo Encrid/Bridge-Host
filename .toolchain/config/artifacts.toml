@@ -223,7 +223,7 @@ test = true
 folder = "fixtures"
 sources = ["tests/modules/awaits.c", "tests/modules/awaits_hear.c"]
 include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
-manifest = ["bridge-host:awaits@1.0.0", "{own}"]
+manifest = ["bridge-host:awaits@1.0.0", "{own}", "settings=done", "config.done=false"]
 
 [[artifact]]
 name = "heaps"

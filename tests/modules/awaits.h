@@ -22,8 +22,10 @@ BRIDGE_SCHEMA_STRUCT_TYPE(ping_t, PING_FIELDS);
 BRIDGE_SCHEMA_STRUCT_DESC(ping_t, PING_FIELDS);
 
 constexpr uint32_t AWAITS_SLOTS = 4;
+constexpr uint32_t AWAITS_PATH = 1024;
 
 uint32_t *awaits_slots(void);
+char *awaits_done(void);
 void awaits_add(const bridge_api_t *api, uint32_t wait);
 
 #endif

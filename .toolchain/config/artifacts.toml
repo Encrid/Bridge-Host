@@ -569,3 +569,74 @@ variants = [
     { name = "nsave_team", defines = ["WIDE_TEAM"], manifest = ["save:nsave@1.0.0", "{own}"] },
     { name = "nsave_cells", defines = ["CELLS"], manifest = ["save:nsave@1.0.0", "{own}"] },
 ]
+
+[[artifact]]
+name = "save-rules"
+part = "save"
+kind = "program"
+test = true
+sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/save.a"]
+
+[[artifact]]
+name = "inspector-rules"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_rpc.c"]
+include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/inspector.a"]
+
+[[artifact]]
+name = "inspector-world-rules"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_world.c", "tests/inspector/http_test.c", "tests/inspector/rpc_*.c", "tests/inspector/world_*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/rules", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/inspector.a"]
+
+[[artifact]]
+name = "net-replica-rules"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/replica_rules/*.c", "tests/net/replica/client_ops.c", "tests/net/replica/fake_entity.c", "tests/net/replica/fake_hash.c", "tests/net/replica/fake_world.c", "tests/net/replica/fake_write.c", "tests/net/replica/forge.c", "tests/net/replica/ops.c", "tests/net/replica/ops_more.c", "tests/net/replica/ops_spawn.c", "tests/net/replica/pipe.c", "tests/net/replica/rig_config.c", "tests/net/replica/rig_open.c", "tests/net/replica/show.c", "tests/net/replica/take.c"]
+include = ["include/net", "src/net/replication", "src/net/replica", "tests/net/replica", "tests/net/replica_rules", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net.a"]
+
+[[artifact]]
+name = "net-rules"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net.a"]
+
+[[artifact]]
+name = "manifest-rules"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_rules/rules_image.c"]
+include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/manifest.a"]
+
+[[artifact]]
+name = "host-config-rules"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_rules/*.c", "src/deployment/**/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"']
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]

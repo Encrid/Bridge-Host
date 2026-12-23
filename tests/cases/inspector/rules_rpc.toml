@@ -1,0 +1,12 @@
+[[case]]
+name = "JSON-RPC rules"
+run = ["{out}/inspector-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "each generated request is read, and each cut of it, a byte after it, more than 32 levels or more tokens than the inspector holds gives -32700", in = "parse", claims = { line = ["rule parse: 8 seeds pass", "status 0"] }, false = "parse nocut" },
+    { name = "each request with one fault of form gives -32600 with the text of that fault", in = "request", claims = { line = ["rule request: 8 seeds pass", "status 0"] }, false = "request valid" },
+    { name = "each method that is not known, or a known name with an escape, gives -32601 and the id", in = "method", claims = { line = ["rule method: 8 seeds pass", "status 0"] }, false = "method known" },
+    { name = "params that are not an object, a bad from or a bad most give -32602 with their text", in = "params", claims = { line = ["rule params: 8 seeds pass", "status 0"] }, false = "params good" },
+    { name = "the id comes back with its exact text, and a request with no id gets no answer", in = "id", claims = { line = ["rule id: 8 seeds pass", "status 0"] }, false = "id other" },
+]

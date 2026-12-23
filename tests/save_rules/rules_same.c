@@ -3,6 +3,7 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <stdio.h>
 #include <string.h>
 
 #include "rules_save.h"
@@ -56,4 +57,20 @@ const char *rule_same(const world_t *from, const world_t *into, bool keep)
         if (!has_name(into, &from->rows[2][r]))
             fault = "an enum, a bitmask or a byte does not round-trip";
     return (fault);
+}
+
+int rule_reach_check(const rule_t *rule)
+{
+    const reach_t *reach = rule_reach();
+    int missed = 0;
+
+    for (int i = 0; i < RULE_REACH && rule->items[i]; i++) {
+        printf("reach %s: %s %u\n", rule->name, rule->items[i],
+            reach->counts[i]);
+        if (!reach->counts[i])
+            missed += printf("seed all: %s never reached %s\n", rule->name,
+                rule->items[i]) > 0;
+    }
+    *rule_reach() = (reach_t){};
+    return (missed);
 }

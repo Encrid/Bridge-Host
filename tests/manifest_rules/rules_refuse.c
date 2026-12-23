@@ -49,6 +49,7 @@ bool rule_refuse(gen_t *g, uint64_t seed, bool mutant)
         if (!mutant)
             trigger(&im, &s, fault);
         got = read_copy(&im, im.len, &s);
+        g->reach[fault] += got.why && !strcmp(got.why, WHY[fault]);
         if (!got.why || strcmp(got.why, WHY[fault]))
             return (printf("seed %" PRIu64 ": refusal %d gives '%s'\n", seed,
                 fault, got.why ? got.why : "(read)"), false);

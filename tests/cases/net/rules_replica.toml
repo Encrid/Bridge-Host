@@ -6,6 +6,6 @@ run = ["{out}/net-replica-rules{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0 }
 rows = [
-    { name = "a client fed any generated delta chain, with drops, duplicates and reorders that the seed chooses, ends with the world of the server", in = "converge", claims = { line = ["rule converge: 8 seeds pass", "status 0"] }, false = "converge late" },
-    { name = "each refused datagram of the source list, for its generated trigger, gives its text and leaves the client state unchanged", in = "refuse", claims = { line = ["rule refuse: 8 seeds pass", "status 0"] }, false = "refuse valid" },
+    { name = "a client fed any generated delta chain, with drops, duplicates and reorders that the seed chooses, ends with the world of the server", in = "converge", claims = { line = ["rule converge: 8 seeds pass", "status 0"], lacks = ["never reached"] }, false = "converge late" },
+    { name = "each refused datagram of the source list, for its generated trigger, gives its text and leaves the client state unchanged", in = "refuse", claims = { line = ["rule refuse: 8 seeds pass", "status 0"], lacks = ["never reached"] }, false = "refuse valid" },
 ]

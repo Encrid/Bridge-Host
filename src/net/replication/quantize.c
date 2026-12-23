@@ -7,12 +7,22 @@
 
 #include "replication.h"
 
+#if defined(BH_TEST_CUT_ROUND) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_ROUND is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_ROUND
+constexpr bool CUT_ROUND = true;
+#else
+constexpr bool CUT_ROUND = false;
+#endif
+
 static double round_even(double x)
 {
     double r = floor(x);
     double d = x - r;
 
-    if (d > 0.5 || (d == 0.5 && fmod(r, 2.0) != 0.0))
+    if (d > 0.5 || (d == 0.5 && (CUT_ROUND
+        || fmod(r, 2.0) != 0.0)))
         r += 1.0;
     return (r);
 }

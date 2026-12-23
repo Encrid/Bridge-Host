@@ -10,47 +10,66 @@
 #include "rules_config.h"
 #include "rows.h"
 
-static rules_fn_t *pick(int count, char **words)
+static const rules_rule_t RULES[] = {
+    { "twice", rules_twice, { "refused", "one-key", "twenty-keys" } },
+    { "unknown", rules_unknown,
+        { "refused", "long-key", "short-key", "first-line" } },
+};
+
+static const rules_rule_t *pick(int count, char **words)
 {
-    if (count > 1 && !strcmp(words[1], "twice"))
-        return (rules_twice);
-    if (count > 1 && !strcmp(words[1], "unknown"))
-        return (rules_unknown);
+    for (size_t i = 0; count > 1 && i < sizeof(RULES) / sizeof(*RULES); i++)
+        if (!strcmp(words[1], RULES[i].name))
+            return (&RULES[i]);
     return (nullptr);
 }
 
-static int run_seeds(FILE *f, rules_fn_t *rule, bool mutant, int *seeds)
+static int run_seeds(FILE *f, const rules_rule_t *rule, rules_try_t *t)
 {
     char line[64];
-    char fault[RULES_FAULT];
-    uint64_t seed = 0;
     int broken = 0;
 
     while (fgets(line, sizeof(line), f)) {
-        seed = strtoull(line, nullptr, 10);
-        (*seeds)++;
-        fault[0] = '\0';
-        if (!rule(seed, mutant, fault)) {
-            printf("seed %llu: %s\n", (unsigned long long)seed, fault);
+        t->seed = strtoull(line, nullptr, 10);
+        t->fault[0] = '\0';
+        if (!rule->check(t)) {
+            printf("seed %llu: %s\n", (unsigned long long)t->seed, t->fault);
             broken++;
         }
+        t->index++;
     }
     return (broken);
 }
 
+static int say_reach(const rules_rule_t *rule, const uint32_t *reach)
+{
+    int never = 0;
+
+    for (int i = 0; i < RULES_REACH && rule->reach[i]; i++) {
+        printf("reach %s: %s %u\n", rule->name, rule->reach[i], reach[i]);
+        if (!reach[i])
+            printf("seed all: %s never reached %s\n", rule->name,
+                rule->reach[i]);
+        never += !reach[i];
+    }
+    return (never);
+}
+
 static int run(int count, char **words)
 {
-    rules_fn_t *rule = pick(count, words);
+    const rules_rule_t *rule = pick(count, words);
     FILE *f = fopen(rules_seeds(nullptr), "r");
-    int seeds = 0;
+    uint32_t reach[RULES_REACH] = {};
+    rules_try_t t = { .mutant = count > 2, .reach = reach };
     int broken = 0;
 
     if (!rule || !f)
         return (f ? fclose(f) : 0, printf("no such rule\n"), 2);
-    broken = run_seeds(f, rule, count > 2, &seeds);
+    broken = run_seeds(f, rule, &t);
     fclose(f);
+    broken += say_reach(rule, reach);
     if (!broken)
-        printf("rule %s: %d seeds pass\n", words[1], seeds);
+        printf("rule %s: %u seeds pass\n", rule->name, t.index);
     return (broken ? 1 : 0);
 }
 
@@ -59,5 +78,7 @@ int main(int count, char **words)
     if (count < 2)
         return (printf("give the path of the seeds\n"), 2);
     (void)rules_seeds(words[1]);
+    if (count > 2)
+        return (run(count - 1, words + 1));
     return (rows_run(run));
 }

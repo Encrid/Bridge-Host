@@ -19,7 +19,8 @@ static const char *damage_trial(const test_t *t, const world_t *clean,
     uint32_t at;
 
     memcpy(copy, t->bytes, t->len);
-    cut = rule_next(x) & 1;
+    cut = rule_reach()->trial < 2 ? !rule_reach()->trial : rule_next(x) & 1;
+    rule_reach()->counts[cut ? 0 : 1]++;
     c.len = cut ? rule_next(x) % t->len : t->len;
     at = cut ? 0 : (uint32_t)(rule_next(x) % t->len);
     copy[at] ^= (uint8_t)(cut || mutant ? 0 : 1 + rule_next(x) % 255);
@@ -48,6 +49,7 @@ static const char *damage_past(const test_t *t, const world_t *clean,
         return (r.why);
     rule_spoil(x, copy + t->len, (uint32_t)(SAVE_ROOM - t->len));
     into = *clean;
+    rule_reach()->counts[2]++;
     (void)rule_load(&into, &c, &again);
     if (memcmp(&r, &again, sizeof(r))
         || memcmp(&into, &loaded, sizeof(loaded)))
@@ -67,7 +69,9 @@ const char *seed_damage(uint64_t x, bool mutant)
         return (fault);
     clean = (world_t){};
     (void)world_shape(&clean, "lists");
-    for (int i = 0; !fault && i < RULE_TRIALS; i++)
+    for (int i = 0; !fault && i < RULE_TRIALS; i++) {
+        rule_reach()->trial = i;
         fault = damage_trial(&t, &clean, &x, mutant);
+    }
     return (fault ? fault : damage_past(&t, &clean, &x));
 }

@@ -7,6 +7,15 @@
 
 #include "save.h"
 
+#if defined(BH_TEST_CUT_BIT) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_BIT is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_BIT
+constexpr bool SAVE_BIT_SET = false;
+#else
+constexpr bool SAVE_BIT_SET = true;
+#endif
+
 static bool carry_row(save_load_t *l, const save_type_in_t *t,
     uint32_t place)
 {
@@ -22,7 +31,7 @@ static bool carry_row(save_load_t *l, const save_type_in_t *t,
             (save_bytes_t){ l->value, l->tail }))
         return (false);
     if (t->world_storage == BRIDGE_TOGGLE
-        && !l->t->set_on(l->t->ud, id, t->world, l->on))
+        && SAVE_BIT_SET && !l->t->set_on(l->t->ud, id, t->world, l->on))
         return (false);
     l->r->values++;
     return (true);

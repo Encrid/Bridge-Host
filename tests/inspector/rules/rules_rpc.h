@@ -16,6 +16,17 @@ constexpr int RULES_TRIES = 64;
 constexpr size_t RULES_TEXT = 16'384;
 constexpr uint32_t RULES_PAGE = 2;
 constexpr int RULES_SHOW = 160;
+constexpr int RULES_REACH = 8;
+
+enum rules_reach : uint32_t {
+    REACH_VALID,
+    REACH_CUT,
+    REACH_TAIL,
+    REACH_DEEP,
+    REACH_SHALLOW,
+    REACH_OVER,
+    REACH_FIT
+};
 
 typedef struct {
     char text[RULES_TEXT];
@@ -25,6 +36,7 @@ typedef struct {
 typedef struct {
     uint64_t state;
     const char *mutant;
+    uint32_t *reach;
     char fault[512];
     text_t req;
     text_t want;
@@ -33,6 +45,8 @@ typedef struct {
 typedef struct {
     const char *name;
     bool (*check)(gen_t *g);
+    const char *const *items;
+    int count;
 } rule_t;
 
 uint64_t next(gen_t *g);
@@ -68,5 +82,7 @@ bool rule_method(gen_t *g);
 bool rule_params(gen_t *g);
 
 bool rule_id(gen_t *g);
+
+void mark(gen_t *g, uint32_t item);
 
 #endif

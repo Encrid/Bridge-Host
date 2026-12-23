@@ -5,6 +5,15 @@
 */
 #include "world.h"
 
+#if defined(BH_TEST_CUT_COUNT_TEXT) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_COUNT_TEXT is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_COUNT_TEXT
+static const char COUNT_REFUSED[] = "the source refused the types";
+#else
+static const char COUNT_REFUSED[] = "the source refused the count of the types";
+#endif
+
 static int32_t put_listed(world_t *wd, uint32_t index, bool first)
 {
     world_type_t t = {};
@@ -31,7 +40,7 @@ int32_t world_run_types(rpc_call_t *call)
 
     if (code || count < 0)
         return (code ? code : rpc_refuse(call, INSPECTOR_SOURCE_REFUSED,
-            "the source refused the count of the types"));
+            COUNT_REFUSED));
     page.count = (uint32_t)count;
     json_put_text(call->w, "{\"types\":[");
     for (uint32_t i = page.from; !code && i < page.count

@@ -18,6 +18,7 @@ static double quantize_input(rng_t *r, double *scale)
     *scale = ldexp(1.0, (int)rng_below(r, 7) - 3);
     x = (double)((int64_t)rng_below(r, 1ULL << 41) - (1LL << 40));
     c = rng_below(r, 5);
+    reach_hit(R_Q_TIE + (uint32_t)c);
     if (c == 0)
         x += 0.5;
     if (c == 1)
@@ -39,6 +40,7 @@ static bool quantize_one(rng_t *r, bool mutant, char *fault)
     double oracle = mutant ? round(x) : nearbyint(x);
     int64_t q = 0;
 
+    reach_hit(refused ? R_Q_REFUSED : R_Q_TAKEN);
     if (net_quantize(x / scale, scale, &q) != (refused ? NET_REFUSED : 0))
         return (sprintf(fault, "quantize of %.17g, scale %g: refused is not "
             "%d", x / scale, scale, refused), false);

@@ -11,11 +11,11 @@
 #include "rules.h"
 
 static const rule_t RULES[] = {
-    { "quantize", "away", rule_quantize },
-    { "delta", "base", rule_delta },
-    { "refuse", "whole", rule_refuse },
-    { "layout", "valid", rule_layout },
-    { "schedule", "rise", rule_schedule },
+    { "quantize", "away", rule_quantize, R_Q_TIE, R_D_EQUAL },
+    { "delta", "base", rule_delta, R_D_EQUAL, R_R_CUT },
+    { "refuse", "whole", rule_refuse, R_R_CUT, R_L_COUNT0 },
+    { "layout", "valid", rule_layout, R_L_COUNT0, R_S_MTU },
+    { "schedule", "rise", rule_schedule, R_S_MTU, R_COUNT },
 };
 
 static seeds_t *get_seeds(void)
@@ -40,7 +40,7 @@ static int run_rule(const rule_t *rule, bool mutant)
         else
             printf("seed %llu: %s\n", (unsigned long long)s->seeds[i], fault);
     }
-    if (pass != s->count)
+    if (!reach_claim(rule->name, rule->first, rule->end) || pass != s->count)
         return (1);
     printf("rule %s: %u seeds pass\n", rule->name, pass);
     return (0);

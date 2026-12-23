@@ -8,3 +8,21 @@ rows = [
     { name = "a name of 1 to 127 bytes with no escape is looked up, and any other name is refused with the name text", in = "name", claims = { line = ["rule name: 8 seeds pass", "status 0"] }, false = "name loose" },
     { name = "each trigger of the refusal list gives its error with the id of the request, the same on each ask", in = "refuse", claims = { line = ["rule refuse: 8 seeds pass", "status 0"] }, false = "refuse swap" },
 ]
+
+[[case]]
+name = "a cut of the name limit to 128 bytes fails the name rule"
+run = ["{out}/inspector-world-rules-namelong{exe}", "{seeds}", "tests/inspector/rules/world_refusals.txt"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "name\n"
+process = "script"
+claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule name: 8 seeds pass"] }
+false = { run = ["{out}/inspector-world-rules{exe}", "{seeds}", "tests/inspector/rules/world_refusals.txt"] }
+
+[[case]]
+name = "a cut of the text of a refused count of the types fails the refuse rule"
+run = ["{out}/inspector-world-rules-counttext{exe}", "{seeds}", "tests/inspector/rules/world_refusals.txt"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "refuse\n"
+process = "script"
+claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule refuse: 8 seeds pass"] }
+false = { run = ["{out}/inspector-world-rules{exe}", "{seeds}", "tests/inspector/rules/world_refusals.txt"] }

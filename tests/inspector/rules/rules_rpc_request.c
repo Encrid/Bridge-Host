@@ -78,6 +78,7 @@ bool rule_request(gen_t *g)
     uint32_t kind = pick(g, 6);
     uint32_t n = pick(g, 4);
 
+    mark(g, kind);
     g->req.len = 0;
     if (kind == 5)
         return (request_bytes(g));

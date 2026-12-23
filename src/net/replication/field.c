@@ -9,6 +9,15 @@
 
 #include "replication.h"
 
+#if defined(BH_TEST_CUT_FITS) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_FITS is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_FITS
+constexpr bool CUT_FITS = true;
+#else
+constexpr bool CUT_FITS = false;
+#endif
+
 bool field_code(const net_field_t *f, const uint8_t *state, uint64_t *code)
 {
     float small = 0.0F;
@@ -42,7 +51,7 @@ bool field_fits(const net_field_t *f, uint64_t code)
 {
     double value = net_dequantize((int64_t)code, f->scale);
 
-    return (f->kind == NET_FIELD_INT || f->size == 8
+    return (CUT_FITS || f->kind == NET_FIELD_INT || f->size == 8
         || fabs(value) <= FLT_MAX);
 }
 

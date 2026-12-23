@@ -9,8 +9,18 @@
 #include "rules_image.h"
 #include "rows.h"
 
-static const rule_t RULES[] = { { "read", rule_read }, { "cut", rule_cut },
-    { "refuse", rule_refuse } };
+static const char *const FORMAT_ITEMS[] = { "pe", "elf", "macho", "wasm",
+    "identity127" };
+
+static const char *const REFUSE_ITEMS[REFUSALS] = { "magic", "name", "zero",
+    "empty", "abi_key", "identity_colon", "identity128", "twice",
+    "pinned_value", "abi_past", "abi_negative", "abi_zero" };
+
+static const rule_t RULES[] = {
+    { "read", rule_read, FORMAT_ITEMS, FORMATS + 1 },
+    { "cut", rule_cut, FORMAT_ITEMS, FORMATS },
+    { "refuse", rule_refuse, REFUSE_ITEMS, REFUSALS }
+};
 
 static seeds_t *get_seeds(void)
 {
@@ -19,16 +29,33 @@ static seeds_t *get_seeds(void)
     return (&seeds);
 }
 
+static bool reach_all(const rule_t *rule, const gen_t *g)
+{
+    bool all = true;
+
+    for (int i = 0; i < rule->item_count; i++) {
+        printf("reach %s: %s %u\n", rule->name, rule->items[i], g->reach[i]);
+        if (!g->reach[i])
+            printf("seed all: %s never reached %s\n", rule->name,
+                rule->items[i]);
+        all = all && g->reach[i];
+    }
+    return (all);
+}
+
 static int run_rule(const rule_t *rule, bool mutant)
 {
     const seeds_t *seeds = get_seeds();
-    gen_t g;
+    gen_t g = {};
 
     for (int i = 0; i < seeds->count; i++) {
         g.state = seeds->seeds[i] * 2 + 1;
+        g.index = i;
         if (!rule->check(&g, seeds->seeds[i], mutant))
             return (1);
     }
+    if (!reach_all(rule, &g))
+        return (1);
     printf("rule %s: %d seeds pass\n", rule->name, seeds->count);
     return (0);
 }

@@ -17,16 +17,19 @@ static bool parse_cut(gen_t *g)
 
     put_request(g, &g->req, "1", true);
     whole = g->req;
+    mark(g, REACH_VALID);
     want_result(g, "1");
     if (!ask(g, 4096, 65'536))
         return (false);
     g->req.len = 1 + pick(g, (uint32_t)whole.len - 1);
+    mark(g, REACH_CUT);
     if (is(g, "nocut"))
         g->req.len = whole.len;
     want_error(g, "null", INSPECTOR_PARSE_ERROR, PARSE_TEXT);
     if (!ask(g, 4096, 65'536))
         return (false);
     g->req = whole;
+    mark(g, REACH_TAIL);
     put(&g->req, "%s%c", pick(g, 2) ? " " : "", junk[pick(g, 8)]);
     return (ask(g, 4096, 65'536));
 }
@@ -41,6 +44,7 @@ static bool parse_depth(gen_t *g)
     for (uint32_t i = 0; i < depth; i++)
         put(&g->req, "]");
     want_error(g, "null", INSPECTOR_PARSE_ERROR, PARSE_TEXT);
+    mark(g, depth <= 32 ? REACH_SHALLOW : REACH_DEEP);
     if (depth <= 32)
         want_error(g, "null", INSPECTOR_INVALID_REQUEST,
             "a batch is not served: send one request at a time");
@@ -58,6 +62,7 @@ static bool parse_tokens(gen_t *g)
     for (uint32_t i = 0; i < n; i++)
         put(&g->req, "%s%u", i ? "," : "", i);
     put(&g->req, "]}}");
+    mark(g, 11 + n <= tokens ? REACH_FIT : REACH_OVER);
     if (11 + n <= tokens)
         want_result(g, "1");
     else

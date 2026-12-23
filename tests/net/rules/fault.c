@@ -67,8 +67,8 @@ size_t fault_record(rng_t *r, world_t *w, uint8_t *rec, size_t len)
     size_t used = fault_head(w, rec, len, c);
 
     if (used)
-        return (used);
+        return (reach_hit(R_R_CUT + (uint32_t)c), used);
     if (c == 5 && set_nan(w, rec))
-        return (len);
-    return (rng_below(r, len));
+        return (reach_hit(R_R_NAN), len);
+    return (reach_hit(R_R_CUT), rng_below(r, len));
 }

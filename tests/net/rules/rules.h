@@ -29,10 +29,22 @@ typedef struct {
 
 typedef bool (*rule_fn_t)(rng_t *r, bool mutant, char *fault);
 
+enum reach_item : uint32_t {
+    R_Q_TIE, R_Q_RANDOM, R_Q_EDGE, R_Q_NAN, R_Q_SCALE, R_Q_REFUSED, R_Q_TAKEN,
+    R_D_EQUAL, R_D_CHANGED, R_D_TAIL, R_D_NOTAIL, R_D_WIDE,
+    R_R_CUT, R_R_PAST, R_R_ZERO, R_R_LONG, R_R_TENTH, R_R_NAN, R_R_LARGE,
+    R_L_COUNT0, R_L_COUNT65, R_L_INT, R_L_FLOAT, R_L_SCALE, R_L_BYTES,
+    R_L_KIND, R_L_OVERLAP, R_L_PAST,
+    R_S_MTU, R_S_HEADER, R_S_HELD, R_S_LARGE, R_S_SECOND, R_S_TIE, R_S_CAP,
+    R_COUNT
+};
+
 typedef struct {
     const char *name;
     const char *mutant;
     rule_fn_t fn;
+    uint32_t first;
+    uint32_t end;
 } rule_t;
 
 typedef struct {
@@ -54,6 +66,10 @@ typedef struct {
     uint64_t spent;
     uint32_t open;
 } room_t;
+
+void reach_hit(uint32_t item);
+
+bool reach_claim(const char *rule, uint32_t first, uint32_t end);
 
 void rng_seed(rng_t *r, uint64_t seed);
 

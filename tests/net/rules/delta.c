@@ -43,6 +43,9 @@ static int64_t encode_one(world_t *w, uint8_t *out, char *fault)
     if (len < 0 || (size_t)len > net_delta_most(&w->l) || (len == 0) != same)
         return (sprintf(fault, "encode of %u fields: %lld, same %d",
             w->l.count, (long long)len, same), -1);
+    reach_hit(len ? R_D_CHANGED : R_D_EQUAL);
+    if (w->l.count == NET_FIELDS_MOST)
+        reach_hit(R_D_WIDE);
     return (len);
 }
 
@@ -67,6 +70,7 @@ static bool delta_one(rng_t *r, bool mutant, char *fault, world_t *w)
     len = encode_one(w, out, fault);
     if (len < 0)
         return (false);
+    reach_hit(tail ? R_D_TAIL : R_D_NOTAIL);
     for (uint32_t i = 0; i < tail; i++)
         out[len + i] = (uint8_t)rng_next(r);
     memcpy(copy, w->base, sizeof(copy));

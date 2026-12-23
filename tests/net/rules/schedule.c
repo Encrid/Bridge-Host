@@ -39,12 +39,32 @@ static bool plan_make(rng_t *r, plan_t *p)
     return (refused);
 }
 
+static void reach_plan(const plan_t *p)
+{
+    const net_candidate_t *o = p->out;
+
+    for (uint32_t i = 0; i < p->count; i++) {
+        if (o[i].datagram == NET_HELD)
+            reach_hit(R_S_HELD);
+        if (o[i].datagram == NET_TOO_LARGE)
+            reach_hit(R_S_LARGE);
+        if (o[i].datagram >= 1 && o[i].datagram < NET_TOO_LARGE)
+            reach_hit(R_S_SECOND);
+        if (i && o[i].priority == o[i - 1].priority && o[i].id != o[i - 1].id)
+            reach_hit(R_S_TIE);
+        if (p->b.step > o[i].last_sent + UINT32_MAX && o[i].importance)
+            reach_hit(R_S_CAP);
+    }
+}
+
 static bool schedule_one(rng_t *r, bool mutant, char *fault, plan_t *p)
 {
     bool refused = plan_make(r, p);
     int64_t sent = net_schedule(p->out, p->count, &p->b);
     int64_t want = 0;
 
+    if (refused)
+        reach_hit(p->b.mtu > NET_MTU_MOST ? R_S_MTU : R_S_HEADER);
     if (refused)
         return (sent == NET_REFUSED && !memcmp(p->in, p->out, sizeof(p->in))
             ? true : (sprintf(fault, "schedule of mtu %u, header %u: %lld",
@@ -54,6 +74,7 @@ static bool schedule_one(rng_t *r, bool mutant, char *fault, plan_t *p)
     if (sent != want)
         return (sprintf(fault, "schedule sent %lld, not %lld", (long long)sent,
             (long long)want), false);
+    reach_plan(p);
     return (plan_check(p, mutant, fault));
 }
 

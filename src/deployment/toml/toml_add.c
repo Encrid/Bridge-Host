@@ -19,6 +19,15 @@ bool toml_has_prefix(const entry_t *e, const char *const *names,
     return (true);
 }
 
+#if defined(BH_TEST_CUT_TWICE) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_TWICE is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_TWICE
+constexpr bool CUT_TWICE = true;
+#else
+constexpr bool CUT_TWICE = false;
+#endif
+
 static const char *get_clash(const entry_t *e, char *const *key,
     uint32_t depth, bool table)
 {
@@ -27,7 +36,7 @@ static const char *get_clash(const entry_t *e, char *const *key,
     if (!toml_has_prefix(e, (const char *const *)key, least))
         return (nullptr);
     if (e->depth == depth)
-        return ("a key stated twice");
+        return (CUT_TWICE ? nullptr : "a key stated twice");
     if ((e->depth < depth && e->value.kind) || (depth < e->depth && !table))
         return ("a key that is a value and a table");
     return (nullptr);

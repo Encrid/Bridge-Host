@@ -5,6 +5,20 @@
 */
 #include "json.h"
 
+#if defined(BH_TEST_CUT_DEPTH) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_DEPTH is for the test build of Bridge-Host only
+#endif
+
+#ifdef BH_TEST_CUT_DEPTH
+
+constexpr uint32_t JSON_NEST_MOST = JSON_DEPTH_MOST + 1;
+
+#else
+
+constexpr uint32_t JSON_NEST_MOST = JSON_DEPTH_MOST;
+
+#endif
+
 static int read_member(json_reader_t *r, bool keyed)
 {
     if (!keyed)
@@ -44,7 +58,7 @@ static int read_nest(json_reader_t *r, enum json_kind kind)
     int32_t t = json_take(r, kind);
     int result = -1;
 
-    if (t < 0 || r->depth >= JSON_DEPTH_MOST)
+    if (t < 0 || r->depth >= JSON_NEST_MOST)
         return (-1);
     r->depth++;
     r->at++;

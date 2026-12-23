@@ -26,11 +26,15 @@ static int check(const char *rule, world_rule_fn_t fn, bool mutant,
 
     for (int s = 0; s < w->seed_count; s++) {
         x = w->seeds[s] ? w->seeds[s] : 1;
-        for (int t = 0; !f && t < tries; t++)
+        for (int t = 0; !f && t < tries; t++) {
+            w->force = s == 0 ? t : -1;
             f = fn(w, &x, mutant);
+        }
         if (f)
             return (printf("seed %" PRIu64 ": %s\n", w->seeds[s], f), 1);
     }
+    if (world_reach_check(w, rule))
+        return (1);
     printf("rule %s: %d seeds pass\n", rule, w->seed_count);
     return (0);
 }
@@ -41,6 +45,13 @@ static int run(int count, char **words)
 
     if (count < 2)
         return (2);
+    state()->reach_count = 0;
+    if (!strcmp(words[1], "page"))
+        world_reach_expect(state(), WORLD_PAGE_REACH, WORLD_PAGE_REACH_COUNT);
+    if (!strcmp(words[1], "name"))
+        world_reach_expect(state(), WORLD_NAME_REACH, WORLD_NAME_REACH_COUNT);
+    if (!strcmp(words[1], "refuse"))
+        world_reach_refusals(state());
     if (!strcmp(words[1], "page"))
         return (check("page", world_page_fault, !strcmp(m, "wide"), TRIES));
     if (!strcmp(words[1], "name"))

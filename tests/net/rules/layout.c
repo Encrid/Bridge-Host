@@ -72,6 +72,8 @@ static void trigger(rng_t *r, world_t *w, char *text, bool mutant)
     }
     if (c >= 7)
         trigger_bytes(r, w, c == 7 ? i : 0, text);
+    if (!mutant)
+        reach_hit(R_L_COUNT0 + (uint32_t)(c == 7 && !i ? 8 : c));
 }
 
 static bool layout_one(rng_t *r, bool mutant, char *fault, world_t *w)

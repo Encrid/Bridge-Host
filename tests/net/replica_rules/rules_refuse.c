@@ -34,21 +34,24 @@ static bool take_one(rig_t *r, const gram_t *g, char *fault, size_t len)
     return (true);
 }
 
-bool refuse(uint64_t seed, bool valid, char *fault, size_t len)
+bool refuse(try_t *t)
 {
-    uint64_t x = seed * 0x9E37'79B9'7F4A'7C15ULL | 1;
+    uint64_t x = t->seed * 0x9E37'79B9'7F4A'7C15ULL | 1;
     rig_t *r = open_rig(nullptr, 0);
     char what[400] = "";
     gram_t g;
     bool ok = true;
 
     if (!r)
-        return (snprintf(fault, len, "the rig does not open"), false);
+        return (snprintf(t->fault, FAULT_MOST, "the rig does not open"),
+            false);
     for (uint32_t i = 0; ok && i < 4 * FAULTS; i++) {
-        make(&g, i % FAULTS, valid, &x);
+        make(&g, i % FAULTS, t->mutant, &x);
         ok = take_one(r, &g, what, sizeof(what));
+        t->reach[i % FAULTS] += ok;
         if (!ok)
-            (void)snprintf(fault, len, "fault %u: %s", i % FAULTS, what);
+            (void)snprintf(t->fault, FAULT_MOST, "fault %u: %s", i % FAULTS,
+                what);
     }
     close_rig(r);
     return (ok);

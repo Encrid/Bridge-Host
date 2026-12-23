@@ -19,6 +19,8 @@ constexpr uint32_t LIST_PAGE = 2;
 constexpr uint32_t LIST_ROWS = 8;
 constexpr uint32_t REFUSALS_MOST = 512;
 constexpr size_t REFUSALS_TEXT = 1 << 16;
+constexpr uint32_t REACH_MOST = 512;
+constexpr int FORCED = 3;
 
 typedef struct {
     int fault;
@@ -38,6 +40,10 @@ typedef struct {
     refusal_t refusals[REFUSALS_MOST];
     uint32_t refusal_count;
     char text[REFUSALS_TEXT];
+    int force;
+    uint32_t reach_count;
+    uint32_t reach[REACH_MOST];
+    const char *reach_names[REACH_MOST];
 } world_rules_t;
 
 typedef struct {
@@ -69,6 +75,23 @@ const char *world_ask(world_rules_t *w, const refusal_t *r);
 int world_count_of(const char *text, const char *part);
 
 int world_read_refusals(world_rules_t *w, const char *path);
+
+void world_reach(world_rules_t *w, const char *name);
+
+void world_reach_expect(world_rules_t *w, const char *const *names,
+    uint32_t count);
+
+void world_reach_refusals(world_rules_t *w);
+
+int world_reach_check(const world_rules_t *w, const char *rule);
+
+extern const char *const WORLD_PAGE_REACH[];
+
+extern const uint32_t WORLD_PAGE_REACH_COUNT;
+
+extern const char *const WORLD_NAME_REACH[];
+
+extern const uint32_t WORLD_NAME_REACH_COUNT;
 
 const char *world_page_fault(world_rules_t *w, uint64_t *x, bool wide);
 

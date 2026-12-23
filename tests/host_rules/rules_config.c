@@ -4,6 +4,7 @@
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
 #include <stdarg.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -65,14 +66,24 @@ static bool put_file(const char *path, const char *text)
 
 static void make_path(char *path, size_t size, const char *name)
 {
+    static unsigned tag;
     const char *slash = strrchr(seeds_path, '/');
-    const char *back = strrchr(seeds_path, '\\');
-    size_t folder = 0;
+    const char *back = strrchr(seeds_path, '\');
+    int folder = 0;
+    FILE *f = nullptr;
 
     if (back > slash)
         slash = back;
-    folder = slash ? (size_t)(slash - seeds_path) + 1 : 0;
-    snprintf(path, size, "%.*s%s", (int)folder, seeds_path, name);
+    folder = slash ? (int)(slash - seeds_path) + 1 : 0;
+    while (!tag) {
+        snprintf(path, size, "%.*scopy%u", folder, seeds_path, ++tag);
+        f = fopen(path, "wx");
+        tag = f ? tag : 0;
+        tag += !f && errno != EEXIST ? 1 : 0;
+    }
+    if (f)
+        fclose(f);
+    snprintf(path, size, "%.*scopy%u_%s", folder, seeds_path, tag, name);
 }
 
 static void make_key(uint64_t *s, char *key)

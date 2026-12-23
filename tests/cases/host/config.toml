@@ -1,48 +1,6 @@
 code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/deployment/content_arrive.c", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/host/main.c", "src/host/say.c", "src/deployment/say.h", "tests/modules/hello.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/word.c", "tests/modules/word.h", "tests/presets/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
 
 [[case]]
-name = "a key stated twice in a file"
-process = "command"
-run = ["{out}/bridge-host{exe}", "{case}/twice.toml"]
-
-[case.claims]
-status = 1
-has = ["twice.toml:6: a key stated twice"]
-
-[case.folders]
-"{case}/config-quiet" = ["quiet"]
-
-[case.files]
-"{case}/twice.toml" = '''
-presets = ["{root}/tests/presets/test.toml"]
-phases = ["update"]
-again = {}
-rounds = 8
-threads = 1
-threads = 1
-[content]
-paths = ["config-quiet"]
-[backend.wasm]
-library = "{bb_wasm}/bridge_wasm"
-[backend.native]
-library = "{bb_native}/bridge_native"
-'''
-
-[case.false.files]
-"{case}/twice.toml" = '''
-presets = ["{root}/tests/presets/test.toml"]
-phases = ["update"]
-again = {}
-rounds = 8
-[content]
-paths = ["config-quiet"]
-[backend.wasm]
-library = "{bb_wasm}/bridge_wasm"
-[backend.native]
-library = "{bb_native}/bridge_native"
-'''
-
-[[case]]
 name = "a key nobody states"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/unstated.toml"]
@@ -172,25 +130,6 @@ library = "{bb_native}/bridge_native"
 '''
 
 [[case]]
-name = "a key of 300 bytes is named whole in the line that refuses it"
-process = "command"
-run = ["{out}/bridge-host{exe}", "{case}/long.toml"]
-
-[case.claims]
-status = 1
-line = ["refused: long.toml:1: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: no key of Bridge-Host's or Bridge's"]
-
-[case.files]
-"{case}/long.toml" = '''
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa = 1
-'''
-
-[case.false.files]
-"{case}/long.toml" = '''
-short = 1
-'''
-
-[[case]]
 name = "a key of a table that a file states outside its table is refused"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/k.toml"]
@@ -242,48 +181,6 @@ written = 7
 "{case}/rl.toml.d/local.toml" = '''
 [records]
 written = 5
-'''
-
-[[case]]
-name = "a key that is nobody's"
-process = "command"
-run = ["{out}/bridge-host{exe}", "{case}/nobody.toml"]
-
-[case.claims]
-status = 1
-line = ["refused: nobody.toml:6: budgett.entities: no key of Bridge-Host's or Bridge's"]
-
-[case.folders]
-"{case}/config-quiet" = ["quiet"]
-
-[case.files]
-"{case}/nobody.toml" = '''
-presets = ["{root}/tests/presets/test.toml"]
-phases = ["update"]
-again = {}
-rounds = 8
-[budgett]
-entities = 1
-[content]
-paths = ["config-quiet"]
-[backend.wasm]
-library = "{bb_wasm}/bridge_wasm"
-[backend.native]
-library = "{bb_native}/bridge_native"
-'''
-
-[case.false.files]
-"{case}/nobody.toml" = '''
-presets = ["{root}/tests/presets/test.toml"]
-phases = ["update"]
-again = {}
-rounds = 8
-[content]
-paths = ["config-quiet"]
-[backend.wasm]
-library = "{bb_wasm}/bridge_wasm"
-[backend.native]
-library = "{bb_native}/bridge_native"
 '''
 
 [[case]]

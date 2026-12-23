@@ -597,6 +597,7 @@ def verdict(config, values, outputs, group, index, case, broken, copies, counted
 
 
 WROTE = 'the outputs that a case wrote'
+OUTPUTS = 'outputs.txt'
 MEANT = 'the refusals that the false inputs of a run cause'
 ONLY = 'fails only by a refusal, not by its claim: %s'
 UNNAMED = 'refused, and no claim names it: %s'
@@ -967,13 +968,57 @@ def changed(args, run, write, prepared=None, uses=None):
     scope = build.kept(config, set(args.part)) if args.part else config
     written = write(dict(scope, dumped=needed_only(scope, values, uses)) if uses else scope, values)
     rewrite.settled(values, run)
-    made = build.made(needed_only(config, values, uses) if uses else config, values, rewrite.tree(values, run))
+    needed = needed_only(config, values, uses) if uses else config
+    made = build.made(needed, values, rewrite.tree(values, run))
+    stale_removed(values, needed if uses else None)
     unlinked = [name for name, paths in made if not paths]
     if unlinked:
         die('the cases need what is linked: ' + ' '.join(unlinked))
     groups = groups_of(config, values, config.get('test', {}).get('cases', 'tests/cases'))
     groups = chosen_groups(config, groups, args) if groups else groups
     return config, values, written, {name: paths[0] for name, paths in made}, groups
+
+
+def whole_of(values):
+    return shared.config(Path(values['root']))
+
+
+def outputs_of(config, values):
+    made, patterns = set(), set()
+    for artifact in build.artifacts(config):
+        folder = Path(artifact.get('folder', ''))
+        if folder.is_absolute() or '..' in folder.parts:
+            die('the artifact %s has the folder %s, which is not in the folder of the outputs'
+                % (artifact['name'], folder.as_posix()))
+        mine, output = build.output_of(config, values, artifact)
+        made.add(os.path.normcase(os.path.abspath(output)))
+        made.update(os.path.normcase(os.path.abspath(output.parent / Path(file).name))
+                    for file in expanded(artifact.get('beside', []), mine))
+        pattern = Path(values['out']) / artifact.get('folder', '') / expand(
+            config['kinds'][artifact['kind']]['output'], dict(mine, name='*'))
+        if pattern.name != '*':
+            patterns.add(pattern)
+    return made, patterns
+
+
+def stale_removed(values, scope=None):
+    made, patterns = outputs_of(whole_of(values), values)
+    if scope is not None:
+        made = outputs_of(scope, values)[0]
+    out = Path(values['out'])
+    listed = out / OUTPUTS
+    inside = os.path.normcase(os.path.abspath(out)) + os.sep
+    before = listed.read_text(encoding='utf-8').splitlines() if listed.is_file() else []
+    found = {path for pattern in patterns for path in pattern.parent.glob(pattern.name)}
+    found |= {Path(line) for line in before if os.path.normcase(os.path.abspath(line)).startswith(inside)}
+    removed = sorted(path for path in found if path.is_file() and os.path.normcase(os.path.abspath(path)) not in made)
+    for path in removed:
+        path.unlink()
+    out.mkdir(parents=True, exist_ok=True)
+    listed.write_text(''.join(path + '\n' for path in sorted(made)), encoding='utf-8', newline='\n')
+    if removed:
+        print('the outputs that no artifact makes, removed: %d, %s' % (len(removed), ' '.join(path.name for path in removed)))
+    return removed
 
 
 def scoped(args, entries, key, names):
@@ -1080,6 +1125,7 @@ def built_of(args):
     unlinked = [name for name, paths in made if not paths]
     if unlinked:
         die('the cases need what is linked: ' + ' '.join(unlinked))
+    stale_removed(values)
     return config, values, made
 
 

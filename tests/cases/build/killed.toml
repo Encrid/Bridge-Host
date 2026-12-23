@@ -1,0 +1,9 @@
+code = ["tests/build/killed.py", ".toolchain/tools/test.py"]
+
+[[case]]
+name = "the program of a script that removes a missing file"
+run = ["{python}", "{root}/tests/build/killed.py", "{root}", "{case}"]
+claims = { status = 0 }
+rows = [
+    { name = "killed-test-waits-for-the-killed-program-before-it-stops", in = "missing", claims = { line = ["the program: cancel kill wait"], has = ["the script removes"] }, false = "present" },
+]

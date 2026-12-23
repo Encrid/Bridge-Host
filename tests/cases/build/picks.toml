@@ -3,6 +3,7 @@ code = ["tests/build/picks.py", ".toolchain/tools/test.py", ".toolchain/tools/re
 [[case]]
 name = "the picks of a run"
 run = ["{python}", "{root}/tests/build/picks.py", "{root}", "{seeds}", "{case}"]
+alone = true
 seeds = [1, 2, 3, 4]
 claims = { status = 0 }
 rows = [

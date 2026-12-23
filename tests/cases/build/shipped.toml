@@ -3,6 +3,7 @@ code = [".toolchain/config/artifacts.toml", ".toolchain/tools/build.py", "tests/
 [[case]]
 name = "the builds that a package ships"
 run = ["{python}", "{root}/tests/build/cut_shipped.py", "{root}", "{target}"]
+alone = true
 claims = { status = 0 }
 rows = [
     { name = "no package ships a cut build, as each archive and program with a cut is a test artifact", in = "real", claims = { line = ["shipped cut builds: 0"] }, false = "old" },

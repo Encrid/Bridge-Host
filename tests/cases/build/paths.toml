@@ -3,6 +3,7 @@ code = [".toolchain/tools/paths.py", ".toolchain/tools/shared.py", "tests/build/
 [[case]]
 name = "the paths of a machine in the files of a project"
 run = ["{python}", "{root}/tests/build/machine_paths.py", "{root}", "{case}"]
+alone = true
 claims = { status = 0 }
 rows = [
     { name = "paths-a-drive-path-in-a-file-is-a-fault", in = "docs/a.md | Read D\u003A/Work/notes. | ", claims = { line = ["the check gives 1", "docs/a.md\u003A1\u003A a path of a machine\u003A D\u003A/", "faults\u003A 1"] }, false = "docs/a.md | Read D/Work/notes. | " },

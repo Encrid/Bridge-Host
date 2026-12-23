@@ -3,6 +3,7 @@ code = ["project.py", "tests/build/child_env.py", ".toolchain/tools/build.py", "
 [[case]]
 name = "the environment of the grandchildren of project.py and of a tool"
 run = ["{python}", "-I", "{root}/tests/build/child_env.py", "{root}", "{case}", "{zig}"]
+alone = true
 claims = { status = 0 }
 rows = [
     { name = "children-project-py-gives-tmp-of-the-build-tree-to-a-grandchild", in = "project TMP", claims = { line = ["TMP of a grandchild through project is in the build tree: yes"] }, false = "project TMP left" },

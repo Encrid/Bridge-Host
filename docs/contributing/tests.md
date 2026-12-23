@@ -255,7 +255,7 @@ A change runs only the groups that test a changed file: `.toolchain/docs/scope.p
 | `rows` | The rows of a table: *Tables*. A case with `rows` has no `false`, no `stdin` and no `script`. |
 | `process` | The reason why a case with no `rows` has its own process: *Its own process*. |
 | `systems` | The systems on which the case runs, for example `["windows"]`. Each is the `system` of a target. On another system, the case does not run, and `test` writes `<group>: <n> cases for another system: <names>`. A false variant cannot state it. |
-| `alone` | `true` if the case must not run at the same time as a copy of itself. Such a case runs one time with `--copies`. |
+| `alone` | `true` if the case must not run at the same time as a copy of itself. Such a case runs one time with `--copies`. Also `true` for a rule of a tool that writes only in its own `{case}`. Its copies give the same result, and only take time. |
 
 Each case starts in an empty folder, `{case}`. The command runs in the folder of the project.
 `test` replaces the variables in all the texts of a case, also in the texts of `files`.
@@ -521,11 +521,32 @@ Put the hold before the lock of the thread that waits. Else the other thread can
 | `python project.py test --copies <number>` | Runs this number of copies of each case at the same time. Each copy must pass. |
 | `python project.py test --build` | Builds each artifact, the test ones too, and runs no case. It also builds the tree of `fail` when a case of the run, or its false variant, states `fail`, `sweep` or `hold`. Thus the run of the cases builds nothing in its time. |
 | `python project.py test --build --branches --leaks` | Builds the trees of `--branches` and `--leaks` too. |
+| `python project.py test --target <target> --build` | Builds a target that does not run here, with its trees, and runs no case. Before a pull request, a project runs it for each target of CI that does not run here, after `python project.py fetch --target <target>`: `docs/contributing/pull_request.md`. |
 | `python project.py test --workers <number>` | Runs this number of cases at the same time. With 1, the cases run one after the other. |
 | `python project.py test --rounds <number>` | Runs all the cases this number of times, one round after the other. |
 
 The copies of a case compete for the processors and the memory. Thus they find a fault that shows only under load.
 A case that fails in some copies writes the number of these copies, for example `differs in 2 of 6 copies`.
+
+## The full gate
+
+Before a pull request from `dev` into `main`, run each command of this table on the whole project. The table holds each command that a job of CI runs.
+Thus the pull request of a release finds no new fault. `workflows.py` checks that the table names each such command: `.toolchain/docs/workflows.py.md`.
+
+| Command | Where CI runs it |
+| --- | --- |
+| `python project.py check` | On each target, before `test`. |
+| `python project.py check --commits <base>..HEAD` | On each target, on each pull request. |
+| `python project.py test` | On each target, on each pull request. |
+| `python project.py test --break --masks all` | On each target, only on a pull request into `main`. |
+| `python project.py test --branches` | On each target on a pull request into `main`, and on the 2 targets of Linux on each pull request. |
+| `python project.py test --leaks` | On each target on a pull request into `main`, and on the 2 targets of Linux on each pull request. |
+| `python project.py pack --target <target>` | On each target, after `test`. |
+| `python project.py test --build --target <target>` | On each target, in `warm.yml`. |
+| `python project.py test --build --branches --leaks --target <target>` | The trees of the gates `--branches` and `--leaks` on each target. |
+
+A machine runs the commands of its own target. For each other target, it runs `python project.py fetch --target <target>`, then only the 2 commands with `--build`.
+They build each artifact and the trees of the gates. Thus a fault of the code of a different target shows before CI.
 
 ## The settings
 
@@ -538,6 +559,7 @@ A case that fails in some copies writes the number of these copies, for example 
 | `memory_floor` | Optional. The bytes of memory that must stay free when a case starts, while another case of the run runs. The default is 2 GiB, and 0 turns the wait off: `.toolchain/docs/test.py.md`, *The workers*. |
 | `workers` | Optional. The number of cases that run at the same time. The default is the count of the processors. `--workers` replaces it: `.toolchain/docs/test.py.md`, *The workers*. |
 | `env` | Optional. Changes to the environment of each case, as the `env` of a case: a text, or `false` to remove the variable. The `env` of a case replaces them. A project states here what keeps a verdict the same on each machine. |
+| `thread_start` | Optional. The seconds that a thread of the tests can take to start. Then the run stops. The default is 60: `.toolchain/docs/watch.py.md`. |
 | `slow` | Optional. The seconds above which a case is slow, and `test` writes its line. The default is 10: `.toolchain/docs/test.py.md`, *The times*. |
 | `rule` | The rules of the groups. Each `[[test.rule]]` has `lacks` and `exempt`. |
 | `writers` | The functions that write the messages of the code, for example `fprintf`. |

@@ -3,6 +3,7 @@ code = ["tests/build/key_rule.py", ".toolchain/tools/rewrite.py", ".toolchain/to
 [[case]]
 name = "the key rule"
 run = ["{python}", "{root}/tests/build/key_rule.py", "{root}", "{zig}", "{seeds}", "{case}", "{build}"]
+alone = true
 seeds = [1, 2, 3, 4]
 claims = { status = 0 }
 rows = [

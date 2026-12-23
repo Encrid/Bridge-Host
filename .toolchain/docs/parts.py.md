@@ -15,15 +15,15 @@ A pack of the whole project builds the archives of every part. Thus it does not 
 1. It reads the parts of `[parts]`. With no part, it writes `no fault in 0 parts`.
 2. It finds the target of this machine. With none, it stops: `this machine runs no target of the project`.
 3. It stops if the folder `third_party` of the build folder is not there: `<path> is not there: run fetch first`.
-4. It packs each part alone: *alone*. The processors and the free memory bound the jobs of 1 build. The packs run at the same time, at most 1 for each 2 of these jobs, and at least 1. They share these jobs equally, so together they run no more jobs than 1 build. Each pack has its own folder, and the packs share the zig cache of the build. Thus a part that a pack compiled before is not compiled again.
+4. It packs each part alone, one after the other: *alone*. Each pack has all the jobs of 1 build. Each pack also uses the same folder and the zig cache of the build. The command of an object holds the path of that folder. Thus a pack takes each object that a pack before it compiled.
 5. It writes a fault for each part whose pack fails, in the order of the names, then `faults: <count>`. Else it writes `no fault in <count> parts`.
 
 ## alone
 
-`alone` packs one part into its own build folder, `parts/<part>` in the build folder.
+`alone` packs one part into the folder `alone` in the build folder.
 
 1. It empties that folder, and links its `third_party` to the `third_party` of the build folder. On Windows the link is a junction, else a symbolic link.
-   Thus the pack reads the fetched files, and builds no archive of another pack.
+   Thus the pack reads the fetched files, and finds no archive of a pack before it.
 2. It runs `project.py pack --target <target> --part <part> --out <folder>`.
 3. It removes the link, then the folder.
 4. If the pack fails, the fault is `<part>: the pack of the part alone fails: <line>`. `<line>` is the last line that the pack wrote.

@@ -56,7 +56,7 @@ def made(root, home):
 
 
 def users(user, only):
-    env = {k: v for k, v in os.environ.items() if k not in NAMES + ('MC23T_LOCKS',)}
+    env = {k: v for k, v in os.environ.items() if k not in NAMES + ('MC23T_LOCKS', 'MC23T_MACHINE')}
     folders = {'TMP': user, 'TEMP': user, 'TMPDIR': user, 'ZIG_GLOBAL_CACHE_DIR': user / 'zig-global',
                'ZIG_LOCAL_CACHE_DIR': user / 'zig-local'}
     env.update({name: str(folders[name]) for name in only})

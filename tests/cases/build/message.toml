@@ -3,6 +3,7 @@ code = ["tests/build/message.py", ".toolchain/tools/commits.py"]
 [[case]]
 name = "the check of one commit message"
 run = ["{python}", "{root}/tests/build/message.py", "{root}", "{case}"]
+alone = true
 claims = { status = 0 }
 rows = [
     { name = "message-a-good-message-passes", in = "good", claims = { line = ["commits.py gives 0: no fault in 1 commit message"] }, false = "bad" },

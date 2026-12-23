@@ -3,6 +3,7 @@ code = ["tests/build/hooked.py", ".toolchain/tools/fetch.py", ".toolchain/tools/
 [[case]]
 name = "the hook commit-msg of fetch"
 run = ["{python}", "{root}/tests/build/hooked.py", "{root}", "{case}"]
+alone = true
 claims = { status = 0 }
 rows = [
     { name = "hooked-fetch-writes-the-hook-into-the-repository", in = "fetch", claims = { line = ["the hook commit-msg checks each commit message", "the hook after fetch: there"] }, false = "none" },

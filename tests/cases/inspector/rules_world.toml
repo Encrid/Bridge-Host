@@ -1,6 +1,6 @@
 [[case]]
 name = "the rules of the world methods"
-run = ["{out}/inspector-world-rules{exe}", "{seeds}"]
+run = ["{out}/inspector-world-rules{exe}", "{seeds}", "tests/inspector/rules/world_refusals.txt"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0 }
 rows = [

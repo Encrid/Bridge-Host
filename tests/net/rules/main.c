@@ -10,12 +10,6 @@
 #include "rows.h"
 #include "rules.h"
 
-typedef struct {
-    const char *name;
-    const char *mutant;
-    rule_fn_t fn;
-} rule_t;
-
 static const rule_t RULES[] = {
     { "quantize", "away", rule_quantize },
     { "delta", "base", rule_delta },
@@ -24,24 +18,29 @@ static const rule_t RULES[] = {
     { "schedule", "rise", rule_schedule },
 };
 
-static uint64_t g_seeds[RULES_SEEDS_MOST];
-static uint32_t g_count;
+static seeds_t *get_seeds(void)
+{
+    static seeds_t seeds;
+
+    return (&seeds);
+}
 
 static int run_rule(const rule_t *rule, bool mutant)
 {
+    const seeds_t *s = get_seeds();
     char fault[512] = "";
     uint32_t pass = 0;
     rng_t r = {};
 
-    for (uint32_t i = 0; i < g_count; i++) {
-        rng_seed(&r, g_seeds[i]);
+    for (uint32_t i = 0; i < s->count; i++) {
+        rng_seed(&r, s->seeds[i]);
         fault[0] = '\0';
         if (rule->fn(&r, mutant, fault))
             pass++;
         else
-            printf("seed %llu: %s\n", (unsigned long long)g_seeds[i], fault);
+            printf("seed %llu: %s\n", (unsigned long long)s->seeds[i], fault);
     }
-    if (pass != g_count)
+    if (pass != s->count)
         return (1);
     printf("rule %s: %u seeds pass\n", rule->name, pass);
     return (0);
@@ -63,15 +62,16 @@ static int run_row(int count, char **words)
 
 static bool read_seeds(const char *path)
 {
+    seeds_t *s = get_seeds();
     FILE *f = fopen(path, "r");
     unsigned long long seed = 0;
 
     if (!f)
         return (false);
-    while (g_count < RULES_SEEDS_MOST && fscanf(f, "%llu", &seed) == 1)
-        g_seeds[g_count++] = seed;
+    while (s->count < RULES_SEEDS_MOST && fscanf(f, "%llu", &seed) == 1)
+        s->seeds[s->count++] = seed;
     (void)fclose(f);
-    return (g_count > 0);
+    return (s->count > 0);
 }
 
 int main(int argc, char **argv)

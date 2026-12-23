@@ -65,33 +65,36 @@ def machine():
 
 def opened(name, place=None):
     place = place or folder()
+    shared_place = place in (folder(), machine())
     place.mkdir(parents=True, exist_ok=True)
-    with contextlib.suppress(PermissionError):
-        place.chmod(0o1777)
+    if shared_place:
+        with contextlib.suppress(PermissionError):
+            place.chmod(0o1777)
     path = place / (name + '.lock')
     handle = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
-    with contextlib.suppress(PermissionError):
-        path.chmod(0o666)
+    if shared_place:
+        with contextlib.suppress(PermissionError):
+            path.chmod(0o666)
     return handle
 
 
 MINE, GUARD, WAITED = {}, threading.Lock(), [0.0]
 
 
-def mine(name):
+def run_lock(name):
     with GUARD:
         return MINE.setdefault(name, threading.Lock())
 
 
 @contextlib.contextmanager
-def held(names, group):
+def uses_locked(names, group, place=None):
     taken = []
     try:
         for name in sorted(names):
-            inner = mine(name)
+            inner = run_lock(name if place is None else str(Path(place) / name))
             inner.acquire()
             taken.append((inner, None))
-            handle = opened(name)
+            handle = opened(name, place)
             try:
                 if not took(handle):
                     print('%s: waits for the use %s, which another run holds' % (group, name), flush=True)
@@ -118,7 +121,7 @@ def waited(seconds):
 
 def free_one(name, count):
     for at in range(count):
-        inner = mine('%s.%d' % (name, at))
+        inner = run_lock('%s.%d' % (name, at))
         if not inner.acquire(blocking=False):
             continue
         handle = opened('%s.%d' % (name, at), machine())
@@ -156,7 +159,7 @@ def main():
         sys.exit('usage: python locks.py <folder> <seconds> <use> ...')
     os.environ['MC23T_LOCKS'] = sys.argv[1]
     names = sys.argv[3:]
-    with held(names, 'locks'):
+    with uses_locked(names, 'locks'):
         print('held ' + ' '.join(sorted(names)), flush=True)
         done = threading.Event()
         threading.Thread(target=lambda: (sys.stdin.readline(), done.set()), daemon=True).start()

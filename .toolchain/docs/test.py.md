@@ -90,6 +90,9 @@
 | `needed_only(config, values, uses, shipped)` | Gives the configuration with only the artifacts that `uses` names, each artifact that is not a program, and what they name. A use names an artifact by the name of its file or by the name of the artifact. Each artifact that is not a program stays, and it keeps no other artifact of its name. With `shipped`, it keeps each shipped program. |
 | `cases_of(config, values, args)` | Gives each case of the groups that the run picks. |
 | `changed(args, run, write, prepared, uses)` | Does the steps of a changed run, as *A changed run* tells. It gives the config, the variables, what `write` gave, the artifacts and the groups. |
+| `whole_of(values)` | Gives the configuration of the project with each part, also in a run of `--part`. |
+| `outputs_of(config, values)` | Gives the output of each artifact, and each file of its `beside`. It also gives the pattern of the name of each output, in the folder of the output. It stops for a folder of an artifact that is absolute or holds `..`: `the artifact <name> has the folder <folder>, which is not in the folder of the outputs`. |
+| `stale_removed(values, scope)` | Removes each old output that no artifact of `whole_of` makes, or of `scope` when it is given: *Old outputs*. It writes their names, and gives their paths. |
 | `scoped(args, entries, key, names)` | Gives the exemptions whose `key` matches one of the names, with `*`. With no `--part` and no `--group`, it gives all the exemptions. |
 | `measured(args)` | Runs the command `test --branches`, as *The branches* tells. |
 | `tallied(args)` | Runs the command `test --leaks`, as *The leaks* tells. |
@@ -110,6 +113,9 @@ Else `main` does these steps:
    A module or a library stays with what it links or reads: a scan at run time can find it.
    With `--build`, it builds each artifact. The tree of the faults, `build/fail`, builds by the same rule for the cases with `fail`, `sweep` or `hold`.
 2. It stops if an artifact is not linked: `the cases need what is linked: <names>`.
+   Then `stale_removed` removes each old output that no artifact makes: *Old outputs*.
+   Thus a case that names a removed artifact finds no file of an older build, and fails.
+
    With `--build`, it then builds the trees of `trees_built`, writes `built <count> artifacts`, and ends.
    The line ends with `, and the trees <names>`, for example `, and the trees fail, branches`, when it built a tree. Thus a project can prove that each artifact builds, the test ones too, with no case.
    `--build` stops with `--toolchain` or `--break`: `--build builds each artifact and runs no case: it takes no --toolchain or --break`.
@@ -150,9 +156,9 @@ The name of a group is the path of its file in `tests/cases`, without `.toml`.
 
 A group is in a part if its name is the folder of the part, or begins with the folder and a slash.
 The folder of a part is its key `folder`: `.toolchain/docs/project.toml.md`, *[parts]*.
-`picked` stops if no group is in the named parts: `no case group is in the parts <parts>`.
+`chosen_groups` stops if no group is in the named parts: `no case group is in the parts <parts>`.
 
-`--group <group>` names one group, and the option can be given more than one time. `picked` stops if a named group is not there: `no case group <group>`.
+`--group <group>` names one group, and the option can be given more than one time. `chosen_groups` stops if a named group is not there: `no case group <group>`.
 A group can state the code that it tests: `.toolchain/docs/scope.py.md`, *The code of a group*.
 
 A file with no case gives no group.
@@ -394,6 +400,17 @@ Then it ends with `; the seeds of the run are in <path>`, and the file stays.
 
 The path is `<build>/tmp/seeds/<run>/<group>/<number>.txt`. `<run>` is `RUN`: the date, the time, the process of the run and 8 random hex digits. `swept` removes the folder of the run only when each case passes.
 
+## Old outputs
+
+`stale_removed` finds the old outputs in 2 ways. It takes each file that matches the pattern of the name of an output, such as `*.dll`.
+It also takes each file that `<out>/outputs.txt` lists, from the run before. Thus it also finds a program with no extension, on Linux and macOS.
+It removes each file of these that no artifact makes. It never takes a file outside `<out>`.
+
+Then it writes into `outputs.txt` each output that the artifacts make, with each file of their `beside`.
+
+In the run `fail`, `changed` gives it the scope of the picked cases. Thus a test program of an older fail run is gone, and a case that needs it fails.
+The other runs keep the outputs of each artifact of the project, also with `--part`.
+
 ## A changed run
 
 `test --branches`, `test --leaks` and the run `fail` of `test` run cases on a changed copy of the code. `changed` does their shared steps:
@@ -403,9 +420,10 @@ The path is `<build>/tmp/seeds/<run>/<group>/<number>.txt`. `<run>` is `RUN`: th
 3. It writes the changed copies of the sources, with the function `write` of the run. With `--part`, `write` gets only the named parts.
    With `uses`, `write` gets the configuration with the key `dumped`: the configuration of `needed_only` for the uses. Thus the dump phase of the run makes only the trees of the artifacts that the picked cases need.
    `settled` of `rewrite.py` then moves into the tree only the copies that changed.
-4. It builds the artifacts from these copies, with `made` of `build.py`.
+4. It builds the artifacts from these copies, with `made` of `build.py`. With `uses`, it builds only the artifacts that the picked cases need.
+   Then `stale_removed` removes the old outputs: *Old outputs*. With `uses`, it keeps only the outputs of these artifacts.
 5. It stops if an artifact is not linked, as step 2 of *main* tells.
-6. It reads the groups of `tests/cases`, and keeps the groups and the cases that `picked` gives.
+6. It reads the groups of `tests/cases`, and keeps the groups and the cases that `chosen_groups` gives.
 
 At step 3, `kept` of `build.py` gives `write` the artifacts of the named parts only. Thus the probes, the counts and the layers are only in their sources.
 The scope of `fail` does not come from this step: each layer refuses calls only for the cases of its parts.

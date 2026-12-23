@@ -296,6 +296,19 @@ def locks(tree, user, broken):
     return '2 worktrees of 1 clone share the folder of the locks: %s' % ('yes' if good else 'no')
 
 
+def disk(tree, broken):
+    tools = tree / '.toolchain' / 'tools'
+    if broken == 'resolve':
+        patched(tools / 'build.py', 'path = Path(os.path.abspath(path))', 'path = path.resolve()')
+    reader = ('import os, sys; sys.path.insert(0, sys.argv[1]); import build; real, asked = os.path.realpath, []\n'
+              'def told(path, **more):\n    asked.append(path)\n    return real(path, **more)\n'
+              'os.path.realpath = told\n'
+              'build.caches_of({"build": {"cache": "build/zig-cache"}}, sys.argv[2]); print("asked", len(asked))')
+    out = subprocess.run([sys.executable, '-I', '-c', reader, str(tools), str(tree)], capture_output=True, text=True).stdout
+    return 'the paths of the zig caches come from their text, not from the disk: %s' % (
+        'yes' if out.strip() == 'asked 0' else 'no')
+
+
 def answer(root, zig, home, line):
     tree, user = made(root, home)
     kind, *rest = line.split() + ['', '']
@@ -305,6 +318,8 @@ def answer(root, zig, home, line):
         return zig_cache(tree, user, zig, rest[0], rest[1])
     if kind == 'apart':
         return kept_apart(root, tree, user, rest[0], rest[1])
+    if kind == 'disk':
+        return disk(tree, rest[0])
     if kind == 'gitless':
         return gitless(tree, user, rest[0])
     if kind == 'refused':

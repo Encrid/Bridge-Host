@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # Runs text.py on a copy of the toolchain with 1 case file, and prints what it says.
@@ -23,8 +24,7 @@ def laid(root, folder, cases):
     project.write_text(text, encoding='utf-8', newline=END)
 
 
-def answer(root, folder, line):
-    kind = line.strip()
+def answer(root, folder, kind):
     laid(root, folder, {'outside': '../elsewhere', 'inside': 'tests/elsewhere'}.get(kind, 'tests/cases'))
     (folder / 'tests' / 'cases').mkdir(parents=True, exist_ok=True)
     more = ', line = ["b"]' if kind == 'twice' else ''
@@ -38,9 +38,13 @@ def answer(root, folder, line):
 
 def main():
     root, case = Path(sys.argv[1]), Path(sys.argv[2])
-    for number, line in enumerate(sys.stdin):
-        print('row %d:' % (number + 1), flush=True)
-        print(answer(root, case / str(number), line), flush=True)
+    lines = [line.strip() for line in sys.stdin]
+    kinds = list(dict.fromkeys(lines))
+    with ThreadPoolExecutor(4) as pool:
+        said = dict(zip(kinds, pool.map(lambda kind: answer(root, case / kind, kind), kinds)))
+    for number, line in enumerate(lines):
+        print('row %d:' % (number + 1))
+        print(said[line])
         print('row %d done' % (number + 1), flush=True)
 
 

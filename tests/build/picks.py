@@ -58,8 +58,8 @@ CUTS = {
              '        groups = groups if args.k else [(group, cases) for group, cases in groups '
              'if group in args.group]\n'),
     'quiet': ('test.py', "            die('no case has %s in its name' % text)\n", '            pass\n'),
-    'made': ('test.py', '    made = build.made(needed_only(config, values, uses) if uses else config, values, ',
-             '    made = build.made(config, values, '),
+    'made': ('test.py', '    needed = needed_only(config, values, uses) if uses else config\n',
+             '    needed = config\n'),
     'every': ('test.py', '    needed = config if args.built else needed_only(config, values, cases_of(config, values, '
                          'args), True)\n', '    needed = config\n'),
     'unshipped': ('test.py', 'needed_only(config, values, cases_of(config, values, args), True)',

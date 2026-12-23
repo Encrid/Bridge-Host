@@ -5,12 +5,20 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # Writes the hook commit-msg with hooked of fetch.py into a new repository, and prints what git does with commits.
+# It makes 1 repository, and each input gets a copy of it. 4 threads run the inputs, and an equal input runs 1 time.
 SAID = ('the line is not', 'no fault in', 'not checked', 'is gone', 'may be kept', 'more than 1 line')
 ENV = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
 HOOKED = 'import sys; sys.path.insert(0, sys.argv[1]); import fetch; from pathlib import Path; fetch.hooked(Path(sys.argv[2]))'
+SAYS = threading.local()
+
+
+def say(text):
+    SAYS.lines.append(text)
 
 
 def git(repo, *more, env=None):
@@ -24,9 +32,9 @@ def committed(repo, place, good, count, more=(), env=None):
     message = 'fix(test): make the change %d' % count if good else 'make the change %d' % count
     status, lines = git(repo, 'commit', '-q', *(['-m', message] if good is not None else []), *more, env=env)
     said = [line for line in lines if any(text in line for text in SAID)]
-    print('%s: %s message: %s, and the hook said: %s' % (place, {True: 'a good', False: 'a bad', None: 'an edited'}[good],
-                                                           'refused' if status else 'made',
-                                                           ' | '.join(said) if said else 'nothing'))
+    say('%s: %s message: %s, and the hook said: %s' % (place, {True: 'a good', False: 'a bad', None: 'an edited'}[good],
+                                                         'refused' if status else 'made',
+                                                         ' | '.join(said) if said else 'nothing'))
 
 
 def fetched(root, repo):
@@ -34,23 +42,21 @@ def fetched(root, repo):
                           capture_output=True, text=True, env=ENV)
     for line in (done.stdout + done.stderr).splitlines():
         if 'hook' in line or done.returncode:
-            print(line)
+            say(line)
 
 
 def stamp(path):
     return (path.stat().st_mtime_ns, path.stat().st_ino) if path.is_file() else None
 
 
-def made(root, case):
-    repo = case / 'repo'
+def made(root, repo):
     shutil.copytree(root / '.toolchain', repo / '.toolchain', ignore=shutil.ignore_patterns('tests', 'docs',
                                                                                              '__pycache__'))
-    git(case, 'init', '-q', '-b', 'main', str(repo))
+    git(repo, 'init', '-q', '-b', 'main', str(repo))
     for key, value in (('user.name', 'hook'), ('user.email', 'hook@example.invalid'), ('core.autocrlf', 'false')):
         git(repo, 'config', key, value)
     git(repo, 'add', '-A')
     git(repo, 'commit', '-q', '--no-verify', '-m', 'feat(test): add the toolchain')
-    return repo
 
 
 def editor(case, lines):
@@ -67,7 +73,7 @@ def special(root, case, repo, hook, mode):
         if mode == 'again-edited':
             hook.write_text(hook.read_text(encoding='utf-8') + '# edited\n', encoding='utf-8', newline='\n')
         fetched(root, repo)
-        print('the hook after a second fetch: %s' % ('unchanged' if stamp(hook) == before else 'written again'))
+        say('the hook after a second fetch: %s' % ('unchanged' if stamp(hook) == before else 'written again'))
     elif mode in ('gone', 'gone-not'):
         text = hook.read_text(encoding='utf-8')
         start = text.index('python=') + len('python=')
@@ -83,8 +89,9 @@ def special(root, case, repo, hook, mode):
         committed(repo, 'the checkout', None, 1, ['-v'], env=editor(case, lines))
 
 
-def answer(root, case, mode):
-    repo, other = made(root, case), case / 'other'
+def answer(root, base, case, mode):
+    repo, other = case / 'repo', case / 'other'
+    shutil.copytree(base, repo)
     _, hooks = git(repo, 'rev-parse', '--path-format=absolute', '--git-path', 'hooks')
     hook = Path(hooks[0]) / 'commit-msg'
     if mode == 'foreign':
@@ -96,7 +103,7 @@ def answer(root, case, mode):
         hook = folder / 'commit-msg'
     if mode != 'none':
         fetched(root, repo)
-    print('the hook after fetch: %s' % ('there' if hook.is_file() else 'missing'))
+    say('the hook after fetch: %s' % ('there' if hook.is_file() else 'missing'))
     if mode in ('again', 'again-edited', 'gone', 'gone-not', 'note', 'note-not', 'scissors', 'scissors-two'):
         return special(root, case, repo, hook, mode)
     git(repo, 'worktree', 'add', '-q', '-b', 'side', str(other))
@@ -110,11 +117,22 @@ def answer(root, case, mode):
     return None
 
 
+def told(root, base, case, mode):
+    SAYS.lines = []
+    answer(root, base, case / mode, mode)
+    return '\n'.join(SAYS.lines)
+
+
 def main():
     root, case = Path(sys.argv[1]), Path(sys.argv[2])
-    for number, line in enumerate(sys.stdin):
-        print('row %d:' % (number + 1), flush=True)
-        answer(root, case / str(number), line.strip())
+    lines = [line.strip() for line in sys.stdin]
+    kinds = list(dict.fromkeys(lines))
+    made(root, case / 'base')
+    with ThreadPoolExecutor(4) as pool:
+        said = dict(zip(kinds, pool.map(lambda mode: told(root, case / 'base', case, mode), kinds)))
+    for number, line in enumerate(lines):
+        print('row %d:' % (number + 1))
+        print(said[line])
         print('row %d done' % (number + 1), flush=True)
 
 

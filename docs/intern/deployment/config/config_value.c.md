@@ -8,6 +8,7 @@ A check of `manifest_check` takes its rule from `manifest_get_rule` of the libra
 `RULES` holds one `manifest_rule_t` for each check that only the host has, from `CHECK_ARRIVE`: the allowed kinds, the bounds, the words, and the reason.
 `config_check_value` gives the value and the rule to `manifest_check_value`, which gives the reason of the rule when the value is not allowed.
 An address must also be text that `config_read_address` reads. An identity must be text with a `:` and an `@`.
+`CHECK_GAP` is the check of `failure_gap`: a whole number from 1 to `INT32_MAX`, since the field of Bridge is an `int32_t`, or the word `none`.
 
 The top of the level of a record is `BRIDGE_LEVEL_MOST` of `bridge.h`, as for the level of a module: `docs/intern/manifest/manifest_rules.c.md`.
 

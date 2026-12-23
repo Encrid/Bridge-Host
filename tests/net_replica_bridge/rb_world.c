@@ -29,7 +29,7 @@ static bridge_config_t make_config(rb_world_t *one, uint32_t ranges)
         .validate = BRIDGE_FALSE, .track_changes = BRIDGE_TRUE,
         .observer_passes = 1, .stack = 1 << 20, .table_growth = 150,
         .table_hash_fill = 50, .table_retry = 50, .table_keep = 1,
-        .ranges = one->ranges, .range_count = ranges });
+        .failure_gap = 1000, .ranges = one->ranges, .range_count = ranges });
 }
 
 static int load(rb_world_t *one, const char *path, const char *identity,

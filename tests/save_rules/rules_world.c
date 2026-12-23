@@ -29,6 +29,8 @@ void rule_make_world(world_t *w, uint64_t *x)
     rule_spoil(x, w->rows[0][1].cell, 16);
     w->rows[0][0].on = rule_next(x) & 1;
     w->rows[0][1].on = rule_next(x) & 1;
+    w->rows[0][0].on |= !rule_reach()->index;
+    w->rows[0][1].on &= rule_reach()->index != 0;
     rule_spoil(x, w->rows[3][0].cell, rule_cell_size(w, 3));
     rule_spoil(x, w->rows[4][0].cell, rule_cell_size(w, 4));
     w->rows[2][0].cell[13] = (uint8_t)rule_next(x);

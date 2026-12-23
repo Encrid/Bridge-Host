@@ -7,11 +7,20 @@
 
 #include "save.h"
 
+#if defined(BH_TEST_CUT_ONLY) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_ONLY is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_ONLY
+constexpr bool SAVE_ONLY_CHOSEN = false;
+#else
+constexpr bool SAVE_ONLY_CHOSEN = true;
+#endif
+
 bool save_is_wanted(const save_source_t *s, uint64_t id)
 {
     uint32_t i = 0;
 
-    if (!s->only)
+    if (!SAVE_ONLY_CHOSEN || !s->only)
         return (true);
     while (id && i < s->only_count && s->only[i] != id)
         i++;

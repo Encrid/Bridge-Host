@@ -10,3 +10,27 @@ rows = [
     { name = "an image cut at any byte before its end is refused with no identity, and the whole image is read", in = "cut", claims = { line = ["rule cut: 8 seeds pass", "status 0"] }, false = "cut short" },
     { name = "each refusal text of the reader comes from its generated trigger of 1 changed byte, word or limit edge", in = "refuse", claims = { line = ["rule refuse: 8 seeds pass", "status 0"] }, false = "refuse none" },
 ]
+
+[[case]]
+name = "a cut of the PE bounds check fails the cut rule"
+run = ["{out}/manifest_rules_cut_pe{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "cut\n"
+claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule cut: 8 seeds pass"] }
+false = { run = ["{out}/manifest-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "a cut of the ELF bounds check fails the cut rule"
+run = ["{out}/manifest_rules_cut_elf{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "cut\n"
+claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule cut: 8 seeds pass"] }
+false = { run = ["{out}/manifest-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "a cut of the identity length check fails the refusal rule"
+run = ["{out}/manifest_rules_cut_identity{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "refuse\n"
+claims = { matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule refuse: 8 seeds pass"] }
+false = { run = ["{out}/manifest-rules{exe}", "{seeds}"] }

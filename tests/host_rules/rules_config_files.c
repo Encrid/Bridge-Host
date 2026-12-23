@@ -59,10 +59,12 @@ void rules_make_path(char *path, size_t size, const char *name)
     snprintf(path, size, "%.*scopy%u_%s", folder, seeds, tag, name);
 }
 
-void rules_make_key(uint64_t *s, char *key)
+void rules_make_key(uint64_t *s, char *key, uint32_t index)
 {
     int len = 1 + (int)(rules_next(s) % RULES_KEYS);
 
+    len = index == 0 ? RULES_KEYS : len;
+    len = index == 1 ? 1 : len;
     key[0] = 'z';
     key[1] = 'q';
     for (int i = 0; i < len; i++)

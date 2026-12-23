@@ -15,12 +15,26 @@ constexpr uint32_t ROUNDS = 48;
 constexpr uint32_t QUIET = 12;
 constexpr uint32_t FAULTS = 14;
 constexpr size_t GRAM = 64;
+constexpr uint32_t REACH_MOST = 16;
+constexpr size_t FAULT_MOST = 512;
+constexpr uint32_t REACH_DROP = 5;
+constexpr uint32_t REACH_DUPLICATE = 6;
+constexpr uint32_t REACH_SWAP = 7;
+constexpr uint32_t CONVERGE_REACH = 8;
 
 typedef struct {
     uint64_t seeds[SEEDS_MOST];
     uint32_t n;
     uint32_t pad;
 } book_t;
+
+typedef struct {
+    uint64_t seed;
+    uint32_t reach[REACH_MOST];
+    char fault[FAULT_MOST];
+    bool mutant;
+    uint8_t pad[7];
+} try_t;
 
 typedef struct {
     uint8_t b[GRAM];
@@ -47,11 +61,11 @@ void close_rig(rig_t *r);
 
 void say(rig_t *r, const char *fmt, uint32_t a, int b);
 
-[[nodiscard]] bool converge(uint64_t seed, bool late, char *fault,
-    size_t len);
+void disturb(pipe_t *p, uint64_t *x, uint32_t *reach);
 
-[[nodiscard]] bool refuse(uint64_t seed, bool valid, char *fault,
-    size_t len);
+[[nodiscard]] bool converge(try_t *t);
+
+[[nodiscard]] bool refuse(try_t *t);
 
 void fault_of(gram_t *g, uint32_t f, uint64_t *x);
 

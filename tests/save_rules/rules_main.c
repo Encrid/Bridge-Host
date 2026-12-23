@@ -11,9 +11,10 @@
 #include "rules_save.h"
 
 static const rule_t RULES[] = {
-    { "roundtrip", seed_roundtrip, "spoil" },
-    { "only", seed_only, "all" },
-    { "damage", seed_damage, "none" }
+    { "roundtrip", seed_roundtrip, "spoil",
+        { "kept-ids", "new-ids", "bit-on", "bit-off" } },
+    { "only", seed_only, "all", { "chosen-9", "chosen-12", nullptr, nullptr } },
+    { "damage", seed_damage, "none", { "cut", "flip", "past-len", nullptr } }
 };
 constexpr uint32_t RULE_COUNT = sizeof(RULES) / sizeof(RULES[0]);
 
@@ -54,22 +55,23 @@ static int run(int count, char **words)
     const seeds_t *g = seeds_get();
     const rule_t *rule = find_rule(count, words);
     const char *fault;
-    bool mutant;
+    bool mutant = rule && count > 2 && !strcmp(words[2], rule->mutant);
     int broken = 0;
 
     if (!rule)
         return (printf("no such rule\n"), 2);
-    mutant = count > 2 && !strcmp(words[2], rule->mutant);
     for (int i = 0; i < g->count; i++) {
+        rule_reach()->index = i;
         fault = rule->check(g->seeds[i], mutant);
         if (fault) {
             printf("seed %llu: %s\n", (unsigned long long)g->seeds[i], fault);
             broken++;
         }
     }
-    if (!broken)
-        printf("rule %s: %d seeds pass\n", rule->name, g->count);
-    return (broken ? 1 : 0);
+    broken += rule_reach_check(rule);
+    if (broken)
+        return (1);
+    return (printf("rule %s: %d seeds pass\n", rule->name, g->count), 0);
 }
 
 int main(int argc, char **argv)

@@ -3,6 +3,15 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#if defined(BH_TEST_CUT_IDENTITY) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_IDENTITY is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_IDENTITY
+constexpr bool CUT_IDENTITY = true;
+#else
+constexpr bool CUT_IDENTITY = false;
+#endif
+
 #include <stdio.h>
 #include <string.h>
 
@@ -16,7 +25,7 @@ static const char *read_identity(manifest_t *m, const char *word)
 {
     if (!strchr(word, ':') || !strchr(word, '@') || strchr(word, '='))
         return ("its manifest does not begin with who it is");
-    if (strlen(word) > BRIDGE_IDENTITY_MOST)
+    if (!CUT_IDENTITY && strlen(word) > BRIDGE_IDENTITY_MOST)
         return ("its identity has more than 127 bytes");
     m->identity = word;
     return (nullptr);

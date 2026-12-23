@@ -4,34 +4,10 @@
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
 #include <stdio.h>
-#include <string.h>
 
 #include "rules.h"
 
-static void disturb(pipe_t *p, uint64_t *x)
-{
-    packet_t keep;
-    uint32_t i = 0;
-    uint32_t j = 0;
-
-    for (uint32_t n = pick(x, 4); n > 0 && p->n > 0; n--) {
-        i = pick(x, p->n);
-        j = pick(x, p->n);
-        if (pick(x, 3) == 0) {
-            memmove(&p->q[i], &p->q[i + 1], (p->n - i - 1)
-                * sizeof(packet_t));
-            p->n--;
-        } else if (pick(x, 2) == 0 && p->n < PIPE_MOST) {
-            p->q[p->n++] = p->q[i];
-        } else {
-            keep = p->q[i];
-            p->q[i] = p->q[j];
-            p->q[j] = keep;
-        }
-    }
-}
-
-static void round_of(rig_t *r, uint64_t *x)
+static void round_of(rig_t *r, uint64_t *x, uint32_t *reach)
 {
     static const char *const OPS[] = { "spawn:%u:%d", "spawn:%u:%d",
         "hp:%u:%d", "x:%u:%d", "kill:%u:%d", "loseacks:%u:%d" };
@@ -39,17 +15,16 @@ static void round_of(rig_t *r, uint64_t *x)
     const uint32_t op = pick(x, 6);
     int v = 0;
 
-    if (op < 2)
-        v = 1 + (int)pick(x, 99);
-    else if (op < 4)
-        v = (int)pick(x, 2001) - 1000;
+    if (op < 4)
+        v = op < 2 ? 1 + (int)pick(x, 99) : (int)pick(x, 2001) - 1000;
     else if (op == 5)
         a = pick(x, 3);
     say(r, OPS[op], a, v);
+    reach[op < 2 ? 0 : op - 1] += op != 5 || a > 0;
     if (pick(x, 2) == 0)
         return;
     (void)rig_op(r, "step");
-    disturb(&r->pipe, x);
+    disturb(&r->pipe, x, reach);
     (void)rig_op(r, "pump");
     (void)rig_op(r, "apply");
 }
@@ -81,23 +56,24 @@ static void settle(rig_t *r)
     }
 }
 
-bool converge(uint64_t seed, bool late, char *fault, size_t len)
+bool converge(try_t *t)
 {
     static const char *const CONFIG[] = { "baselines=2", "baselines=4" };
-    uint64_t x = seed * 0x9E37'79B9'7F4A'7C15ULL | 1;
-    rig_t *r = open_rig(&CONFIG[seed % 2], 1);
+    uint64_t x = t->seed * 0x9E37'79B9'7F4A'7C15ULL | 1;
+    rig_t *r = open_rig(&CONFIG[t->seed % 2], 1);
     bool ok = false;
 
     if (!r)
-        return (snprintf(fault, len, "the rig does not open"), false);
+        return (snprintf(t->fault, FAULT_MOST, "the rig does not open"),
+            false);
     for (uint32_t i = 0; i < ROUNDS; i++)
-        round_of(r, &x);
+        round_of(r, &x, t->reach);
     settle(r);
-    if (late) {
+    if (t->mutant) {
         (void)rig_op(r, "spawn:115:1");
         say(r, "hp:%u:%d", 115, 5000);
     }
-    ok = same(&r->world, &r->worlds[0], fault, len);
+    ok = same(&r->world, &r->worlds[0], t->fault, FAULT_MOST);
     close_rig(r);
     return (ok);
 }

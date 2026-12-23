@@ -18,11 +18,17 @@ static bool id_none(gen_t *g)
     return (ask(g, 4096, 65'536));
 }
 
+void mark(gen_t *g, uint32_t item)
+{
+    g->reach[item]++;
+}
+
 bool rule_id(gen_t *g)
 {
     text_t id = {};
     uint32_t kind = pick(g, 4);
 
+    mark(g, kind);
     if (kind == 3)
         return (id_none(g));
     if (kind == 0)

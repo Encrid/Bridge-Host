@@ -7,13 +7,31 @@
 
 #include "replication.h"
 
+#if defined(BH_TEST_CUT_TIE) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_TIE is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_TIE
+constexpr bool CUT_TIE = true;
+#else
+constexpr bool CUT_TIE = false;
+#endif
+
+#if defined(BH_TEST_CUT_AGE) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_AGE is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_AGE
+constexpr bool CUT_AGE = true;
+#else
+constexpr bool CUT_AGE = false;
+#endif
+
 static uint64_t get_priority(const net_candidate_t *c, uint64_t step)
 {
     uint64_t age = 0;
 
     if (step > c->last_sent)
         age = step - c->last_sent;
-    if (age > UINT32_MAX)
+    if (age > UINT32_MAX && !CUT_AGE)
         age = UINT32_MAX;
     return (age * c->importance);
 }
@@ -29,7 +47,7 @@ static int compare(const void *one, const void *two)
     const net_candidate_t *b = two;
     int found = order(b->priority, a->priority);
 
-    if (!found)
+    if (!found && !CUT_TIE)
         found = order(a->id, b->id);
     if (!found)
         found = order(a->bytes, b->bytes);

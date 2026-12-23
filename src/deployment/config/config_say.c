@@ -8,6 +8,15 @@
 #include "config.h"
 #include "say.h"
 
+#if defined(BH_TEST_CUT_KEY_LENGTH) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_KEY_LENGTH is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_KEY_LENGTH
+constexpr bool CUT_KEY_LENGTH = true;
+#else
+constexpr bool CUT_KEY_LENGTH = false;
+#endif
+
 static bool is_bare(const char *name)
 {
     size_t len = strspn(name, "abcdefghijklmnopqrstuvwxyz"
@@ -21,7 +30,10 @@ void config_say_key(const char *const *names, uint32_t depth)
     for (uint32_t i = 0; i < depth; i++) {
         if (i)
             say_part(".");
-        say_part(is_bare(names[i]) ? "%s" : "\"%s\"", names[i]);
+        if (CUT_KEY_LENGTH)
+            say_part("%.255s", names[i]);
+        else
+            say_part(is_bare(names[i]) ? "%s" : "\"%s\"", names[i]);
     }
 }
 

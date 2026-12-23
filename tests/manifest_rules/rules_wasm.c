@@ -47,6 +47,9 @@ void make(gen_t *g, image_t *im, const said_t *s)
 
     memset(im, 0, sizeof(*im));
     kind = gen_below(g, 4);
+    if (g->index < FORMATS)
+        kind = (uint64_t)g->index;
+    im->kind = kind;
     if (MAKE[kind])
         MAKE[kind](g, im, s);
     else

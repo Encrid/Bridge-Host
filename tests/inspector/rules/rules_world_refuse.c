@@ -21,19 +21,30 @@ static const char *give_id(const refusal_t *r, uint32_t id, char *request,
     return (nullptr);
 }
 
+static const refusal_t *pick_entry(world_rules_t *w, uint64_t *x,
+    bool swap, const refusal_t **t)
+{
+    uint32_t k = world_pick(x, w->refusal_count);
+
+    if (w->force >= 0)
+        k = (uint32_t)w->force % w->refusal_count;
+    *t = &w->refusals[(k + swap) % w->refusal_count];
+    return (&w->refusals[k]);
+}
+
 const char *world_refuse_fault(world_rules_t *w, uint64_t *x, bool swap)
 {
     char request[ASK_MOST] = "";
     char want[ASK_MOST] = "";
-    uint32_t k = world_pick(x, w->refusal_count);
-    const refusal_t *r = &w->refusals[k];
-    const refusal_t *t = &w->refusals[(k + swap) % w->refusal_count];
+    const refusal_t *t = nullptr;
+    const refusal_t *r = pick_entry(w, x, swap, &t);
     uint32_t id = world_pick(x, 1'000'000);
     const char *bad = give_id(r, id, request, sizeof(request));
     refusal_t asked = { r->fault, r->page, r->room, request, "" };
 
     if (bad)
         return (bad);
+    world_reach(w, r->error);
     (void)snprintf(want, sizeof(want), "{\"jsonrpc\":\"2.0\",\"id\":%" PRIu32
         ",\"error\":%s}", id, t->error);
     (void)snprintf(w->twice, sizeof(w->twice), "%s", world_ask(w, &asked));

@@ -13,9 +13,13 @@
 constexpr size_t IMAGE_MOST = 4'096;
 constexpr int SEEDS_MOST = 1'024;
 constexpr int REFUSALS = 12;
+constexpr int REACH_MOST = 16;
+constexpr int FORMATS = 4;
 
 typedef struct {
     uint64_t state;
+    int index;
+    uint32_t reach[REACH_MOST];
 } gen_t;
 
 typedef struct {
@@ -25,6 +29,7 @@ typedef struct {
     size_t text_at;
     size_t text_len;
     const char *backend;
+    uint64_t kind;
 } image_t;
 
 typedef struct {
@@ -56,6 +61,8 @@ typedef bool (*rule_fn_t)(gen_t *g, uint64_t seed, bool mutant);
 typedef struct {
     const char *name;
     rule_fn_t check;
+    const char *const *items;
+    int item_count;
 } rule_t;
 
 typedef void (*make_fn_t)(gen_t *g, image_t *im, const said_t *s);

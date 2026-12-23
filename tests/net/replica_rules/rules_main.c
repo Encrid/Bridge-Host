@@ -17,19 +17,43 @@ static book_t *the_book(void)
     return (&book);
 }
 
-static int verdict(const char *name, bool mutant,
-    bool (*rule)(uint64_t, bool, char *, size_t))
+static const char *const CONVERGE_NAMES[] = { "spawn", "hp", "x", "kill",
+    "loseacks", "drop", "duplicate", "swap" };
+
+static const char *const REFUSE_NAMES[] = { "short", "version", "kind",
+    "empty", "zero", "past", "twice", "entry", "ends", "varint", "base",
+    "mask", "range", "delta" };
+
+static uint32_t reached(const char *name, const uint32_t *reach,
+    const char *const *names, uint32_t count)
 {
-    char fault[512];
+    uint32_t never = 0;
+
+    for (uint32_t i = 0; i < count; i++) {
+        printf("reach %s: %s %u\n", name, names[i], reach[i]);
+        if (!reach[i] && ++never)
+            printf("seed all: %s never reached %s\n", name, names[i]);
+    }
+    return (never);
+}
+
+static int verdict(const char *name, bool mutant, bool (*rule)(try_t *),
+    bool first)
+{
+    uint32_t reach[REACH_MOST] = {};
     uint32_t bad = 0;
     const book_t *book = the_book();
+    try_t t;
 
     for (uint32_t i = 0; i < book->n; i++) {
-        fault[0] = '\0';
-        if (!rule(book->seeds[i], mutant, fault, sizeof(fault)) && ++bad)
-            printf("seed %llu: %s\n", (unsigned long long)book->seeds[i],
-                fault);
+        t = (try_t){ .seed = book->seeds[i], .mutant = mutant };
+        if (!rule(&t) && ++bad)
+            printf("seed %llu: %s\n", (unsigned long long)t.seed, t.fault);
+        for (uint32_t k = 0; k < REACH_MOST; k++)
+            reach[k] += t.reach[k];
     }
+    bad += first ? reached(name, reach, CONVERGE_NAMES, CONVERGE_REACH)
+        : reached(name, reach, REFUSE_NAMES, FAULTS);
     if (bad)
         return (1);
     printf("rule %s: %u seeds pass\n", name, book->n);
@@ -38,7 +62,7 @@ static int verdict(const char *name, bool mutant,
 
 static int run(int count, char **words)
 {
-    bool (*rule)(uint64_t, bool, char *, size_t) = nullptr;
+    bool (*rule)(try_t *) = nullptr;
 
     if (count < 2)
         return (2);
@@ -48,7 +72,7 @@ static int run(int count, char **words)
         rule = refuse;
     if (!rule)
         return (printf("rule %s: not known\n", words[1]), 2);
-    return (verdict(words[1], count > 2, rule));
+    return (verdict(words[1], count > 2, rule, rule == converge));
 }
 
 int main(int argc, char **argv)

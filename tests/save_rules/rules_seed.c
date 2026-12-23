@@ -13,6 +13,22 @@ uint64_t rule_next(uint64_t *x)
     return (*x);
 }
 
+reach_t *rule_reach(void)
+{
+    static reach_t reach;
+
+    return (&reach);
+}
+
+static void roundtrip_reach(const world_t *w, bool keep)
+{
+    reach_t *reach = rule_reach();
+
+    reach->counts[keep ? 0 : 1]++;
+    reach->counts[w->rows[0][0].on ? 2 : 3]++;
+    reach->counts[w->rows[0][1].on ? 2 : 3]++;
+}
+
 const char *seed_roundtrip(uint64_t x, bool mutant)
 {
     static test_t t;
@@ -20,7 +36,9 @@ const char *seed_roundtrip(uint64_t x, bool mutant)
     const char *fault;
     bool keep = rule_next(&x) & 1;
 
+    keep = rule_reach()->index < 2 ? rule_reach()->index == 0 : keep;
     rule_make_world(&t.from, &x);
+    roundtrip_reach(&t.from, keep);
     t.len = rule_write(&t.from, t.bytes, &fault);
     if (fault)
         return (fault);
@@ -33,45 +51,4 @@ const char *seed_roundtrip(uint64_t x, bool mutant)
     if (mutant)
         t.from.rows[3][0].cell[rule_next(&x) % 16] ^= 1;
     return (rule_same(&t.from, &t.into, keep));
-}
-
-static const char *only_fault(const world_t *into, const save_result_t *r,
-    uint64_t pick)
-{
-    const char *fault = r->entities == 1 ? nullptr
-        : "the save holds another id";
-    uint32_t type;
-    uint32_t i;
-
-    for (uint32_t k = 0; !fault && k < into->type_count * WORLD_ROWS; k++) {
-        type = k / WORLD_ROWS;
-        i = k % WORLD_ROWS;
-        if (i < into->counts[type] && into->rows[type][i].id != pick)
-            fault = "the save holds an id that is not chosen or a singleton";
-    }
-    return (fault);
-}
-
-const char *seed_only(uint64_t x, bool mutant)
-{
-    static test_t t;
-    static save_result_t r;
-    save_source_t s;
-    uint64_t pick = rule_next(&x) & 1 ? 9 : 12;
-
-    rule_make_world(&t.from, &x);
-    s = world_get_source(&t.from);
-    t.only[0] = pick;
-    s.only = mutant ? nullptr : t.only;
-    s.only_count = mutant ? 0 : 1;
-    t.len = save_write(&s, t.bytes, SAVE_ROOM);
-    if (!t.len)
-        return ("a save of chosen ids gives a size of 0");
-    t.into = (world_t){};
-    (void)world_shape(&t.into, "lists");
-    t.c = (save_load_config_t){ .bytes = t.bytes, .len = t.len,
-        .ids = SAVE_KEEP_IDS };
-    if (rule_load(&t.into, &t.c, &r))
-        return (r.why);
-    return (only_fault(&t.into, &r, pick));
 }

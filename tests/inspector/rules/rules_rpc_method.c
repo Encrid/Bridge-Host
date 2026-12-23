@@ -9,10 +9,12 @@ static void method_name(gen_t *g, const char *id)
 {
     static const char *const prefixes[] = { "world.", "", "rpc.", "World." };
     uint32_t n = 1 + pick(g, 10);
+    bool plain = pick(g, 4);
 
     put(&g->req, "{\"jsonrpc\":\"2.0\",\"id\":%s,\"method\":\"%s", id,
         prefixes[pick(g, 4)]);
-    if (pick(g, 4)) {
+    mark(g, plain ? 0 : 1);
+    if (plain) {
         for (uint32_t i = 0; i < n; i++)
             put(&g->req, "%c", 'a' + pick(g, 26));
         put(&g->req, "_%u", pick(g, 1000));
@@ -76,6 +78,7 @@ bool rule_params(gen_t *g)
     uint32_t kind = pick(g, 3);
     bool good = is(g, "good");
 
+    mark(g, kind);
     g->req.len = 0;
     if (kind == 1)
         params_from(g, good);

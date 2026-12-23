@@ -17,6 +17,12 @@ static const char NAME_TEXT[] = "{\"code\":-32602,\"message\":\"name is a "
 static const char NONE_TEXT[] = "{\"code\":-32602,\"message\":\"the world "
     "holds no type of this name\"}";
 
+static const uint32_t FORCED_LENS[] = { 0, 128, 127 };
+
+const char *const WORLD_NAME_REACH[] = { "held", "not-held", "not-string",
+    "escape", "empty", "bytes-127", "bytes-128" };
+const uint32_t WORLD_NAME_REACH_COUNT = 7;
+
 static void make_name(name_ask_t *n, uint64_t *x)
 {
     n->shape = world_pick(x, 5);
@@ -68,6 +74,29 @@ static void make_want(const name_ask_t *n, bool loose, char *want,
             "\"result\":{\"name\":\"%s\",", n->name);
 }
 
+static void force_reach(world_rules_t *w, name_ask_t *n)
+{
+    if (w->force >= 0 && w->force < FORCED) {
+        n->shape = 2;
+        n->len = FORCED_LENS[w->force];
+        n->held = false;
+        n->escape = false;
+        memset(n->name, 'a', n->len);
+        n->name[n->len] = '\0';
+    }
+    world_reach(w, n->held ? "held" : "not-held");
+    if (n->shape == 4)
+        world_reach(w, "not-string");
+    if (n->escape)
+        world_reach(w, "escape");
+    if (n->shape != 4 && n->len == 0)
+        world_reach(w, "empty");
+    if (n->len == INSPECTOR_NAME_MOST)
+        world_reach(w, "bytes-127");
+    if (n->len == INSPECTOR_NAME_MOST + 1)
+        world_reach(w, "bytes-128");
+}
+
 const char *world_name_fault(world_rules_t *w, uint64_t *x, bool loose)
 {
     name_ask_t n = {};
@@ -75,6 +104,7 @@ const char *world_name_fault(world_rules_t *w, uint64_t *x, bool loose)
     const char *a = nullptr;
 
     make_name(&n, x);
+    force_reach(w, &n);
     make_request(&n);
     a = world_ask(w, &(refusal_t){ 0, LIST_ROWS, 0, n.request, "" });
     make_want(&n, loose, want, sizeof(want));

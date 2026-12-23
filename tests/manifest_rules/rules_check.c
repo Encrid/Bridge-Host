@@ -43,6 +43,8 @@ bool rule_read(gen_t *g, uint64_t seed, bool mutant)
     say(g, &s, 0);
     make(g, &im, &s);
     got = read_copy(&im, im.len - (mutant ? 1 : 0), &s);
+    g->reach[im.kind]++;
+    g->reach[FORMATS] += strlen(s.identity) == 127;
     if (!got.same)
         return (printf("seed %" PRIu64 ": %s image reads '%s'\n", seed,
             im.backend, got.why ? got.why : "(other)"), false);
@@ -69,6 +71,7 @@ bool rule_cut(gen_t *g, uint64_t seed, bool mutant)
 
     say(g, &s, 0);
     make(g, &im, &s);
+    g->reach[im.kind]++;
     for (size_t cut = 0; cut <= im.len; cut++)
         if (cut_fails(&im, &s, cut, mutant))
             return (printf("seed %" PRIu64 ": fails\n", seed), false);

@@ -40,6 +40,8 @@ static bool refuse_small(rng_t *r, bool mutant, char *fault)
     float state = 0.0F;
     size_t len = 1 + put_varint(rec + 1, (mutant ? 1 : q) << 1);
 
+    if (!mutant)
+        reach_hit(R_R_LARGE);
     if (net_delta_decode(&l, &state, rec, len) != NET_REFUSED)
         return (sprintf(fault, "decode of a float of 4 bytes to %llu over "
             "1e-30 is not refused", (unsigned long long)q), false);

@@ -12,3 +12,57 @@ rows = [
     { name = "any generated layout is taken, and each refusal trigger of a layout gives its text, and the layout is unchanged", in = "layout", claims = { line = ["rule layout: 8 seeds pass", "status 0"] }, false = "layout valid" },
     { name = "a schedule of any generated entities sends them by priority and ties, fills each datagram and the budget, holds or refuses each one that does not fit, and refuses a bad datagram size", in = "schedule", claims = { line = ["rule schedule: 8 seeds pass", "status 0"] }, false = "schedule rise" },
 ]
+
+[[case]]
+name = "a cut of the half to even rounding fails the quantize rule"
+process = "script"
+run = ["{out}/net-rules-cut-round{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "quantize\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule quantize: 8 seeds pass"] }
+false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "a cut of the refusal of a tenth varint byte above 1 fails the refuse rule"
+process = "script"
+run = ["{out}/net-rules-cut-tenth{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "refuse\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule refuse: 8 seeds pass"] }
+false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "a cut of the refusal of a mask bit past the last field fails the refuse rule"
+process = "script"
+run = ["{out}/net-rules-cut-mask{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "refuse\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule refuse: 8 seeds pass"] }
+false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "a cut of the refusal of a float of 4 bytes past the largest float fails the refuse rule"
+process = "script"
+run = ["{out}/net-rules-cut-fits{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "refuse\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule refuse: 8 seeds pass"] }
+false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "a cut of the tie on the smaller id fails the schedule rule"
+process = "script"
+run = ["{out}/net-rules-cut-tie{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "schedule\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule schedule: 8 seeds pass"] }
+false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "a cut of the cap of the age at 32 bits fails the schedule rule"
+process = "script"
+run = ["{out}/net-rules-cut-age{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "schedule\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule schedule: 8 seeds pass"] }
+false = { run = ["{out}/net-rules{exe}", "{seeds}"] }

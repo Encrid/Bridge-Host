@@ -11,6 +11,7 @@
 
 constexpr int RULE_SEEDS = 64;
 constexpr int RULE_TRIALS = 24;
+constexpr int RULE_REACH = 4;
 
 typedef struct {
     uint64_t seeds[RULE_SEEDS];
@@ -18,15 +19,26 @@ typedef struct {
     int pad;
 } seeds_t;
 
+typedef struct {
+    uint32_t counts[RULE_REACH];
+    int index;
+    int trial;
+} reach_t;
+
 typedef const char *(*rule_check_fn_t)(uint64_t x, bool mutant);
 
 typedef struct {
     const char *name;
     rule_check_fn_t check;
     const char *mutant;
+    const char *items[RULE_REACH];
 } rule_t;
 
 uint64_t rule_next(uint64_t *x);
+
+reach_t *rule_reach(void);
+
+int rule_reach_check(const rule_t *rule);
 
 uint32_t rule_cell_size(const world_t *w, uint32_t type);
 

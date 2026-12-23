@@ -86,7 +86,7 @@ int server_rows(net_server_t *s, const net_table_t *t, bool changed,
     char *why)
 {
     rows_t r = { .why = why, .changed = changed };
-    const int held = holds_all(s, t, &r);
+    const int held = t->rows ? holds_all(s, t, &r) : 0;
 
     if (held != 1)
         return (held);

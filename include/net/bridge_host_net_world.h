@@ -22,6 +22,8 @@ typedef struct {
     uint32_t table;
     uint32_t rows;
     const uint64_t *ids;
+    uint8_t kept;
+    uint8_t pad[7];
 } net_table_t;
 
 typedef struct {

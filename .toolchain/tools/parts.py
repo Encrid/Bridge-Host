@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from shared import HERE, arguments, config, die, report, this_target
@@ -52,7 +53,10 @@ def main():
     build = (args.root / settings['build']['folder']).resolve()
     if not (build / 'third_party').is_dir():
         die('%s is not there: run fetch first' % (build / 'third_party').as_posix())
-    report([fault for part in parts for fault in alone(args.root, build, target, part)], len(parts), 'parts')
+    workers = min(len(parts), max(1, (os.cpu_count() or 1) // 2))
+    with ThreadPoolExecutor(workers) as pool:
+        faults = list(pool.map(lambda part: alone(args.root, build, target, part), parts))
+    report([fault for found in faults for fault in found], len(parts), 'parts')
 
 
 if __name__ == '__main__':

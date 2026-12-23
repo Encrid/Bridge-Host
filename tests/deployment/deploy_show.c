@@ -27,6 +27,7 @@ static void show_world(const deploy_view_t *v)
         printf(" %s/%u", w->phases[i], v->again[i]);
     printf("\nthreads %u order %u unloads %u\n", w->threads, w->order_count,
         v->unload_count);
+    printf("failure_gap %d\n", w->failure_gap);
     printf("files %u depth %u rounds %u paths %u ignore %u\n", v->files,
         v->depth, v->rounds, v->path_count, v->ignore_count);
     printf("records %u %u live %u usage %u\n", v->written, v->failing,

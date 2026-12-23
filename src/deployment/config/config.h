@@ -82,7 +82,8 @@ enum check : uint8_t {
     CHECK_MODULE_PAIRS,
     CHECK_PORT,
     CHECK_ADDRESS,
-    CHECK_IDENTITY
+    CHECK_IDENTITY,
+    CHECK_GAP
 };
 
 typedef struct {

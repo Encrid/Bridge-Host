@@ -31,7 +31,10 @@ static const manifest_rule_t RULES[] = {
     [CHECK_ADDRESS - CHECK_ARRIVE] = { MANIFEST_ALLOW_TEXT, 0, 0, "",
         "an address of IPv4, such as \"127.0.0.1\"" },
     [CHECK_IDENTITY - CHECK_ARRIVE] = { MANIFEST_ALLOW_TEXT, 0, 0, "",
-        "the identity of a module, with its version" }
+        "the identity of a module, with its version" },
+    [CHECK_GAP - CHECK_ARRIVE] = { MANIFEST_ALLOW_WHOLE | MANIFEST_ALLOW_WORD,
+        1, INT32_MAX, "none ", "a whole number of milliseconds, from 1 to "
+        "2147483647, or \"none\"" }
 };
 
 int64_t config_read_address(const char *text)

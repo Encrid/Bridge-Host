@@ -32,7 +32,7 @@ static bridge_config_t make_config(nb_t *nb)
         .profile = BRIDGE_FALSE, .validate = BRIDGE_FALSE,
         .track_changes = BRIDGE_TRUE, .observer_passes = 1, .stack = 1 << 20,
         .table_growth = 150, .table_hash_fill = 50, .table_retry = 50,
-        .table_keep = 1 });
+        .table_keep = 1, .failure_gap = 1000 });
 }
 
 int nb_load(void *ud)

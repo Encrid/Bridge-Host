@@ -8,10 +8,15 @@ sweep = ["calloc", "malloc"]
 rows = [
     { name = "a deployment gives the whole world of Bridge, and the keys of the run", in = "open {case}/d.toml", claims = { line = ["phases import/0 update/5", "threads 1 order 1 unloads 1", "files 32 depth 1 rounds 4 paths 1 ignore 0", "records 6 3 live 2 usage 2"] }, false = "open {case}/bad.toml" },
     { name = "a backend gets its library with its suffix, its settings and the copies", in = "open {case}/d.toml", claims = { line = ["backend wasm bridge_wasm{library} settings 7", "backend native bridge_native{library} settings 1"] }, false = "open {case}/bad.toml" },
+    { name = "a deployment gives the failure_gap of the world, 1000 from the preset", in = "open {case}/d.toml", claims = { line = ["failure_gap 1000"] }, false = "open {case}/gn.toml" },
+    { name = "a failure_gap of none gives BRIDGE_NONE, -2, to the world", in = "open {case}/gn.toml", claims = { line = ["failure_gap -2"] }, false = "open {case}/d.toml" },
+    { name = "a failure_gap of 0 is refused, since Bridge refuses an unset gap", in = "open {case}/g0.toml", claims = { has = ['g0.toml:5: failure_gap: a whole number of milliseconds, from 1 to 2147483647, or "none"'], line = ["status 1"] }, false = "open {case}/g1.toml" },
+    { name = "a failure_gap past 2147483647 is refused, since the gap is an int32_t", in = "open {case}/g2.toml", claims = { has = ['g2.toml:5: failure_gap: a whole number of milliseconds, from 1 to 2147483647, or "none"'], line = ["status 1"] }, false = "open {case}/g1.toml" },
+    { name = "the most failure_gap, 2147483647, reaches the world", in = "open {case}/g1.toml", claims = { line = ["failure_gap 2147483647"] }, false = "open {case}/g2.toml" },
     { name = "the deployment refuses each key that bridge-host refuses", in = "open {case}/bad.toml", claims = { has = ["bad.toml:5: threads: a whole number, from 1"], line = ["status 1"] }, false = "open {case}/d.toml" },
     { name = "a deployment with no folder of copies is refused", in = "nocopies {case}/d.toml", claims = { line = ["status 1"] }, false = "open {case}/d.toml" },
     { name = "a deployment that finds no memory for itself is refused", in = "+refuse calloc=1 open {case}/d.toml", claims = { line = ["status 1"] }, false = "open {case}/d.toml" },
-    { name = "a deployment that finds no memory for its phases is refused, after its backends", in = "+refuse malloc=339 open {case}/d.toml", claims = { has = ["no memory left for 36 bytes"], line = ["status 1"] }, false = "open {case}/d.toml" },
+    { name = "a deployment that finds no memory for its phases is refused, after its backends", in = "+refuse malloc=342 open {case}/d.toml", claims = { has = ["no memory left for 36 bytes"], line = ["status 1"] }, false = "open {case}/d.toml" },
     { name = "the local file of a settings file is over it", in = "files {case}/s.toml input forward", claims = { line = ["value Z"] }, false = "files {case}/s2.toml input forward" },
     { name = "a path of a settings file counts from the folder of its file", in = "files {case}/s.toml assets start", claims = { line = ["value levels/start.glb", "path in the folder of the file: levels/start.glb"] }, false = "files {case}/s.toml assets ball" },
     { name = "a value of a settings file that is not a text gives no path", in = "files {case}/s.toml input speed", claims = { line = ["value 3", "path none"] }, false = "files {case}/s.toml assets start" },
@@ -32,6 +37,86 @@ presets = ["{root}/tests/presets/test.toml"]
 phases = ["import", "update"]
 again = { update = 5 }
 rounds = 4
+[content]
+paths = ["mods"]
+[content.load]
+"bridge-host:quiet@1.0.0" = false
+[order]
+before = [["a:b:c", "d:e:f"]]
+unload_before = [["a:b", "d:e"]]
+[module."bridge-host:hello@1.0.0"]
+log_ring = 99
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/gn.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["import", "update"]
+again = { update = 5 }
+rounds = 4
+failure_gap = "none"
+[content]
+paths = ["mods"]
+[content.load]
+"bridge-host:quiet@1.0.0" = false
+[order]
+before = [["a:b:c", "d:e:f"]]
+unload_before = [["a:b", "d:e"]]
+[module."bridge-host:hello@1.0.0"]
+log_ring = 99
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/g0.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["import", "update"]
+again = { update = 5 }
+rounds = 4
+failure_gap = 0
+[content]
+paths = ["mods"]
+[content.load]
+"bridge-host:quiet@1.0.0" = false
+[order]
+before = [["a:b:c", "d:e:f"]]
+unload_before = [["a:b", "d:e"]]
+[module."bridge-host:hello@1.0.0"]
+log_ring = 99
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/g1.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["import", "update"]
+again = { update = 5 }
+rounds = 4
+failure_gap = 2147483647
+[content]
+paths = ["mods"]
+[content.load]
+"bridge-host:quiet@1.0.0" = false
+[order]
+before = [["a:b:c", "d:e:f"]]
+unload_before = [["a:b", "d:e"]]
+[module."bridge-host:hello@1.0.0"]
+log_ring = 99
+[backend.wasm]
+library = "{bb_wasm}/bridge_wasm"
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+"{case}/g2.toml" = '''
+presets = ["{root}/tests/presets/test.toml"]
+phases = ["import", "update"]
+again = { update = 5 }
+rounds = 4
+failure_gap = 2147483648
 [content]
 paths = ["mods"]
 [content.load]

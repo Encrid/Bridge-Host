@@ -37,7 +37,8 @@ static bridge_config_t make_config(bridge_save_t *b)
         .profile = BRIDGE_FALSE, .validate = BRIDGE_FALSE,
         .track_changes = b->track ? BRIDGE_TRUE : BRIDGE_FALSE,
         .observer_passes = 1, .stack = 1 << 20, .table_growth = 150,
-        .table_hash_fill = 50, .table_retry = 50, .table_keep = 1 });
+        .table_hash_fill = 50, .table_retry = 50, .table_keep = 1,
+        .failure_gap = 1000 });
 }
 
 bridge_artifact_t bridge_save_artifact(const char *module,

@@ -59,12 +59,14 @@ A deployment is a TOML file. The document of the header `bridge.h` of Bridge tel
 | `table_hash_fill` | The most fill of the hash of the tables of storage, in percent. |
 | `table_retry` | The rows that a table of storage asks for again, in percent of its last ask. |
 | `table_keep` | How many barriers in a row a table of storage stays with no row before storage frees it. At 1, the barrier that empties it frees it. |
+| `failure_gap` | The least milliseconds between two records of one failure, from 1 to 2147483647. `"none"`: Bridge writes a record for each failure. The presets of the tests give 1000. |
 | `track_changes` | `true`: Bridge keeps a number for each column, for the terms of `BRIDGE_CHANGED` and for `world.watch` of the inspector. `false`: it keeps none, and refuses those terms and `world.watch`. |
 | `rounds` | The most rounds of the run, from 0 to 4294967295. 0 is no limit. |
 | `live` | `false`: a quiet round ends the run. `true`: a quiet round does not end it. |
 
 Each key but `presets` is needed.
 `stack`, `observer_passes`, `table_growth`, `table_hash_fill`, `table_retry` and `table_keep` take a whole number from 1.
+`failure_gap` is an `int32_t` of Bridge, so the host refuses 0 and each value past 2147483647. The word `none` gives `BRIDGE_NONE`.
 Each key of `again` is a name of `phases`, and its cap is a whole number from 1 to 4294967295.
 Bridge refuses a value outside the range that it allows.
 

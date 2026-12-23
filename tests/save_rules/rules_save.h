@@ -1,0 +1,49 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+
+#ifndef RULES_SAVE_H
+    #define RULES_SAVE_H
+
+    #include "world.h"
+
+constexpr int RULE_SEEDS = 64;
+constexpr int RULE_TRIALS = 24;
+
+typedef struct {
+    uint64_t seeds[RULE_SEEDS];
+    int count;
+    int pad;
+} seeds_t;
+
+typedef const char *(*rule_check_fn_t)(uint64_t x, bool mutant);
+
+typedef struct {
+    const char *name;
+    rule_check_fn_t check;
+    const char *mutant;
+} rule_t;
+
+uint64_t rule_next(uint64_t *x);
+
+uint32_t rule_cell_size(const world_t *w, uint32_t type);
+
+void rule_spoil(uint64_t *x, uint8_t *at, uint32_t len);
+
+void rule_make_world(world_t *w, uint64_t *x);
+
+size_t rule_write(world_t *w, uint8_t *bytes, const char **fault);
+
+int rule_load(world_t *into, const save_load_config_t *c, save_result_t *r);
+
+const char *rule_same(const world_t *from, const world_t *into, bool keep);
+
+const char *seed_roundtrip(uint64_t x, bool mutant);
+
+const char *seed_only(uint64_t x, bool mutant);
+
+const char *seed_damage(uint64_t x, bool mutant);
+
+#endif

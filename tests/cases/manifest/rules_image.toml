@@ -1,4 +1,4 @@
-code = ["include/**", "src/manifest/**", "tests/manifest_rules/rules_image.c", ".toolchain/runtime/rows.h", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["include/**", "src/manifest/**", "tests/manifest_rules/**", ".toolchain/runtime/rows.h", ".toolchain/config/**", ".toolchain/project.toml"]
 
 [[case]]
 name = "manifest image rules"

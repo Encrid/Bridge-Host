@@ -2,6 +2,7 @@
 #
 # Under the GNU Affero General Public License, version 3 only: see license.
 import ast
+import concurrent.futures
 import os
 import re
 import shutil
@@ -9,6 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+WORKERS = 4
 NAMES = ('TMP', 'TEMP', 'TMPDIR', 'ZIG_GLOBAL_CACHE_DIR', 'ZIG_LOCAL_CACHE_DIR')
 READER = 'import os, sys; [print(name, os.environ.get(name, "")) for name in sys.argv[1:]]'
 CAUGHT = '    found = {name: str(path) for name, path in shared.caches(root).items()}\n'
@@ -318,10 +320,10 @@ def answer(root, zig, home, line):
 
 def main():
     root, case, zig = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
-    for number, line in enumerate(sys.stdin):
-        print('row %d:' % (number + 1), flush=True)
-        print(answer(root, zig, case / str(number), line), flush=True)
-        print('row %d done' % (number + 1), flush=True)
+    with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+        answers = pool.map(lambda one: answer(root, zig, case / str(one[0]), one[1]), enumerate(sys.stdin))
+        for number, said in enumerate(answers):
+            print('row %d:\n%s\nrow %d done' % (number + 1, said, number + 1), flush=True)
 
 
 if __name__ == '__main__':

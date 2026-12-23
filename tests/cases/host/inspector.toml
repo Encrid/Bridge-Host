@@ -1,10 +1,9 @@
-code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/host/host_inspect.c", "src/host/inspect/**", "include/inspector/**", "src/inspector/**", "tests/inspector/serve/**", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/deployment/say.h", "src/deployment/state/**", "src/manifest/**", "tests/modules/hello.c", "tests/modules/slices.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/awaits.c", "tests/modules/awaits.h", "tests/modules/word.c", "tests/modules/word.h", "tests/presets/**", "tests/sweep/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/host/host_inspect.c", "src/host/inspect/**", "include/inspector/**", "src/inspector/**", "tests/inspector/serve/**", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/deployment/say.h", "src/deployment/state/**", "src/manifest/**", "tests/modules/hello.c", "tests/modules/slices.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/awaits.c", "tests/modules/awaits.h", "tests/modules/awaits_hear.c", "tests/modules/word.c", "tests/modules/word.h", "tests/presets/**", "tests/sweep/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
 
 [[case]]
 name = "the host serves the inspector on its socket between 2 phases"
 process = "helper"
 run = ["{out}/bridge-host{exe}", "{case}/on.toml"]
-env = { BRIDGE_HOST_DONE = "{case}/done" }
 
 [case.claims]
 status = 0
@@ -99,7 +98,17 @@ bytes = 65536
 room = 1048576
 describe = 65536
 identity = "bridge-host:awaits@1.0.0"
+
+[module."bridge-host:awaits@1.0.0".config]
+done = "{case}/done"
 '''
+
+[case.false.helper]
+run = ["{out}/inspector-serve-unit{exe}", "post", "{port}", "{case}/done", "reach", "2000", '{"jsonrpc":"2.0","id":1,"method":"world.modules"}', '{"jsonrpc":"2.0","id":1,"method":"world.profile"}', '{"jsonrpc":"2.0","id":1,"method":"world.usage"}', '{"jsonrpc":"2.0","id":1,"method":"world.entities"}', "entity", '{"jsonrpc":"2.0","id":1,"method":"world.messages","params":{"name":"bridge-host:ping_t"}}', '{"jsonrpc":"2.0","id":1,"method":"world.systems"}', '{"jsonrpc":"2.0","id":1,"method":"world.switch","params":{"index":1,"on":false}}', '{"jsonrpc":"2.0","id":1,"method":"world.system","params":{"index":0}}', '{"jsonrpc":"2.0","id":1,"method":"world.system","params":{"index":1}}', '{"jsonrpc":"2.0","id":1,"method":"world.spawn"}', '{"jsonrpc":"2.0","id":1,"method":"world.send","params":{"name":"bridge-host:ping_t","value":{"n":5}}}']
+wait = "client: ready"
+
+[case.false.helper.claims]
+status = 1
 
 [case.false.files]
 "{case}/on.toml" = '''
@@ -177,6 +186,9 @@ page = 64
 bytes = 65536
 room = 1048576
 describe = 65536
+
+[module."bridge-host:awaits@1.0.0".config]
+done = "{case}/done"
 '''
 
 
@@ -184,7 +196,6 @@ describe = 65536
 name = "the inspector shows the split of a module and the slices of its split system"
 process = "helper"
 run = ["{out}/bridge-host{exe}", "{case}/on.toml"]
-env = { BRIDGE_HOST_DONE = "{case}/done" }
 
 [case.claims]
 status = 0
@@ -282,6 +293,9 @@ describe = 65536
 identity = "bridge-host:awaits@1.0.0"
 [module."bridge-host:slicer@1.0.0"]
 split = 3
+
+[module."bridge-host:awaits@1.0.0".config]
+done = "{case}/done"
 '''
 
 [case.false.files]
@@ -365,6 +379,9 @@ describe = 65536
 identity = "bridge-host:awaits@1.0.0"
 [module."bridge-host:slicer@1.0.0"]
 split = 1
+
+[module."bridge-host:awaits@1.0.0".config]
+done = "{case}/done"
 '''
 
 [[case]]
@@ -1053,7 +1070,6 @@ identity = "bridge-host:knock@1.0.0"
 name = "an inspector with an identity writes as that module"
 process = "helper"
 run = ["{out}/bridge-host{exe}", "{case}/i.toml"]
-env = { BRIDGE_HOST_DONE = "{case}/done" }
 
 [case.claims]
 status = 0
@@ -1090,6 +1106,9 @@ library = "{bb_native}/bridge_native"
 socket = true
 port = {port}
 identity = "bridge-host:awaits@1.0.0"
+
+[module."bridge-host:awaits@1.0.0".config]
+done = "{case}/done"
 '''
 
 [case.false.files]
@@ -1112,6 +1131,9 @@ library = "{bb_native}/bridge_native"
 socket = true
 port = {port}
 identity = "bridge-host:knock@1.0.0"
+
+[module."bridge-host:awaits@1.0.0".config]
+done = "{case}/done"
 '''
 
 [[case]]

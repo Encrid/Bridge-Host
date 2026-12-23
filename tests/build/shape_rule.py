@@ -1,6 +1,7 @@
 # Copyright (C) 2026 Enkrid
 #
 # Under the GNU Affero General Public License, version 3 only: see license.
+import concurrent.futures
 import random
 import shutil
 import subprocess
@@ -16,9 +17,11 @@ from pathlib import Path
 # named drops each -D that the scan finds, tree takes no file of the tree as changed, and system keeps no -D for the
 # headers of the system. The rule counts its reach: the -D flags that it drops, the sources that leave the tree, and
 # the -D flags that system_read keeps.
+# One thread picks each command. Then WORKERS threads make each text one time, for all rows of the run.
 MACROS = ('MA', 'MB', 'MC', 'MD')
 DEFINES = ('MA=1', 'MB=2', 'MC', 'MD=4', 'MK_TAIL=1', 'NDEBUG')
 COUNT = 4
+WORKERS = 4
 
 
 def drawn_file(draw, name, others):
@@ -65,39 +68,41 @@ def drawn(seed, home):
     return defines, tree
 
 
-def preprocessed(zig, home, source, include, defines, memo):
-    argv = [zig, 'cc', '-E', '-P'] + include + defines + [source]
-    known = (str(home),) + tuple(argv)
-    if known not in memo:
-        done = subprocess.run(argv, cwd=home, capture_output=True, text=True)
-        memo[known] = done.stdout if done.returncode == 0 else 'error: ' + done.stderr
-    return memo[known]
+def preprocessed(zig, known):
+    home, *argv = known
+    done = subprocess.run([zig, 'cc', '-E', '-P'] + argv, cwd=home, capture_output=True, text=True)
+    return done.stdout if done.returncode == 0 else 'error: ' + done.stderr
 
 
-def checked(build, rewrite, zig, home, seed, memo, counts):
+def planned(build, rewrite, home, seed, counts):
     defines, tree = drawn(seed, home)
     plain = ['src/c%d.c' % n for n in range(COUNT)]
     clean = {'root': home.as_posix(), 'sources': plain, 'plain': plain, 'include': ['-Iinclude'],
              'plain_include': ['-Iinclude'], 'flags': [], 'defines': defines, 'inputs': []}
     copied = dict(clean, sources=[(tree / one).as_posix() for one in plain], include=['-I' + (tree / 'include').as_posix()],
                   tree=tree.as_posix())
-    shape = {}
-    failed = []
+    shape, plans = {}, []
     for mine in (clean, copied):
         for number in range(COUNT):
             source, include, kept = build.shaped(mine, number, shape)
-            whole = preprocessed(zig, home, mine['sources'][number], mine['include'], defines, memo)
-            given = preprocessed(zig, home, source, include, kept, memo)
             counts['drops'] += len(defines) - len(kept)
             counts['moves'] += source != mine['sources'][number]
             reached = build.reach(rewrite.full(home), source, include, shape)
             counts['system'] += sum(1 for one in kept if build.system_read(one) and reached is not None
                                     and not rewrite.used(one, reached, shape))
-            if given.replace(tree.as_posix() + '/', '') != whole.replace(tree.as_posix() + '/', ''):
-                failed.append('seed %d: %s in %s: the command with %s gives another text than the whole command'
-                              % (seed, plain[number], 'the tree' if 'tree' in mine else 'the project',
-                                 ' '.join([source] + include + kept)))
-    return failed
+            told = 'seed %d: %s in %s: the command with %s gives another text than the whole command' % (
+                seed, plain[number], 'the tree' if 'tree' in mine else 'the project', ' '.join([source] + include + kept))
+            plans.append((tree.as_posix() + '/', (str(home), *mine['include'], *defines, mine['sources'][number]),
+                          (str(home), *include, *kept, source), told))
+    return plans
+
+
+def checked(zig, plans, memo):
+    wanted = [known for known in dict.fromkeys(one for _, whole, given, _ in plans for one in (whole, given))
+              if known not in memo]
+    with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+        memo.update(zip(wanted, pool.map(lambda known: preprocessed(zig, known), wanted)))
+    return [told for tree, whole, given, told in plans if memo[given].replace(tree, '') != memo[whole].replace(tree, '')]
 
 
 def cut(build, rewrite, mode):
@@ -121,9 +126,10 @@ def main():
         print('row %d:' % (number + 1), flush=True)
         rewrite.used, build.changed_in, build.system_read = kept
         cut(build, rewrite, mode)
-        counts, failed = {'drops': 0, 'moves': 0, 'system': 0}, []
-        for seed in seeds:
-            failed += checked(build, rewrite, zig, work / 'shape' / str(seed), seed, memo, counts)
+        counts = {'drops': 0, 'moves': 0, 'system': 0}
+        plans = [plan for seed in seeds
+                 for plan in planned(build, rewrite, work / 'shape' / str(seed), seed, counts)]
+        failed = checked(zig, plans, memo)
         for one in failed[:3]:
             print(one)
         print('the shape rule, %s: %d seeds, %d fail, reach: %d drops, %d moves, %d system keeps' % (

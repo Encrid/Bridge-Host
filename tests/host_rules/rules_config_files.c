@@ -39,6 +39,7 @@ bool rules_put_file(const char *path, const char *text)
 void rules_make_path(char *path, size_t size, const char *name)
 {
     static unsigned tag;
+    unsigned at = 0;
     const char *seeds = rules_seeds(nullptr);
     const char *slash = strrchr(seeds, '/');
     const char *back = strrchr(seeds, '\\');
@@ -49,10 +50,9 @@ void rules_make_path(char *path, size_t size, const char *name)
         slash = back;
     folder = slash ? (int)(slash - seeds) + 1 : 0;
     while (!tag) {
-        snprintf(path, size, "%.*scopy%u", folder, seeds, ++tag);
+        snprintf(path, size, "%.*scopy%u", folder, seeds, ++at);
         f = fopen(path, "wx");
-        tag = f ? tag : 0;
-        tag += !f && errno != EEXIST ? 1 : 0;
+        tag = f || errno != EEXIST ? at : 0;
     }
     if (f)
         fclose(f);

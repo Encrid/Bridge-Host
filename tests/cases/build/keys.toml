@@ -1,4 +1,4 @@
-code = ["tests/build/key_rule.py", ".toolchain/tools/rewrite.py", ".toolchain/tools/scan.py"]
+code = ["tests/build/key_rule.py", "tests/build/oracle.py", ".toolchain/tools/rewrite.py", ".toolchain/tools/scan.py"]
 
 [[case]]
 name = "the key rule"

@@ -5,7 +5,7 @@ The library that saves a world of Bridge, or chosen entities, and loads it again
 ## Background
 
 A game keeps its world between 2 runs, and a tool moves entities from one world to another.
-To copy entities to another world, save them and load the save there with `SAVE_NEW_IDS`. To move them, also destroy each source. [bridge_host_save.h.md](../extern/save/bridge_host_save.h.md) states why there is no call of its own.
+To copy entities to another world, save them and load the save there with `SAVE_NEW_IDS`. To move them, also destroy each source. `docs/extern/save/bridge_host_save.h.md`, *save_load*, states why a move has no call of its own.
 This library holds the format and its checks, so each host of Bridge reads the saves of the others.
 
 ## Install

@@ -8,7 +8,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from shared import HERE, arguments, config, die, report, this_target
+from shared import HERE, arguments, config, die, jobs_of, report, this_target
 
 FOLDER = 'parts'
 
@@ -28,12 +28,12 @@ def unlink(place):
         os.unlink(place)
 
 
-def alone(root, build, target, part):
+def alone(root, build, flags, part):
     out = build / FOLDER / part
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     link(build / 'third_party', out / 'third_party')
-    done = subprocess.run([sys.executable, str(root / 'project.py'), 'pack', '--target', target, '--part', part,
+    done = subprocess.run([sys.executable, str(root / 'project.py'), 'pack', *flags, '--part', part,
                            '--out', str(out)], capture_output=True, text=True, encoding='utf-8', errors='replace')
     unlink(out / 'third_party')
     shutil.rmtree(out, ignore_errors=True)
@@ -53,9 +53,11 @@ def main():
     build = (args.root / settings['build']['folder']).resolve()
     if not (build / 'third_party').is_dir():
         die('%s is not there: run fetch first' % (build / 'third_party').as_posix())
-    workers = min(len(parts), max(1, (os.cpu_count() or 1) // 2))
+    budget = jobs_of(settings, int(settings['variables']['jobs']))
+    workers = min(len(parts), max(1, budget // 2))
+    flags = ['--target', target, '--set', 'jobs=%d' % max(1, budget // workers)]
     with ThreadPoolExecutor(workers) as pool:
-        faults = list(pool.map(lambda part: alone(args.root, build, target, part), parts))
+        faults = list(pool.map(lambda part: alone(args.root, build, flags, part), parts))
     report([fault for found in faults for fault in found], len(parts), 'parts')
 
 

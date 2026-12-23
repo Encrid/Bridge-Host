@@ -3,6 +3,7 @@ code = ["tests/build/settled.py", ".toolchain/tools/rewrite.py"]
 [[case]]
 name = "settled leaves each copy of a run in the tree, with its exact name, its bytes and its folders"
 run = ["{python}", "{root}/tests/build/settled.py", "{root}", "kept", "{seeds}", "{case}"]
+alone = true
 process = "command"
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0, matches = ["the copies: [0-9]+ seeds, 0 fail"] }
@@ -11,6 +12,7 @@ false = { run = ["{python}", "{root}/tests/build/settled.py", "{root}", "no-repl
 [[case]]
 name = "settled removes each file and folder that a run no longer writes, and copied clears a left-over tree.new"
 run = ["{python}", "{root}/tests/build/settled.py", "{root}", "kept", "{seeds}", "{case}"]
+alone = true
 process = "command"
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0, matches = ["the removed files: [0-9]+ seeds, 0 fail"] }
@@ -19,6 +21,7 @@ false = { run = ["{python}", "{root}/tests/build/settled.py", "{root}", "no-unli
 [[case]]
 name = "settled keeps the stamp of each copy whose bytes did not change"
 run = ["{python}", "{root}/tests/build/settled.py", "{root}", "kept", "{seeds}", "{case}"]
+alone = true
 process = "command"
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0, matches = ["the stamps: [0-9]+ seeds, 0 fail"] }

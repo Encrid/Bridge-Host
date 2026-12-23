@@ -3,6 +3,7 @@ code = ["tests/build/shape_rule.py", ".toolchain/tools/build.py", ".toolchain/to
 [[case]]
 name = "the shape rule"
 run = ["{python}", "{root}/tests/build/shape_rule.py", "{root}", "{zig}", "{seeds}", "{case}"]
+alone = true
 seeds = [1, 2, 3, 4, 5, 6]
 claims = { status = 0 }
 rows = [

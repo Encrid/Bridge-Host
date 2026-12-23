@@ -3,6 +3,7 @@ code = ["tests/build/compile_one.py", "src/deployment/config/config_check_world.
 [[case]]
 name = "each cut of a rule stops a compile with no test build"
 run = ["{python}", "{root}/tests/build/compile_one.py", "--rows", "{root}/src/deployment/config/config_check_world.c", "{root}/include/save", "{root}/include/manifest", "{root}/include/inspector", "{root}/include/net", "{root}/include/deployment", "{root}/src/save", "{root}/src/manifest", "{root}/src/inspector/query", "{root}/src/inspector/json", "{root}/src/inspector/rpc", "{root}/src/inspector/http", "{root}/src/inspector/world", "{root}/src/net/replication", "{root}/src/deployment", "{root}/src/deployment/config", "{root}/src/deployment/state", "{root}/src/deployment/toml", "{root}/src/host", "{bridge}/include", "{bridge_os}/include"]
+alone = true
 claims = { status = 0 }
 rows = [
     { name = "BH_TEST_CUT_UNKNOWN with no test build stops the compile of src/deployment/config/config_check_world.c", in = "src/deployment/config/config_check_world.c -DBH_TEST_CUT_UNKNOWN=1", claims = { has = ["error: BH_TEST_CUT_UNKNOWN is for the test build of Bridge-Host only"], line = ["status 1"] }, false = "src/deployment/config/config_check_world.c -DBH_TEST_CUT_UNKNOWN=1 -DBH_TEST_BUILD=1" },

@@ -3,6 +3,7 @@ code = ["tests/build/built_trees.py", ".toolchain/tools/test.py"]
 [[case]]
 name = "the trees that test --build builds"
 run = ["{python}", "{root}/tests/build/built_trees.py", "{root}"]
+alone = true
 claims = { status = 0 }
 rows = [
     { name = "built-trees-build-builds-the-fail-tree-of-a-case-that-states-fail", in = "failing", claims = { line = ["the line ends with: , and the trees fail", "the trees: fail"] }, false = "plain" },

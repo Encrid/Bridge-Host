@@ -7,6 +7,7 @@ code = ["tests/build/stale_rule.py", ".toolchain/tools/test.py"]
 [[case]]
 name = "the stale rule"
 run = ["{python}", "{root}/tests/build/stale_rule.py", "{root}", "{seeds}", "{case}"]
+alone = true
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0 }
 rows = [

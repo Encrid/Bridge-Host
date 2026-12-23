@@ -3,6 +3,7 @@ code = ["tests/build/mirror_rule.py", ".toolchain/tools/fetch.py"]
 [[case]]
 name = "for each generated list and state of the mirrors, fetch asks the stated addresses in their order and keeps only the right archive"
 run = ["{python}", "{root}/tests/build/mirror_rule.py", "{root}", "{seeds}", "{case}", "mirrors"]
+alone = true
 seeds = [1, 2, 3, 4]
 claims = { status = 0 }
 rows = [

@@ -5,12 +5,11 @@ import os
 import shutil
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from shared import HERE, arguments, config, die, jobs_of, report, this_target
+from shared import arguments, config, die, report, this_target
 
-FOLDER = 'parts'
+FOLDER = 'alone'
 
 
 def link(source, place):
@@ -29,7 +28,7 @@ def unlink(place):
 
 
 def alone(root, build, flags, part):
-    out = build / FOLDER / part
+    out = build / FOLDER
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     link(build / 'third_party', out / 'third_party')
@@ -53,12 +52,7 @@ def main():
     build = (args.root / settings['build']['folder']).resolve()
     if not (build / 'third_party').is_dir():
         die('%s is not there: run fetch first' % (build / 'third_party').as_posix())
-    budget = jobs_of(settings, int(settings['variables']['jobs']))
-    workers = min(len(parts), max(1, budget // 2))
-    flags = ['--target', target, '--set', 'jobs=%d' % max(1, budget // workers)]
-    with ThreadPoolExecutor(workers) as pool:
-        faults = list(pool.map(lambda part: alone(args.root, build, flags, part), parts))
-    report([fault for found in faults for fault in found], len(parts), 'parts')
+    report([fault for part in parts for fault in alone(args.root, build, ['--target', target], part)], len(parts), 'parts')
 
 
 if __name__ == '__main__':

@@ -20,7 +20,7 @@ static bool map_head(save_load_t *l, const save_type_in_t *t,
         return (false);
     for (uint32_t j = 0; j < t->head_count; j++) {
         memcpy(&h, l->value + now[0], sizeof(h));
-        if (h.count)
+        if (h.count == one.count)
             l->from[j] = i;
         now += SAVE_HEAD_WORDS;
     }

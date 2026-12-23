@@ -251,7 +251,7 @@ The load meets a changed type through `relay`, the rule of a reload of a module:
 - A saved field that the world lacks is a loss, named by the relay: `'game:Body.at.z'`. So is a saved array longer than the array of the world.
 - A renamed field keeps its value when its descriptor states the old name: `bridge_schema.h` of Bridge tells how. With no old name, it is a loss of that name, and its new field is zero.
 - A field of another type, as a wider integer, refuses the load. The relay tells the reason in the sink of Bridge.
-- An enum or a bitmask keeps its value when each of its constants keeps its value, even on a wider integer.
+- An enum or a bitmask keeps its value when it has the same width and each saved constant keeps its value. Another width, or a constant gone or with another value, refuses the load.
 - A saved type missing from the world is a loss, by its name. A toggle saved with a row off also is, when the world stores it otherwise.
 - Each loss must be in `losses`, and each name of `losses` must be a loss. `lost` gives each loss of the load.
 

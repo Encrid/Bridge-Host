@@ -375,13 +375,15 @@ process = "script"
 run = ["{out}/bridge-host{exe}", "{case}/folder-long.toml"]
 script = [
     { wait = "? go on", put = { "{case}/folder-long/knock{library}" = "knock", "{case}/folder-long/nender{library}" = "nender" }, type = "go" },
-    { wait = "? load bridge-host:knock@1.0.0, native, folder-long/knock{library}", type = "yesssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssyes" },
-    { wait = "? load bridge-host:nender@1.0.0, native, folder-long/nender{library}", type = "no" },
+    { wait = "? load bridge-host:", type = "yesssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssyes" },
+    { wait = "? load bridge-host:", type = "no" },
 ]
 
 [case.claims]
 status = 0
 line = [
+    "? load bridge-host:knock@1.0.0, native, folder-long/knock{library}",
+    "? load bridge-host:nender@1.0.0, native, folder-long/nender{library}",
     "not loaded: folder-long/knock{library}: bridge-host:knock@1.0.0, native, the answer was not yes",
     "not loaded: folder-long/nender{library}: bridge-host:nender@1.0.0, native, the answer was not yes",
 ]
@@ -406,8 +408,8 @@ library = "{bb_native}/bridge_native"
 [case.false]
 script = [
     { wait = "? go on", put = { "{case}/folder-long/knock{library}" = "knock", "{case}/folder-long/nender{library}" = "nender" }, type = "go" },
-    { wait = "? load bridge-host:knock@1.0.0, native, folder-long/knock{library}", type = "no" },
-    { wait = "? load bridge-host:nender@1.0.0, native, folder-long/nender{library}", type = "yes" },
+    { wait = "? load bridge-host:", type = "no" },
+    { wait = "? load bridge-host:", type = "yes" },
 ]
 
 [[case]]

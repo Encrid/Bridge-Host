@@ -12,6 +12,7 @@ rows = [
 
 [[case]]
 name = "the twice rule fails on the cut where a key stated twice is not refused"
+process = "command"
 run = ["{out}/host-config-rules-cut-twice{exe}", "{seeds}", "twice"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 1, matches = ["seed [0-9]+: "], lacks = ["rule twice: 8 seeds pass"] }
@@ -19,6 +20,7 @@ false = { run = ["{out}/host-config-rules{exe}", "{seeds}", "twice"] }
 
 [[case]]
 name = "the unknown rule fails on the cut where a key nobody states is not refused"
+process = "command"
 run = ["{out}/host-config-rules-cut-unknown{exe}", "{seeds}", "unknown"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 1, matches = ["seed [0-9]+: "], lacks = ["rule unknown: 8 seeds pass"] }
@@ -26,6 +28,7 @@ false = { run = ["{out}/host-config-rules{exe}", "{seeds}", "unknown"] }
 
 [[case]]
 name = "the unknown rule fails on the cut where a key is said cut at 255 bytes"
+process = "command"
 run = ["{out}/host-config-rules-cut-key-length{exe}", "{seeds}", "unknown"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 1, matches = ["seed [0-9]+: "], lacks = ["rule unknown: 8 seeds pass"] }

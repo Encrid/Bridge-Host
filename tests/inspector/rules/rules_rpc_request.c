@@ -35,19 +35,19 @@ static void request_form(gen_t *g, uint32_t kind, uint32_t n)
     put(&g->req, "]");
 }
 
-static void request_head(gen_t *g, uint32_t kind, uint32_t n)
+static void request_head(gen_t *g, uint32_t kind, uint32_t n, bool fault)
 {
     static const char *const versions[] = { "\"1.0\"", "\"2\"", "2.0",
         "\"2.00\"", "null", "\"\"" };
     static const char *const methods[] = { "7", "null", "true", "[]", "{}",
         "-0.5" };
-    bool fault = pick(g, 4);
 
     if (kind == 3 && fault)
         put(&g->req, "{\"jsonrpc\":%s,\"id\":%u,\"method\":"
             "\"world.modules\"}", versions[pick(g, 6)], n);
     if (kind == 3 && !fault)
         put(&g->req, "{\"id\":%u,\"method\":\"world.modules\"}", n);
+    g->reach[REACH_METHOD_KIND] += kind == 4 && fault;
     if (kind == 4 && fault)
         put(&g->req, "{\"jsonrpc\":\"2.0\",\"id\":%u,\"method\":%s}", n,
             methods[pick(g, 6)]);
@@ -79,6 +79,8 @@ bool rule_request(gen_t *g)
     uint32_t n = pick(g, 4);
 
     mark(g, kind);
+    if (kind == 0 && n == 0)
+        mark(g, REACH_EMPTY_BATCH);
     g->req.len = 0;
     if (kind == 5)
         return (request_bytes(g));
@@ -87,7 +89,7 @@ bool rule_request(gen_t *g)
     if (kind <= 1)
         request_form(g, kind, n);
     if (kind >= 3)
-        request_head(g, kind, n);
+        request_head(g, kind, n, pick(g, 4));
     if (is(g, "valid"))
         put_request(g, &g->req, "1", false);
     return (ask(g, 4096, 65'536));

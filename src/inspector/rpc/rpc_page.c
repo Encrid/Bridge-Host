@@ -5,6 +5,15 @@
 */
 #include "rpc.h"
 
+#if defined(BH_TEST_CUT_PAGE) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_PAGE is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_PAGE
+constexpr bool CUT_PAGE = true;
+#else
+constexpr bool CUT_PAGE = false;
+#endif
+
 static const char *const BUDGET_NAMES[] = {
     "entities", "tables", "types", "systems", "terms", "modules",
     "persistent", "columns", "sparse_sets", "direct_indexed", "references",
@@ -30,7 +39,7 @@ int32_t rpc_get_page(rpc_call_t *call, rpc_page_t *page)
         return (rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
             "from is a whole number"));
     if (most >= 0 && (json_get_uint(call->r, most, &page->most)
-        || !page->most || page->most > call->in->page))
+        || !page->most || page->most > call->in->page + (CUT_PAGE ? 1U : 0U)))
         return (rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
             "most is a whole number, from 1 to the page of the inspector"));
     return (0);

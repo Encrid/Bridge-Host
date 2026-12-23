@@ -5,6 +5,23 @@
 */
 #include "rpc.h"
 
+#if defined(BH_TEST_CUT_BATCH) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_BATCH is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_BATCH
+constexpr bool CUT_BATCH = true;
+#else
+constexpr bool CUT_BATCH = false;
+#endif
+#if defined(BH_TEST_CUT_METHOD_KIND) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_METHOD_KIND is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_METHOD_KIND
+constexpr bool CUT_METHOD_KIND = true;
+#else
+constexpr bool CUT_METHOD_KIND = false;
+#endif
+
 static void put_head(rpc_call_t *call, const char *member)
 {
     const json_token_t *t = call->id >= 0 ? &call->r->tokens[call->id]
@@ -41,7 +58,7 @@ static const char *check_request(rpc_call_t *call)
     int32_t id = json_find(r, 0, "id");
     int32_t method = json_find(r, 0, "method");
 
-    if (r->tokens[0].kind == JSON_ARRAY)
+    if (!CUT_BATCH && r->tokens[0].kind == JSON_ARRAY)
         return ("a batch is not served: send one request at a time");
     if (r->tokens[0].kind != JSON_OBJECT)
         return ("a request is a JSON object");
@@ -53,7 +70,8 @@ static const char *check_request(rpc_call_t *call)
     call->params = json_find(r, 0, "params");
     if (!json_is(r, json_find(r, 0, "jsonrpc"), "2.0"))
         return ("jsonrpc is \"2.0\"");
-    if (method < 0 || r->tokens[method].kind != JSON_STRING)
+    if (method < 0 || (!CUT_METHOD_KIND
+        && r->tokens[method].kind != JSON_STRING))
         return ("method is a string");
     return (nullptr);
 }

@@ -10,7 +10,7 @@ The command `check` runs it.
 | `ci.yml` | On each pull request. | On each target, it runs the five commands and `pack`, as *The jobs of ci.yml* tells. `docs/contributing/pull_request.md`, *Before you open a pull request*, gives the five commands. |
 | `cla.yml` | When `ci` starts on a pull request, and on each new comment of a pull request. | It runs `cla`, which asks the author to sign `cla.md`, and sets the status `cla`. |
 | `release.yml` | On each push of a tag `v*` or `*-v*`. | It makes the release of the project or of a part, as *The release* tells. |
-| `warm.yml` | On each push to `dev`. | On each target, it runs `fetch` and `build`, and saves the cache of zig: *The cache of zig*. |
+| `warm.yml` | On each push to `dev`. | On each target, it runs `fetch`, `build` and `test --build`, and saves the cache of zig: *The cache of zig*. |
 | `toolchain.yml` | Only in the repository `mc23t`: on each pull request. | On each target of the toolchain, it runs `fetch --toolchain` and `test --toolchain`. On a pull request into `main`, it also runs `test --toolchain --break`. |
 
 No workflow runs on the push of a branch. A change reaches `dev` or `main` only through a pull request, and the pull request runs the workflows.
@@ -56,6 +56,8 @@ Thus a kept object or tree gives the same result as a new one.
 
 A run of a pull request can read the caches of its base branch: https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching.
 Thus each pull request into `dev` starts with the cache of `warm.yml`.
+
+`warm.yml` runs `test --build` after `build`, so it makes the trees of `fail` for the head of `dev`. Thus a pull request into `dev` dumps only the trees of the files that it changes.
 
 ## The release
 

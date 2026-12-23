@@ -15,8 +15,8 @@ A pack of the whole project builds the archives of every part. Thus it does not 
 1. It reads the parts of `[parts]`. With no part, it writes `no fault in 0 parts`.
 2. It finds the target of this machine. With none, it stops: `this machine runs no target of the project`.
 3. It stops if the folder `third_party` of the build folder is not there: `<path> is not there: run fetch first`.
-4. It packs each part alone, in the order of the names: *alone*.
-5. It writes a fault for each part whose pack fails, then `faults: <count>`. Else it writes `no fault in <count> parts`.
+4. It packs each part alone: *alone*. The packs run at the same time, at most 1 for each 2 processors, and at least 1. Each pack has its own folder, and the packs share the zig cache of the build. Thus a part that a pack compiled before is not compiled again.
+5. It writes a fault for each part whose pack fails, in the order of the names, then `faults: <count>`. Else it writes `no fault in <count> parts`.
 
 ## alone
 

@@ -11,9 +11,10 @@
 #include "rows.h"
 
 static const rules_rule_t RULES[] = {
-    { "twice", rules_twice, { "refused", "one-key", "twenty-keys" } },
-    { "unknown", rules_unknown,
-        { "refused", "long-key", "short-key", "first-line" } },
+    { "twice", rules_twice, "none", { "refused", "one-key", "twenty-keys" } },
+    { "unknown", rules_unknown, "known",
+        { "refused", "long-key", "short-key", "first-line",
+            "known-key-in-unknown-table" } },
 };
 
 static const rules_rule_t *pick(int count, char **words)
@@ -63,8 +64,8 @@ static int run(int count, char **words)
     rules_try_t t = { .mutant = count > 2, .reach = reach };
     int broken = 0;
 
-    if (!rule || !f)
-        return (f ? fclose(f) : 0, printf("no such rule\n"), 2);
+    if (!rule || !f || (count > 2 && strcmp(words[2], rule->mutant)))
+        return (f ? fclose(f) : 0, printf("no such rule or mutant\n"), 2);
     broken = run_seeds(f, rule, &t);
     fclose(f);
     broken += say_reach(rule, reach);

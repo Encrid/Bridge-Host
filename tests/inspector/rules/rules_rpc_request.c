@@ -3,6 +3,8 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <stdio.h>
+
 #include "rules_rpc.h"
 
 static void request_id(gen_t *g)
@@ -62,12 +64,14 @@ static void request_head(gen_t *g, uint32_t kind, uint32_t n, bool fault)
 static bool request_bytes(gen_t *g)
 {
     uint32_t bytes = 64 + pick(g, 256);
+    char why[96];
 
     put_request(g, &g->req, "1", true);
     while (g->req.len <= bytes)
         put(&g->req, " ");
-    want_error(g, "null", INSPECTOR_INVALID_REQUEST,
-        "the request is larger than the bytes of the inspector");
+    snprintf(why, sizeof(why), "the bytes of the request are %zu, past the %u "
+        "of [inspector] bytes", g->req.len, bytes);
+    want_error(g, "null", INSPECTOR_LIMIT, why);
     if (is(g, "valid"))
         bytes = (uint32_t)g->req.len;
     return (ask(g, 4096, bytes));

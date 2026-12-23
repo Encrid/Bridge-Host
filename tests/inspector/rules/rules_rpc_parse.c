@@ -3,12 +3,13 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <stdio.h>
 #include <string.h>
 
 #include "rules_rpc.h"
 
-static const char *const PARSE_TEXT = "the request is not JSON, or it has "
-    "more tokens than the inspector holds";
+static const char *const PARSE_TEXT = "the request is not JSON, or it nests "
+    "more than 32 levels";
 
 static bool parse_cut(gen_t *g)
 {
@@ -55,6 +56,7 @@ static bool parse_tokens(gen_t *g)
 {
     uint32_t n = pick(g, 12);
     uint32_t tokens = 16 + pick(g, 16);
+    char why[96];
 
     g->req.len = 0;
     put(&g->req, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"world.modules\","
@@ -63,10 +65,12 @@ static bool parse_tokens(gen_t *g)
         put(&g->req, "%s%u", i ? "," : "", i);
     put(&g->req, "]}}");
     mark(g, 11 + n <= tokens ? REACH_FIT : REACH_OVER);
+    snprintf(why, sizeof(why), "the tokens of the request pass the %u of "
+        "[inspector] tokens", tokens);
     if (11 + n <= tokens)
         want_result(g, "1");
     else
-        want_error(g, "null", INSPECTOR_PARSE_ERROR, PARSE_TEXT);
+        want_error(g, "null", INSPECTOR_LIMIT, why);
     return (ask(g, tokens, 65'536));
 }
 

@@ -6,9 +6,10 @@ run = ["{out}/save-rules{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0 }
 rows = [
-    { name = "a save and a load, with kept ids and with new ids, keep each value and each toggle bit of a generated world, and the write is exact and deterministic", in = "roundtrip", claims = { line = ["rule roundtrip: 8 seeds pass", "status 0"] }, false = "roundtrip spoil" },
-    { name = "a save of chosen ids holds only them and no singleton", in = "only", claims = { line = ["rule only: 8 seeds pass", "status 0"] }, false = "only all" },
-    { name = "a load of a cut or flipped save is refused and leaves the target unchanged, and bytes past the length never change the result", in = "damage", claims = { line = ["rule damage: 8 seeds pass", "status 0"] }, false = "damage none" },
+    { name = "a save and a load, with kept ids and with new ids, keep each value and each toggle bit of a generated world, and the write is exact and deterministic", in = "roundtrip", claims = { matches = ["rule roundtrip: [0-9]+ seeds pass"], line = ["status 0"] }, false = "roundtrip spoil" },
+    { name = "a save of chosen ids holds only them and no singleton", in = "only", claims = { matches = ["rule only: [0-9]+ seeds pass"], line = ["status 0"] }, false = "only all" },
+    { name = "a load of a cut or flipped save is refused and leaves the target unchanged, and bytes past the length never change the result", in = "damage", claims = { matches = ["rule damage: [0-9]+ seeds pass"], line = ["status 0"] }, false = "damage none" },
+    { name = "a load with new ids gives each reference to a saved entity, also inside a struct, the new id of that entity, and a load with kept ids keeps it; each reference outside the save loads as 0, and the cut counts it and names its field", in = "remap", claims = { matches = ["rule remap: [0-9]+ seeds pass"], line = ["status 0"] }, false = "remap lost" },
 ]
 
 [[case]]
@@ -17,7 +18,7 @@ process = "script"
 run = ["{out}/save-rules-nohash{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "damage\n"
-claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule damage: 8 seeds pass"] }
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule damage: "] }
 false = { run = ["{out}/save-rules{exe}", "{seeds}"] }
 
 [[case]]
@@ -26,7 +27,7 @@ process = "script"
 run = ["{out}/save-rules-nobit{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "roundtrip\n"
-claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule roundtrip: 8 seeds pass"] }
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule roundtrip: "] }
 false = { run = ["{out}/save-rules{exe}", "{seeds}"] }
 
 [[case]]
@@ -35,5 +36,14 @@ process = "script"
 run = ["{out}/save-rules-noonly{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "only\n"
-claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule only: 8 seeds pass"] }
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule only: "] }
+false = { run = ["{out}/save-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "when the remap of a reference of the load is cut, the remap rule fails"
+process = "script"
+run = ["{out}/save-rules-noremap{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "remap\n"
+claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule remap: "] }
 false = { run = ["{out}/save-rules{exe}", "{seeds}"] }

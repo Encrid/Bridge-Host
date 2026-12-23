@@ -11,7 +11,7 @@
     #include "bridge_host_manifest.h"
 
 constexpr size_t IMAGE_MOST = 4'096;
-constexpr int SEEDS_MOST = 1'024;
+constexpr int SEEDS_MOST = 4096;
 constexpr int REFUSALS = 12;
 constexpr int REACH_MOST = 16;
 constexpr int FORMATS = 4;
@@ -62,6 +62,7 @@ typedef struct {
     const char *name;
     rule_fn_t check;
     const char *const *items;
+    const char *mutant;
     int item_count;
 } rule_t;
 

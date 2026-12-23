@@ -8,15 +8,6 @@
 #include "config.h"
 #include "say.h"
 
-#if defined(BH_TEST_CUT_UNKNOWN) && !defined(BH_TEST_BUILD)
-    #error BH_TEST_CUT_UNKNOWN is for the test build of Bridge-Host only
-#endif
-#ifdef BH_TEST_CUT_UNKNOWN
-constexpr bool CUT_UNKNOWN = true;
-#else
-constexpr bool CUT_UNKNOWN = false;
-#endif
-
 static const char *check_order(const entry_t *e)
 {
     if (e->depth == 2 && !strcmp(e->key[1], "before"))
@@ -41,7 +32,7 @@ static const char *check_entry(const config_t *c, const entry_t *e,
         return (config_check_backend(e, local));
     if (!strcmp(top, "ranges"))
         return (config_check_ranges(e, local));
-    return (CUT_UNKNOWN ? nullptr : config_check_world(e, local));
+    return (config_check_world(e, local));
 }
 
 static const char *check_header(const cfile_t *f, const entry_t *table)

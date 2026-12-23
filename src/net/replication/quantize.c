@@ -21,8 +21,7 @@ static double round_even(double x)
     double r = floor(x);
     double d = x - r;
 
-    if (d > 0.5 || (d == 0.5 && (CUT_ROUND
-        || fmod(r, 2.0) != 0.0)))
+    if (d > 0.5 || (d == 0.5 && (fmod(r, 2.0) != 0.0) != CUT_ROUND))
         r += 1.0;
     return (r);
 }

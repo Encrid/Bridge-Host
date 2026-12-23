@@ -17,9 +17,9 @@ static const char *const REFUSE_ITEMS[REFUSALS] = { "magic", "name", "zero",
     "pinned_value", "abi_past", "abi_negative", "abi_zero" };
 
 static const rule_t RULES[] = {
-    { "read", rule_read, FORMAT_ITEMS, FORMATS + 1 },
-    { "cut", rule_cut, FORMAT_ITEMS, FORMATS },
-    { "refuse", rule_refuse, REFUSE_ITEMS, REFUSALS }
+    { "read", rule_read, FORMAT_ITEMS, "past", FORMATS + 1 },
+    { "cut", rule_cut, FORMAT_ITEMS, "short", FORMATS },
+    { "refuse", rule_refuse, REFUSE_ITEMS, "none", REFUSALS }
 };
 
 static seeds_t *get_seeds(void)
@@ -64,7 +64,9 @@ static int run(int count, char **given)
 {
     for (size_t r = 0; r < sizeof(RULES) / sizeof(RULES[0]); r++)
         if (count >= 2 && !strcmp(given[1], RULES[r].name))
-            return (run_rule(&RULES[r], count > 2));
+            return (count > 2 && strcmp(given[2], RULES[r].mutant)
+                ? (printf("no mutant: %s\n", given[2]), 2)
+                : run_rule(&RULES[r], count > 2));
     printf("no rule: %s\n", count < 2 ? "" : given[1]);
     return (1);
 }

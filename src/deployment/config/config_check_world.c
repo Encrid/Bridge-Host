@@ -7,6 +7,15 @@
 
 #include "config.h"
 
+#if defined(BH_TEST_CUT_UNKNOWN) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_UNKNOWN is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_UNKNOWN
+constexpr bool CUT_UNKNOWN = true;
+#else
+constexpr bool CUT_UNKNOWN = false;
+#endif
+
 static const char *check_rule(const key_rule_t *rules, uint32_t count,
     const entry_t *e, bool local)
 {
@@ -16,7 +25,7 @@ static const char *check_rule(const key_rule_t *rules, uint32_t count,
     if (e->depth <= 2)
         rule = config_get_rule(rules, count, table, e->key[e->depth - 1]);
     if (!rule)
-        return ("no key of Bridge-Host's or Bridge's");
+        return (CUT_UNKNOWN ? nullptr : "no key of Bridge-Host's or Bridge's");
     if (local && rule->fixed)
         return ("fixed when the world is made: not in the local file");
     return (config_check_value(&e->value, rule->check));

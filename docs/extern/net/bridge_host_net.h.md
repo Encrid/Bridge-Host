@@ -185,4 +185,5 @@ An ack above the records of this peer is not taken. A record after a gap is not 
 - `relay is <n>, and the last peer is <n>`
 - `check_every is 0: from 1`
 - `mtu is <n>: from <need>, for <n> peers with inputs of <n> bytes, to 65507`. The need is 20 bytes, 8 for each peer after the first, and the larger of `input_bytes` and 8.
-- `no memory for <part>`, where `<part>` is `the lockstep`, `the streams`, `the acks`, `the datagram`, `the inputs of a peer` or `the sums of a peer`
+- `no memory for the lockstep`
+- `no memory for <part>`, where `<part>` is `the streams`, `the acks`, `the datagram`, `the inputs of a peer` or `the sums of a peer`

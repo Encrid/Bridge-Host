@@ -68,14 +68,15 @@ def main():
                                                        part=None))
     fetch.sources(config, values, False)
     every = build.artifacts(config)
-    for line in sys.stdin:
+    for number, line in enumerate(sys.stdin):
+        print('row %d:' % (number + 1), flush=True)
         if not line.strip():
             print('cut_shipped.py: an empty row names no mode')
         elif line.strip() in MODES:
             judged(every, line.strip(), values)
         else:
             print('cut_shipped.py: no mode %s: the modes are %s' % (line.strip(), ', '.join(MODES)))
-        print('', flush=True)
+        print('row %d done' % (number + 1), flush=True)
 
 
 main()

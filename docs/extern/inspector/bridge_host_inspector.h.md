@@ -111,7 +111,7 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 | `world.usage` | `from`, `most` | `used` and `most`: the 2 budgets of the world. `modules`: the usage of each module. |
 | `world.types` | `from`, `most` | `types`: the head of each type, with its `index`. |
 | `world.type` | `name` | The head of the type, then `fields` and `constants`. |
-| `world.tables` | `from`, `most` | `tables`: an object for each table with a row. `table` is its id, `rows` its count of rows, and `types` the name of each type that it holds. |
+| `world.tables` | `from`, `most` | `tables`: an object for each table with a row, and for each empty table that storage keeps. `table` is its id, `rows` its count of rows, 0 for a kept table, and `types` the name of each type that it holds. |
 | `world.entities` | `from`, `most` | `entities`: an object for each entity in a table, with `id` and `table`. |
 | `world.entity` | `id` | `id`, `table`, and `components`: the head and the `value` of each component of the entity. |
 | `world.value` | `id`, `name` | `id`, the head of the type, and the `value` that the entity carries. A toggle also gives `on`. The id 0 names a singleton. |

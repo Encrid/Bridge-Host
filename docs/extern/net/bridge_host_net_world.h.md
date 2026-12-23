@@ -30,8 +30,12 @@ They have the values of `BRIDGE_EDIT_ATTACH` and `BRIDGE_EDIT_DESTROY`.
 | Field | Content |
 | --- | --- |
 | `table` | The id of the table. |
-| `rows` | How many rows the table holds. |
-| `ids` | The entity id of each row, in the order of the rows. |
+| `rows` | How many rows the table holds. 0 for a kept table. |
+| `ids` | The entity id of each row, in the order of the rows. Null for a kept table. |
+| `kept` | 1 for an empty table that storage keeps. Else 0. |
+| `pad` | Zeros. |
+
+A kept table counts in `tables` of the config, as each other table does.
 
 ## net_column_t
 

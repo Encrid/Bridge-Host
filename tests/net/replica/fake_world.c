@@ -56,8 +56,9 @@ static int64_t list_tables(void *ud, net_table_t *out, uint32_t max)
         f->marks[e->table][rows[e->table]++] = e->mark;
     }
     for (uint32_t t = 1; t < FAKE_TABLES; t++)
-        if (rows[t] && n++ < max)
-            out[n - 1] = (net_table_t){ t, rows[t], f->ids[t] };
+        if ((rows[t] || f->s.stamp[t]) && n++ < max)
+            out[n - 1] = (net_table_t){ t, rows[t],
+                rows[t] ? f->ids[t] : nullptr, !rows[t], {} };
     return (f->fault == 3 ? -1 : n);
 }
 
@@ -73,7 +74,7 @@ static int read_column(void *ud, uint32_t table, uint32_t type,
         return (-1);
     if (type == 0)
         *out = (net_column_t){ f->bodies[table],
-            f->fault == 11 ? f->ids[table] : nullptr, sizeof(body_t),
+            f->fault == 11 || !rows ? f->ids[table] : nullptr, sizeof(body_t),
             rows - (f->fault == 12) };
     else if (type == 1 && table == 2)
         *out = (net_column_t){ f->marks[table], nullptr,

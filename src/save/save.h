@@ -89,6 +89,7 @@ typedef struct {
     uint32_t *texts;
     uint32_t *refs;
     uint32_t *heads;
+    uint32_t *from;
     save_items_t *found;
     bridge_buffer_t *was;
     uint64_t *map;
@@ -186,6 +187,8 @@ int save_count_heads(save_load_t *l, save_type_in_t *t);
 bool save_read_lists(save_load_t *l, const save_type_in_t *t, bool write);
 
 void save_take_heads(save_load_t *l, const save_type_in_t *t);
+
+bool save_map_heads(save_load_t *l, const save_type_in_t *t);
 
 bool save_put_lists(save_load_t *l, const save_type_in_t *t);
 

@@ -86,6 +86,8 @@ const char *edges_check_looks(void)
     c.files = files;
     c.found = found;
     fault = run_looks(&c);
+    for (uint32_t i = 0; i < EDGE_PATHS; i++)
+        os_watch_stop(watches[i].w);
     for (uint32_t i = 0; i < EDGE_FILES; i++) {
         free(files[i].path);
         free(files[i].of);

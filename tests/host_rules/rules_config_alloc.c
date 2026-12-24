@@ -18,5 +18,5 @@ size_t *rules_asked(void)
 void *rules_malloc(size_t bytes)
 {
     *rules_asked() += bytes;
-    return (malloc(bytes));
+    return (__builtin_malloc(bytes));
 }

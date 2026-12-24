@@ -68,6 +68,8 @@ uint32_t stops_name_of(const char *identity);
 
 bool stops_read_modules(void);
 
+void stops_drop_modules(void);
+
 bool stops_make_place(void);
 
 void stops_remove_place(void);

@@ -28,7 +28,7 @@ void *rooms_calloc(size_t count, size_t size)
     const uint64_t bytes = (uint64_t)count * size;
 
     rooms_get()->asked += bytes;
-    return (calloc(1, bytes < ROOMS_REAL ? bytes : ROOMS_REAL));
+    return (__builtin_calloc(1, bytes < ROOMS_REAL ? bytes : ROOMS_REAL));
 }
 
 void *rooms_malloc(size_t bytes)

@@ -24,6 +24,7 @@ void load_found(content_t *, file_t *f, bool first)
 
     f->loaded = true;
     e->loads++;
+    g->works++;
     e->loaded = f->of->bytes[2] == e->bytes[2];
     g->late = g->late || first == g->started;
 }

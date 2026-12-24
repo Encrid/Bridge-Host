@@ -20,10 +20,12 @@ typedef struct {
     char name[8];
     char bytes[8];
     uint32_t at;
+    uint32_t also;
     uint32_t loads;
-    bool dirty;
+    bool dirty[EDGE_PATHS];
     bool loaded;
-    uint8_t pad[2];
+    bool gone;
+    uint8_t pad[3];
 } edge_file_t;
 
 struct os_watch {
@@ -60,7 +62,7 @@ typedef struct {
     uint32_t fails;
     uint32_t calls;
     uint32_t bad_call;
-    uint32_t pad1;
+    uint32_t works;
     edge_plan_t plan;
     host_t h;
 } edges_t;
@@ -99,7 +101,13 @@ edges_t *edges_get(void);
 
 uint32_t edges_pick(uint32_t below);
 
+bool edges_holds(const edge_file_t *e, uint32_t at);
+
+void edges_mark(edge_file_t *e);
+
 void edges_change(edge_file_t *e);
+
+const char *edges_check_file(const edge_file_t *e, bool read);
 
 const char *edges_check_looks(void);
 

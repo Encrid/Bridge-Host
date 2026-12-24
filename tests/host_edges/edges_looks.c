@@ -5,36 +5,33 @@
 */
 #include "edges.h"
 
-static uint32_t count_loads(void)
-{
-    uint32_t loads = 0;
-
-    for (uint32_t i = 0; i < EDGE_FILES; i++)
-        loads += edges_get()->files[i].loads;
-    return (loads);
-}
-
 static const char *check_look(content_t *c, bool fails, enum deploy_look kind)
 {
     edges_t *g = edges_get();
-    const uint32_t before = count_loads();
+    const char *fault = nullptr;
     int did = 0;
 
+    g->works = 0;
     g->fails = fails ? edges_pick(c->dp->path_count) : EDGE_PATHS;
     did = deploy_content_look(c, kind);
-    for (uint32_t i = 0; i < c->dp->d.files; i++) {
-        if (g->files[i].loads > 1 || g->dropped)
-            return ("a module whose file stays is unloaded or loads again");
-        if (did >= 0 && (g->files[i].bytes[0] == 'm' && !g->files[i].loaded)
-            != g->mutant)
-            return ("a module that a look met is never loaded");
-    }
+    for (uint32_t i = 0; !fault && i < c->dp->d.files; i++)
+        fault = edges_check_file(&g->files[i], did >= 0);
     g->reach[did < 0]++;
     g->started = g->started || did >= 0;
-    if ((did < 0 && !fails) || (count_loads() > before && did <= 0))
+    if (!fault && ((did < 0 && !fails) || (g->works && !did)))
         return ("a look tells other work than it did");
     return (g->late ? "a module loads by the setting of another look"
-        : nullptr);
+        : fault);
+}
+
+static void disturb(edge_file_t *e, bool first)
+{
+    if (!first && !edges_pick(5)) {
+        e->gone = !e->gone;
+        edges_mark(e);
+    }
+    if (!e->loads && (first || !edges_pick(3)))
+        edges_change(e);
 }
 
 static const char *run_looks(content_t *c)
@@ -47,12 +44,12 @@ static const char *run_looks(content_t *c)
 
     for (uint32_t i = 0; i < files; i++) {
         e[i] = (edge_file_t){ .bytes = "xaa",
-            .at = edges_pick(c->dp->path_count) };
+            .at = edges_pick(c->dp->path_count),
+            .also = edges_pick(c->dp->path_count) };
         e[i].name[0] = (char)('0' + i);
     }
     for (uint32_t i = 0; !fault && i < 6 * files; i++) {
-        if (!e[i % files].loads && (i < files || !edges_pick(3)))
-            edges_change(&e[i % files]);
+        disturb(&e[i % files], i < files);
         if (i % files == files - 1)
             fault = check_look(c, i / files < 5 && edges_pick(2), i < files
                 ? DEPLOY_LOOK_FIRST : KINDS[edges_pick(3)]);

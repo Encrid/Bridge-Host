@@ -33,5 +33,6 @@ bool content_is_unread(int read)
 
 bool content_is_gone(const file_t *f, uint32_t at)
 {
-    return (f->path && !f->seen && (f->at == at || is_cut("gone")));
+    return (f->path && !f->seen && !is_cut("stay")
+        && (f->at == at || is_cut("gone")));
 }

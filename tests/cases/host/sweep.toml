@@ -1,4 +1,4 @@
-code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_placed.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/deployment/say.h", "src/deployment/state/**", "src/manifest/**", "tests/modules/hello.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/stops*", "tests/modules/word.c", "tests/modules/word.h", "tests/presets/**", "tests/sweep/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_placed.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/deployment/content_give.c", "src/deployment/content_end.c", "src/deployment/content_take.c", "src/deployment/content_left.c", "src/deployment/content_arrive.c", "src/deployment/content_undo.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/host/host_rounds.c", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/deployment/say.h", "src/deployment/state/**", "src/manifest/**", "tests/modules/hello.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/stops*", "tests/modules/word.c", "tests/modules/word.h", "tests/presets/**", "tests/sweep/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
 
 [[case]]
 name = "each refused realloc of a whole deployment is told by a line, and the host ends"
@@ -82,8 +82,8 @@ fail_parts = ["host", "manifest", "deployment"]
 
 [case.claims]
 status = 1
-matches = ["[1-9][0-9]* refused calls, 0 untold, then status 1"]
-has = ["the world has stopped: module 'stops:a@1' was stopped and its on_error is fail", "loaded: stops:a@1, native, mods/", "not loaded: mods/"]
+matches = ["[1-9][0-9]* refused calls, 0 untold, then status 1", 'stops:a@1 was refused[\s\S]*stops:a@1 was refused']
+has = ["the world has stopped: module 'stops:a@1' was stopped and its on_error is fail", "loaded: stops:a@1, native, mods/"]
 
 [case.folders]
 "{case}/mods" = ["stops_a1both"]

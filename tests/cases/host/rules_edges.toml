@@ -1,0 +1,25 @@
+code = ["include/deployment/**", "src/deployment/content_look.c", "src/deployment/content_slot.c", "src/deployment/content_take.c", "src/deployment/file_bytes.c", "src/deployment/host_alloc.c", "src/deployment/config/config_path.c", "src/host/host_run.c", "src/deployment/content_left.c", "src/deployment/file_measure.c", "src/deployment/config/config_beside.c", "src/host/host_rounds.c", "src/deployment/*.h", "src/deployment/config/*.h", "src/host/host.h", "tests/host_edges/**", "tests/host_edges_cut/**", ".toolchain/config/**"]
+
+[[case]]
+name = "rules of the edges of the host"
+run = ["{out}/host-edge-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "a look loads each module that a look met 1 time, also when a look before it failed at another path", in = "looks", claims = { matches = ["rule looks: [0-9]+ seeds pass"], line = ["status 0"] }, false = "looks wrong" },
+    { name = "a run never passes its rounds, a live run reaches them, and its last line tells of them only then, up to 4294967295", in = "rounds", claims = { matches = ["rule rounds: [0-9]+ seeds pass"], line = ["status 0"] }, false = "rounds wrong" },
+    { name = "the folder that the host enters and the name that it reads are the path of the main file, also in the root of a drive", in = "beside", claims = { matches = ["rule beside: [0-9]+ seeds pass"], line = ["status 0"] }, false = "beside wrong" },
+    { name = "a file whose size the system does not tell is not read, and each other file gives its bytes", in = "measure", claims = { matches = ["rule measure: [0-9]+ seeds pass"], line = ["status 0"] }, false = "measure wrong" },
+]
+
+[[case]]
+name = "each cut of an edge of the host fails its rule"
+run = ["{out}/host-edge-rules-cut{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "a look that forgets the files of a failed look", in = "looks", claims = { matches = ["seed [0-9]+: a module that a look met is never loaded"], line = ["status 1"], lacks = ["rule looks: "] }, false = "rounds" },
+    { name = "a limit of the rounds with a sign", in = "rounds", claims = { matches = ["seed [0-9]+: a run tells the end of its rounds at another round"], line = ["status 1"], lacks = ["rule rounds: "] }, false = "beside" },
+    { name = "a folder without its last separator", in = "beside", claims = { matches = ["seed [0-9]+: the folder and the name are not the path"], line = ["status 1"], lacks = ["rule beside: "] }, false = "measure" },
+    { name = "a file with no known size taken as empty", in = "measure", claims = { matches = ["seed [0-9]+: a file with no known size is read, or a file is refused"], line = ["status 1"], lacks = ["rule measure: "] }, false = "looks" },
+]

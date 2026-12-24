@@ -8,8 +8,11 @@
 
     #include <stddef.h>
     #include <stdint.h>
+    #include <stdio.h>
 
 [[nodiscard]] char *read_whole(const char *path, size_t *len);
+
+[[nodiscard]] long file_measure(FILE *f);
 
 uint64_t hash_bytes(const char *bytes, size_t len);
 

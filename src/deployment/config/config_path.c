@@ -8,7 +8,6 @@
 #include <string.h>
 
 #include "config.h"
-#include "os.h"
 
 static bool is_whole(const char *path)
 {
@@ -35,18 +34,6 @@ size_t config_folder_size(const char *path)
     if (back && (!slash || back > slash))
         slash = back;
     return (slash ? (size_t)(slash - path) + 1 : 0);
-}
-
-const char *config_go_beside(char *name)
-{
-    size_t len = config_folder_size(name);
-
-    if (!len)
-        return (name);
-    name[len - 1] = 0;
-    if (os_folder_set(len == 1 ? "/" : name))
-        return (nullptr);
-    return (name + len);
 }
 
 char *config_get_folder(const char *path)

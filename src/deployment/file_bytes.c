@@ -9,17 +9,6 @@
 #include "file_bytes.h"
 #include "host_alloc.h"
 
-static long measure_file(FILE *f)
-{
-    long size = 0;
-
-    if (!fseek(f, 0, SEEK_END))
-        size = ftell(f);
-    if (size <= 0 || fseek(f, 0, SEEK_SET))
-        return (0);
-    return (size);
-}
-
 char *read_whole(const char *path, size_t *len)
 {
     FILE *f = fopen(path, "rb");
@@ -28,14 +17,14 @@ char *read_whole(const char *path, size_t *len)
 
     if (!f)
         return (nullptr);
-    size = measure_file(f);
-    data = host_calloc((size_t)size + 1, 1);
+    size = file_measure(f);
+    data = size >= 0 ? host_calloc((size_t)size + 1, 1) : nullptr;
     if (data && fread(data, 1, (size_t)size, f) != (size_t)size) {
         free(data);
         data = nullptr;
     }
     fclose(f);
-    *len = (size_t)size;
+    *len = data ? (size_t)size : 0;
     return (data);
 }
 

@@ -24,7 +24,7 @@ typedef struct {
     deploy_t dp;
     content_t ct;
     bool ended;
-    int round;
+    uint64_t round;
     bridge_world_t *w;
     bool looked;
     counts_t counts;
@@ -46,6 +46,8 @@ void show_module(void *ud, const char *path, os_folder_t *in,
 void host_free(host_t *h);
 
 [[nodiscard]] int run(host_t *h);
+
+[[nodiscard]] bool host_has_rounds(uint32_t rounds, uint64_t ran);
 
 [[nodiscard]] int run_phase(host_t *h, uint32_t p);
 

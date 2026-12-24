@@ -921,3 +921,23 @@ test = true
 sources = ["tests/inspector/serve_rules/*.c", "tests/inspector/serve_rules_cut/*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/world/*.c", "src/inspector/http/http_[hlr]*.c", "src/inspector/serve/serve_[ors]*.c"]
 include = ["{bridge}/include", "include/inspector", "tests/inspector/serve_rules", "{bridge_os}/include", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/world", "src/inspector/http", "src/inspector/serve"]
 flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "host-edge-rules"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_edges/*.c", "src/deployment/content_look.c", "src/deployment/content_slot.c", "src/deployment/content_take.c", "src/deployment/file_bytes.c", "src/deployment/host_alloc.c", "src/deployment/config/config_path.c", "src/host/host_run.c", "src/deployment/content_left.c", "src/deployment/file_measure.c", "src/deployment/config/config_beside.c", "src/host/host_rounds.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "tests/host_edges", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ["fseek=edges_seek", "ftell=edges_tell"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "host-edge-rules-cut"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_edges/*.c", "tests/host_edges_cut/*.c", "src/deployment/content_look.c", "src/deployment/content_slot.c", "src/deployment/content_take.c", "src/deployment/file_bytes.c", "src/deployment/host_alloc.c", "src/deployment/config/config_path.c", "src/host/host_run.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "tests/host_edges", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ["fseek=edges_seek", "ftell=edges_tell"]
+flags = ["{system_defines}", "{system_libraries}"]

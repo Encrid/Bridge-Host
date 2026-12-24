@@ -1,0 +1,12 @@
+# src/deployment/config/config_beside.c
+
+This file enters the folder of the main file.
+
+The folder keeps its last separator. Thus a file in the root enters the root, and a file in the root of a drive enters that root.
+On Windows, the letter of a drive with its colon alone names the current folder of the drive, which can be any folder.
+
+## Functions
+
+| Function | Result |
+| --- | --- |
+| `config_go_beside` | Enters the folder of the main file, and gives the bare file name. When the system refuses, it cuts the name to the folder and gives null. |

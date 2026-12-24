@@ -40,6 +40,10 @@ constexpr int LEVELS_LISTS = 2;
 constexpr int LEVELS_TABLES = 3;
 constexpr int LEVELS_LINE = 4;
 
+constexpr int TEXTS_READ = 0;
+constexpr int TEXTS_END = 1;
+constexpr int TEXTS_MANY = 2;
+
 constexpr int PRESETS_MOST = 0;
 constexpr int PRESETS_OVER = 1;
 constexpr int PRESETS_CLASH = 2;
@@ -77,9 +81,19 @@ typedef struct {
 } rules_nest_t;
 
 typedef struct {
+    char said[RULES_HEARD];
+    char means[RULES_HEARD];
+    size_t said_len;
+    size_t means_len;
+    uint32_t count;
+    bool ends;
+    uint8_t pad[3];
+} rules_texts_t;
+
+typedef struct {
     keyed_t key;
+    const config_t *c;
     uint32_t *looks;
-    uint32_t most;
 } rules_asked_t;
 
 typedef bool rules_fn_t(rules_try_t *t);
@@ -123,6 +137,12 @@ void rules_draw_graph(uint64_t *s, uint32_t index, rules_graph_t *g);
 void rules_find_graph(rules_graph_t *g, bool flat);
 
 [[nodiscard]] bool rules_levels(rules_try_t *t);
+
+[[nodiscard]] size_t *rules_asked(void);
+
+[[nodiscard]] void *rules_malloc(size_t bytes);
+
+[[nodiscard]] bool rules_texts(rules_try_t *t);
 
 [[nodiscard]] bool rules_presets(rules_try_t *t);
 

@@ -22,6 +22,8 @@ static const char *parse(const char *text, size_t size, manifest_t *m)
         end = get_word_end(text, at, size);
         if (end == size)
             return ("its manifest has a word with no zero byte at its end");
+        if (!manifest_fits(end + 1))
+            return ("its manifest has more than 65536 bytes");
         why = manifest_read_word(m, text + at, !at);
         at = end + 1;
     }

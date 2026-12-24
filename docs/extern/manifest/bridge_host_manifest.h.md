@@ -29,6 +29,7 @@ The words, their places in each format and their checks are in `docs/usage/host.
 
 The texts point into the bytes of the file, so the bytes must stay while the host uses the manifest.
 `manifest_read` gives no text after a manifest that it took. Else it gives the reason of the refusal, for example `no manifest`.
+It refuses a manifest whose words take more than 65536 bytes, each with its zero byte.
 
 `manifest_get_value` gives the count of the words of a key, for example `scratch`, and the value of the first one.
 

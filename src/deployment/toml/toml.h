@@ -60,6 +60,8 @@ void toml_skip(reading_t *r);
 
 [[nodiscard]] bool toml_read_value(reading_t *r, value_t *v);
 
+[[nodiscard]] size_t toml_measure_text(const char *text);
+
 [[nodiscard]] char *toml_read_text(reading_t *r);
 
 [[nodiscard]] bool toml_read_number(reading_t *r, value_t *v);

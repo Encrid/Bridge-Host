@@ -10,9 +10,11 @@
 
     #include "bridge_host_manifest.h"
 
-constexpr size_t IMAGE_MOST = 4'096;
+constexpr size_t WORDS_MOST = 65'536;
+constexpr size_t IMAGE_MOST = WORDS_MOST + 4'096;
+constexpr size_t IMAGE_SPACE = 4'096;
 constexpr int SEEDS_MOST = 4096;
-constexpr int REFUSALS = 12;
+constexpr int REFUSALS = 13;
 constexpr int REACH_MOST = 16;
 constexpr int FORMATS = 4;
 
@@ -33,7 +35,7 @@ typedef struct {
 } image_t;
 
 typedef struct {
-    char text[512];
+    char text[WORDS_MOST + 2];
     size_t len;
     char identity[160];
     char config[24];
@@ -74,6 +76,7 @@ void gen_put(unsigned char *b, size_t at, uint64_t n, int width);
 void gen_letters(gen_t *g, char *out, size_t n);
 void gen_fill(gen_t *g, unsigned char *b, size_t n);
 void say(gen_t *g, said_t *s, int fault);
+void say_long(said_t *s, size_t bytes);
 void make_pe(gen_t *g, image_t *im, const said_t *s);
 void make_elf(gen_t *g, image_t *im, const said_t *s);
 void make_macho(gen_t *g, image_t *im, const said_t *s);

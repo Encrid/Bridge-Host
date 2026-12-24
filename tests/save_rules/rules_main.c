@@ -24,6 +24,7 @@ static const rule_t RULES[] = {
         nullptr } },
     { "arrays", seed_arrays, "wrong", {} },
     { "paths", seed_paths, "wrong", { "few", "many", nullptr, nullptr } },
+    { "sets", seed_sets, "wrong", { "few", "many", nullptr, nullptr } },
     { "losses", seed_losses, "wrong", { "cut", "whole", "not-named",
         nullptr } },
     { "quotes", seed_quotes, "whole", { "end-comma", "no-space", "no-comma",
@@ -77,15 +78,15 @@ static int run(int count, char **words)
     bool mutant = rule && count > 2 && !strcmp(words[2], rule->mutant);
     int broken = 0;
 
-    if (!rule || (count > 2 && !mutant))
+    rule_reach()->cut = count == 4 ? words[3] : "";
+    if (!rule || (count > 2 && !mutant && strcmp(words[2], "cut")))
         return (printf("no such rule or mutant\n"), 2);
     for (int i = 0; i < g->count; i++) {
         rule_reach()->index = i;
         fault = rule->check(g->seeds[i], mutant);
-        if (fault) {
+        broken += fault != nullptr;
+        if (fault)
             printf("seed %llu: %s\n", (unsigned long long)g->seeds[i], fault);
-            broken++;
-        }
     }
     broken += rule_reach_check(rule);
     if (broken)

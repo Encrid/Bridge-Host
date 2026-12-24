@@ -23,6 +23,7 @@ typedef struct {
     uint32_t counts[RULE_REACH];
     int index;
     int trial;
+    const char *cut;
 } reach_t;
 
 typedef struct {

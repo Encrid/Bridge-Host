@@ -11,7 +11,11 @@
 
 constexpr uint32_t LIMIT_TYPES = 8;
 constexpr uint32_t LIMIT_FIELDS = 40;
-constexpr uint32_t LIMIT_ROOM = 2048;
+constexpr uint32_t LIMIT_ROOM = 1U << 14;
+constexpr uint32_t LIMIT_NAME = 160;
+constexpr uint32_t LIMIT_SETS = 1200;
+constexpr uint32_t LIMIT_SET = 1024;
+constexpr size_t LIMIT_FILE = 1U << 19;
 constexpr uint32_t LIMIT_SEEN = 4096;
 constexpr uint32_t LIMIT_ITEMS = 3000;
 constexpr uint32_t LIMIT_SMALL = 1U << 16;
@@ -41,8 +45,7 @@ typedef struct {
     const char *lost;
     int64_t lost_len;
     uint32_t attached;
-    bool many;
-    uint8_t pad[3];
+    uint32_t pad;
 } limit_t;
 
 typedef struct {
@@ -53,9 +56,25 @@ typedef struct {
     uint32_t pad;
 } text_t;
 
+typedef struct {
+    uint32_t types;
+    uint32_t wide;
+    uint32_t leaf;
+    uint32_t roots;
+    uint32_t len;
+} limit_paths_t;
+
 limit_t *limit_get(void);
 
 const char *limit_name(uint32_t type);
+
+void limit_lengthen(uint32_t len);
+
+size_t limit_find_set(const uint8_t *bytes, uint32_t type);
+
+void limit_seal(uint8_t *bytes, size_t len);
+
+bool limit_loads(const uint8_t *bytes, size_t len);
 
 void limit_clear(uint32_t types);
 
@@ -90,6 +109,8 @@ const char *seed_heads(uint64_t x, bool mutant);
 const char *seed_arrays(uint64_t x, bool mutant);
 
 const char *seed_paths(uint64_t x, bool mutant);
+
+const char *seed_sets(uint64_t x, bool mutant);
 
 const char *seed_tables(uint64_t x, bool mutant);
 

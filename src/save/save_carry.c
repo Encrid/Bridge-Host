@@ -43,9 +43,9 @@ int save_probe(save_load_t *l, const save_type_in_t *t, bridge_relay_t *r,
     if (len < 0)
         return (save_fail(l, "%s%.*s %s not carry to the layout of the "
             "world", what, (int)t->name_len, t->name, *what ? "do" : "does"));
-    if (len >= SAVE_LOST_MOST)
+    if (save_is_cut(len))
         return (save_fail(l, "the losses of %.*s pass %u bytes of text",
-            (int)t->name_len, t->name, SAVE_LOST_MOST - 1));
+            (int)t->name_len, t->name, SAVE_LOST_WHOLE));
     return (len ? save_take_losses(l, t, lost) : 0);
 }
 

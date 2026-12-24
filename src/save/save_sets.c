@@ -52,7 +52,7 @@ static int take_type(save_load_t *l, save_type_in_t *t)
     return (0);
 }
 
-static int copy_type(save_load_t *l, save_type_in_t *t, uint32_t *set,
+static int copy_type(save_load_t *l, save_type_in_t *t, size_t *set,
     size_t *at)
 {
     save_in_t *in = &l->in;
@@ -71,7 +71,7 @@ static int copy_type(save_load_t *l, save_type_in_t *t, uint32_t *set,
 
 int save_read_types(save_load_t *l)
 {
-    uint32_t set = 0;
+    size_t set = 0;
     size_t at = 0;
     int failed = 0;
 
@@ -83,7 +83,7 @@ int save_read_types(save_load_t *l)
         return (save_fail(l, "the save ends inside its types"));
     l->columns_at = l->in.at;
     l->types = calloc((size_t)l->type_count + 1, sizeof(*l->types));
-    l->sets = calloc((size_t)l->set_count + 1, sizeof(*l->sets));
+    l->sets = calloc(l->set_count + 1, sizeof(*l->sets));
     l->arena = malloc(l->arena_size + 8);
     if (!l->types || !l->sets || !l->arena)
         return (save_fail(l, "no memory"));

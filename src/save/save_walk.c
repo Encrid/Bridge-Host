@@ -90,7 +90,7 @@ int save_walk(save_load_t *l, bool write)
         good = read_column(l, &l->types[i], write);
     l->in.len += SAVE_HASH;
     if (write && !good)
-        return (save_fail(l, l->short_of ? "no memory"
+        return (save_fail(l, "%s", l->stop ? l->stop
             : "the target refused a value"));
     if (!good || l->in.at != l->in.len - SAVE_HASH)
         return (save_fail(l, "the columns of the save do not fit its bytes"));

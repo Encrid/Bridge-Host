@@ -37,34 +37,6 @@ static bool walk_folder(const walk_t *w, os_folder_t *in, const char *path,
     return (walked);
 }
 
-bool walk_name(const char *path, see_fn *see, void *ud)
-{
-    size_t cut = config_folder_size(path);
-    char *folder = host_calloc(cut + 1, 1);
-    os_folder_t *in = nullptr;
-    size_t len = 0;
-    bool seen = false;
-
-    if (folder)
-        memcpy(folder, path, cut);
-    if (folder)
-        in = os_folder_open(cut ? folder : ".");
-    seen = in && os_folder_read_file(in, path + cut, &len);
-    if (seen)
-        see(ud, path, in, path + cut);
-    os_folder_close(in);
-    free(folder);
-    return (seen);
-}
-
-static int walk_file(const walk_t *w, const char *path)
-{
-    if (walk_name(path, w->see, w->ud))
-        return (0);
-    say("cannot look in '%s'\n", path);
-    return (-1);
-}
-
 int walk_path(content_t *c, uint32_t at, see_fn *see, void *ud)
 {
     const walk_t w = { c, see, ud };
@@ -72,7 +44,7 @@ int walk_path(content_t *c, uint32_t at, see_fn *see, void *ud)
     bool walked = false;
 
     if (!in)
-        return (walk_file(&w, c->dp->paths[at]));
+        return (walk_file(c, at, see, ud));
     walked = walk_folder(&w, in, c->dp->paths[at], c->dp->d.depth);
     os_folder_close(in);
     if (walked)

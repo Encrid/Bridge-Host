@@ -20,7 +20,7 @@ static void check_name(const ends_t *g, const ends_name_t *n)
         ends_fail("a refused unload is not asked again");
 }
 
-static const ends_name_t *get_holder(uint32_t file)
+const ends_name_t *ends_get_holder(uint32_t file)
 {
     const ends_t *g = ends_get();
 
@@ -33,7 +33,7 @@ static const ends_name_t *get_holder(uint32_t file)
 bool ends_is_held(uint32_t file)
 {
     const ends_file_t *f = &ends_get()->files[file];
-    const ends_name_t *n = get_holder(file);
+    const ends_name_t *n = ends_get_holder(file);
 
     if (!n || !f->has.id || f->given || !n->runs.hot)
         return (false);
@@ -44,7 +44,7 @@ bool ends_is_held(uint32_t file)
 bool ends_is_kept(uint32_t file)
 {
     return (ends_is_held(file)
-        || (get_holder(file) && !ends_get()->files[file].there));
+        || (ends_get_holder(file) && !ends_get()->files[file].there));
 }
 
 void ends_check_rest(void)
@@ -58,7 +58,7 @@ void ends_check_rest(void)
         f = &g->files[i];
         if (ends_is_held(i))
             ends_fail("changed bytes never reach a reload");
-        if (f->has.id && !f->given && !get_holder(i)
+        if (f->has.id && !f->given && !ends_get_holder(i)
             && g->names[(f->has.id - 1) % ENDS_NAMES].mode == ENDS_FREE)
             ends_fail("a module of the content is never loaded");
     }

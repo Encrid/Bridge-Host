@@ -135,6 +135,7 @@ typedef struct {
     uint32_t files;
     uint32_t depth;
     uint32_t settle;
+    uint32_t gone;
 } deployment_t;
 
 extern const key_rule_t WORLD_KEYS[];

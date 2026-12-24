@@ -148,11 +148,12 @@ Bridge states no order between modules, so a deployment with no pair unloads its
 | `[content] files` | The most files that the host looks at, from 1. |
 | `[content] depth` | How many levels of folders the host reads in a folder of `paths`, from 1. |
 | `[content] settle` | The milliseconds that the changes of the loaded modules wait for a later change, from 0. 0 is the default. |
+| `[content] gone` | The milliseconds that a file must be absent before its module unloads, from 0. 250 is the default. |
 | `[content.load] <identity>` or `all` | `true` loads the module, `false` does not. The key of an identity is over `all`. |
 | `[content.start] <backend>` | `"ask"`, `"load"` or `"leave"`: what the host does with a module that the first look finds. |
 | `[content.arrive] <backend>` | `"ask"`, `"load"` or `"leave"`: what the host does with a module that comes after the first look. |
 
-The host needs each key of this table, but `[content] ignore`, `[content] settle`, a key of an identity in `[content.load]`, and the settings of a backend.
+The host needs each key of this table, but `[content] ignore`, `[content] settle`, `[content] gone`, a key of an identity in `[content.load]`, and the settings of a backend.
 The host gives the settings of a backend to Bridge, which starts the backend with them.
 The backend refuses a setting that is missing or that it does not know, so the deployment states each one.
 The readme of a backend gives its settings.
@@ -186,7 +187,13 @@ Each time its room becomes full, it writes `too many files: <count> are looked a
 Each time a full room has room again, it writes `room again: each file is looked at`.
 
 At each round, it loads a new module and unloads the module of a removed file.
-If Bridge refuses that unload, for example in a stopped world, the module stays loaded. The host asks again after a later load, reload or unload worked.
+
+A program that replaces a file can make it absent for a moment. So the module stays loaded until its file was absent for `[content] gone` milliseconds.
+When a look does not find the file, the host writes `missing: <file>: <identity>, for content.gone`, 1 time for each absence.
+A file that comes back in that time keeps its module, and changed bytes replace it. This is also true for a path of `paths` that names one file.
+A path of `paths` that is absent at the first look refuses the run.
+
+If Bridge refuses the unload of a module, for example in a stopped world, the module stays loaded. The host asks again after a later load, reload or unload worked.
 It replaces the module of a changed file only if the manifest states `reloadable=true` and the deployment states `hot_reload = true`.
 Else it keeps the old module, and writes why. It also keeps it when the new file holds a module of another name.
 
@@ -395,6 +402,7 @@ Finding the modules:
 - `its manifest has more than 65536 bytes`
 - `its manifest is empty`
 - `states no abi`
+- `missing: <file>: <identity>, for content.gone`
 - `unloaded: <identity>: <file> is gone`
 
 Loading a module:

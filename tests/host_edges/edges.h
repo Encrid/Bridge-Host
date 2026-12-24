@@ -76,6 +76,8 @@ typedef struct {
 
 int os_folder_set(const char *folder);
 
+uint64_t os_get_now(void);
+
 int os_path_entry(const char *path);
 
 os_watch_t *os_watch_start(const char *folder, uint32_t depth);

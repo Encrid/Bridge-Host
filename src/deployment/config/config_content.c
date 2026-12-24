@@ -6,6 +6,8 @@
 #include "deploy.h"
 #include "os.h"
 
+constexpr uint32_t GONE_WAIT = 250;
+
 static bool add_path(char ***paths, uint32_t *count, char *path)
 {
     char *whole = path ? os_path_whole(path) : nullptr;
@@ -50,15 +52,22 @@ static bool collect(const deploy_t *dp, const char *field, char ***paths,
     return (kept);
 }
 
+static uint32_t find_wait(const deploy_t *dp, const char *field,
+    uint32_t unstated)
+{
+    const char *const names[] = { "content", field };
+    const keyed_t k = { names, 2 };
+    const found_t f = config_find(&dp->config, config_states_key, &k);
+
+    return (f.at.value ? (uint32_t)f.at.value->whole : unstated);
+}
+
 bool config_content(deploy_t *dp)
 {
-    static const char *const SETTLE[] = { "content", "settle" };
-    const keyed_t k = { SETTLE, 2 };
-    found_t settle = config_find(&dp->config, config_states_key, &k);
     bool kept = collect(dp, "paths", &dp->paths, &dp->path_count);
 
-    if (settle.at.value)
-        dp->d.settle = (uint32_t)settle.at.value->whole;
+    dp->d.settle = find_wait(dp, "settle", 0);
+    dp->d.gone = find_wait(dp, "gone", GONE_WAIT);
     kept &= collect(dp, "ignore", &dp->ignore, &dp->ignore_count);
     if (kept && !dp->path_count)
         say("not stated: content.paths\n");

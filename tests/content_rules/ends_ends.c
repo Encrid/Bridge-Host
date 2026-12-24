@@ -5,23 +5,39 @@
 */
 #include "ends.h"
 
+static void check_unload(const ends_name_t *n, uint32_t id)
+{
+    ends_t *g = ends_get();
+    const ends_file_t *f = &g->files[n->file];
+    const bool again = n->asked && n->asked > f->came;
+
+    if (n->mode != ENDS_LOADED || n->id != id)
+        ends_fail("a module that is not loaded is unloaded");
+    if (g->ending)
+        return;
+    if (f->there)
+        ends_fail("a loaded module whose file stays is unloaded");
+    else if (!ends_is_late(f))
+        ends_fail("a module is unloaded before its file is gone for the time");
+    if (again && n->asked > g->worked)
+        ends_fail("a refused unload is asked again with no cause");
+    g->reach[REACH_KEPT] += again;
+    g->reach[REACH_EXACT] += g->gone && g->clock - f->went
+        == g->gone * 1'000'000ULL;
+}
+
 int ends_unload(void *, const char *identity)
 {
     ends_t *g = ends_get();
     ends_name_t *n = ends_name_of(identity);
-    const ends_file_t *f = &g->files[n->file];
-    const bool again = n->asked && n->asked > f->came;
+    ends_file_t *f = &g->files[n->file];
 
-    if (n->mode != ENDS_LOADED || n->id != ends_id_of(identity))
-        ends_fail("a module that is not loaded is unloaded");
-    if (f->there && !g->ending)
-        ends_fail("a loaded module whose file stays is unloaded");
-    if (again && n->asked > g->worked && !g->ending)
-        ends_fail("a refused unload is asked again with no cause");
-    g->reach[REACH_KEPT] += again;
+    check_unload(n, ends_id_of(identity));
     if (!ends_refuses())
         return (n->mode = ENDS_FREE, 0);
     n->asked = g->now;
+    f->gave = false;
+    f->undone = true;
     if (g->ending)
         n->mode = ENDS_FREE;
     return (1);

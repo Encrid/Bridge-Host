@@ -7,7 +7,6 @@
 #include <string.h>
 
 #include "ends.h"
-#include "os.h"
 
 static void put_word(ends_bytes_t *b, const char *word)
 {
@@ -63,29 +62,27 @@ static bool change_file(uint32_t at, const char *path)
     const bool held = ends_is_held(at);
     const bool goes = !ends_pick(held ? 2 : 4);
 
-    f->held = held ? old : f->held;
+    f->held = held && !f->unseen ? old : f->held;
     f->came = ++ends_get()->now;
     if (goes) {
-        f->was = f->there ? old : f->was;
-        f->has = (ends_bytes_t){};
-        f->there = false;
-        f->given = false;
+        ends_take_away(f, at);
         return (!os_path_entry(path) || !os_path_remove(path));
     }
     f->has = draw_bytes(f);
-    f->given = f->given && !memcmp(&f->has, &old, sizeof(old));
+    f->given = f->there ? f->given && !memcmp(&f->has, &old, sizeof(old))
+        : ends_come_back(f, at);
     f->there = true;
+    f->locked = !ends_pick(6);
     return (!os_file_write(path, f->has.bytes, f->has.len, 0));
 }
 
 bool ends_change(void)
 {
-    ends_t *g = ends_get();
     char path[ENDS_PATH + 16] = "";
     bool good = true;
 
     for (uint32_t i = 0; good && i < ENDS_FILES; i++) {
-        snprintf(path, sizeof(path), "%s/%u.wasm", g->folder, i);
+        ends_path(path, i);
         if (ends_pick(3) < 1U + ends_is_kept(i))
             good = change_file(i, path);
     }

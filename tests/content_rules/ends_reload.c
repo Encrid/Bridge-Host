@@ -22,6 +22,7 @@ static void take_bytes(const bridge_artifact_t *a, bool refuses)
     if (!now && !is_of(a, &f->held))
         ends_fail("a reload gets bytes that its file never had");
     f->given = f->given || now;
+    f->gave = f->gave || !f->there;
     g->reach[REACH_BACK] += n->asked && is_of(a, &f->held);
     if (refuses)
         return;

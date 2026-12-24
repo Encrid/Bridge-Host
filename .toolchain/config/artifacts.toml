@@ -959,9 +959,9 @@ name = "deployment-content-rules"
 part = "deployment"
 kind = "program"
 test = true
-sources = ["tests/content_rules/*.c", "src/deployment/content_held.c"]
+sources = ["tests/content_rules/*.c", "src/deployment/content_held.c", "src/deployment/content_missing.c", "src/deployment/content_file.c", "src/deployment/content_look.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include", "tests/content_rules", "{toolchain}/runtime"]
-defines = ["os_get_now=ends_get_now"]
+defines = ["os_get_now=ends_get_now", "os_folder_read_file=ends_read_file"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
 
@@ -970,9 +970,9 @@ name = "deployment-content-rules-cut"
 part = "deployment"
 kind = "program"
 test = true
-sources = ["tests/content_rules/*.c", "tests/content_rules_cut/*.c", "src/deployment/content_held.c"]
+sources = ["tests/content_rules/*.c", "tests/content_rules_cut/*.c", "src/deployment/content_held.c", "src/deployment/content_file.c", "src/deployment/content_look.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include", "tests/content_rules", "tests/content_rules_cut", "{toolchain}/runtime"]
-defines = ["os_get_now=ends_get_now"]
+defines = ["os_get_now=ends_get_now", "os_folder_read_file=ends_read_file"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
 
@@ -1026,7 +1026,7 @@ name = "host-edge-rules"
 part = "host"
 kind = "program"
 test = true
-sources = ["tests/host_edges/*.c", "src/deployment/content_look.c", "src/deployment/content_slot.c", "src/deployment/content_end.c", "src/deployment/content_give.c", "src/deployment/content_undo.c", "src/deployment/content_take.c", "src/deployment/content_watch.c", "src/deployment/content_api.c", "src/deployment/file_bytes.c", "src/deployment/host_alloc.c", "src/deployment/config/config_path.c", "src/host/host_run.c", "src/deployment/content_left.c", "src/deployment/file_measure.c", "src/deployment/config/config_beside.c", "src/host/host_rounds.c"]
+sources = ["tests/host_edges/*.c", "src/deployment/content_look.c", "src/deployment/content_slot.c", "src/deployment/content_missing.c", "src/deployment/content_end.c", "src/deployment/content_give.c", "src/deployment/content_undo.c", "src/deployment/content_take.c", "src/deployment/content_watch.c", "src/deployment/content_api.c", "src/deployment/file_bytes.c", "src/deployment/host_alloc.c", "src/deployment/config/config_path.c", "src/host/host_run.c", "src/deployment/content_left.c", "src/deployment/file_measure.c", "src/deployment/config/config_beside.c", "src/host/host_rounds.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "tests/host_edges", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
 defines = ["fseek=edges_seek", "ftell=edges_tell"]
 flags = ["{system_defines}", "{system_libraries}"]
@@ -1036,7 +1036,7 @@ name = "host-edge-rules-cut"
 part = "host"
 kind = "program"
 test = true
-sources = ["tests/host_edges/*.c", "tests/host_edges_cut/*.c", "src/deployment/content_look.c", "src/deployment/content_slot.c", "src/deployment/content_end.c", "src/deployment/content_give.c", "src/deployment/content_undo.c", "src/deployment/content_take.c", "src/deployment/content_watch.c", "src/deployment/content_api.c", "src/deployment/file_bytes.c", "src/deployment/host_alloc.c", "src/deployment/config/config_path.c", "src/host/host_run.c"]
+sources = ["tests/host_edges/*.c", "tests/host_edges_cut/*.c", "src/deployment/content_look.c", "src/deployment/content_slot.c", "src/deployment/content_missing.c", "src/deployment/content_end.c", "src/deployment/content_give.c", "src/deployment/content_undo.c", "src/deployment/content_take.c", "src/deployment/content_watch.c", "src/deployment/content_api.c", "src/deployment/file_bytes.c", "src/deployment/host_alloc.c", "src/deployment/config/config_path.c", "src/host/host_run.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "tests/host_edges", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
 defines = ["fseek=edges_seek", "ftell=edges_tell"]
 flags = ["{system_defines}", "{system_libraries}"]

@@ -21,11 +21,12 @@ When a path fails, the look gives -1 and loads nothing. The files that it met ke
 
 `read_path` reads one path whole. It first clears the seen marks of the files of that path.
 Then it walks the path with `see_file`, and `drop_gone` drops the files of that path that the walk did not see.
+A loaded one can be only missing: `docs/intern/deployment/content_missing.c.md`.
 Thus a file of another path is not taken for gone.
 
 `see_file` finds the slot of a path first. A path with no slot is not read, and the look notes that the room is full.
 Then it reads the file by its name in its folder, with `os_folder_read_file` of mosl.
-It notes in `at` of the slot the content path that holds the file. It also clears `gone`, as the file is there again.
+It notes in `at` of the slot the content path that holds the file. It also clears `gone` and `until`, as the file is there again. `note_seen` does this.
 
 The bytes belong to the folder, so `read_file` copies them when it meets a file whose hash mark changed.
 It allocates one block for the `handed_t` and its bytes, so one `free` gives both back. An unchanged file costs no allocation.
@@ -51,6 +52,7 @@ Each of the 2 lines counts as work of the look, so the run does not end on that 
 
 | Function | Result |
 | --- | --- |
+| `note_seen` | Notes that the walk of a path saw the file of a slot. |
 | `see_file` | Reads one file that a walk offers, and meets it. |
 | `read_path` | Reads one content path whole, and gives what `walk_path` gives. |
 | `look` | Does one look of a kind, and gives its work count, or -1 when a path fails. |

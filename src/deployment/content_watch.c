@@ -11,7 +11,8 @@ static void start_watch(const content_t *c, uint32_t at, watch_t *w)
     int entry = os_path_entry(path);
     char *folder = nullptr;
 
-    *w = (watch_t){ .file = entry > 0 && entry < 3 };
+    *w = (watch_t){ .file = entry ? entry > 0 && entry < 3 : w->file,
+        .read = w->read };
     if (!w->file) {
         w->w = os_watch_start(path, c->dp->d.depth);
         return;
@@ -55,8 +56,11 @@ int look_path(content_t *c, enum deploy_look kind, seeing_t *s)
         os_watch_stop(w->w);
         start_watch(c, s->at, w);
     }
+    taken = taken ? taken : w->missing;
+    w->missing = false;
     if (taken)
         read = read_path(c, s);
+    w->read |= taken && read >= 0;
     if (read >= 0 && !w->w && (kind == DEPLOY_LOOK_FIRST || taken == 2))
         say("cannot watch '%s': read at each round\n", c->dp->paths[s->at]);
     w->unread = content_is_unread(read);

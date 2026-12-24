@@ -14,8 +14,9 @@ static void take_load(ends_t *g, uint32_t at)
     ends_name_t *n = &g->names[g->last];
 
     n->file = at;
-    g->files[at].given = true;
-    n->runs = g->files[at].has;
+    n->runs = g->files[at].saw;
+    g->files[at].given = !memcmp(&n->runs, &g->files[at].has,
+        sizeof(n->runs));
     if (n->runs.id != n->id)
         ends_fail("a load gets the bytes of another file");
     g->last = ENDS_NONE;
@@ -34,6 +35,8 @@ void say(const char *format, ...)
     va_end(args);
     end = strstr(text, ".wasm");
     by = strstr(text, " by p:");
+    if (end && !strncmp(text, "missing: ", 9))
+        g->files[end[-1] - '0'].told++;
     if (end && g->last != ENDS_NONE)
         take_load(g, (uint32_t)(end[-1] - '0'));
     else if (end && by && !strncmp(text, "replaced: ", 10)

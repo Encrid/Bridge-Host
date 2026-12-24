@@ -15,7 +15,8 @@ It also holds `world` and `view`, the whole world and its view that `deploy_open
 `orders` holds 2 `pairs_t`, by `enum order_kind`: the pairs of systems of `order.before` for Bridge, and the pairs of modules of `order.unload_before`.
 A `pair_asked_t` asks `config_states_pair` for one pair under one of the 2 keys of `ORDER_KEYS`.
 
-A `watch_t` holds the watch of one content path, tells if the path is a file, and tells if its last read failed: `src/deployment/content_watch.c`.
+A `watch_t` holds the watch of one content path, and tells if the path is a file: `src/deployment/content_watch.c`.
+It also tells if the last read failed, if a read ever worked, and if a file is missing.
 A `file_t` is the slot of 1 file. `loaded`, `refused`, `left` and `gone` tell what became of its module: `content_end.c.md` and `content_give.c.md`.
 
 A `handed_t` keeps the bytes of a file together with the manifest that the host read from them.

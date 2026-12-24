@@ -24,6 +24,10 @@ If the watch lost changes or stopped, `look_path` stops it, starts a new watch, 
 A path with no watch is read whole at each look.
 A path that gets no watch at the first look or at a new start gives the line `cannot watch '<path>': read at each round`.
 
+`read` of the watch notes that the path read 1 time. `src/deployment/content_file.c` uses it.
+When the path of a file is absent at a new start, `start_watch` keeps what `file` said, so it watches the folder of the file.
+`missing` of the watch tells that a module of the path waits for its file. The next look then reads the path whole: `docs/intern/deployment/content_missing.c.md`.
+
 A path whose read failed sets `unread` of its watch. The next look starts its watch again and reads the path whole, as the failed look took its notices.
 
 `retry_unread` reads again each file whose last read failed, so a file that reads again is found when the system names nothing.

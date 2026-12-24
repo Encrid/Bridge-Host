@@ -5,6 +5,7 @@
 */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "serve.h"
 
@@ -39,6 +40,7 @@ static bool take_memory(inspector_server_t *v, inspector_t *in,
     v->connections = s->connections;
     v->requests = s->requests;
     v->write = s->write;
+    memcpy(v->address, s->address, sizeof(v->address));
     v->in_most = INSPECTOR_HEAD_MOST + in->bytes;
     v->out_most = SERVE_HEAD_ROOM + in->room;
     each = v->in_most + v->out_most;

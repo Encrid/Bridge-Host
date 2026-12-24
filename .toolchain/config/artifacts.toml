@@ -902,3 +902,22 @@ test = true
 sources = ["tests/inspector/change_rules/*.c", "tests/inspector/world_fake.c", "tests/inspector/world_spoil.c", "tests/inspector/change_rules_cut/*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/world_[a-k]*.c", "src/inspector/world/world_list.c", "src/inspector/world/world_[m-z]*.c"]
 include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/change_rules", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
 flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-serve-rules"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/serve_rules/*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector/serve_rules", "{bridge_os}/include", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/inspector_serve.a", "{out}/inspector.a"]
+
+[[artifact]]
+name = "inspector-serve-rules-cut"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/serve_rules/*.c", "tests/inspector/serve_rules_cut/*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/world/*.c", "src/inspector/http/http_[hlr]*.c", "src/inspector/serve/serve_[ors]*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector/serve_rules", "{bridge_os}/include", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/world", "src/inspector/http", "src/inspector/serve"]
+flags = ["{system_defines}", "{system_libraries}"]

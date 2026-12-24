@@ -383,11 +383,26 @@ After a refusal, the host sends the head of the status with no body. The inspect
 | Status | When |
 | --- | --- |
 | 405 | The method is not `POST`. The method and the version are case-sensitive. |
+| 403 | The head has a header `Origin`. |
 | 404 | The path is not `/`. |
 | 400 | The version is not `HTTP/1.0` or `HTTP/1.1`. |
 | 411 | No header `Content-Length`, in any case, holds a whole number of at most 18 digits. |
 | 413 | The length is larger than `body_most`. |
 | 431 | The first `INSPECTOR_HEAD_MOST` bytes hold no blank line. |
+
+The browser adds `Origin` to each `POST` of a web page. So a page cannot change the world of a player who only opens it.
+
+## inspector_http_is_host
+
+`inspector_http_is_host` tells if the head of a request names the server. It takes the first `len` bytes of the request, and the 4 bytes of `address`.
+Each header `Host` must hold one of these values, with or without a port:
+
+- `localhost`, in any case,
+- an IPv4 address of the loopback, such as `127.0.0.1`,
+- the address of `address`, or each IPv4 address when `address` is `0.0.0.0`.
+
+A head with no `Host` is right. A host with its own socket calls this function after a read that gives 0, with `body` as `len`. For false, it answers with the status 403.
+Without this check, a site can give its own name the address of the inspector, and its page can then read the world.
 
 ## inspector_http_write_head
 

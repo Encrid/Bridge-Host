@@ -1,0 +1,60 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+#include <string.h>
+
+#include "serves.h"
+
+static bool draw_headers(os_socket_t *c)
+{
+    static const char *const ORIGINS[] = { "null", "http://a.example",
+        "http://localhost", "http://127.0.0.1:80" };
+    const uint32_t hosts = serves_pick(8) ? 1 : 2 * serves_pick(2);
+    bool good = true;
+
+    for (uint32_t i = 0; i < hosts; i++) {
+        if (serves_pick(2))
+            serves_say(c, "X-Origin: a%u\r\n", i);
+        good = serves_draw_host(c) && good;
+    }
+    if (serves_pick(3))
+        return (good);
+    serves_say(c, "%s: %s\r\n", serves_pick(2) ? "Origin" : "oRIGIN",
+        ORIGINS[serves_pick(4)]);
+    return (false);
+}
+
+static bool draw_request(os_socket_t *c)
+{
+    bool good = false;
+
+    serves_say(c, "POST / HTTP/1.1\r\n");
+    good = draw_headers(c);
+    serves_say(c, "Content-Length: 2\r\n\r\n{}");
+    return (good);
+}
+
+const char *serves_check_hosts(void)
+{
+    static const uint8_t PLACES[3][4] = { { 127, 0, 0, 1 }, { 0, 0, 0, 0 },
+        { 10, 1, 2, 3 } };
+    serves_t *g = serves_get();
+    os_socket_t *c = g->client;
+    bool good = false;
+
+    serves_draw_config();
+    memcpy(g->config.address, PLACES[serves_pick(3)], 4);
+    g->config.remote = true;
+    g->clients = 1;
+    good = draw_request(c);
+    g->reach[good]++;
+    if (!serves_run())
+        return ("a request gets no end");
+    if (!strncmp(c->got, "HTTP/1.1 200 ", 13) != (good != g->mutant))
+        return (good ? "a request of a right host is refused"
+            : "a request of a browser or of another host is answered");
+    return (good || !strncmp(c->got, "HTTP/1.1 403 Forbidden\r\n", 24)
+        ? nullptr : "a refused request gets another status");
+}

@@ -12,6 +12,8 @@ static const char *get_reason(int status)
     switch (status) {
         case 200:
             return ("OK");
+        case 403:
+            return ("Forbidden");
         case 404:
             return ("Not Found");
         case 405:

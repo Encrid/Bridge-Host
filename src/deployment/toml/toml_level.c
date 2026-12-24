@@ -19,3 +19,8 @@ bool toml_go_out(reading_t *r)
     r->levels--;
     return (true);
 }
+
+bool toml_is_full(const reading_t *r)
+{
+    return (r->into->count >= r->most);
+}

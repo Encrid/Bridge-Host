@@ -17,6 +17,6 @@ At the end, `toml_read` frees the array of the last table.
 
 | Function | Result |
 | --- | --- |
-| `toml_read` | Reads the whole text and gives true, else false with a reason kept. |
+| `toml_read` | Reads the whole text and gives true, else false with a reason kept. `most` limits the statements. |
 | `toml_refuse` | Keeps the first reason and line, and gives false. |
 | `toml_skip` | Advances over the spaces and tabs at the cursor. |

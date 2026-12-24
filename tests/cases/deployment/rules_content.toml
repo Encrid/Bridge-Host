@@ -3,7 +3,7 @@ code = ["include/deployment/**", "include/manifest/**", "src/deployment/**", "sr
 [[case]]
 name = "the ends of the modules of a content"
 run = ["{out}/deployment-content-rules{exe}", "{seeds}", "{root}/tests/presets/test.toml"]
-seeds = [6, 9, 38, 39, 44, 45, 53, 57, 89]
+seeds = [3, 5, 6, 9, 38, 39, 44, 45, 53, 57, 64, 89]
 claims = { status = 0 }
 rows = [
     { name = "each module that the content gave to load of the host has 1 end: an unload if it loaded, and a forget if its load was refused, also when files go, change, share a name or do not open, when a folder of a path or below it goes or does not open, when the host refuses calls, and at the end of the run. A file that comes back before content.gone passed keeps its module, or replaces it. A content at rest reads no file", in = "ends", claims = { matches = ["rule ends: [0-9]+ seeds pass"], line = ["status 0"] }, false = "ends deaf" },

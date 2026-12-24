@@ -69,7 +69,7 @@ Bridge cuts a longer text at 239 bytes. So a text of 239 bytes can lack a loss, 
 | Field | Content |
 | --- | --- |
 | `described` | The descriptions: the first is of the type. The others are of each struct, enum and bitmask that the type holds, at any depth. |
-| `described_count` | The count of `described`, 1 or more. |
+| `described_count` | The count of `described`, 1 or more: *The limits of a type*. |
 | `pad` | Unused. |
 
 The kind, the storage, the size and the fields come from the first description.
@@ -241,7 +241,6 @@ A save and a load check the descriptions of a type before they use them. A type 
 - Each list, text, reference and struct field, with all its items, ends inside its struct. This also holds for a struct of size 0.
 - A type holds at most 1 list, text or reference for each 8 bytes of its value.
 - A type nests at most 8 types.
-- A type has at most 1024 descriptions: its own, and that of each type that it reaches.
 - The walks of all types of a save for their lists and texts take at most 67108864 steps. The walks for their references have the same limit.
 
 A walk visits each struct field at each path, and each item of an array of structs. When an item holds no place, the walk skips the rest of the array.
@@ -249,6 +248,8 @@ A visit takes 1 step for each field of the struct. A struct field or a list fiel
 
 A load uses only the reference fields of the types of the world. So it does not check those of a saved type.
 It gives each type of the world a limit of steps of its own.
+
+No limit holds for the rows. For each row, Bridge reads the descriptions of the saved type again, so a forged save can take a long time to load.
 
 ## save_size
 

@@ -56,18 +56,13 @@ uint32_t save_get_place(const save_plan_t *p, uint64_t id)
 bool save_plan_check(save_plan_t *p)
 {
     const save_source_t *s = p->s;
-    const save_type_t *t = nullptr;
     uint32_t most = 0;
     uint32_t count = 0;
-    uint64_t steps = 0;
-    uint64_t refs = 0;
+    uint64_t steps[2] = {};
 
     for (uint32_t i = 0; i < p->types; i++) {
-        t = s->get_type(s->ud, i);
-        count = save_check_type(t)
-            ? save_count_next(t, &steps, SAVE_LISTS) : SAVE_NONE;
-        if (count == SAVE_NONE
-            || save_count_next(t, &refs, SAVE_REFS) == SAVE_NONE)
+        count = save_count_type(s->get_type(s->ud, i), steps);
+        if (count == SAVE_NONE)
             return (false);
         most = count > most ? count : most;
     }

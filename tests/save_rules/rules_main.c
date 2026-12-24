@@ -24,7 +24,7 @@ static const rule_t RULES[] = {
         nullptr } },
     { "arrays", seed_arrays, "wrong", {} },
     { "paths", seed_paths, "wrong", { "few", "many", nullptr, nullptr } },
-    { "sets", seed_sets, "wrong", { "few", "many", nullptr, nullptr } },
+    { "refs", seed_refs, "wrong", { "few", "many", nullptr, nullptr } },
     { "losses", seed_losses, "wrong", { "cut", "whole", "not-named",
         nullptr } },
     { "quotes", seed_quotes, "whole", { "end-comma", "no-space", "no-comma",

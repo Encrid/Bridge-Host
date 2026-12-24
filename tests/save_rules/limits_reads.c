@@ -7,18 +7,19 @@
 
 #include "limits.h"
 
-static int count_types(void *)
+static int count_types(void *ud)
 {
-    return (1);
+    return ((int)((const limit_t *)ud)->type.described_count);
 }
 
-static int64_t describe(void *ud, const char *, uint32_t, bridge_buffer_t out)
+static int64_t describe(void *ud, const char *, uint32_t type,
+    bridge_buffer_t out)
 {
-    const limit_t *l = ud;
+    const bridge_buffer_t *b = &((const limit_t *)ud)->set[type];
 
     if (out.at)
-        memcpy(out.at, l->set[0].at, l->set[0].len);
-    return ((int64_t)l->set[0].len);
+        memcpy(out.at, b->at, b->len);
+    return ((int64_t)b->len);
 }
 
 static int list_tables(void *ud, bridge_table_row_t *out, int most)

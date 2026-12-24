@@ -41,3 +41,14 @@ bool limit_loads(const uint8_t *bytes, size_t len)
 
     return (!save_load(&t, &c, &r));
 }
+
+bool limit_opens(void)
+{
+    const save_reads_t r = limit_get_reads();
+    char why[SAVE_WHY_MOST] = "";
+    save_world_t *w = save_world_open(&r, why);
+    const bool opens = w != nullptr;
+
+    save_world_close(w);
+    return (opens && !why[0]);
+}

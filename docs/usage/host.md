@@ -194,7 +194,10 @@ A file that comes back in that time keeps its module, and changed bytes replace 
 
 A path of `paths` that is absent at the first look refuses the run. After it, a path that goes for good unloads its modules, and the run goes on.
 
-A path of `paths` or a folder in it can be there and not open. Its modules then stay, with no limit of time. The host writes `cannot read '<path>'` 1 time, and tries again at each round.
+A path of `paths` can be there and not open. Its modules then stay, with no limit of time. The host writes `cannot read '<path>'` 1 time, and tries again at each round.
+The same is true for a folder in it that holds a loaded module. With no loaded module there, the host writes nothing, and reads the folder at the next change in the path.
+
+While such a folder does not open, a second folder of the path gives no line. The host also does not repeat a refused unload of the path.
 
 If Bridge refuses the unload of a module, for example in a stopped world, the module stays loaded. The host asks again after a later load, reload or unload worked.
 It replaces the module of a changed file only if the manifest states `reloadable=true` and the deployment states `hot_reload = true`.

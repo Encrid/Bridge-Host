@@ -89,7 +89,8 @@ A module that `content.load`, `ask` or a missing backend left out was never give
 A loaded module gets its `unload` only after its file was absent for `content.gone` milliseconds: `docs/usage/host.md`. Until then, each look counts the missing file as work.
 
 `unload` can also be refused, for example when an error stopped the world. The module then still runs, and the library keeps it.
-It asks again at the end of a look, but only after a later `load`, `reload` or `unload` gave 0. If the file comes back first, the module goes on, and new bytes go to `reload`.
+It asks again at the end of a look, but only after a later `load`, `reload` or `unload` gave 0.
+It does not ask while the path or a folder in it does not open. If the file comes back first, the module goes on, and new bytes go to `reload`.
 
 New bytes are bytes that differ from those of the module that runs, also when the library read them before the file went.
 When a file came back and goes again, the library waits for `content.gone` again, and then asks.

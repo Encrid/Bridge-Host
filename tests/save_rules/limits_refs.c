@@ -13,7 +13,7 @@ uint32_t limit_draw_roots(void)
 
 uint64_t limit_share(uint32_t roots, bool many)
 {
-    return (LIMIT_STEPS / roots + many);
+    return (rule_reach()->steps / roots + many);
 }
 
 static void describe_refs(uint32_t roots, uint32_t wide, uint32_t left)

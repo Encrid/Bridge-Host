@@ -36,6 +36,6 @@ A `static_assert` refuses a build on a target that is not little endian.
 `first` holds the first row of each type, and one more item, so `first[i + 1]` ends the rows of type `i`. `counts` holds the rows of each type.
 `SAVE_DEPTH_MOST` is 8, the most types that a type nests. `SAVE_TEXT_WIDTH` is the bytes of a `bridge_text_t`, and of the head of a list. `SAVE_HEAD_WORDS` is 3, the words of a listed head.
 
-`SAVE_STEPS_MOST` is 67108864, the most steps of the walks of 1 save. `SAVE_STEP_NAME` is 64, the bytes of a name that count as 1 step more.
+`SAVE_STEP_NAME` is 64, the bytes of a name that count as 1 step more.
 `SAVE_LOST_WHOLE` is 238, the most bytes of a text of losses that is complete.
 `SAVE_BAD` is the message of a refused or bad description.

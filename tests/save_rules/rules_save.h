@@ -20,6 +20,7 @@ typedef struct {
 } seeds_t;
 
 typedef struct {
+    uint64_t steps;
     uint32_t counts[RULE_REACH];
     int index;
     int trial;

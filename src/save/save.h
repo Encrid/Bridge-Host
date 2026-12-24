@@ -21,7 +21,6 @@ constexpr char SAVE_BAD[] =
 constexpr uint32_t SAVE_TEXT_WIDTH = sizeof(bridge_text_t);
 constexpr uint32_t SAVE_REF_WIDTH = sizeof(uint64_t);
 constexpr uint32_t SAVE_HEAD_WORDS = 3;
-constexpr uint64_t SAVE_STEPS_MOST = 1U << 26;
 constexpr uint32_t SAVE_STEP_NAME = 64;
 constexpr uint32_t SAVE_LOST_WHOLE = SAVE_LOST_MOST - 2;
 
@@ -186,6 +185,8 @@ bool save_fits(const save_texts_t *x, const bridge_description_t *d,
 bool save_is_full(const save_texts_t *x);
 
 bool save_goes_on(const save_texts_t *x, uint32_t found);
+
+[[nodiscard]] uint64_t save_most_steps(void);
 
 void save_spend(save_texts_t *x, uint64_t steps);
 

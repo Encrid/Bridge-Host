@@ -16,7 +16,7 @@ static bool is_cut(const char *name)
 void save_spend(save_texts_t *x, uint64_t steps)
 {
     x->steps += steps;
-    x->bad |= x->steps > SAVE_STEPS_MOST && !is_cut("limit");
+    x->bad |= x->steps > save_most_steps() && !is_cut("limit");
 }
 
 uint32_t save_count_next(const save_type_t *t, uint64_t *steps,

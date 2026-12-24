@@ -9,6 +9,8 @@
     #include <stddef.h>
     #include <stdint.h>
 
+    #include "config.h"
+
 constexpr size_t RULES_HEARD = 65'536;
 constexpr int RULES_KEYS = 400;
 constexpr size_t RULES_TEXT = 16'384;
@@ -16,6 +18,11 @@ constexpr size_t RULES_PATH = 1024;
 constexpr size_t RULES_FAULT = 256;
 constexpr int RULES_REACH = 5;
 constexpr size_t RULES_WHOLE_SAID = 255;
+constexpr uint64_t RULES_SPREAD = 0x9E37'79B9'7F4A'7C15;
+constexpr uint32_t RULES_LEVELS = 32;
+constexpr uint32_t RULES_DEEP = 4'000;
+constexpr uint32_t RULES_FILES = 256;
+constexpr uint32_t RULES_LINKS = 1'024;
 
 constexpr int TWICE_REFUSED = 0;
 constexpr int TWICE_ONE = 1;
@@ -26,6 +33,18 @@ constexpr int UNKNOWN_LONG = 1;
 constexpr int UNKNOWN_SHORT = 2;
 constexpr int UNKNOWN_FIRST = 3;
 constexpr int UNKNOWN_TABLE = 4;
+
+constexpr int LEVELS_MOST = 0;
+constexpr int LEVELS_OVER = 1;
+constexpr int LEVELS_LISTS = 2;
+constexpr int LEVELS_TABLES = 3;
+constexpr int LEVELS_LINE = 4;
+
+constexpr int PRESETS_MOST = 0;
+constexpr int PRESETS_OVER = 1;
+constexpr int PRESETS_CLASH = 2;
+constexpr int PRESETS_LOCAL = 3;
+constexpr int PRESETS_SHARED = 4;
 
 typedef struct {
     char text[RULES_HEARD];
@@ -40,6 +59,29 @@ typedef struct {
     uint32_t *reach;
 } rules_try_t;
 
+typedef struct {
+    uint32_t files;
+    uint32_t links;
+    uint32_t from[RULES_LINKS];
+    uint32_t into[RULES_LINKS];
+    uint32_t value[RULES_FILES + 1];
+    uint32_t local;
+    bool first[RULES_FILES + 1];
+} rules_graph_t;
+
+typedef struct {
+    char text[RULES_HEARD];
+    uint32_t levels;
+    uint32_t tables;
+    uint32_t line;
+} rules_nest_t;
+
+typedef struct {
+    keyed_t key;
+    uint32_t *looks;
+    uint32_t most;
+} rules_asked_t;
+
 typedef bool rules_fn_t(rules_try_t *t);
 
 typedef struct {
@@ -50,6 +92,10 @@ typedef struct {
 } rules_rule_t;
 
 [[nodiscard]] rules_heard_t *rules_heard(void);
+
+[[nodiscard]] bool rules_is_cut(const char *name);
+
+void rules_set_cut(const char *name);
 
 void rules_hear_clear(void);
 
@@ -62,6 +108,23 @@ void rules_hear_clear(void);
 void rules_make_path(char *path, size_t size, const char *name);
 
 void rules_make_key(uint64_t *s, char *key, uint32_t index);
+
+void rules_make_nest(uint64_t *s, uint32_t index, rules_nest_t *n);
+
+void rules_draw_graph(uint64_t *s, uint32_t index, rules_graph_t *g);
+
+[[nodiscard]] bool rules_write_graph(const rules_graph_t *g, char *path);
+
+[[nodiscard]] const char *rules_check_find(const rules_graph_t *g,
+    const config_t *c);
+
+[[nodiscard]] const char *rules_check_over(const rules_graph_t *g);
+
+void rules_find_graph(rules_graph_t *g, bool flat);
+
+[[nodiscard]] bool rules_levels(rules_try_t *t);
+
+[[nodiscard]] bool rules_presets(rules_try_t *t);
 
 [[nodiscard]] bool rules_twice(rules_try_t *t);
 

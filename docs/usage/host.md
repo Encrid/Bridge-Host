@@ -41,6 +41,8 @@ A deployment is a TOML file. The document of the header `bridge.h` of Bridge tel
 - The paths of `[content]` and the pairs of `[order]` of all the files add up.
 - For `read` and `write`, the first file that states the list gives the whole list. If a file states no list, the lists of the presets that it names add up.
 - The host refuses a file that names itself, and reads a file that two files name only one time.
+- The deployment and its presets are at most 256 files. A file that several presets name counts 1 time, and the local file does not count.
+- The lists and the inline tables of a value nest at most 32 levels.
 - It refuses a key that a file states twice, a key that it does not know, and an empty table.
 - For a key that it needs and that no file states, it writes `not stated: <key>`.
 - The local file cannot state `presets`, the keys of the world, `[budget]`, `[ranges]`, `[backend]` or `[checks]`.
@@ -317,7 +319,7 @@ A module states its manifest in its file, as words that each end with a zero byt
 | `reloadable=true` or `reloadable=false` | Needed. `true`: the host can replace the module while the run goes on. |
 | `settings=<names>` | The names of the settings, with a space between two names. |
 | `<key>=<value>` | The default of a key of the module, for example `scratch=65536` or `read=["game:Body"]`. |
-| `config.<name>=<value>` | The default of a setting. |
+| `config.<name>=<value>` | The default of a setting. A value with more than 32 levels of lists and inline tables is read as a text. |
 
 Only the identity has a limit of length. No other word of the manifest has one.
 The host refuses a word with no `=` after the first word. It does not read a word with a key that it does not know.
@@ -356,6 +358,8 @@ Reading the deployment:
 - `refused: <file>:<line>: <key>: <why>`
 - `refused: <file>:<line>: <identity>: no module found is it`
 - `refused: <file>:<line>: presets: a list of files`
+- `refused: <file>:<line>: presets: more than 256 files`
+- `refused: <file>:<line>: a value with more than 32 levels`
 - `refused: <file>:<line>: again.<name>: not a name of phases`
 - `refused: <file>:<line>: order.unload_before: <module> and <module> make a cycle`
 - `refused: <file> names itself:`

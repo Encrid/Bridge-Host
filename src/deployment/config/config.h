@@ -13,6 +13,8 @@
     #include "host_alloc.h"
     #include "toml.h"
 
+constexpr uint32_t CONFIG_FILES = 256;
+
 typedef struct {
     char *path;
     char *folder;
@@ -54,6 +56,15 @@ typedef struct {
 } module_key_t;
 
 typedef bool states_fn(const cfile_t *f, const void *asked, said_t *said);
+
+typedef struct {
+    const config_t *c;
+    states_fn *states;
+    const void *asked;
+    said_t first[CONFIG_FILES + 1];
+    bool seen[CONFIG_FILES + 1];
+    uint32_t count;
+} finding_t;
 
 typedef struct {
     const char *prefix;
@@ -150,6 +161,9 @@ void config_put(void *into, const key_rule_t *rule, const value_t *v);
 [[nodiscard]] int32_t config_add_file(config_t *c, char *path, int32_t by,
     uint32_t line);
 
+[[nodiscard]] int32_t config_add_named(config_t *c, char *path, int32_t by,
+    uint32_t line);
+
 [[nodiscard]] int32_t config_find_whole(const config_t *c, const char *whole);
 
 void config_say_chain(const config_t *c, int32_t from, int32_t to);
@@ -182,6 +196,8 @@ void config_free_file(cfile_t *f);
 [[nodiscard]] int64_t config_read_address(const char *text);
 
 [[nodiscard]] const char *config_check_unloads(const value_t *v);
+
+void config_find_first(finding_t *f);
 
 [[nodiscard]] found_t config_find(const config_t *c, states_fn *states,
     const void *asked);

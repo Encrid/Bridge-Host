@@ -100,6 +100,7 @@ Each call comes on the thread that calls `deploy_content_look` or `deploy_conten
 
 A host can read its own files with the rules of a deployment: presets, a local file, and each file over its presets.
 `deploy_files_open` reads them with no check of their keys. It gives a `deploy_files_t`, or a null pointer.
+It refuses the files that go past the 2 limits of a deployment: `docs/usage/host.md`, *The files*.
 
 | Function | Result |
 | --- | --- |

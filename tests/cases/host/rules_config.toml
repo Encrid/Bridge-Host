@@ -1,13 +1,28 @@
-code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/toml/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/deployment/content_arrive.c", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/host/main.c", "src/host/say.c", "src/deployment/say.h", "tests/modules/hello.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/word.c", "tests/modules/word.h", "tests/presets/**", "tests/host_rules/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src/deployment/config/**", "src/deployment/toml/**", "src/deployment/file_bytes.c", "src/deployment/file_bytes.h", "src/host/host.h", "src/host/host_again.c", "src/deployment/host_alloc.c", "src/deployment/host_alloc.h", "src/deployment/content_arrive.c", "src/host/host_end.c", "src/host/host_free.c", "src/deployment/content_found.c", "src/host/host_ask.c", "src/host/host_bridge.c", "src/host/host_go.c", "src/deployment/content_list.c", "src/deployment/content_load.c", "src/host/host_lock.c", "src/deployment/content.c", "src/deployment/content_api.c", "src/deployment/content_look.c", "src/deployment/content_meet.c", "src/deployment/content_held.c", "src/deployment/content_path.c", "src/host/host_run.c", "src/deployment/content_slot.c", "src/deployment/content_stop.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/host/main.c", "src/host/say.c", "src/deployment/say.h", "tests/modules/hello.c", "tests/modules/hello.h", "tests/modules/knock.c", "tests/modules/word.c", "tests/modules/word.h", "tests/presets/**", "tests/host_rules/**", "tests/host_rules_cut/**", "tools/**", ".toolchain/config/**", ".toolchain/project.toml"]
 
 [[case]]
 name = "config rules"
 run = ["{out}/host-config-rules{exe}", "{seeds}"]
-seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 claims = { status = 0 }
 rows = [
     { name = "a key stated twice in any generated file is refused at its line", in = "twice", claims = { matches = ["rule twice: [0-9]+ seeds pass"], line = ["status 0"] }, false = "twice none" },
     { name = "a key nobody states, of any length up to 402 bytes, is refused whole at its line", in = "unknown", claims = { matches = ["rule unknown: [0-9]+ seeds pass"], line = ["status 0"] }, false = "unknown known" },
+    { name = "a value whose lists and inline tables nest at most 32 levels is read whole, and a deeper one is refused at the line of level 33", in = "levels", claims = { matches = ["rule levels: [0-9]+ seeds pass"], line = ["status 0"] }, false = "levels less" },
+    { name = "over a generated graph of presets, a search reads each file at most 1 time and gives the values of the files that are over the others, and a deployment of more than 256 files is refused at the file that names 1 more", in = "presets", claims = { matches = ["rule presets: [0-9]+ seeds pass"], line = ["status 0"] }, false = "presets flat" },
+]
+
+[[case]]
+name = "each cut of the 2 limits of a deployment fails its rule"
+run = ["{out}/host-config-rules-cut{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+claims = { status = 0 }
+rows = [
+    { name = "a reader with a limit of 64 levels", in = "levels cut levels", claims = { matches = ["seed [0-9]+: a value of [0-9]+ levels is taken"], line = ["status 1"], lacks = ["rule levels: "] }, false = "levels cut none" },
+    { name = "a reader that counts each list and each table, and never leaves one", in = "levels cut out", claims = { matches = ["seed [0-9]+: a value of [0-9]+ levels is refused"], line = ["status 1"], lacks = ["rule levels: "] }, false = "levels cut none" },
+    { name = "a deployment with no limit of the files", in = "presets cut files", claims = { matches = ["seed [0-9]+: a deployment of 256 files is refused, or one of 257 is read"], line = ["status 1"], lacks = ["rule presets: "] }, false = "presets cut none" },
+    { name = "a search that reads a file again for each file that names it", in = "presets cut again", claims = { matches = ["seed [0-9]+: a search reads a file more than 1 time"], line = ["status 1"], lacks = ["rule presets: "] }, false = "presets cut none" },
+    { name = "a search that goes on under a file that states the key", in = "presets cut under", claims = { matches = ["seed [0-9]+: (2 values clash against their files, or do not|a value is of a file that is not over the others)"], line = ["status 1"], lacks = ["rule presets: "] }, false = "presets cut none" },
 ]
 
 [[case]]

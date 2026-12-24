@@ -11,6 +11,8 @@ A `cfile_t` owns each of them, and `config_free` frees them.
 A `said_t` points at one value together with its file and line.
 A `found_t` holds the chosen value beside a peer that clashes with it.
 
+A `finding_t` is 1 search over the files: the statements that it found, and the files that it read. It has a place for each file, so it needs no memory.
+
 A `keyed_t` and a `module_key_t` name a key to search for.
 A list of names is a `manifest_names_t` of the library.
 `enum check` names the kind of a key. Its first names are those of `manifest_check` of the library of the part `manifest`.
@@ -37,6 +39,7 @@ Its `inspect_t` holds the keys of the table `inspector`, with the address in the
 | `config_free`, `config_free_file` | Free a configuration, and free one file. |
 | `config_check`, `config_check_*`, `config_check_value` | Check a statement against the rule of its key. |
 | `config_get_rule`, `config_get_names`, `config_put` | Find a rule by its table and its name, give the names of its key, and write a value by its rule. |
-| `config_find`, `config_find_key`, `config_states_key`, `config_states_module` | Resolve a key over the files. |
+| `config_add_named` | Adds a file that `presets` names, up to `CONFIG_FILES`. |
+| `config_find`, `config_find_first`, `config_find_key`, `config_states_key`, `config_states_module` | Resolve a key over the files. |
 | `config_names` | List the names under a key. With `lost`, it prints the line of a lost list: `docs/usage/host.md`. |
 | `config_say_*`, `config_path`, `config_get_folder`, `config_folder_size`, `config_go_beside` | Print a key or a problem, and build paths. |

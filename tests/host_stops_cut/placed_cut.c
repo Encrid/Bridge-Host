@@ -10,6 +10,15 @@ static bool is_cut(const char *name)
     return (!strcmp(stops_get()->cut, name));
 }
 
+static uintptr_t hash(const char *text)
+{
+    uintptr_t h = 1469598103934665603U;
+
+    for (; *text; text++)
+        h = (h ^ (unsigned char)*text) * 1099511628211U;
+    return (h);
+}
+
 uintptr_t host_find_module(const host_t *h, const char *identity)
 {
     const size_t len = strcspn(identity, "@") + !is_cut("prefix");
@@ -18,7 +27,8 @@ uintptr_t host_find_module(const host_t *h, const char *identity)
 
     for (int i = 0; i < count; i++)
         if (!strncmp(all[i].identity, identity, len))
-            return (is_cut("text") ? 1 : (uintptr_t)all[i].identity);
+            return (is_cut("text") ? hash(all[i].identity)
+                : (uintptr_t)all[i].identity);
     return (0);
 }
 

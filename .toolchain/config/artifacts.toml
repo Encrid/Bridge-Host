@@ -113,6 +113,7 @@ variants = [
     { name = "mute", manifest = ["bridge-host:mute@1.0.0", "abi=1", "reloadable=false", "config=none"] },
     { name = "swap", defines = ["ONCE", 'SAY="swaps"'], manifest = ["bridge-host:swap@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
     { name = "swap2", defines = ["ONCE", 'SAY="swapped"'], manifest = ["bridge-host:swap@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "swapfour", manifest = ["bridge-host:swap@2.0.0", "abi=4", "pinned=false", "reloadable=false", "config=none"] },
     { name = "abifour", manifest = ["bridge-host:abifour@1.0.0", "abi=4", "pinned=false", "reloadable=false", "config=none"] },
     { name = "badabi", manifest = ["bridge-host:badabi@1.0.0", "abi=x", "pinned=false", "reloadable=false", "config=none"] },
     { name = "noconfig", manifest = ["bridge-host:noconfig@1.0.0", "abi=1", "pinned=false", "reloadable=false"] },

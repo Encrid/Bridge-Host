@@ -66,11 +66,11 @@ script = [{ wait = "? go on", type = "go" }]
 name = "a reload to a file built against another ABI"
 process = "script"
 run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
-script = [{ wait = "? go on", put = { "{case}/d/swap.wasm" = "abifour" }, type = "go" }]
+script = [{ wait = "? go on", put = { "{case}/d/swap.wasm" = "swapfour" }, type = "go" }]
 
 [case.claims]
 status = 1
-has = ["it wants ABI 4 and this is ABI 1", "not replaced: d/swap.wasm: bridge-host:abifour@1.0.0 was refused"]
+has = ["it wants ABI 4 and this is ABI 1", "not replaced: d/swap.wasm: bridge-host:swap@2.0.0 was refused"]
 
 [case.folders]
 "{case}/d" = ["wait", "swap"]
@@ -83,7 +83,7 @@ again = {}
 rounds = 16
 [module."bridge-host:swap@1.0.0"]
 hot_reload = true
-[module."bridge-host:abifour@1.0.0"]
+[module."bridge-host:swap@2.0.0"]
 hot_reload = true
 [content]
 paths = ["d"]
@@ -350,18 +350,18 @@ library = "{bb_native}/bridge_native"
 name = "a reload whose hot_reload two presets state two ways is refused, with the clash"
 process = "script"
 run = ["{out}/bridge-host{exe}", "{case}/r.toml"]
-script = [{ wait = "? go on", put = { "{case}/d/swap.wasm" = "abifour" }, type = "go" }]
+script = [{ wait = "? go on", put = { "{case}/d/swap.wasm" = "swapfour" }, type = "go" }]
 
 [case.claims]
 status = 1
-has = ["refused: hot_reload: false in {root}/tests/presets/world.toml:44, true in ha.toml:2", "not replaced: d/swap.wasm: bridge-host:abifour@1.0.0 was refused"]
+has = ["refused: hot_reload: false in {root}/tests/presets/world.toml:44, true in ha.toml:2", "not replaced: d/swap.wasm: bridge-host:swap@2.0.0 was refused"]
 
 [case.folders]
 "{case}/d" = ["wait", "swap"]
 
 [case.files]
 "{case}/ha.toml" = '''
-[module."bridge-host:abifour@1.0.0"]
+[module."bridge-host:swap@2.0.0"]
 hot_reload = true
 '''
 "{case}/r.toml" = '''
@@ -381,7 +381,7 @@ library = "{bb_native}/bridge_native"
 
 [case.false.files]
 "{case}/ha.toml" = '''
-[module."bridge-host:abifour@1.0.0"]
+[module."bridge-host:swap@2.0.0"]
 hot_reload = false
 '''
 

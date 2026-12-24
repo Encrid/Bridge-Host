@@ -40,3 +40,8 @@ bool ends_refuses(void)
         g->worked = g->now;
     return (refuses);
 }
+
+uint64_t ends_get_now(void)
+{
+    return (ends_get()->clock);
+}

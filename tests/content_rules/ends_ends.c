@@ -33,7 +33,7 @@ static enum ends_reach get_reason(const ends_file_t *f, uint32_t id)
         return (REACH_RUN);
     if (!f->there)
         return (REACH_GONE);
-    return (f->given && f->id == id ? REACH_OTHER : REACH_CHANGED);
+    return (f->given && f->has.id == id ? REACH_OTHER : REACH_CHANGED);
 }
 
 void ends_forget(void *, const char *identity)
@@ -51,4 +51,13 @@ void ends_forget(void *, const char *identity)
     g->reach[why]++;
     if (!g->mutant)
         n->mode = ENDS_FREE;
+}
+
+void ends_check_run(void)
+{
+    const ends_t *g = ends_get();
+
+    for (uint32_t i = 0; i < ENDS_NAMES; i++)
+        if (g->names[i].mode != ENDS_FREE)
+            ends_fail("a module has no end at the end of the run");
 }

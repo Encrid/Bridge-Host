@@ -11,7 +11,8 @@ static void check_name(const ends_t *g, const ends_name_t *n)
 {
     const ends_file_t *f = &g->files[n->file];
 
-    if (n->mode == ENDS_REFUSED && (!f->there || f->id != n->id || !f->given))
+    if (n->mode == ENDS_REFUSED && (!f->there
+        || f->has.id != n->id || !f->given))
         ends_fail("a refused module whose file went is not forgotten");
     if (n->mode == ENDS_LOADED && !f->there && !n->asked)
         ends_fail("a loaded module whose file went is not unloaded");
@@ -19,12 +20,31 @@ static void check_name(const ends_t *g, const ends_name_t *n)
         ends_fail("a refused unload is not asked again");
 }
 
-static bool keeps_old(const ends_t *g, uint32_t file)
+static const ends_name_t *get_holder(uint32_t file)
 {
+    const ends_t *g = ends_get();
+
     for (uint32_t i = 0; i < ENDS_NAMES; i++)
         if (g->names[i].mode == ENDS_LOADED && g->names[i].file == file)
-            return (true);
-    return (false);
+            return (&g->names[i]);
+    return (nullptr);
+}
+
+bool ends_is_held(uint32_t file)
+{
+    const ends_file_t *f = &ends_get()->files[file];
+    const ends_name_t *n = get_holder(file);
+
+    if (!n || !f->has.id || f->given || !n->runs.hot)
+        return (false);
+    return (f->has.id % ENDS_NAMES == n->runs.id % ENDS_NAMES
+        && memcmp(&f->has, &n->runs, sizeof(f->has)));
+}
+
+bool ends_is_kept(uint32_t file)
+{
+    return (ends_is_held(file)
+        || (get_holder(file) && !ends_get()->files[file].there));
 }
 
 void ends_check_rest(void)
@@ -36,17 +56,10 @@ void ends_check_rest(void)
         check_name(g, &g->names[i]);
     for (uint32_t i = 0; i < ENDS_FILES; i++) {
         f = &g->files[i];
-        if (f->id && !f->given && !keeps_old(g, i)
-            && g->names[(f->id - 1) % ENDS_NAMES].mode == ENDS_FREE)
+        if (ends_is_held(i))
+            ends_fail("changed bytes never reach a reload");
+        if (f->has.id && !f->given && !get_holder(i)
+            && g->names[(f->has.id - 1) % ENDS_NAMES].mode == ENDS_FREE)
             ends_fail("a module of the content is never loaded");
     }
-}
-
-void ends_check_run(void)
-{
-    const ends_t *g = ends_get();
-
-    for (uint32_t i = 0; i < ENDS_NAMES; i++)
-        if (g->names[i].mode != ENDS_FREE)
-            ends_fail("a module has no end at the end of the run");
 }

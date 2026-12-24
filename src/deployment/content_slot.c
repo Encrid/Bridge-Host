@@ -31,11 +31,12 @@ bool content_drop(content_t *c, file_t *f)
 {
     const bool loaded = f->loaded;
 
-    free(f->next);
-    f->next = nullptr;
-    if (loaded && !content_unload(c, f))
+    if (loaded && !content_unload(c, f)) {
+        content_undo(f);
         return (false);
+    }
     content_forget(c, f);
+    free(f->next);
     free(f->path);
     free(f->of);
     *f = (file_t){};

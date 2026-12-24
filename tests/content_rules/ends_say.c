@@ -15,7 +15,8 @@ static void take_load(ends_t *g, uint32_t at)
 
     n->file = at;
     g->files[at].given = true;
-    if (g->files[at].id != n->id)
+    n->runs = g->files[at].has;
+    if (n->runs.id != n->id)
         ends_fail("a load gets the bytes of another file");
     g->last = ENDS_NONE;
 }

@@ -8,16 +8,21 @@
 static void turn(deploy_content_t *c)
 {
     ends_t *g = ends_get();
-    int did = 1;
+    const bool rests = ends_pick(2);
+    int did = 0;
 
     g->stops = !ends_pick(4);
     if (!ends_change())
         ends_fail("the content is not written");
-    for (uint32_t i = 0; did > 0 && i < ENDS_LOOKS; i++)
+    did = deploy_content_look(c, DEPLOY_LOOK_ALL);
+    for (uint32_t i = 0; rests && did > 0 && i < ENDS_LOOKS; i++) {
+        g->clock += g->settle * 1'000'000ULL;
         did = deploy_content_look(c, DEPLOY_LOOK_ALL);
-    if (did)
+    }
+    if (did && (rests || did < 0))
         ends_fail("the looks do not come to rest");
-    ends_check_rest();
+    if (rests)
+        ends_check_rest();
 }
 
 const char *ends_check(void)

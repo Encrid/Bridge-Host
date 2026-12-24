@@ -28,6 +28,7 @@ int os_tcp_accept(os_socket_t *, os_socket_t **taken)
             *taken = &g->client[i];
             return (0);
         }
+    *taken = nullptr;
     return (1);
 }
 

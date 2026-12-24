@@ -282,7 +282,7 @@ fail = { os_folder_read_file = 3 }
 [case.claims]
 status = 0
 has = ["ended after 16 rounds, as many as it was given"]
-lacks = ["cannot look in", "cannot watch"]
+lacks = ["cannot read", "cannot watch"]
 
 [case.folders]
 "{case}" = ["quiet"]
@@ -319,7 +319,7 @@ script = [
 [case.claims]
 status = 0
 has = ["ended after 3 rounds, as many as it was given"]
-lacks = ["cannot look in", "cannot watch"]
+lacks = ["cannot read", "cannot watch"]
 
 [case.folders]
 "{case}/d" = ["quiet"]

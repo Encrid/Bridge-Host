@@ -102,6 +102,7 @@ typedef struct {
     bool loaded;
     bool seen;
     bool unread;
+    bool found;
 } file_t;
 
 struct deploy_content {
@@ -118,8 +119,6 @@ struct deploy_content {
 typedef struct deploy_content content_t;
 
 typedef struct {
-    file_t **found;
-    int count;
     int did;
     uint32_t whole;
     bool full;
@@ -269,6 +268,10 @@ void see_file(void *ud, const char *path, os_folder_t *in,
 
 [[nodiscard]] int look_path(content_t *c, enum deploy_look kind,
     seeing_t *s);
+
+[[nodiscard]] int content_take_left(content_t *c);
+
+[[nodiscard]] int content_take_found(content_t *c);
 
 void retry_unread(content_t *c, seeing_t *s);
 

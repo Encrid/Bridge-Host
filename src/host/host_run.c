@@ -61,13 +61,15 @@ static bool make_world(host_t *h)
     return (h->w != nullptr);
 }
 
-static void end_run(host_t *h, int refused, int left)
+static void end_run(host_t *h, bool spent)
 {
     if (h->ended)
-        say("ended at round %d: a module asked for the end\n", h->round);
+        say("ended at round %llu: a module asked for the end\n",
+            (unsigned long long)h->round);
     else if (os_signal_is_caught())
-        say("ended at round %d: a signal stopped the run\n", h->round);
-    else if (!refused && h->dp.d.rounds && left < 0)
+        say("ended at round %llu: a signal stopped the run\n",
+            (unsigned long long)h->round);
+    else if (spent)
         say("ended after %u rounds, as many as it was given\n", h->dp.d.rounds);
     say_end(h);
     content_unload_all(&h->ct);
@@ -79,21 +81,21 @@ int run(host_t *h)
 {
     const deployment_t *d = &h->dp.d;
     int refused = 0;
-    int left = (int)d->rounds;
+    bool spent = false;
     int did = 1;
 
     if (!make_world(h))
         return (1);
     refused = !host_inspect_open(h);
     while (!refused && !h->ended && !os_signal_is_caught()
-        && (d->live == BRIDGE_TRUE || did || h->counts.said)
-        && (!d->rounds || left--)) {
-        refused = run_round(h, &did);
+        && (d->live == BRIDGE_TRUE || did || h->counts.said) && !spent) {
+        spent = !host_has_rounds(d->rounds, h->round);
+        refused = !spent && run_round(h, &did);
         if (!refused && d->live != BRIDGE_TRUE && !did && !h->counts.said) {
             did = look(&h->ct, DEPLOY_LOOK_ALL);
             refused = did < 0;
         }
     }
-    end_run(h, refused, left);
+    end_run(h, spent);
     return (refused || h->counts.failed || h->ct.failed ? 1 : 0);
 }

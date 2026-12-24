@@ -14,7 +14,9 @@ This file does one look: it reads the content paths, meets the changed files, an
 
 Then `look` reads again each file that did not read, with `retry_unread`.
 It writes the line of a full room, and reloads the held changes with `reload_held`: `docs/intern/deployment/content_held.c.md`.
-Then it sorts the found files, and loads them.
+Then it takes the found files with `content_take_found`, and loads them.
+
+When a path fails, the look gives -1 and loads nothing. The files that it met keep the note `found`, and `content_left.c` counts them as work of the next look.
 
 `read_path` reads one path whole. It first clears the seen marks of the files of that path.
 Then it walks the path with `see_file`, and `drop_gone` drops the files of that path that the walk did not see.
@@ -26,7 +28,7 @@ It notes in `at` of the slot the content path that holds the file.
 
 The bytes belong to the folder, so `read_file` copies them when it meets a file whose hash mark changed.
 It allocates one block for the `handed_t` and its bytes, so one `free` gives both back. An unchanged file costs no allocation.
-`order_files` sorts the found files by identity, then by path.
+A file that is a module sets the note `found` of its slot. A file that is no module any more clears it.
 
 ## A file that the system does not open
 

@@ -5,6 +5,11 @@
 */
 #include "edges.h"
 
+uint64_t os_get_now(void)
+{
+    return (0);
+}
+
 int walk_path(content_t *c, uint32_t at, see_fn *see, void *ud)
 {
     const edges_t *g = edges_get();

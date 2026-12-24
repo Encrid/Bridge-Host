@@ -198,6 +198,7 @@ phases = ["update"]
 again = {}
 rounds = 16
 [content]
+gone = 0
 paths = ["first", "second"]
 files = 2
 [backend.wasm]

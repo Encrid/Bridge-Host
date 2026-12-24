@@ -12,12 +12,16 @@ static void turn(deploy_content_t *c)
     int did = 0;
 
     g->stops = !ends_pick(4);
+    g->clock += ends_draw_step();
     if (!ends_change())
         ends_fail("the content is not written");
     did = deploy_content_look(c, DEPLOY_LOOK_ALL);
-    for (uint32_t i = 0; rests && did > 0 && i < ENDS_LOOKS; i++) {
-        g->clock += g->settle * 1'000'000ULL;
-        did = deploy_content_look(c, DEPLOY_LOOK_ALL);
+    ends_check_gone();
+    if (rests)
+        ends_unlock();
+    for (uint32_t i = 0; rests && (!i || did > 0) && i < ENDS_LOOKS; i++) {
+        g->clock += i ? (g->settle + g->gone) * 1'000'000ULL : 0;
+        did = deploy_content_look(c, DEPLOY_LOOK_NOTICES);
     }
     if (did && (rests || did < 0))
         ends_fail("the looks do not come to rest");
@@ -32,7 +36,7 @@ const char *ends_check(void)
     deploy_t *d = ends_make_place() ? deploy_open(g->deployment, "c") : nullptr;
     deploy_content_t *c = d ? deploy_content_open(d, &bridge) : nullptr;
 
-    if (!c || deploy_content_look(c, DEPLOY_LOOK_FIRST))
+    if (!c || deploy_content_look(c, DEPLOY_LOOK_FIRST) < 0)
         ends_fail("the content does not open");
     for (uint32_t i = 0; !g->fault && i < ENDS_TURNS; i++)
         turn(c);

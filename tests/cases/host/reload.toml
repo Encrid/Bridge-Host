@@ -147,6 +147,7 @@ phases = ["update"]
 again = {}
 rounds = 16
 [content]
+gone = 0
 paths = ["d"]
 [backend.wasm]
 library = "{bb_wasm}/bridge_wasm"

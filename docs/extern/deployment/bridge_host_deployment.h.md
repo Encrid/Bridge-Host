@@ -84,11 +84,13 @@ Thus the host knows at most 1 module of a name. A reload that gives 0 ends the o
 A file whose new bytes hold a module of another name replaces nothing. The old module stays, until its file goes.
 A module that `content.load`, `ask` or a missing backend left out was never given to `load`, so it gets no end.
 
+A loaded module gets its `unload` only after its file was absent for `content.gone` milliseconds: `docs/usage/host.md`. Until then, each look counts the missing file as work.
+
 `unload` can also be refused, for example when an error stopped the world. The module then still runs, and the library keeps it.
 It asks again at the end of a look, but only after a later `load`, `reload` or `unload` gave 0. If the file comes back first, the module goes on, and new bytes go to `reload`.
 
 New bytes are bytes that differ from those of the module that runs, also when the library read them before the file went.
-When a file came back and goes again, the library asks at once.
+When a file came back and goes again, the library waits for `content.gone` again, and then asks.
 `deploy_content_unload` asks 1 time for each loaded module, and keeps none of them.
 
 The line `unloaded: <identity>: <file> is gone` comes only when `unload` gave 0. The library writes no line for a refused `unload`: the records of Bridge tell why.

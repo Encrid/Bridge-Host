@@ -10,13 +10,15 @@
     #include <stdint.h>
 
     #include "bridge_host_deployment.h"
+    #include "os.h"
 
 constexpr uint32_t ENDS_SEEDS = 4096;
 constexpr uint32_t ENDS_TURNS = 24;
 constexpr uint32_t ENDS_LOOKS = 12;
 constexpr uint32_t ENDS_FILES = 5;
 constexpr uint32_t ENDS_NAMES = 3;
-constexpr uint32_t ENDS_REACH = 7;
+constexpr uint32_t ENDS_REACH = 12;
+constexpr uint32_t ENDS_SOLO = 3;
 constexpr uint32_t ENDS_NONE = 255;
 constexpr size_t ENDS_PATH = 1024;
 
@@ -33,7 +35,12 @@ enum ends_reach : uint32_t {
     REACH_RUN,
     REACH_KEPT,
     REACH_STOPPED,
-    REACH_BACK
+    REACH_BACK,
+    REACH_SAME,
+    REACH_SWAPPED,
+    REACH_PAIR,
+    REACH_EXACT,
+    REACH_LOCKED
 };
 
 typedef struct {
@@ -48,9 +55,16 @@ typedef struct {
     ends_bytes_t has;
     ends_bytes_t was;
     ends_bytes_t held;
+    ends_bytes_t saw;
     uint64_t came;
+    uint64_t went;
+    uint32_t told;
     bool there;
     bool given;
+    bool gave;
+    bool undone;
+    bool locked;
+    bool unseen;
     uint8_t pad[6];
 } ends_file_t;
 
@@ -76,15 +90,17 @@ typedef struct {
     uint32_t last;
     uint32_t waits;
     uint32_t settle;
+    uint32_t gone;
     bool mutant;
     bool stops;
     bool ending;
-    uint8_t pad;
+    uint8_t pad[5];
     const char *cut;
     const char *fault;
     const char *scratch;
     const char *presets;
     char folder[ENDS_PATH];
+    char solo[ENDS_PATH];
     char deployment[ENDS_PATH];
 } ends_t;
 
@@ -120,7 +136,29 @@ bool ends_is_held(uint32_t file);
 
 bool ends_is_kept(uint32_t file);
 
+const ends_name_t *ends_get_holder(uint32_t file);
+
+void ends_name_place(uint32_t at);
+
+void ends_path(char *path, uint32_t file);
+
+bool ends_write_solo(void);
+
+void ends_unlock(void);
+
+char *ends_read_file(os_folder_t *in, const char *name, size_t *len);
+
+bool ends_is_late(const ends_file_t *f);
+
+void ends_take_away(ends_file_t *f, uint32_t at);
+
+bool ends_come_back(ends_file_t *f, uint32_t at);
+
+uint64_t ends_draw_step(void);
+
 void ends_check_rest(void);
+
+void ends_check_gone(void);
 
 void ends_check_run(void);
 

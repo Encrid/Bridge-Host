@@ -49,6 +49,7 @@ const key_rule_t WORLD_KEYS[] = {
     { "depth", CHECK_COUNT, 4, offsetof(deployment_t, depth), 0, "content",
         false },
     { "settle", CHECK_ROUNDS, 0, 0, 0, "content", false },
+    { "gone", CHECK_ROUNDS, 0, 0, 0, "content", false },
     { "socket", CHECK_FLAG, 1, offsetof(deployment_t, inspector.socket), 0,
         "inspector", true },
     { "address", CHECK_ADDRESS, 4, offsetof(deployment_t, inspector.address),

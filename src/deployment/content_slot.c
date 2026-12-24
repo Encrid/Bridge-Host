@@ -47,5 +47,6 @@ void drop_gone(content_t *c, look_t *lk, uint32_t at)
 {
     for (uint32_t i = 0; i < c->dp->d.files; i++)
         if (!c->files[i].gone && content_is_gone(&c->files[i], at))
-            lk->did += content_drop(c, &c->files[i]);
+            lk->did += content_is_missing(c, &c->files[i])
+                || content_drop(c, &c->files[i]);
 }

@@ -66,3 +66,13 @@ uint32_t stops_get_running(uint32_t name)
         }
     return (STOPS_NONE);
 }
+
+void stops_drop_modules(void)
+{
+    stops_t *g = stops_get();
+
+    for (uint32_t i = 0; i < STOPS_VARIANTS; i++) {
+        free(g->bytes[i]);
+        g->bytes[i] = nullptr;
+    }
+}

@@ -73,9 +73,13 @@ static int run_row(int count, char **words)
 
 int main(int argc, char **argv)
 {
+    int status = 0;
+
     stops_get()->args = argv;
     if (argc != 5 || !read_seeds(argv[1]) || !stops_read_modules())
         return (printf("give a file of seeds, the presets, the backend and "
             "the modules\n"), 2);
-    return (rows_run(run_row));
+    status = rows_run(run_row);
+    stops_drop_modules();
+    return (status);
 }

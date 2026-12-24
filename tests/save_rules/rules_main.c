@@ -13,7 +13,7 @@
 static const rule_t RULES[] = {
     { "roundtrip", seed_roundtrip, "spoil",
         { "kept-ids", "new-ids", "bit-on", "bit-off" } },
-    { "only", seed_only, "all", { "chosen-9", "chosen-12", nullptr, nullptr } },
+    { "only", seed_only, "all", { "1-id", "2-ids", "3-ids", nullptr } },
     { "damage", seed_damage, "none", { "cut", "flip", "past-len", nullptr } },
     { "remap", seed_remap, "lost",
         { "to-saved", "outside", "zero", "kept-saved" } }

@@ -73,7 +73,7 @@ static bool read_column(save_load_t *l, save_type_in_t *t, bool write)
     if (write && t->world != SAVE_NONE) {
         save_take_refs(l, t);
         save_take_heads(l, t);
-        good = good && (!rows || save_map_heads(l, t));
+        good &= save_map_heads(l, t);
     }
     for (uint32_t r = 0; r < rows && good; r++)
         good = read_row(l, t, write);

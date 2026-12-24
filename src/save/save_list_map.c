@@ -7,6 +7,15 @@
 
 #include "save.h"
 
+#if defined(BH_TEST_CUT_LISTS) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_LISTS is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_LISTS
+constexpr bool CUT_LISTS = true;
+#else
+constexpr bool CUT_LISTS = false;
+#endif
+
 static bool map_head(save_load_t *l, const save_type_in_t *t,
     const bridge_relay_t *r, uint32_t i)
 {
@@ -20,7 +29,7 @@ static bool map_head(save_load_t *l, const save_type_in_t *t,
         return (false);
     for (uint32_t j = 0; j < t->head_count; j++) {
         memcpy(&h, l->value + now[0], sizeof(h));
-        if (h.count == one.count)
+        if (h.count == one.count && !CUT_LISTS)
             l->from[j] = i;
         now += SAVE_HEAD_WORDS;
     }

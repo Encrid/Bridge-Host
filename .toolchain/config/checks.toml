@@ -169,7 +169,7 @@ why = "state_is_path receives a value that points at an entry of the named file,
 
 [[branches.exception]]
 path = "src/deployment/config/config_say.c"
-line = 31
+line = 43
 col = 25
 side = "false"
 why = "config_find sets f.at whenever it sets f.other, so f.other is never set on its own."

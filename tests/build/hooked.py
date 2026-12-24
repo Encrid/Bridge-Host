@@ -59,6 +59,13 @@ def made(root, repo):
     git(repo, 'commit', '-q', '--no-verify', '-m', 'feat(test): add the toolchain')
 
 
+def written(path, text):
+    # Its own process writes the hook. A process that another thread starts here can hold a file that this process
+    # has open for writing, and Linux then refuses to run the hook: Text file busy.
+    subprocess.run([sys.executable, '-I', '-c', 'import sys; open(sys.argv[1], "wb").write(sys.stdin.buffer.read())',
+                    str(path)], input=text.encode('utf-8'), check=True)
+
+
 def editor(case, lines):
     script = case / 'editor.py'
     script.write_text('import sys\nfrom pathlib import Path\npath = Path(sys.argv[1])\n'
@@ -79,8 +86,7 @@ def special(root, case, repo, hook, mode):
         start = text.index('python=') + len('python=')
         end = text.index('\n', start)
         if mode == 'gone':
-            hook.write_text(text[:start] + "'%s'" % (case / 'nowhere' / 'python').as_posix() + text[end:],
-                            encoding='utf-8', newline='\n')
+            written(hook, text[:start] + "'%s'" % (case / 'nowhere' / 'python').as_posix() + text[end:])
         committed(repo, 'the checkout', True, 1)
     elif mode in ('note', 'note-not'):
         committed(repo, 'the checkout', True, 1, ['-m', '# a note'] if mode == 'note' else [])

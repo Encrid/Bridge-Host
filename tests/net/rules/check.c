@@ -49,23 +49,24 @@ static bool same_items(const plan_t *p)
 static bool place_ok(const net_candidate_t *c, const net_budget_t *b,
     room_t *f)
 {
-    uint32_t free = b->mtu - b->header;
+    const uint32_t free = b->mtu - b->header;
+    const bool fits = f->open && c->bytes <= f->room
+        && f->spent + c->bytes <= b->budget;
 
     if (c->datagram == NET_TOO_LARGE)
         return (c->bytes > free);
     if (c->bytes > free)
         return (false);
-    if (c->datagram == NET_HELD)
-        return (f->spent + b->header + c->bytes > b->budget);
-    if (c->datagram == f->open) {
+    if (!fits && f->spent + b->header + c->bytes > b->budget)
+        return (c->datagram == NET_HELD);
+    if (!fits) {
         f->spent += b->header;
-        f->room[f->open++] = free;
+        f->room = free;
+        f->open++;
     }
-    if (c->datagram >= f->open || c->bytes > f->room[c->datagram])
-        return (false);
-    f->room[c->datagram] -= c->bytes;
+    f->room -= c->bytes;
     f->spent += c->bytes;
-    return (f->spent <= b->budget);
+    return (c->datagram == f->open - 1);
 }
 
 bool plan_check(plan_t *p, bool mutant, char *fault)

@@ -13,6 +13,7 @@ static void round_of(rig_t *r, uint64_t *x, uint32_t *reach)
         "hp:%u:%d", "x:%u:%d", "kill:%u:%d", "loseacks:%u:%d" };
     uint32_t a = 100 + pick(x, 16);
     const uint32_t op = pick(x, 6);
+    const bool dead = op > 1 && op < 5 && !fake_at(&r->world, a);
     int v = 0;
 
     if (op < 4)
@@ -20,7 +21,7 @@ static void round_of(rig_t *r, uint64_t *x, uint32_t *reach)
     else if (op == 5)
         a = pick(x, 3);
     say(r, OPS[op], a, v);
-    reach[op < 2 ? 0 : op - 1] += op != 5 || a > 0;
+    reach[op < 2 ? 0 : op - 1] += !dead && (op != 5 || a > 0);
     if (pick(x, 2) == 0)
         return;
     (void)rig_op(r, "step");

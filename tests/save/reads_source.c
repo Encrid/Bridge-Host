@@ -40,7 +40,7 @@ static int list_tables(void *ud, bridge_table_row_t *out, int max)
 {
     int fault = ((fake_t *)ud)->fault;
     const bridge_table_row_t rows[] = { { 1, 2, IDS_ONE, 0, {} },
-        { 2, 1, IDS_TWO, 0, {} } };
+        { 2, 1, IDS_TWO, 0, {} }, { 3, 0, nullptr, 1, {} } };
     const bridge_table_row_t huge[] = { { 1, (1U << 31) + 1, IDS_ONE, 0,
         {} }, { 2, (1U << 31) + 1, IDS_TWO, 0, {} } };
 
@@ -49,7 +49,8 @@ static int list_tables(void *ud, bridge_table_row_t *out, int max)
     if (out)
         memcpy(out, fault == FAKE_HUGE ? huge : rows, (size_t)max
             * sizeof(*out));
-    return (fault == FAKE_TABLES_CHANGE && out ? 1 : 2);
+    return (fault == FAKE_TABLES_CHANGE && out ? 1
+        : 2 + (fault == FAKE_KEPT));
 }
 
 static int table_types(void *ud, uint32_t table, uint32_t *out, int max)
@@ -75,7 +76,8 @@ static int read_column(void *ud, uint32_t table, uint32_t type,
     const bridge_column_t columns[] = {
         { BODIES, nullptr, sizeof(fake_body_t), 2 },
         { LIT, LIT_BITS, 1, 2 }, { nullptr, nullptr, 0, 1 },
-        { VECS, nullptr, 8, 1 } };
+        { VECS, nullptr, 8, 1 }, { nullptr, ALL_ON, 0, 0 },
+        { nullptr, ALL_ON, 0, 0 } };
 
     if (((fake_t *)ud)->fault == FAKE_COLUMN)
         return (0);

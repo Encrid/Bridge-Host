@@ -266,6 +266,9 @@ The load calls the relay on a zero value of each saved type with rows, before it
 The load checks the whole save, the types, the losses and the ids before its first spawn. Thus each fault of the save writes nothing.
 A refusal of the target stops the load: the spawns and the values before it stay.
 
+Before the first row of each such type, it also calls `relay` 1 time for each list and text of the saved type. In that value only 1 head is not zero: `at` is 0 and `count` is 1.
+`lost` is null in these calls, and the head of now with a count of 1 is the field that the list goes to. So a `relay` of a host carries a head as `bridge_relay` does.
+
 The load relays each field, also of a type whose layout did not change. Each load makes its own map of ids.
 A copy of entities into another world is a save and a load with `SAVE_NEW_IDS`, which remaps each reference.
 A move is that copy, then a destroy of each source, so it has no call of its own: Minimal.

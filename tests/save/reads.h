@@ -49,7 +49,8 @@ enum fake_fault : int {
     FAKE_TEXT_LATE = 38,
     FAKE_TYPES_TWICE = 39,
     FAKE_ALL_ON = 40,
-    FAKE_FLAGS_PLAIN = 41
+    FAKE_FLAGS_PLAIN = 41,
+    FAKE_KEPT = 42
 };
 
 enum write_fault : int {

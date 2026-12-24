@@ -19,7 +19,7 @@ process = "script"
 run = ["{out}/net-rules-cut-round{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "quantize\n"
-claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule quantize: "] }
+claims = { status = 0, matches = ["seed [0-9]+: quantize of [^:]+: -?[0-9]+, not -?[0-9]+"], line = ["status 1"], lacks = ["rule quantize: "] }
 false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
 
 [[case]]
@@ -28,7 +28,7 @@ process = "script"
 run = ["{out}/net-rules-cut-tenth{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "refuse\n"
-claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule refuse: "] }
+claims = { status = 0, matches = ["seed [0-9]+: decode of a faulted record of [0-9]+ bytes is not refused"], line = ["status 1"], lacks = ["rule refuse: "] }
 false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
 
 [[case]]
@@ -37,7 +37,7 @@ process = "script"
 run = ["{out}/net-rules-cut-mask{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "refuse\n"
-claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule refuse: "] }
+claims = { status = 0, matches = ["seed [0-9]+: decode of a faulted record of [0-9]+ bytes is not refused"], line = ["status 1"], lacks = ["rule refuse: "] }
 false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
 
 [[case]]
@@ -46,7 +46,7 @@ process = "script"
 run = ["{out}/net-rules-cut-fits{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "refuse\n"
-claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule refuse: "] }
+claims = { status = 0, matches = ["seed [0-9]+: decode of a float of 4 bytes to [0-9]+ over [^ ]+ is not refused"], line = ["status 1"], lacks = ["rule refuse: "] }
 false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
 
 [[case]]
@@ -55,7 +55,7 @@ process = "script"
 run = ["{out}/net-rules-cut-tie{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "schedule\n"
-claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule schedule: "] }
+claims = { status = 0, matches = ["seed [0-9]+: entity [0-9]+: out of order"], line = ["status 1"], lacks = ["rule schedule: "] }
 false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
 
 [[case]]
@@ -64,7 +64,7 @@ process = "script"
 run = ["{out}/net-rules-cut-age{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "schedule\n"
-claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule schedule: "] }
+claims = { status = 0, matches = ["seed [0-9]+: entity [0-9]+: priority [0-9]+"], line = ["status 1"], lacks = ["rule schedule: "] }
 false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
 
 [[case]]
@@ -73,7 +73,7 @@ process = "script"
 run = ["{out}/net-rules-cut-overlap{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "layout\n"
-claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule layout: "] }
+claims = { status = 0, matches = ["seed [0-9]+: layout gives '[^']*', not 'field [0-9]+: bytes [0-9]+ to [0-9]+, out of order or past"], line = ["status 1"], lacks = ["rule layout: "] }
 false = { run = ["{out}/net-rules{exe}", "{seeds}"] }
 
 [[case]]
@@ -82,5 +82,5 @@ process = "script"
 run = ["{out}/net-rules-cut-inf-scale{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "layout\n"
-claims = { status = 0, matches = ["seed [0-9]+: "], line = ["status 1"], lacks = ["rule layout: "] }
+claims = { status = 0, matches = ["seed [0-9]+: layout gives '[^']*', not 'field [0-9]+: kind [0-9]+ of [48] bytes, scale inf'"], line = ["status 1"], lacks = ["rule layout: "] }
 false = { run = ["{out}/net-rules{exe}", "{seeds}"] }

@@ -60,13 +60,14 @@ static bool change_file(uint32_t at, const char *path)
     ends_file_t *f = &ends_get()->files[at];
     const ends_bytes_t old = f->has;
     const bool held = ends_is_held(at);
+    const bool was = f->there;
     const bool goes = !ends_pick(held ? 2 : 4);
 
     f->held = held && !f->unseen ? old : f->held;
     f->came = ++ends_get()->now;
     if (goes) {
         ends_take_away(f, at);
-        return (!os_path_entry(path) || !os_path_remove(path));
+        return (!was || !os_path_remove(path));
     }
     f->has = draw_bytes(f);
     if (!f->there)
@@ -80,12 +81,13 @@ static bool change_file(uint32_t at, const char *path)
 
 bool ends_change(void)
 {
-    char path[ENDS_PATH + 16] = "";
+    char path[ENDS_PATH + 32] = "";
     bool good = ends_make_folders();
 
     for (uint32_t i = 0; good && i < ENDS_FILES; i++) {
         ends_path(path, i);
-        if (!ends_is_away(i) && ends_pick(3) < 1U + ends_is_kept(i))
+        if (!ends_get()->away[ends_folder_of(i)]
+            && ends_pick(3) < 1U + ends_is_kept(i))
             good = change_file(i, path);
     }
     return (good && ends_remove_folders());

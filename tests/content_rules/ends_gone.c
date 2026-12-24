@@ -17,8 +17,9 @@ bool ends_is_late(const ends_file_t *f)
 
 void ends_take_away(ends_file_t *f, uint32_t at)
 {
-    if (f->there) {
+    if (f->there)
         f->was = f->has;
+    if (f->there && !(f->unseen && f->undone)) {
         f->unmet = true;
         f->told = 0;
         f->undone = !ends_get_holder(at);

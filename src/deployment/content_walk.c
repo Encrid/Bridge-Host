@@ -5,11 +5,17 @@
 */
 #include "deploy.h"
 
-static os_folder_t *open_sub(const listed_t *at, const char *full, bool kept,
-    uint32_t levels)
+static os_folder_t *open_sub(const walk_t *w, const listed_t *item,
+    const char *full, uint32_t levels)
 {
-    return (kept && at->is_folder && levels > 1 ? os_folder_open(full)
-        : nullptr);
+    os_folder_t *sub = nullptr;
+
+    if (!item->is_folder || levels < 2)
+        return (nullptr);
+    sub = os_folder_open(full);
+    if (!sub && os_path_entry(full))
+        content_keep(w->c, w->at, full);
+    return (sub);
 }
 
 static bool walk_folder(const walk_t *w, os_folder_t *in, const char *path,
@@ -25,7 +31,7 @@ static bool walk_folder(const walk_t *w, os_folder_t *in, const char *path,
         full = join_path(path, l.items[i].name);
         walked = full != nullptr;
         kept = walked && !is_ignored(w->c, full);
-        sub = open_sub(&l.items[i], full, kept, levels);
+        sub = kept ? open_sub(w, &l.items[i], full, levels) : nullptr;
         if (sub)
             walked = walk_folder(w, sub, full, levels - 1);
         if (kept && !l.items[i].is_folder)
@@ -39,7 +45,7 @@ static bool walk_folder(const walk_t *w, os_folder_t *in, const char *path,
 
 int walk_path(content_t *c, uint32_t at, see_fn *see, void *ud)
 {
-    const walk_t w = { c, see, ud };
+    const walk_t w = { c, see, ud, at };
     os_folder_t *in = os_folder_open(c->dp->paths[at]);
     bool walked = false;
 

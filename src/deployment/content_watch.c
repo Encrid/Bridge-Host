@@ -22,9 +22,7 @@ static void start_watch(const content_t *c, uint32_t at)
     else if (!w->file)
         w->w = os_watch_start(path, c->dp->d.depth);
     free(folder);
-    w->lost = entry <= 0 && !w->w;
-    if (!w->w && !w->lost)
-        say("cannot watch '%s': read at each round\n", path);
+    w->lost = !w->w && os_path_entry(path) <= 0;
 }
 
 static int take_names(content_t *c, seeing_t *s)
@@ -65,8 +63,9 @@ int look_path(content_t *c, enum deploy_look kind, seeing_t *s)
     w->missing = false;
     w->shut = false;
     read = read_path(c, s);
-    if (w->shut && !shut)
-        say("cannot read '%s'\n", c->dp->paths[s->at]);
+    if (read >= 0 && again && !w->w && !w->lost)
+        say("cannot watch '%s': read at each round\n", c->dp->paths[s->at]);
+    w->told = w->told && w->shut;
     w->read = w->read || read >= 0;
     w->unread = content_is_unread(read);
     return (read);

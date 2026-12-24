@@ -12,7 +12,8 @@ void ends_unlock(void)
 {
     for (uint32_t i = 0; i < ENDS_FILES; i++)
         ends_get()->files[i].locked = false;
-    ends_get()->shut = false;
+    ends_get()->shut = SHUT_NONE;
+    ends_get()->error = false;
 }
 
 char *ends_read_file(os_folder_t *, const char *name, size_t *len)
@@ -20,7 +21,7 @@ char *ends_read_file(os_folder_t *, const char *name, size_t *len)
     static char bytes[256];
     const uint32_t at = (uint32_t)(name[0] - '0') % ENDS_FILES;
     ends_file_t *f = &ends_get()->files[at];
-    char path[ENDS_PATH + 16] = "";
+    char path[ENDS_PATH + 32] = "";
     FILE *file = nullptr;
 
     if (!strstr(name, ".wasm") || !f->there)

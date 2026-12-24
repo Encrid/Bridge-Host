@@ -38,7 +38,8 @@ The host fixes these parts. A deployment cannot state them, for the reason that 
 | `host_unload_all` | Unload the modules that stay at the end, by the pairs. |
 | `walk_path`, `walk_file`, `walk_name`, `is_ignored`, `join_path` | Walk one content path, walk a path that is no open folder, read one file, test an ignored path, and join a path. |
 | `list_folder`, `free_listing` | List the entries of a folder in the order of their names, and free the list. |
-| `see_file`, `read_path`, `look_path`, `retry_unread`, `stop_watches` | Read one file, read a path whole, look at one path, read again the files that failed, and stop the watches. |
+| `see_file`, `content_note_seen`, `content_keep` | Read one file, note a file as seen, and keep the modules of a path that does not open. |
+| `read_path`, `look_path`, `retry_unread`, `stop_watches` | Read a path whole, look at one path, read again the files that failed, and stop the watches. |
 | `find_file`, `keep_path`, `content_is_missing`, `drop_gone` | Find the slot of a path, keep a path in its slot, test for a missing file, and free the slots of the gone files. |
 | `meet`, `may_arrive`, `load_found`, `make_artifact` | Read a met file, ask whether it may load, load it, and build its artifact. |
 | `show_config`, `show_module`, `take_lock` | Show a configuration, show one module, and take the run lock. |

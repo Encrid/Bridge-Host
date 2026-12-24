@@ -11,4 +11,6 @@
 
 os_folder_t *real_open(const char *path);
 
+int real_entry(const char *path);
+
 #endif

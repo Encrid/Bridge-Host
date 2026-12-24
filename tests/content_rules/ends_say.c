@@ -16,6 +16,7 @@ static void take_load(ends_t *g, uint32_t at)
     n->file = at;
     n->runs = g->files[at].saw;
     g->files[at].gave = true;
+    g->files[at].undone = false;
     g->files[at].given = !memcmp(&n->runs, &g->files[at].has,
         sizeof(n->runs));
     if (n->runs.id != n->id)

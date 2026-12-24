@@ -26,16 +26,35 @@ bool walk_name(const char *path, see_fn *see, void *ud)
     return (seen);
 }
 
-static void keep_all(content_t *c, uint32_t at)
+static bool is_below(const file_t *f, uint32_t at, const char *folder)
 {
-    file_t *f = c->files;
+    const size_t len = folder ? strlen(folder) : 0;
 
-    c->watches[at].shut = true;
+    if (!f->path || f->at != at)
+        return (false);
+    return (!len || (!strncmp(f->path, folder, len) && f->path[len] == '/'));
+}
+
+void content_keep(content_t *c, uint32_t at, const char *folder)
+{
+    watch_t *w = &c->watches[at];
+    file_t *f = c->files;
+    uint32_t kept = 0;
+
     for (uint32_t i = 0; i < c->dp->d.files; i++, f++) {
-        if (f->at != at)
+        if (!is_below(f, at, folder))
             continue;
-        content_note_seen(f, at);
+        kept++;
+        w->told |= f->unread;
+        if (!f->gone)
+            content_note_seen(f, at);
     }
+    if (folder && !kept)
+        return;
+    if (!w->told)
+        say("cannot read '%s'\n", folder ? folder : c->dp->paths[at]);
+    w->told = true;
+    w->shut = true;
 }
 
 int walk_file(content_t *c, uint32_t at, see_fn *see, void *ud)
@@ -49,6 +68,6 @@ int walk_file(content_t *c, uint32_t at, see_fn *see, void *ud)
         return (-1);
     }
     if (os_path_entry(path))
-        keep_all(c, at);
+        content_keep(c, at, nullptr);
     return (0);
 }

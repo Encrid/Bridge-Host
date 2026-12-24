@@ -67,7 +67,7 @@ The step keeps the output of `scope.py` in a variable first. Thus a fault of the
 
 The variable `PYTHONUNBUFFERED` makes the runner write each line at once. Thus a job that stops at its limit still shows its last case.
 
-The job `check` has a job for each target, with the name `check (<target>, <runner>, <architecture>)`. The rules of the branches `dev` and `main` ask for these 6 names.
+The job `check` has a job for each target, with the name `check (<target>, <runner>, <architecture>)`. The rules of the branches `dev` and `main` ask for these 5 names.
 Each such job waits for all the jobs of `gate`, and passes only if each of them passed.
 
 ## The cache of zig

@@ -8,7 +8,7 @@
 void save_spend(save_texts_t *x, uint64_t steps)
 {
     x->steps += steps;
-    x->bad |= x->steps > SAVE_STEPS_MOST;
+    x->bad |= x->steps > save_most_steps();
 }
 
 uint32_t save_count_next(const save_type_t *t, uint64_t *steps,

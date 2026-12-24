@@ -2,7 +2,7 @@
 
 This file limits the time of the walks of `save_texts.c`.
 
-A small forged file can state structs in structs whose paths are too many to walk. So the walk counts steps, and is bad past `SAVE_STEPS_MOST`.
+A small forged file can state structs in structs whose paths are too many to walk. So the walk counts steps, and is bad past the count of `save_most_steps`: `docs/intern/save/limit_most.c.md`.
 `save_count_next` carries the count from type to type. Thus all types of 1 save share 1 limit, and many types cannot add up to a long time.
 
 ## Functions

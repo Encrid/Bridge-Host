@@ -98,5 +98,6 @@ int main(int argc, char **argv)
 {
     if (argc < 2 || !read_seeds(argv[1]))
         return (printf("no seeds file\n"), 2);
+    rule_reach()->steps = argc > 2 ? strtoull(argv[2], nullptr, 10) : 1U << 26;
     return (rows_run(run));
 }

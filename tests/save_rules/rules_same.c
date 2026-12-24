@@ -49,6 +49,6 @@ int rule_reach_check(const rule_t *rule)
             missed += printf("seed all: %s never reached %s\n", rule->name,
                 rule->items[i]) > 0;
     }
-    *rule_reach() = (reach_t){};
+    *rule_reach() = (reach_t){ .steps = rule_reach()->steps };
     return (missed);
 }

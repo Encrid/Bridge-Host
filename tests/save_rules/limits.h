@@ -18,7 +18,6 @@ constexpr size_t LIMIT_FILE = 1U << 19;
 constexpr uint32_t LIMIT_SEEN = 4096;
 constexpr uint32_t LIMIT_ITEMS = 3000;
 constexpr uint32_t LIMIT_SMALL = 1U << 16;
-constexpr uint64_t LIMIT_STEPS = 1U << 26;
 constexpr uint32_t LIMIT_LONG = 1U << 27;
 constexpr uint32_t LIMIT_TABLES = 5;
 constexpr uint32_t LIMIT_IDS = 1024;

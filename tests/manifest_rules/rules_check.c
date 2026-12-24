@@ -20,7 +20,7 @@ static bool same(const manifest_t *m, const said_t *s, const image_t *im)
 
 got_t read_copy(const image_t *im, size_t len, const said_t *s)
 {
-    unsigned char *copy = calloc(2 * IMAGE_MOST, 1);
+    unsigned char *copy = calloc(im->len + IMAGE_SPACE, 1);
     manifest_t m;
     got_t got = { "no memory", false, false };
 
@@ -36,15 +36,18 @@ got_t read_copy(const image_t *im, size_t len, const said_t *s)
 
 bool rule_read(gen_t *g, uint64_t seed, bool mutant)
 {
-    said_t s;
-    image_t im;
+    static said_t s;
+    static image_t im;
     got_t got;
 
     say(g, &s, 0);
+    if (g->index % 5 == 4)
+        say_long(&s, WORDS_MOST);
     make(g, &im, &s);
     got = read_copy(&im, im.len - (mutant ? 1 : 0), &s);
     g->reach[im.kind]++;
     g->reach[FORMATS] += strlen(s.identity) == 127;
+    g->reach[FORMATS + 1] += s.len == WORDS_MOST;
     if (!got.same)
         return (printf("seed %" PRIu64 ": %s image reads '%s'\n", seed,
             im.backend, got.why ? got.why : "(other)"), false);
@@ -66,8 +69,8 @@ static bool cut_fails(const image_t *im, const said_t *s, size_t cut,
 
 bool rule_cut(gen_t *g, uint64_t seed, bool mutant)
 {
-    said_t s;
-    image_t im;
+    static said_t s;
+    static image_t im;
 
     say(g, &s, 0);
     make(g, &im, &s);

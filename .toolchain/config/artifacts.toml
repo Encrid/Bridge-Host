@@ -648,7 +648,7 @@ kind = "program"
 test = true
 sources = ["tests/host_rules/*.c", "src/deployment/**/*.c", "src/manifest/*.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
-defines = ['LIBRARY_SUFFIX="{library}"']
+defines = ["malloc=rules_malloc", 'LIBRARY_SUFFIX="{library}"']
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
 
@@ -671,6 +671,16 @@ sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "
 include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
 defines = ["BH_TEST_CUT_LISTS=1", "BH_TEST_BUILD=1"]
 flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "manifest-rules-cut"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_rules/*.c", "tests/manifest_rules_cut/*.c"]
+include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/manifest.a"]
 
 [[artifact]]
 name = "manifest_rules_cut_pe"
@@ -797,8 +807,9 @@ name = "host-config-rules-cut"
 part = "host"
 kind = "program"
 test = true
-sources = ["tests/host_rules/*.c", "tests/host_rules_cut/*.c"]
+sources = ["tests/host_rules/*.c", "tests/host_rules_cut/*.c", "src/deployment/toml/toml_text.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "tests/host_rules", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ["malloc=rules_malloc"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
 

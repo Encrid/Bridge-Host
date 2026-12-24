@@ -23,7 +23,7 @@ static void say_identity(gen_t *g, said_t *s, int fault)
     bool cut = false;
 
     if (fault != 6)
-        name = 3 + gen_below(g, 125);
+        name = 4 + gen_below(g, 124);
     cut = gen_below(g, 2);
     *s = (said_t){ .abi = 1 + (int64_t)gen_below(g, UINT32_MAX) };
     if ((cut || !g->index) && fault != 6)

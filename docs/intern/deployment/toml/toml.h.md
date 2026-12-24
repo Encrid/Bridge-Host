@@ -20,6 +20,7 @@ The cursor owns the array of the current table, and the reader frees it.
 | `toml_read` | Reads a whole text into a `toml_t`. |
 | `toml_refuse`, `toml_skip` | Keep the first reason, and step over spaces and tabs. |
 | `toml_read_pair`, `toml_read_inline`, `toml_read_key`, `toml_read_value`, `toml_read_text`, `toml_read_number` | Read one part of the grammar. |
+| `toml_measure_text` | Measures a text up to its last quote. |
 | `toml_go_in`, `toml_go_out` | Enter and leave a list or an inline table, up to `TOML_LEVELS`. |
 | `toml_add`, `toml_has_prefix` | Add a statement, and test a key prefix. |
 | `toml_is_same`, `toml_say` | Compare two values, and print one. |

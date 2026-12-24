@@ -1,4 +1,4 @@
-code = ["include/**", "src/manifest/**", "tests/manifest_rules/**", ".toolchain/runtime/rows.h", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["include/**", "src/manifest/**", "tests/manifest_rules/**", "tests/manifest_rules_cut/**", ".toolchain/runtime/rows.h", ".toolchain/config/**", ".toolchain/project.toml"]
 
 [[case]]
 name = "manifest image rules"
@@ -36,4 +36,13 @@ run = ["{out}/manifest_rules_cut_identity{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 stdin = "refuse\n"
 claims = { status = 0, matches = ["seed [0-9]+: refusal [0-9]+ gives '\\(read\\)'"], line = ["status 1"], lacks = ["rule refuse: "] }
+false = { run = ["{out}/manifest-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "a manifest with no limit of its bytes fails the refusal rule"
+process = "script"
+run = ["{out}/manifest-rules-cut{exe}", "{seeds}"]
+seeds = [1, 2]
+stdin = "refuse\n"
+claims = { status = 0, matches = ["seed [0-9]+: refusal 12 gives '\\(read\\)'"], line = ["status 1"], lacks = ["rule refuse: "] }
 false = { run = ["{out}/manifest-rules{exe}", "{seeds}"] }

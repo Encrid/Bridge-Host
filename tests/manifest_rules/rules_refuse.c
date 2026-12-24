@@ -9,6 +9,8 @@
 
 #include "rules_image.h"
 
+constexpr int LONG = 12;
+
 static const char *const WHY[REFUSALS] = {
     "neither a wasm module nor a library", "no manifest",
     "its manifest has a word with no zero byte at its end",
@@ -16,8 +18,17 @@ static const char *const WHY[REFUSALS] = {
     "its manifest does not begin with who it is",
     "its identity has more than 127 bytes", "states pinned twice",
     "states a pinned that cannot be", "states a abi that cannot be",
-    "states a abi that cannot be", "states no abi"
+    "states a abi that cannot be", "states no abi",
+    "its manifest has more than 65536 bytes"
 };
+
+void say_long(said_t *s, size_t bytes)
+{
+    memset(s->text + s->len, 'x', bytes - s->len);
+    s->text[s->len + 1] = '=';
+    s->text[bytes - 1] = '\0';
+    s->len = bytes;
+}
 
 static void trigger(image_t *im, const said_t *s, int fault)
 {
@@ -39,12 +50,14 @@ static void trigger(image_t *im, const said_t *s, int fault)
 
 bool rule_refuse(gen_t *g, uint64_t seed, bool mutant)
 {
-    said_t s;
-    image_t im;
+    static said_t s;
+    static image_t im;
     got_t got;
 
     for (int fault = 0; fault < REFUSALS; fault++) {
         say(g, &s, mutant ? -1 : fault);
+        if (fault == LONG && !mutant)
+            say_long(&s, WORDS_MOST + 1);
         make(g, &im, &s);
         if (!mutant)
             trigger(&im, &s, fault);

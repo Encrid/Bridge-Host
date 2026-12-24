@@ -17,6 +17,8 @@ static const rules_rule_t RULES[] = {
             "known-key-in-unknown-table" } },
     { "levels", rules_levels, "less", { "32-levels", "more-levels",
         "lists", "tables", "later-line" } },
+    { "texts", rules_texts, "other", { "read", "no-end",
+        "more-than-100" } },
     { "presets", rules_presets, "flat", { "256-files", "257-files",
         "clash", "local-file", "file-named-again" } },
 };

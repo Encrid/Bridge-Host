@@ -321,7 +321,7 @@ A module states its manifest in its file, as words that each end with a zero byt
 | `<key>=<value>` | The default of a key of the module, for example `scratch=65536` or `read=["game:Body"]`. |
 | `config.<name>=<value>` | The default of a setting. A value with more than 32 levels of lists and inline tables is read as a text. |
 
-Only the identity has a limit of length. No other word of the manifest has one.
+All the words of a manifest, each with its zero byte, take at most 65536 bytes. No word but the identity has a limit of its own.
 The host refuses a word with no `=` after the first word. It does not read a word with a key that it does not know.
 
 It refuses a word that it reads if the manifest states its key twice.
@@ -392,6 +392,7 @@ Finding the modules:
 - `its manifest does not begin with who it is`
 - `its identity has more than 127 bytes`
 - `its manifest has a word with no zero byte at its end`
+- `its manifest has more than 65536 bytes`
 - `its manifest is empty`
 - `states no abi`
 - `unloaded: <identity>: <file> is gone`

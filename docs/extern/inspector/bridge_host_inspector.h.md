@@ -226,7 +226,8 @@ A value in a request has the form that a value of an answer has, with these rule
 - A reference that keeps is the id of an entity. A text, a list, and a reference that clears or cascades take no value.
 - Null, and a value that is absent, give zeros.
 
-`world.set` starts from the value that the entity carries, so a field that the value does not name keeps its value.
+`world.set` starts from the value that the entity carries, so a field that the value does not name keeps its value. A field that is null keeps it too.
+A field of a struct in the value follows the same rule. An array, or a string for an array of `char`, replaces the whole field: each item after its end is 0.
 It takes no tag. It takes no type with a list or a text at any depth, since each one is a handle into the heap of the world.
 
 A value that breaks a rule gives `INSPECTOR_INVALID_PARAMS`: `value does not fit the type`.

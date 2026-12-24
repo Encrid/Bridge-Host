@@ -883,3 +883,22 @@ sources = ["tests/net/room_rules/*.c", "tests/net/room_rules_cut/*.c", "src/net/
 include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica", "tests/net/room_rules", "{toolchain}/runtime"]
 defines = ["calloc=rooms_calloc", "malloc=rooms_malloc"]
 flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-change-rules"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/change_rules/*.c", "tests/inspector/world_fake.c", "tests/inspector/world_spoil.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/change_rules", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/inspector.a"]
+
+[[artifact]]
+name = "inspector-change-rules-cut"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/change_rules/*.c", "tests/inspector/world_fake.c", "tests/inspector/world_spoil.c", "tests/inspector/change_rules_cut/*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/world_[a-k]*.c", "src/inspector/world/world_list.c", "src/inspector/world/world_[m-z]*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/change_rules", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+flags = ["{system_defines}", "{system_libraries}"]

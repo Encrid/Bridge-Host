@@ -48,6 +48,8 @@ int64_t os_tcp_write(os_socket_t *s, const void *bytes, size_t len)
 {
     const size_t n = serves_pick((uint32_t)len + 1);
 
+    serves_get()->answers += !s->answered;
+    s->answered = true;
     if (s->written + n < sizeof(s->got))
         memcpy(s->got + s->written, bytes, n);
     s->written += n;

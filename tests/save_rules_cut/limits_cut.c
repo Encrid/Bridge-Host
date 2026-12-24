@@ -5,7 +5,6 @@
 */
 #include <string.h>
 
-#include "limits.h"
 #include "save.h"
 
 bool save_add_rows(uint32_t *total, uint32_t rows)
@@ -31,9 +30,7 @@ bool save_is_full(const save_texts_t *)
     return (false);
 }
 
-bool save_goes_on(save_texts_t *x, uint32_t)
+bool save_goes_on(const save_texts_t *, uint32_t)
 {
-    x->empty++;
-    x->bad |= x->empty > SAVE_EMPTY_MOST && !limit_get()->many;
     return (true);
 }

@@ -17,15 +17,11 @@ int host_reload(void *, const bridge_artifact_t *, uint32_t)
 
 int host_unload(void *, const char *)
 {
+    edges_get()->dropped = true;
     return (0);
 }
 
 bool host_ask(void *, const char *, const char *, const char *)
 {
     return (true);
-}
-
-int walk_path(content_t *, uint32_t, see_fn *, void *)
-{
-    return (-1);
 }

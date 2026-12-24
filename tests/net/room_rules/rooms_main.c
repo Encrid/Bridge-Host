@@ -11,7 +11,9 @@
 #include "rows.h"
 
 static const rooms_rule_t RULES[] = {
-    { "replicas", rooms_replicas, "wrong", { "few", "past-32-bits" } },
+    { "replicas", rooms_replicas, "wrong", { "few",
+        "rings-past-32-bits" } },
+    { "edits", rooms_edits, "wrong", { "few", "past-32-bits" } },
     { "streams", rooms_streams, "wrong", { "few", "past-32-bits" } },
     { "window", rooms_window, "wrong", { "few", "past-32-bits" } }
 };

@@ -7,6 +7,7 @@ seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0 }
 rows = [
     { name = "the open of any generated server or client asks for the bytes that it states, also for more than 4294967295 states", in = "replicas", claims = { matches = ["rule replicas: [0-9]+ seeds pass"], line = ["status 0"] }, false = "replicas wrong" },
+    { name = "a client opens exactly when the states of all entities fit in 4294967295 edits", in = "edits", claims = { matches = ["rule edits: [0-9]+ seeds pass"], line = ["status 0"] }, false = "edits wrong" },
     { name = "a lockstep of any generated window takes the window of inputs and of sums that its page states, up to a window of 4294967295", in = "streams", claims = { matches = ["rule streams: [0-9]+ seeds pass"], line = ["status 0"] }, false = "streams wrong" },
     { name = "a peer takes inputs up to its window past the last step that ran, up to a window of 4294967295", in = "window", claims = { matches = ["rule window: [0-9]+ seeds pass"], line = ["status 0"] }, false = "window wrong" },
 ]
@@ -18,6 +19,7 @@ seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0 }
 rows = [
     { name = "replicas", in = "replicas", claims = { matches = ["seed [0-9]+: an open takes other bytes than it states"], line = ["status 1"], lacks = ["rule replicas: "] }, false = "streams" },
+    { name = "edits", in = "edits", claims = { matches = ["seed [0-9]+: a client of more than 4294967295 edits opens"], line = ["status 1"], lacks = ["rule edits: "] }, false = "streams" },
     { name = "streams", in = "streams", claims = { matches = ["seed [0-9]+: a lockstep takes other bytes than its window needs"], line = ["status 1"], lacks = ["rule streams: "] }, false = "window" },
     { name = "window", in = "window", claims = { matches = ["seed [0-9]+: a peer takes other inputs than its window holds"], line = ["status 1"], lacks = ["rule window: "] }, false = "replicas" },
 ]

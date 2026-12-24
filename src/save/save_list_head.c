@@ -57,7 +57,8 @@ void save_add_list(save_texts_t *x, const bridge_description_t *d,
         : x->t->described[item].at;
 
     size = sub ? sub->declaration.size : size;
-    x->bad = !size || !f->count
+    save_spend_names(x, f);
+    x->bad |= !size || !f->count
         || !save_fits(x, d, f, SAVE_TEXT_WIDTH + (uint64_t)f->count * size);
     if (!x->bad)
         save_add_head(x, base + f->offset, size, item);

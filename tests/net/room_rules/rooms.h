@@ -57,6 +57,14 @@ void *rooms_calloc(size_t count, size_t size);
 
 void *rooms_malloc(size_t bytes);
 
+void rooms_draw_replicas(uint64_t *x, drawn_t *d);
+
+bool rooms_open(drawn_t *d, uint64_t memory, char *why);
+
+bool rooms_fits(const net_replica_config_t *c);
+
+const char *rooms_edits(uint64_t x, bool mutant);
+
 const char *rooms_replicas(uint64_t x, bool mutant);
 
 const char *rooms_streams(uint64_t x, bool mutant);

@@ -15,8 +15,10 @@ constexpr uint32_t LIMIT_ROOM = 2048;
 constexpr uint32_t LIMIT_SEEN = 4096;
 constexpr uint32_t LIMIT_ITEMS = 3000;
 constexpr uint32_t LIMIT_SMALL = 1U << 16;
-constexpr uint32_t LIMIT_PATHS = 1U << 20;
-constexpr uint32_t LIMIT_LONG = 1U << 21;
+constexpr uint64_t LIMIT_STEPS = 1U << 26;
+constexpr uint32_t LIMIT_LONG = 1U << 27;
+constexpr uint32_t LIMIT_TABLES = 5;
+constexpr uint32_t LIMIT_IDS = 1024;
 constexpr uint32_t TEXT_NAMES = 16;
 constexpr uint32_t TEXT_NAME = 48;
 constexpr uint32_t TEXT_ROOM = 1024;
@@ -62,6 +64,8 @@ fake_field_t *limit_add(uint32_t type, enum bridge_field_kind kind,
 
 void limit_describe(uint32_t types);
 
+void limit_draw_rows(uint64_t *x, bool wide);
+
 const save_type_t *limit_get_type(void *ud, uint32_t type);
 
 uint32_t limit_find_type(void *ud, const char *name, uint32_t len);
@@ -69,6 +73,11 @@ uint32_t limit_find_type(void *ud, const char *name, uint32_t len);
 bool limit_is_taken(void);
 
 save_source_t limit_get_source(void);
+
+save_reads_t limit_get_reads(void);
+
+int limit_read_column(void *ud, uint32_t table, uint32_t type,
+    bridge_column_t *out);
 
 save_target_t limit_get_target(void);
 
@@ -81,6 +90,8 @@ const char *seed_heads(uint64_t x, bool mutant);
 const char *seed_arrays(uint64_t x, bool mutant);
 
 const char *seed_paths(uint64_t x, bool mutant);
+
+const char *seed_tables(uint64_t x, bool mutant);
 
 const char *seed_losses(uint64_t x, bool mutant);
 

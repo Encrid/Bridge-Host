@@ -14,8 +14,8 @@ A client can close its sending side after its request: the answer still comes.
 ## A web page
 
 The server refuses a request of a web page with the status 403. Such a request has a header `Origin`.
-It also refuses a header `Host` that is not `localhost`, an address of the loopback, or `address`: `inspector_http_is_host`.
-With `0.0.0.0` in `address`, each IPv4 address is right. So a remote tool must use the address of the computer, not its name.
+It also refuses a header `Host` that is not `localhost` or an IPv4 address: `inspector_http_is_host`.
+So a remote tool must use the address of the computer, not its name.
 
 ## inspector_socket_t
 

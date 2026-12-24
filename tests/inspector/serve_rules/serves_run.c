@@ -28,7 +28,7 @@ void serves_draw_config(void)
 
 bool serves_run(void)
 {
-    const serves_t *g = serves_get();
+    serves_t *g = serves_get();
     const inspector_source_t source = {};
     const inspector_config_t c = { &source, 64, 1, 0, 0, 0, 0, nullptr };
     char why[INSPECTOR_WHY_MOST] = "";
@@ -37,8 +37,10 @@ bool serves_run(void)
         : nullptr;
     bool good = v != nullptr;
 
-    for (uint32_t i = 0; good && i < SERVES_ROUNDS && !is_done(); i++)
-        good = inspector_serve(v) <= (int)g->config.requests;
+    for (uint32_t i = 0; good && i < SERVES_ROUNDS && !is_done(); i++) {
+        g->answers = 0;
+        good = inspector_serve(v) >= 0 && g->answers <= g->config.requests;
+    }
     good = good && is_done();
     inspector_stop(v);
     inspector_close(in);

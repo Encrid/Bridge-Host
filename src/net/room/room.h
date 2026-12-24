@@ -14,6 +14,8 @@
 
 size_t net_times(uint32_t a, uint32_t b);
 
-uint32_t net_plus(uint32_t a, uint32_t b);
+[[nodiscard]] bool net_fits(uint32_t a, uint32_t b);
+
+[[nodiscard]] uint32_t net_plus(uint32_t a, uint32_t b);
 
 #endif

@@ -6,7 +6,7 @@ run = ["{out}/inspector-serve-rules{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0 }
 rows = [
-    { name = "a request with an Origin, or with a Host that is not the server, gets 403, and each other one its answer", in = "hosts", claims = { matches = ["rule hosts: [0-9]+ seeds pass"], line = ["status 0"] }, false = "hosts wrong" },
+    { name = "a request with an Origin, or with a Host that is no address and not localhost, gets 403, and each other one its answer", in = "hosts", claims = { matches = ["rule hosts: [0-9]+ seeds pass"], line = ["status 0"] }, false = "hosts wrong" },
     { name = "each whole request gets its whole answer, also from a client that closed its sending side, and no serve answers more than requests", in = "ends", claims = { matches = ["rule ends: [0-9]+ seeds pass"], line = ["status 0"] }, false = "ends wrong" },
 ]
 

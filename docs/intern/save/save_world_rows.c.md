@@ -11,7 +11,6 @@ The second walk writes each row: its id, the place of its value, and the bit of 
 
 | Function | Result |
 | --- | --- |
-| `put_row(w, type, row)` | Writes a row. Refuses a row past the count of the first walk. |
 | `put_column(w, t, type)` | Counts or writes the rows of one type of a table. A tag has no value. |
 | `walk_table(w, t)` | Reads the types of a table, and walks each column. |
 | `walk_cells(w, type)` | Counts or writes the cells of a type outside the tables. |

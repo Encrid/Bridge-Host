@@ -24,10 +24,10 @@ bool save_check_texts(save_world_t *w)
 {
     uint32_t count = 0;
     bool good = true;
-    bool deep = false;
+    save_seen_t seen = {};
 
     for (uint32_t i = 0; good && i < w->type_count; i++) {
-        count = save_list_fields(&w->types[i], w->texts, &deep,
+        count = save_list_fields(&w->types[i], w->texts, &seen,
             SAVE_LISTS);
         for (uint32_t r = 0; good && r < w->counts[i]; r++)
             good = check_row(w, i, count, &w->rows[w->first[i] + r]);

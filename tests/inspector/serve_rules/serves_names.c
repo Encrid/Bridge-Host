@@ -21,15 +21,16 @@ static bool draw_name(os_socket_t *c)
 
 static bool draw_address(os_socket_t *c)
 {
-    const uint8_t *a = serves_get()->config.address;
-    uint8_t b[4] = { a[0], a[1], a[2], a[3] };
-    bool any = !(a[0] | a[1] | a[2] | a[3]);
-    bool same = serves_pick(3);
+    const uint32_t most = serves_pick(4) ? 256 : 300;
+    bool good = true;
+    uint32_t byte = 0;
 
-    if (any || !same)
-        b[serves_pick(4)] = (uint8_t)serves_pick(256);
-    serves_say(c, "%u.%u.%u.%u", b[0], b[1], b[2], b[3]);
-    return (any || !memcmp(a, b, 4) || b[0] == 127);
+    for (uint32_t i = 0; i < 4; i++) {
+        byte = serves_pick(most);
+        good = good && byte < 256;
+        serves_say(c, "%s%u", i ? "." : "", byte);
+    }
+    return (good);
 }
 
 bool serves_draw_host(os_socket_t *c)

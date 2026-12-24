@@ -58,9 +58,9 @@ void save_put_column(const save_plan_t *p, uint32_t type, save_out_t *out)
     uint32_t kept = take_pairs(s, type, pairs);
     save_row_t row;
     uint8_t on = 0;
-    bool deep = false;
+    save_seen_t seen = {};
 
-    p->texts[0] = save_list_fields(t, p->texts + 1, &deep, SAVE_LISTS);
+    p->texts[0] = save_list_fields(t, p->texts + 1, &seen, SAVE_LISTS);
     save_put_u32(out, kept);
     for (uint32_t i = 0; i < kept; i++) {
         row = s->get_row(s->ud, type, pairs[i].row);

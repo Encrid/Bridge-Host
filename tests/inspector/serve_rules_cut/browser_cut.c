@@ -6,7 +6,7 @@
 
 #include "http.h"
 
-bool inspector_http_is_host(const char *, size_t, const uint8_t *)
+bool inspector_http_is_host(const char *, size_t)
 {
     return (true);
 }

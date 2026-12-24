@@ -26,12 +26,21 @@ static size_t draw_path(char *path)
     return (len);
 }
 
+static bool is_whole(char *path, size_t folder)
+{
+    char whole[EDGE_TEXT + 64] = "";
+
+    snprintf(whole, sizeof(whole), "%s%s", edges_get()->entered, "x.toml");
+    if (folder)
+        path[folder - 1] = '/';
+    return (!strcmp(whole, path));
+}
+
 const char *edges_check_beside(void)
 {
     edges_t *g = edges_get();
     char path[64] = "";
     char given[64] = "";
-    char whole[EDGE_TEXT + 64] = "";
     const size_t folder = draw_path(path);
     const char *name = nullptr;
 
@@ -44,8 +53,7 @@ const char *edges_check_beside(void)
         return ("a refused folder gives a name");
     if (name && strcmp(name, "x.toml"))
         return ("a path gives another name than its file");
-    snprintf(whole, sizeof(whole), "%s%s", g->entered, "x.toml");
-    if (!strcmp(whole, path) == g->mutant)
+    if (is_whole(path, folder) == g->mutant)
         return ("the folder and the name are not the path");
     return (nullptr);
 }

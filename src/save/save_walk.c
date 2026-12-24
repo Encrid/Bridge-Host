@@ -64,11 +64,11 @@ static bool read_column(save_load_t *l, save_type_in_t *t, bool write)
 {
     uint32_t rows = save_get_u32(&l->in);
     bool good = !l->in.bad;
-    bool deep = false;
+    save_seen_t seen = {};
 
     t->rows = rows;
     t->off = 0;
-    save_list_fields(&t->type, l->texts, &deep, SAVE_LISTS);
+    save_list_fields(&t->type, l->texts, &seen, SAVE_LISTS);
     t->ref_count = 0;
     if (write && t->world != SAVE_NONE) {
         save_take_refs(l, t);

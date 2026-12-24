@@ -8,7 +8,7 @@
 #include "limits.h"
 #include "rules_save.h"
 
-static void draw_rows(uint64_t *x, bool wide)
+void limit_draw_rows(uint64_t *x, bool wide)
 {
     limit_t *l = limit_get();
     uint32_t sum = 0;
@@ -31,7 +31,7 @@ const char *seed_rows(uint64_t x, bool mutant)
 
     for (int i = 0; i < RULE_TRIALS; i++) {
         wide = !i || rule_next(&x) & 1;
-        draw_rows(&x, wide);
+        limit_draw_rows(&x, wide);
         rule_reach()->counts[wide]++;
         if (limit_is_taken() != (!wide != mutant))
             return (wide ? "a save of more than 4294967295 rows is taken"

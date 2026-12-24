@@ -14,6 +14,7 @@ const char *config_go_beside(char *name)
     if (!len)
         return (name);
     name[len] = 0;
+    name[len - 1] = '/';
     if (os_folder_set(name)) {
         name[len - 1] = 0;
         return (nullptr);

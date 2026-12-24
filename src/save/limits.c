@@ -31,11 +31,7 @@ bool save_is_full(const save_texts_t *x)
     return (x->found >= x->size / SAVE_TEXT_WIDTH);
 }
 
-bool save_goes_on(save_texts_t *x, uint32_t found)
+bool save_goes_on(const save_texts_t *x, uint32_t found)
 {
-    if (x->found > found)
-        return (true);
-    x->empty++;
-    x->bad |= x->empty > SAVE_EMPTY_MOST;
-    return (false);
+    return (x->found > found);
 }

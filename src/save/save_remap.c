@@ -70,9 +70,9 @@ void save_remap(save_load_t *l, const save_type_in_t *t)
 int save_count_refs(save_load_t *l, save_type_in_t *t)
 {
     const save_type_t *w = l->t->get_type(l->t->ud, t->world);
-    bool deep = false;
+    save_seen_t seen = {};
 
-    t->ref_count = save_list_fields(w, nullptr, &deep, SAVE_REFS);
+    t->ref_count = save_list_fields(w, nullptr, &seen, SAVE_REFS);
     if (t->ref_count == SAVE_NONE)
         return (save_fail(l, "the target gave a bad description of %.*s",
             (int)t->name_len, t->name));
@@ -84,7 +84,7 @@ int save_count_refs(save_load_t *l, save_type_in_t *t)
 void save_take_refs(save_load_t *l, save_type_in_t *t)
 {
     const save_type_t *w = l->t->get_type(l->t->ud, t->world);
-    bool deep = false;
+    save_seen_t seen = {};
 
-    t->ref_count = save_list_fields(w, l->refs, &deep, SAVE_REFS);
+    t->ref_count = save_list_fields(w, l->refs, &seen, SAVE_REFS);
 }

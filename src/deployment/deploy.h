@@ -91,6 +91,7 @@ enum replaced : uint8_t {
 typedef struct {
     os_watch_t *w;
     bool file;
+    bool unread;
 } watch_t;
 
 typedef struct {
@@ -113,6 +114,7 @@ struct deploy_content {
     watch_t *watches;
     uint64_t changed_at;
     bool full;
+    bool unstarted;
     int failed;
 };
 
@@ -271,6 +273,13 @@ void see_file(void *ud, const char *path, os_folder_t *in,
 
 [[nodiscard]] int content_take_left(content_t *c);
 
+[[nodiscard]] enum deploy_look content_start_look(const content_t *c,
+    enum deploy_look kind);
+
+[[nodiscard]] bool content_is_unread(int read);
+
+[[nodiscard]] bool content_is_gone(const file_t *f, uint32_t at);
+
 [[nodiscard]] int content_take_found(content_t *c);
 
 void retry_unread(content_t *c, seeing_t *s);
@@ -281,7 +290,7 @@ void stop_watches(content_t *c);
 
 [[nodiscard]] bool keep_path(file_t *f, const char *path);
 
-void drop_gone(content_t *c, look_t *lk);
+void drop_gone(content_t *c, look_t *lk, uint32_t at);
 
 [[nodiscard]] bool meet(content_t *c, file_t *f, const char *path,
     handed_t *now);

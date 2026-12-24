@@ -7,6 +7,8 @@
 
 #include "serves.h"
 
+static const char FORBIDDEN[] = "HTTP/1.1 403 Forbidden\r\n";
+
 static bool draw_headers(os_socket_t *c)
 {
     static const char *const ORIGINS[] = { "null", "http://a.example",
@@ -36,6 +38,18 @@ static bool draw_request(os_socket_t *c)
     return (good);
 }
 
+static bool reads_past(const os_socket_t *c)
+{
+    const size_t len = serves_pick((uint32_t)c->len);
+    char head[SERVES_TEXT + 1] = "";
+    bool before = false;
+
+    memcpy(head, c->ask, len);
+    before = inspector_http_is_host(head, len);
+    memset(head + len, '1', SERVES_TEXT - len);
+    return (inspector_http_is_host(head, len) != before);
+}
+
 const char *serves_check_hosts(void)
 {
     static const uint8_t PLACES[3][4] = { { 127, 0, 0, 1 }, { 0, 0, 0, 0 },
@@ -50,11 +64,11 @@ const char *serves_check_hosts(void)
     g->clients = 1;
     good = draw_request(c);
     g->reach[good]++;
-    if (!serves_run())
-        return ("a request gets no end");
+    if (reads_past(c) || !serves_run())
+        return ("the bytes after a head change its host, or it gets no end");
     if (!strncmp(c->got, "HTTP/1.1 200 ", 13) != (good != g->mutant))
         return (good ? "a request of a right host is refused"
             : "a request of a browser or of another host is answered");
-    return (good || !strncmp(c->got, "HTTP/1.1 403 Forbidden\r\n", 24)
+    return (good || !strncmp(c->got, FORBIDDEN, sizeof(FORBIDDEN) - 1)
         ? nullptr : "a refused request gets another status");
 }

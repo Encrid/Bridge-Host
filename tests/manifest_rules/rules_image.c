@@ -19,7 +19,8 @@ static const char *const REFUSE_ITEMS[REFUSALS] = { "magic", "name", "zero",
 static const rule_t RULES[] = {
     { "read", rule_read, FORMAT_ITEMS, "past", FORMATS + 2 },
     { "cut", rule_cut, FORMAT_ITEMS, "short", FORMATS },
-    { "refuse", rule_refuse, REFUSE_ITEMS, "none", REFUSALS }
+    { "refuse", rule_refuse, REFUSE_ITEMS, "none", REFUSALS },
+    { "own", rule_own, FORMAT_ITEMS, "other", FORMATS }
 };
 
 static seeds_t *get_seeds(void)

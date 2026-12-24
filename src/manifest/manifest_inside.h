@@ -47,6 +47,12 @@ typedef struct {
 
 [[nodiscard]] bool manifest_fits(size_t bytes);
 
+[[nodiscard]] uint32_t manifest_count(const char *text, size_t left,
+    const char *key, const char **value);
+
+[[nodiscard]] uint32_t manifest_search(const manifest_module_t *m,
+    const char *key, const char **value);
+
 [[nodiscard]] int manifest_take(manifest_t *m, const char *key, size_t len,
     const char *value);
 

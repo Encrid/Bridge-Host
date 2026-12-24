@@ -52,22 +52,25 @@ static bool collect(const deploy_t *dp, const char *field, char ***paths,
     return (kept);
 }
 
-static uint32_t find_wait(const deploy_t *dp, const char *field,
-    uint32_t unstated)
+static bool find_wait(const deploy_t *dp, const char *field, uint32_t *wait)
 {
     const char *const names[] = { "content", field };
     const keyed_t k = { names, 2 };
     const found_t f = config_find(&dp->config, config_states_key, &k);
 
-    return (f.at.value ? (uint32_t)f.at.value->whole : unstated);
+    if (f.at.value)
+        *wait = (uint32_t)f.at.value->whole;
+    return (!f.other.value || config_say_found(&dp->config, &k, &f, ""));
 }
 
 bool config_content(deploy_t *dp)
 {
     bool kept = collect(dp, "paths", &dp->paths, &dp->path_count);
 
-    dp->d.settle = find_wait(dp, "settle", 0);
-    dp->d.gone = find_wait(dp, "gone", GONE_WAIT);
+    dp->d.settle = 0;
+    dp->d.gone = GONE_WAIT;
+    kept &= find_wait(dp, "settle", &dp->d.settle);
+    kept &= find_wait(dp, "gone", &dp->d.gone);
     kept &= collect(dp, "ignore", &dp->ignore, &dp->ignore_count);
     if (kept && !dp->path_count)
         say("not stated: content.paths\n");

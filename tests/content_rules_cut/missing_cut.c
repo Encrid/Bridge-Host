@@ -3,7 +3,6 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include <string.h>
 #include "ends_cut.h"
 
 bool content_is_missing(content_t *c, file_t *f)

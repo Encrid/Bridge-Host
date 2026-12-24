@@ -191,7 +191,10 @@ At each round, it loads a new module and unloads the module of a removed file.
 A program that replaces a file can make it absent for a moment. So the module stays loaded until its file was absent for `[content] gone` milliseconds.
 When a look does not find the file, the host writes `missing: <file>: <identity>, for content.gone`, 1 time for each absence.
 A file that comes back in that time keeps its module, and changed bytes replace it. This is also true for a path of `paths` that names one file.
-A path of `paths` that is absent at the first look refuses the run.
+
+A path of `paths` that is absent at the first look refuses the run. After it, a path that goes for good unloads its modules, and the run goes on.
+
+A file or a folder of `paths` that is there but does not open keeps its modules with no limit of time. The host writes `cannot read '<path>'` 1 time, and tries again at each round.
 
 If Bridge refuses the unload of a module, for example in a stopped world, the module stays loaded. The host asks again after a later load, reload or unload worked.
 It replaces the module of a changed file only if the manifest states `reloadable=true` and the deployment states `hot_reload = true`.

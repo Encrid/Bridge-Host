@@ -2,27 +2,28 @@
 
 This file offers one file to a callback, by its whole path.
 
-`offer` opens the folder of the file: the part up to its last separator, that `config_folder_size` finds.
+`walk_name` opens the folder of the file: the part up to its last separator, that `config_folder_size` finds.
 A path with no separator opens `.`, the folder of the deployment.
-
-`walk_name` reads the file one time, and offers it to the callback only if the read gives its bytes. The callback reads the file again.
+It reads the file one time, and offers it to the callback only if the read gives its bytes. The callback reads the file again.
 
 ## A content path that is no open folder
 
-`walk_file` offers a content path that names one file. If the path does not read, `read` of its watch decides:
+`walk_file` offers a content path that names one file. If the path does not read, `read` of its watch and `os_path_entry` decide:
 
-| The path before | What |
+| The path | What |
 | --- | --- |
-| It never read. | `walk_file` writes `cannot look in '<path>'`, and the look stops. |
-| It read, and a file is still there. | The callback gets the file, and notes that it did not read. Its module stays loaded. |
-| It read, and nothing is there. | The callback gets nothing. Then `content_missing.c` decides about each module of the path. |
+| It never read before. | `walk_file` writes `cannot look in '<path>'`, and the look stops. |
+| It is there, but it does not open. | `keep_all` notes each file of the path as seen, so each module stays loaded. |
+| It is not there. | No file is seen. Then `src/deployment/content_missing.c` decides about each module of the path. |
 
+A result of `os_path_entry` below 0 is an error, and not a proof that the path went. So the modules stay.
+`keep_all` also sets `shut` of the watch, so each look tries again until the path opens.
 Thus a path that a build replaces during a run does not end the run.
 
 ## Functions
 
 | Function | Result |
 | --- | --- |
-| `offer` | Offers one file to the callback, if it reads or if the caller does not ask for that. |
 | `walk_name` | Offers one file to the callback. Gives true when the file reads. |
+| `keep_all` | Keeps each module of a content path that does not open. |
 | `walk_file` | Offers a content path that is no open folder. Gives 0, or -1 when the path fails. |

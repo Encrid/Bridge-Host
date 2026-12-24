@@ -5,22 +5,26 @@
 */
 #include "deploy.h"
 
-static void start_watch(const content_t *c, uint32_t at, watch_t *w)
+static void start_watch(const content_t *c, uint32_t at)
 {
     const char *path = c->dp->paths[at];
+    watch_t *w = &c->watches[at];
     int entry = os_path_entry(path);
     char *folder = nullptr;
 
-    *w = (watch_t){ .file = entry ? entry > 0 && entry < 3 : w->file,
-        .read = w->read };
-    if (!w->file) {
-        w->w = os_watch_start(path, c->dp->d.depth);
-        return;
-    }
-    folder = config_get_folder(path);
+    os_watch_stop(w->w);
+    w->w = nullptr;
+    w->file = entry > 0 ? entry < 3 : w->file;
+    if (w->file)
+        folder = config_get_folder(path);
     if (folder)
         w->w = os_watch_start(folder[0] ? folder : ".", 1);
+    else if (!w->file)
+        w->w = os_watch_start(path, c->dp->d.depth);
     free(folder);
+    w->lost = entry <= 0 && !w->w;
+    if (!w->w && !w->lost)
+        say("cannot watch '%s': read at each round\n", path);
 }
 
 static int take_names(content_t *c, seeing_t *s)
@@ -49,20 +53,21 @@ int look_path(content_t *c, enum deploy_look kind, seeing_t *s)
 {
     watch_t *w = &c->watches[s->at];
     int taken = kind == DEPLOY_LOOK_NOTICES && w->w ? take_names(c, s) : 1;
+    const bool shut = w->shut;
+    const bool again = kind == DEPLOY_LOOK_FIRST || w->unread || w->lost
+        || taken == 2;
     int read = 0;
 
-    taken = w->unread ? 2 : taken;
-    if (kind == DEPLOY_LOOK_FIRST || taken == 2) {
-        os_watch_stop(w->w);
-        start_watch(c, s->at, w);
-    }
-    taken = taken ? taken : w->missing;
+    if (again)
+        start_watch(c, s->at);
+    if (!again && !taken && !w->missing && !shut)
+        return (0);
     w->missing = false;
-    if (taken)
-        read = read_path(c, s);
-    w->read |= taken && read >= 0;
-    if (read >= 0 && !w->w && (kind == DEPLOY_LOOK_FIRST || taken == 2))
-        say("cannot watch '%s': read at each round\n", c->dp->paths[s->at]);
+    w->shut = false;
+    read = read_path(c, s);
+    if (w->shut && !shut)
+        say("cannot read '%s'\n", c->dp->paths[s->at]);
+    w->read = w->read || read >= 0;
     w->unread = content_is_unread(read);
     return (read);
 }

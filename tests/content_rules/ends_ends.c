@@ -33,10 +33,10 @@ int ends_unload(void *, const char *identity)
     ends_file_t *f = &g->files[n->file];
 
     check_unload(n, ends_id_of(identity));
+    f->gave = false;
     if (!ends_refuses())
         return (n->mode = ENDS_FREE, 0);
     n->asked = g->now;
-    f->gave = false;
     f->undone = true;
     if (g->ending)
         n->mode = ENDS_FREE;

@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "limits.h"
 #include "rows.h"
 #include "rules_save.h"
 
@@ -16,7 +17,21 @@ static const rule_t RULES[] = {
     { "only", seed_only, "all", { "1-id", "2-ids", "3-ids", nullptr } },
     { "damage", seed_damage, "none", { "cut", "flip", "past-len", nullptr } },
     { "remap", seed_remap, "lost",
-        { "to-saved", "outside", "zero", "kept-saved" } }
+        { "to-saved", "outside", "zero", "kept-saved" } },
+    { "inside", seed_inside, "wrong", { "right", "past-its-end", "size-0",
+        nullptr } },
+    { "heads", seed_heads, "wrong", { "in-the-room", "past-the-room", nullptr,
+        nullptr } },
+    { "arrays", seed_arrays, "wrong", {} },
+    { "paths", seed_paths, "wrong", { "few", "many", nullptr, nullptr } },
+    { "losses", seed_losses, "wrong", { "cut", "whole", "not-named",
+        nullptr } },
+    { "quotes", seed_quotes, "whole", { "end-comma", "no-space", "no-comma",
+        "no-quote" } },
+    { "rows", seed_rows, "wrong", { "few", "past-32-bits", nullptr,
+        nullptr } },
+    { "items", seed_items, "wrong", { "few", "past-32-bits", nullptr,
+        nullptr } }
 };
 constexpr uint32_t RULE_COUNT = sizeof(RULES) / sizeof(RULES[0]);
 

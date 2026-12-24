@@ -36,11 +36,14 @@ static uint32_t find_item(const save_type_t *t, const char *name,
 
 void save_add_head(save_texts_t *x, uint64_t at, uint32_t size, uint32_t item)
 {
-    if (x->out) {
-        x->out[SAVE_HEAD_WORDS * x->found] = (uint32_t)at;
-        x->out[SAVE_HEAD_WORDS * x->found + 1] = size;
-        x->out[SAVE_HEAD_WORDS * x->found + 2] = item;
-    }
+    const uint32_t head[SAVE_HEAD_WORDS] = { (uint32_t)at, size, item };
+    size_t words = x->refs ? 1 : SAVE_HEAD_WORDS;
+
+    x->bad |= save_is_full(x);
+    if (x->bad)
+        return;
+    if (x->out)
+        memcpy(x->out + words * x->found, head, words * sizeof(*head));
     x->found++;
 }
 
@@ -52,11 +55,10 @@ void save_add_list(save_texts_t *x, const bridge_description_t *d,
     uint32_t item = size ? SAVE_NONE : find_item(x->t, name, f->type_len);
     const bridge_description_t *sub = item == SAVE_NONE ? nullptr
         : x->t->described[item].at;
-    uint64_t at = base + f->offset;
 
     size = sub ? sub->declaration.size : size;
     x->bad = !size || !f->count
-        || at + SAVE_TEXT_WIDTH + (uint64_t)f->count * size > x->size;
+        || !save_fits(x, d, f, SAVE_TEXT_WIDTH + (uint64_t)f->count * size);
     if (!x->bad)
-        save_add_head(x, at, size, item);
+        save_add_head(x, base + f->offset, size, item);
 }

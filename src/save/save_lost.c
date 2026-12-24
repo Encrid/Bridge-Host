@@ -36,17 +36,18 @@ int save_take_loss(save_load_t *l, const char *name, uint32_t len)
 int save_take_losses(save_load_t *l, const save_type_in_t *t,
     const char *text)
 {
+    const char *next = text;
     const char *end = nullptr;
     int failed = 0;
 
-    while (*text == '\'' && !failed) {
+    while (next && *next == '\'' && !failed) {
+        text = next;
         end = strchr(text + 1, '\'');
-        if (!end)
-            break;
-        failed = save_take_loss(l, text + 1, (uint32_t)(end - text - 1));
-        text = end + 1 + 2 * (end[1] == ',');
+        next = end ? save_next_loss(end + 1) : nullptr;
+        if (next)
+            failed = save_take_loss(l, text + 1, (uint32_t)(end - text - 1));
     }
-    if (failed || !*text)
+    if (failed || (next && !*next))
         return (failed);
     return (save_fail(l, "the losses of %.*s do not read: %s",
         (int)t->name_len, t->name, text));

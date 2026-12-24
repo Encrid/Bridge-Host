@@ -15,5 +15,5 @@ The plan takes the room for the pairs once, for the count of all the rows, so th
 | `is_after(p, a, b)` | Tells if the name of type `a` sorts after the name of type `b`. |
 | `order_types(p)` | Sorts the indexes of the types by name. |
 | `add_rows(p, s, type, kept)` | Adds the id of each kept row of a type. |
-| `take_ids(p, s)` | Takes the ids and the room for the pairs. Gives false when no memory is left. |
-| `save_plan_take(p, s)` | Checks the types, then plans the save. Gives false for a bad type, or when no memory is left. |
+| `take_ids(p, s)` | Takes the ids and the room for the pairs. Gives false when no memory is left, or for more than 4294967295 rows. |
+| `save_plan_take(p, s)` | Checks the types, then plans the save. Gives false for a bad type, for too many rows, or when no memory is left. |

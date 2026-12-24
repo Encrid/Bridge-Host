@@ -46,7 +46,8 @@ A text form is not used. Add it only if a game needs saves that a person merges:
 
 ## SAVE_LOST_MOST
 
-`SAVE_LOST_MOST`, 240, is the most bytes of the text of the losses of one type, with its ending zero.
+`SAVE_LOST_MOST`, 240, is the room for the text of the losses of one type, with its ending zero.
+Bridge cuts a longer text at 239 bytes. So a text of 239 bytes can lack a loss, and the load refuses it. A text of 238 bytes or fewer is complete.
 
 ## SAVE_NONE
 
@@ -233,13 +234,26 @@ They are in `docs/extern/inspector/bridge_host_inspector.h.md`, *Messages of the
 - `Bridge refused a spawn: its sink tells why`
 - `Bridge refused a list of edits: its sink tells why`
 
+## The limits of a type
+
+A save and a load check the descriptions of a type before they use them. A type that breaks a limit is a bad description:
+
+- Each field, with all its items, ends inside its struct. This also holds for a struct of size 0.
+- A type holds at most 1 list, text or reference for each 8 bytes of its value.
+- A type nests at most 8 types.
+- A type has at most 1048576 structs that hold no list, text or reference. An array of such structs counts 1 time.
+
 ## save_size
 
-`save_size` gives the bytes of the save of `s`, or 0 when no memory is left.
+`save_size` gives the bytes of the save of `s`. It gives 0 in these cases:
+
+- no memory is left,
+- a description is bad: *The limits of a type*,
+- the source has more than 4294967295 rows.
 
 ## save_write
 
-`save_write` writes the save of `s` into `bytes`, and gives its count. It gives 0 when `len` is too small, or when no memory is left.
+`save_write` writes the save of `s` into `bytes`, and gives its count. It gives 0 when `len` is too small, or when `save_size` gives 0.
 
 ## save_load
 
@@ -296,7 +310,7 @@ A move is that copy, then a destroy of each source, so it has no call of its own
 - `the target gave a bad description of <type>`
 - `<type> does not carry to the layout of the world`
 - `the items of a list of <type> do not carry to the layout of the world`
-- `the losses of <type> pass 239 bytes of text`
+- `the losses of <type> pass 238 bytes of text`
 - `the losses of <type> do not read: <text>`
 - `a loss that the list lacks: <name>`
 - `the list names <name>, which the load does not lose`
@@ -304,4 +318,5 @@ A move is that copy, then a destroy of each source, so it has no call of its own
 - `the ids of the save are not in order`
 - `the target made <n> of the <n> entities`
 - `the target refused a value`
+- `the items of a value pass 4294967295 bytes`
 - `the target refused the end of the load`

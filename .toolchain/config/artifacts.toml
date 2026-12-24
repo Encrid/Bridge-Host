@@ -576,7 +576,7 @@ part = "save"
 kind = "program"
 test = true
 sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c"]
-include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime"]
+include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/save.a"]
 
@@ -642,33 +642,13 @@ flags = ["{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
 
 [[artifact]]
-name = "save-rules-nohash"
+name = "save-rules-cut"
 part = "save"
 kind = "program"
 test = true
-sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c", "src/save/*.c"]
-include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
-defines = ["BH_TEST_CUT_HASH=1", "BH_TEST_BUILD=1"]
-flags = ["{system_defines}", "{system_libraries}"]
-
-[[artifact]]
-name = "save-rules-noonly"
-part = "save"
-kind = "program"
-test = true
-sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c", "src/save/*.c"]
-include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
-defines = ["BH_TEST_CUT_ONLY=1", "BH_TEST_BUILD=1"]
-flags = ["{system_defines}", "{system_libraries}"]
-
-[[artifact]]
-name = "save-rules-nobit"
-part = "save"
-kind = "program"
-test = true
-sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c", "src/save/*.c"]
-include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
-defines = ["BH_TEST_CUT_BIT=1", "BH_TEST_BUILD=1"]
+sources = ["tests/save_rules/*.c", "tests/save_rules_cut/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c", "src/save/save*.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "tests/save_rules", "{toolchain}/runtime", "src/save"]
+defines = ["BH_TEST_CUT_HASH=1", "BH_TEST_CUT_ONLY=1", "BH_TEST_CUT_BIT=1", "BH_TEST_CUT_REMAP=1", "BH_TEST_BUILD=1"]
 flags = ["{system_defines}", "{system_libraries}"]
 
 [[artifact]]
@@ -884,12 +864,3 @@ include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/rep
 defines = ["BH_TEST_CUT_INF_SCALE=1", "BH_TEST_BUILD=1"]
 flags = ["{system_defines}", "{system_libraries}"]
 
-[[artifact]]
-name = "save-rules-noremap"
-part = "save"
-kind = "program"
-test = true
-sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c", "src/save/*.c"]
-include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
-defines = ["BH_TEST_CUT_REMAP=1", "BH_TEST_BUILD=1"]
-flags = ["{system_defines}", "{system_libraries}"]

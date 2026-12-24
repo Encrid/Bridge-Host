@@ -64,15 +64,17 @@ static bool grow(save_load_t *l, const save_type_in_t *t)
     uint8_t *value = nullptr;
 
     for (uint32_t j = 0; j < t->head_count; j++, now += SAVE_HEAD_WORDS)
-        if (l->from[j] != SAVE_NONE)
-            need = ((need + 7) & ~(size_t)7)
-                + (size_t)l->found[l->from[j]].count * now[1];
+        if (l->from[j] != SAVE_NONE && !save_add_items(&need,
+            l->found[l->from[j]].count, now[1])) {
+            l->stop = "the items of a value pass 4294967295 bytes";
+            return (false);
+        }
     if (need <= l->value_room)
         return (true);
     value = realloc(l->value, need);
     l->value = value ? value : l->value;
     l->value_room = value ? need : l->value_room;
-    l->short_of = !value;
+    l->stop = value ? nullptr : "no memory";
     return (value != nullptr);
 }
 

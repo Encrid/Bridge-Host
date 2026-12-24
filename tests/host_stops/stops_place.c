@@ -9,7 +9,8 @@
 static const char KEYS[] = "presets = [\"%s/world.toml\", "
     "\"%s/native.toml\", \"%s/grants.toml\"]\n"
     "phases = [\"a\"]\nagain = {}\nrounds = 1\n"
-    "[content]\npaths = [\"%s\"]\n[content.arrive]\nnative = \"load\"\n"
+    "[content]\ngone = 0\npaths = [\"%s\"]\n"
+    "[content.arrive]\nnative = \"load\"\n"
     "[module.all]\nhot_reload = true\non_error = \"fail\"\n"
     "max_system_failures = 1\nspawns = 4\n"
     "[backend.native]\nlibrary = \"%s\"\n";

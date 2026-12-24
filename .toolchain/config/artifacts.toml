@@ -864,3 +864,22 @@ include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/rep
 defines = ["BH_TEST_CUT_INF_SCALE=1", "BH_TEST_BUILD=1"]
 flags = ["{system_defines}", "{system_libraries}"]
 
+[[artifact]]
+name = "net-room-rules"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/room_rules/*.c", "src/net/room/*.c", "src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica", "tests/net/room_rules", "{toolchain}/runtime"]
+defines = ["calloc=rooms_calloc", "malloc=rooms_malloc"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-room-rules-cut"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/room_rules/*.c", "tests/net/room_rules_cut/*.c", "src/net/room/room.c", "src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica", "tests/net/room_rules", "{toolchain}/runtime"]
+defines = ["calloc=rooms_calloc", "malloc=rooms_malloc"]
+flags = ["{system_defines}", "{system_libraries}"]

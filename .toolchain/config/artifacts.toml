@@ -642,6 +642,16 @@ flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/manifest.a"]
 
 [[artifact]]
+name = "manifest-state-rules"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_state/*.c"]
+include = ["{bridge}/include", "include/manifest", "tests/manifest_state", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/manifest.a"]
+
+[[artifact]]
 name = "host-config-rules"
 part = "host"
 kind = "program"

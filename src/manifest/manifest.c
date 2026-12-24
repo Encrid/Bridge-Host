@@ -56,7 +56,7 @@ uint32_t manifest_get_value(const unsigned char *bytes, size_t len,
     size_t at = 0;
     size_t left = 0;
 
-    if (!manifest_find(bytes, len, &at, &left))
+    if (!manifest_find(bytes, len, &at, &left) || !left)
         return (0);
     return (manifest_count((const char *)bytes + at, left, key, value));
 }

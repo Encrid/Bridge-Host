@@ -29,7 +29,7 @@ static bool take_flag(bool *flag, const char *value)
 
 static bool take_value(manifest_t *m, uint8_t word, const char *value)
 {
-    char *end = nullptr;
+    const size_t digits = strspn(value, "0123456789");
 
     switch (word) {
         case MANIFEST_PINNED:
@@ -43,8 +43,8 @@ static bool take_value(manifest_t *m, uint8_t word, const char *value)
             m->settings = value;
             return (true);
         default:
-            m->abi = strtoll(value, &end, 10);
-            return (*value && !*end && m->abi >= 0 && m->abi <= UINT32_MAX);
+            m->abi = strtoll(value, nullptr, 10);
+            return (digits && !value[digits] && m->abi <= UINT32_MAX);
     }
 }
 

@@ -12,6 +12,9 @@
 static const char *const FORMAT_ITEMS[] = { "pe", "elf", "macho", "wasm",
     "identity127", "bytes65536" };
 
+static const char *const EDIT_ITEMS[] = { "pe", "elf", "macho", "wasm",
+    "refused" };
+
 static const char *const REFUSE_ITEMS[REFUSALS] = { "magic", "name", "zero",
     "empty", "abi_key", "identity_colon", "identity128", "twice",
     "pinned_value", "abi_past", "abi_negative", "abi_zero", "bytes65537" };
@@ -20,7 +23,8 @@ static const rule_t RULES[] = {
     { "read", rule_read, FORMAT_ITEMS, "past", FORMATS + 2 },
     { "cut", rule_cut, FORMAT_ITEMS, "short", FORMATS },
     { "refuse", rule_refuse, REFUSE_ITEMS, "none", REFUSALS },
-    { "own", rule_own, FORMAT_ITEMS, "other", FORMATS }
+    { "own", rule_own, FORMAT_ITEMS, "other", FORMATS },
+    { "edits", rule_edits, EDIT_ITEMS, "deaf", FORMATS + 1 }
 };
 
 static seeds_t *get_seeds(void)
@@ -48,14 +52,13 @@ static int run_rule(const rule_t *rule, bool mutant)
 {
     const seeds_t *seeds = get_seeds();
     gen_t g = {};
+    bool pass = true;
 
     for (int i = 0; i < seeds->count; i++) {
         g.state = seeds->seeds[i] * 2 + 1;
-        g.index = i;
-        if (!rule->check(&g, seeds->seeds[i], mutant))
-            return (1);
+        pass = rule->check(&g, seeds->seeds[i], mutant) && pass;
     }
-    if (!reach_all(rule, &g))
+    if (!reach_all(rule, &g) || !pass)
         return (1);
     printf("rule %s: %d seeds pass\n", rule->name, seeds->count);
     return (0);

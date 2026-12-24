@@ -72,9 +72,11 @@ static int run_rule(const edge_rule_t *rule)
 static int run_row(int count, char **words)
 {
     for (uint32_t i = 0; count >= 2 && i < RULE_COUNT; i++) {
-        edges_get()->mutant = count > 2;
+        edges_get()->mutant = count == 3 && !strcmp(words[2], RULES[i].mutant);
+        edges_get()->cut = count == 4 ? words[3] : "";
         if (!strcmp(words[1], RULES[i].name) && (count == 2
-            || !strcmp(words[2], RULES[i].mutant)))
+            || edges_get()->mutant || (count == 4
+            && !strcmp(words[2], "cut"))))
             return (run_rule(&RULES[i]));
     }
     printf("no such rule or mutant\n");

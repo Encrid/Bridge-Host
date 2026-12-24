@@ -17,7 +17,7 @@ bool meet(content_t *, file_t *f, const char *path, handed_t *now)
     return (keep_path(f, path) && now->bytes[0] == 'm');
 }
 
-void load_found(content_t *, file_t *f, bool)
+void load_found(content_t *, file_t *f, bool first)
 {
     edges_t *g = edges_get();
     edge_file_t *e = &g->files[f->path[0] - '0'];
@@ -25,17 +25,17 @@ void load_found(content_t *, file_t *f, bool)
     f->loaded = true;
     e->loads++;
     e->loaded = f->of->bytes[2] == e->bytes[2];
+    g->late = g->late || first == g->started;
 }
 
-int reload_held(content_t *)
+uint32_t content_unfound(const content_t *)
 {
-    const edge_plan_t *p = &edges_get()->plan;
-
-    return (p->ran && p->again[p->ran - 1]);
+    return (0);
 }
 
-void retry_unread(content_t *, seeing_t *)
+bool content_init(content_t *, deploy_t *)
 {
+    return (false);
 }
 
 char *os_folder_read_file(os_folder_t *, const char *name, size_t *len)

@@ -17,11 +17,9 @@ static size_t read_byte(const char *text, size_t len, uint32_t *byte)
     return (*byte <= UINT8_MAX ? used : 0);
 }
 
-static bool is_address(const char *text, size_t len, const uint8_t *address)
+static bool is_address(const char *text, size_t len)
 {
-    bool any = !(address[0] | address[1] | address[2] | address[3]);
-    bool same = true;
-    uint32_t bytes[4] = {};
+    uint32_t byte = 0;
     size_t used = 0;
 
     for (int i = 0; i < 4; i++) {
@@ -29,21 +27,22 @@ static bool is_address(const char *text, size_t len, const uint8_t *address)
             return (false);
         text += i > 0;
         len -= i > 0;
-        used = read_byte(text, len, &bytes[i]);
+        used = read_byte(text, len, &byte);
         if (!used)
             return (false);
         text += used;
         len -= used;
-        same = same && bytes[i] == address[i];
     }
-    return (!len && (any || same || bytes[0] == 127));
+    return (!len);
 }
 
-static bool is_host(const char *text, const uint8_t *address)
+static bool is_host(const char *text, size_t most)
 {
-    size_t len = strcspn(text, "\r\n");
+    size_t len = 0;
     size_t port = 0;
 
+    while (len < most && text[len] != '\r' && text[len] != '\n')
+        len++;
     while (len && *text == ' ') {
         text++;
         len--;
@@ -56,15 +55,14 @@ static bool is_host(const char *text, const uint8_t *address)
     if (port < len && text[len - 1 - port] == ':')
         len -= port + 1;
     return ((len == 9 && http_has_word(text, len, "localhost"))
-        || is_address(text, len, address));
+        || is_address(text, len));
 }
 
-bool inspector_http_is_host(const char *head, size_t len,
-    const uint8_t *address)
+bool inspector_http_is_host(const char *head, size_t len)
 {
     size_t at = http_find(head, len, 0, "host:");
 
-    while (at && is_host(head + at, address))
+    while (at && is_host(head + at, len - at))
         at = http_find(head, len, at, "host:");
     return (!at);
 }

@@ -3,7 +3,8 @@
 This file knows the form of the text of the losses that `bridge_relay` gives.
 
 Bridge writes each name in quotes, with `, ` between 2 names. It keeps 239 bytes at most, and cuts the rest with no sign.
-A cut text always has 239 bytes. Thus a shorter text is complete.
+A cut text always has 239 bytes. Thus a shorter text lacks no loss.
+Bridge also cuts one name at 199 bytes. So a longer name comes cut, and this file cannot tell it.
 
 ## Functions
 

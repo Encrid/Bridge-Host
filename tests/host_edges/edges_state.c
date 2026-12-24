@@ -39,5 +39,5 @@ int os_folder_set(const char *folder)
     edges_t *g = edges_get();
 
     snprintf(g->entered, sizeof(g->entered), "%s", folder);
-    return (g->refuses);
+    return (g->refuses || folder[strlen(folder) - 1] == '\\');
 }

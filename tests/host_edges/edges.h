@@ -23,14 +23,18 @@ typedef struct {
     uint32_t loads;
     bool dirty;
     bool loaded;
-    char last;
-    uint8_t pad;
+    uint8_t pad[2];
 } edge_file_t;
+
+struct os_watch {
+    uint32_t at;
+    bool on;
+    uint8_t pad[3];
+};
 
 typedef struct {
     bool did[EDGE_ROUNDS];
     bool said[EDGE_ROUNDS];
-    bool again[EDGE_ROUNDS];
     uint32_t end;
     uint32_t stop;
     uint32_t ran;
@@ -43,11 +47,16 @@ typedef struct {
     uint32_t reach[2];
     bool mutant;
     bool refuses;
-    uint8_t pad[2];
+    bool started;
+    bool late;
+    bool dropped;
+    uint8_t pad[7];
+    const char *cut;
     const char *scratch;
     char text[EDGE_TEXT];
     char entered[EDGE_TEXT];
     edge_file_t files[EDGE_FILES];
+    os_watch_t watches[EDGE_PATHS];
     uint32_t fails;
     uint32_t calls;
     uint32_t bad_call;
@@ -64,6 +73,14 @@ typedef struct {
 } edge_rule_t;
 
 int os_folder_set(const char *folder);
+
+int os_path_entry(const char *path);
+
+os_watch_t *os_watch_start(const char *folder, uint32_t depth);
+
+int os_watch_take(os_watch_t *w, const char **name);
+
+void os_watch_stop(os_watch_t *w);
 
 char *os_folder_read_file(os_folder_t *f, const char *name, size_t *len);
 

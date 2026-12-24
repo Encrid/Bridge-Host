@@ -22,4 +22,4 @@ A walk past 8 types deep stops, and tells it apart, so the open names the depth.
 | `add_item(x, sub, at)` | Adds a text or a reference at `at`, or walks a struct item one level deeper. Tells if the next item can add a place. |
 | `add_field(x, d, f, base)` | Checks a field against the end of its struct, then adds each of its items. |
 | `save_walk_texts(x, d, base)` | Walks each list, text and struct field of a description, or each reference and struct field. |
-| `save_list_fields(t, out, deep, list)` | Lists the lists and texts with `SAVE_LISTS`, or the references with `SAVE_REFS`. Writes the places into `out` when it is given. Gives their count, or `SAVE_NONE` for a bad or deep type. |
+| `save_list_fields(t, out, seen, list)` | Lists the lists and texts with `SAVE_LISTS`, or the references with `SAVE_REFS`. Writes the places into `out` when it is given. Adds its steps to `seen`, and tells there if the type is too deep. Gives their count, or `SAVE_NONE` for a bad or deep type. |

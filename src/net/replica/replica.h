@@ -218,6 +218,8 @@ uint8_t *client_ring(const net_client_t *c, uint32_t slot);
 
 [[nodiscard]] int client_write(net_client_t *c, char *why);
 
+[[nodiscard]] bool client_check_edits(const net_client_t *c, char *why);
+
 [[nodiscard]] bool client_check_blend(const net_client_config_t *c,
     char *why);
 

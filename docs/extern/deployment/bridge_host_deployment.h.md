@@ -43,7 +43,10 @@ Each call gets `ud` first. Thus a host can add to a module, such as a setting of
 
 `deploy_content_open` makes the content of a deployment, with the slots of `content.files` files. It gives a null pointer with no memory.
 `deploy_content_look` looks at the content, and loads, replaces and unloads the modules that its files hold. It gives the work that it did, or -1 when a path refuses the look.
-A look that gives -1 loads no module. The host can look again: the next look also loads the modules that this one met.
+A look that gives -1 loads no module. The host can look again, with any kind of look:
+
+- The next look also loads the modules that this one met, and reads the path that failed whole.
+- After a first look that gave -1, the next look is a first look. It uses `content.start`, and refuses the names that it did not find.
 
 | Kind of look | Work |
 | --- | --- |

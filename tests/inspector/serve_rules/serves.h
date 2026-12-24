@@ -26,7 +26,8 @@ struct os_socket {
     bool whole;
     bool taken;
     bool closed;
-    uint8_t pad[4];
+    bool answered;
+    uint8_t pad[3];
 };
 
 typedef struct {
@@ -35,6 +36,8 @@ typedef struct {
     uint32_t seed_count;
     uint32_t reach[2];
     uint32_t clients;
+    uint32_t answers;
+    uint32_t pad1;
     os_socket_t listener;
     os_socket_t client[SERVES_CLIENTS];
     inspector_socket_t config;

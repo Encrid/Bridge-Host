@@ -117,8 +117,7 @@ typedef struct {
 [[nodiscard]] int inspector_http_read(const char *bytes, size_t len,
     size_t body_most, inspector_http_t *h);
 
-[[nodiscard]] bool inspector_http_is_host(const char *head, size_t len,
-    const uint8_t *address);
+[[nodiscard]] bool inspector_http_is_host(const char *head, size_t len);
 
 size_t inspector_http_write_head(int status, size_t body_len, char *out,
     size_t cap);

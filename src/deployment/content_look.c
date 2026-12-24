@@ -55,7 +55,7 @@ int read_path(content_t *c, seeing_t *s)
             c->files[i].seen = false;
     read = walk_path(c, s->at, see_file, s);
     if (read >= 0)
-        drop_gone(c, s->lk);
+        drop_gone(c, s->lk, s->at);
     s->lk->whole++;
     return (read);
 }

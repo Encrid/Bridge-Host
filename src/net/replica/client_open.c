@@ -89,7 +89,7 @@ net_client_t *net_client_open(const net_client_config_t *c,
             .input_bytes = c->input_bytes, .history = c->history,
             .window = c->window ? c->window : NET_REPLICA_WINDOW_DEFAULT };
         n->s = (shape_t){ .t = *t, .memory = c->memory };
-        shaped = client_shape(n, c, w, why)
+        shaped = client_shape(n, c, w, why) && client_check_edits(n, why)
             && shape_bound(client_bytes(n, c), &n->s, 0, why);
     }
     if (shaped && take_memory(n, c->identity, c->blend, why))

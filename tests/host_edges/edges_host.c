@@ -16,11 +16,11 @@ int bridge_destroy(bridge_world_t *)
     return (0);
 }
 
-int deploy_content_look(deploy_content_t *, enum deploy_look)
+int reload_held(content_t *)
 {
     const edge_plan_t *p = &edges_get()->plan;
 
-    return (p->did[p->ran]);
+    return (p->ran < EDGE_ROUNDS && p->did[p->ran]);
 }
 
 int run_phase(host_t *h, uint32_t)

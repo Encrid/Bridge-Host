@@ -21,3 +21,8 @@ bool limit_is_taken(void)
 
     return (save_size(&s) > 0);
 }
+
+int limit_read_column(void *, uint32_t, uint32_t, bridge_column_t *)
+{
+    return (1);
+}

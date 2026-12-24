@@ -5,11 +5,12 @@
 */
 #include "save.h"
 
-static const bridge_description_t *find_named(const save_texts_t *x,
+static const bridge_description_t *find_named(save_texts_t *x,
     const bridge_description_t *d, const bridge_field_t *f)
 {
     const bridge_description_t *sub = nullptr;
 
+    save_spend_names(x, f);
     for (uint32_t i = 0; i < x->t->described_count; i++) {
         sub = x->t->described[i].at;
         if (save_is_named(sub, (const char *)d + f->type, f->type_len))
@@ -44,7 +45,7 @@ static void add_field(save_texts_t *x, const bridge_description_t *d,
     if (f->kind == BRIDGE_FIELD_STRUCT) {
         sub = find_named(x, d, f);
         width = sub ? sub->declaration.size : 0;
-        x->bad = !sub;
+        x->bad |= !sub;
         x->deep = x->depth == SAVE_DEPTH_MOST;
     }
     if (!save_fits(x, d, f, items * width))
@@ -59,6 +60,7 @@ void save_walk_texts(save_texts_t *x, const bridge_description_t *d,
     const bridge_field_t *f = (const void *)((const uint8_t *)d + d->fields);
     bool ref = false;
 
+    save_spend(x, d->field_count);
     for (uint32_t i = 0; i < d->field_count && !x->bad && !x->deep; i++) {
         ref = f[i].kind >= BRIDGE_FIELD_REF_KEEP
             && f[i].kind <= BRIDGE_FIELD_REF_CASCADE;
@@ -70,14 +72,14 @@ void save_walk_texts(save_texts_t *x, const bridge_description_t *d,
     }
 }
 
-uint32_t save_list_fields(const save_type_t *t, uint32_t *out, bool *deep,
-    enum save_list list)
+uint32_t save_list_fields(const save_type_t *t, uint32_t *out,
+    save_seen_t *seen, enum save_list list)
 {
     const bridge_description_t *d = t->described[0].at;
-    save_texts_t x = { t, out, 0, d->declaration.size, 0, 0, false,
-        false, list == SAVE_REFS, {} };
+    save_texts_t x = { t, out, 0, d->declaration.size, 0, 0, seen->steps,
+        false, false, list == SAVE_REFS, {} };
 
     save_walk_texts(&x, d, 0);
-    *deep = x.deep;
+    *seen = (save_seen_t){ x.steps, x.deep, {} };
     return (x.bad || x.deep ? SAVE_NONE : x.found);
 }

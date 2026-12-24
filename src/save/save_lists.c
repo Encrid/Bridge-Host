@@ -35,9 +35,9 @@ bool save_read_lists(save_load_t *l, const save_type_in_t *t, bool write)
 int save_count_heads(save_load_t *l, save_type_in_t *t)
 {
     const save_type_t *w = l->t->get_type(l->t->ud, t->world);
-    bool deep = false;
+    save_seen_t seen = {};
 
-    t->head_count = save_list_fields(w, nullptr, &deep, SAVE_LISTS);
+    t->head_count = save_list_fields(w, nullptr, &seen, SAVE_LISTS);
     if (t->head_count == SAVE_NONE)
         return (save_fail(l, "the target gave a bad description of %.*s",
             (int)t->name_len, t->name));
@@ -49,7 +49,7 @@ int save_count_heads(save_load_t *l, save_type_in_t *t)
 void save_take_heads(save_load_t *l, const save_type_in_t *t)
 {
     const save_type_t *w = l->t->get_type(l->t->ud, t->world);
-    bool deep = false;
+    save_seen_t seen = {};
 
-    save_list_fields(w, l->heads, &deep, SAVE_LISTS);
+    save_list_fields(w, l->heads, &seen, SAVE_LISTS);
 }

@@ -31,16 +31,16 @@ static bool measure(save_load_t *l)
 static int take_type(save_load_t *l, save_type_in_t *t)
 {
     const bridge_description_t *d = t->type.described[0].at;
-    uint32_t index = (uint32_t)(t - l->types);
-    bool deep = false;
+    save_seen_t seen = { .steps = l->steps };
 
     t->text_count = SAVE_NONE;
     if (save_check_type(&t->type))
-        t->text_count = save_list_fields(&t->type, nullptr, &deep,
+        t->text_count = save_list_fields(&t->type, nullptr, &seen,
             SAVE_LISTS);
+    l->steps = seen.steps;
     if (t->text_count == SAVE_NONE)
         return (save_fail(l, "type %u of the save has a bad description",
-            index));
+            (uint32_t)(t - l->types)));
     *t = (save_type_in_t){ t->type, (const char *)d + d->declaration.name,
         d->declaration.name_len, d->declaration.storage, d->declaration.size,
         t->text_count, 0, 0, SAVE_NONE, 0, 0, 0, 0, 0 };

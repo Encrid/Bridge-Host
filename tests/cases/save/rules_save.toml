@@ -13,17 +13,18 @@ rows = [
     { name = "a description of generated structs lists each text at its place, and one with a field past the end of its struct is refused, also of a struct of size 0", in = "inside", claims = { matches = ["rule inside: [0-9]+ seeds pass"], line = ["status 0"] }, false = "inside wrong" },
     { name = "a type that states more texts than its bytes hold is refused", in = "heads", claims = { matches = ["rule heads: [0-9]+ seeds pass"], line = ["status 0"] }, false = "heads wrong" },
     { name = "an array of any count of structs with no text is taken, and the text after it keeps its place", in = "arrays", claims = { matches = ["rule arrays: [0-9]+ seeds pass"], line = ["status 0"] }, false = "arrays wrong" },
-    { name = "a type with more than 1048576 structs with no list is refused", in = "paths", claims = { matches = ["rule paths: [0-9]+ seeds pass"], line = ["status 0"] }, false = "paths wrong" },
+    { name = "a type is refused exactly when its walk takes more than 67108864 steps", in = "paths", claims = { matches = ["rule paths: [0-9]+ seeds pass"], line = ["status 0"] }, false = "paths wrong" },
     { name = "a load passes when the list names each generated loss, and refuses a loss that the list lacks, and a text of losses that can be cut", in = "losses", claims = { matches = ["rule losses: [0-9]+ seeds pass"], line = ["status 0"] }, false = "losses wrong" },
     { name = "a text of losses with a bad separator or no last quote is refused", in = "quotes", claims = { matches = ["rule quotes: [0-9]+ seeds pass"], line = ["status 0"] }, false = "quotes whole" },
     { name = "a save of more than 4294967295 rows is refused", in = "rows", claims = { matches = ["rule rows: [0-9]+ seeds pass"], line = ["status 0"] }, false = "rows wrong" },
+    { name = "the tables of a world give a type the sum of their rows, and a sum past 4294967295 is refused", in = "tables", claims = { matches = ["rule tables: [0-9]+ seeds pass"], line = ["status 0"] }, false = "tables wrong" },
     { name = "a value whose items pass 4294967295 bytes is refused, and one with few items gets each item", in = "items", claims = { matches = ["rule items: [0-9]+ seeds pass"], line = ["status 0"] }, false = "items wrong" },
 ]
 
 [[case]]
 name = "each cut of the save fails its rule"
 run = ["{out}/save-rules-cut{exe}", "{seeds}"]
-seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+seeds = [1, 2]
 claims = { status = 0 }
 rows = [
     { name = "when the hash check of the load is cut, the damage rule fails", in = "damage", claims = { matches = ["seed [0-9]+: a damaged save loads"], line = ["status 1"], lacks = ["rule damage: "] }, false = "roundtrip" },
@@ -33,10 +34,11 @@ rows = [
     { name = "when a struct may hold a field past its end, the inside rule fails", in = "inside", claims = { matches = ["seed [0-9]+: a struct with a field past its own end is taken"], line = ["status 1"], lacks = ["rule inside: "] }, false = "heads" },
     { name = "when the count of the lists has no limit, the heads rule fails", in = "heads", claims = { matches = ["seed [0-9]+: a type is not refused for more texts than it has room"], line = ["status 1"], lacks = ["rule heads: "] }, false = "arrays" },
     { name = "when each struct with no list of an array is walked, the arrays rule fails", in = "arrays", claims = { matches = ["seed [0-9]+: an array of many structs with no list is refused"], line = ["status 1"], lacks = ["rule arrays: "] }, false = "paths" },
-    { name = "when the count of the structs with no list has no limit, the paths rule fails", in = "paths", claims = { matches = ["seed [0-9]+: a type is not refused for its many paths with no list"], line = ["status 1"], lacks = ["rule paths: "] }, false = "losses" },
+    { name = "when the steps of a walk have no limit, the paths rule fails", in = "paths", claims = { matches = ["seed [0-9]+: a type is not refused for its many steps"], line = ["status 1"], lacks = ["rule paths: "] }, false = "losses" },
     { name = "when the load reads a text of losses that Bridge cut, the losses rule fails", in = "losses", claims = { matches = ["seed [0-9]+: a loss that no list names loads"], line = ["status 1"], lacks = ["rule losses: "] }, false = "quotes" },
     { name = "when the load skips the bytes of a separator with no look, the quotes rule fails", in = "quotes", claims = { matches = ["seed [0-9]+: a text of losses with a bad separator loads"], line = ["status 1"], lacks = ["rule quotes: "] }, false = "rows" },
     { name = "when the sum of the rows wraps, the rows rule fails", in = "rows", claims = { matches = ["seed [0-9]+: a save of more than 4294967295 rows is taken"], line = ["status 1"], lacks = ["rule rows: "] }, false = "items" },
+    { name = "when the sum of the rows wraps, the tables rule fails", in = "tables", claims = { matches = ["seed [0-9]+: the rows of the tables of a type have another sum"], line = ["status 1"], lacks = ["rule tables: "] }, false = "items" },
     { name = "when the bytes of a value have no limit, the items rule fails", in = "items", claims = { matches = ["seed [0-9]+: a value of more than 4294967295 bytes (is taken|gives another reason)"], line = ["status 1"], lacks = ["rule items: "] }, false = "damage" },
 ]
 

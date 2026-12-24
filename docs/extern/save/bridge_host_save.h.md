@@ -238,10 +238,13 @@ They are in `docs/extern/inspector/bridge_host_inspector.h.md`, *Messages of the
 
 A save and a load check the descriptions of a type before they use them. A type that breaks a limit is a bad description:
 
-- Each field, with all its items, ends inside its struct. This also holds for a struct of size 0.
+- Each list, text, reference and struct field, with all its items, ends inside its struct. This also holds for a struct of size 0.
 - A type holds at most 1 list, text or reference for each 8 bytes of its value.
 - A type nests at most 8 types.
-- A type has at most 1048576 structs that hold no list, text or reference. An array of such structs counts 1 time.
+- The walks of all types of a save for their lists and texts take at most 67108864 steps. The walks for their references have the same limit.
+
+A walk visits each struct field at each path, and each item of an array of structs. When an item holds no place, the walk skips the rest of the array.
+A visit takes 1 step for each field of the struct. A struct field or a list field also takes 1 step for each type of the description. Each 64 bytes of its type name add as many again.
 
 ## save_size
 
@@ -262,7 +265,7 @@ A save and a load check the descriptions of a type before they use them. A type 
 The load meets a changed type through `relay`, the rule of a reload of a module:
 
 - The relay finds each field by its name, in each struct at each depth. A field of the world that the save lacks is zero.
-- A saved field that the world lacks is a loss, named by the relay: `'game:Body.at.z'`. So is a saved array longer than the array of the world.
+- A saved field that the world lacks is a loss, named by the relay: `'game:Body.at.z'`. So is a saved array longer than the array of the world. Bridge cuts such a name at 199 bytes.
 - A renamed field keeps its value when its descriptor states the old name: `bridge_schema.h` of Bridge tells how. With no old name, it is a loss of that name, and its new field is zero.
 - A field of another type, as a wider integer, refuses the load. The relay tells the reason in the sink of Bridge.
 - An enum or a bitmask keeps its value when it has the same width and each saved constant keeps its value. Another width, or a constant gone or with another value, refuses the load.

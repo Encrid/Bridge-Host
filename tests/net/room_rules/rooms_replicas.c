@@ -22,7 +22,8 @@ static net_replica_config_t draw_shape(uint64_t *x, drawn_t *d)
 {
     const uint32_t types = 1 + (uint32_t)(rooms_next(x) % ROOMS_TYPES);
     const uint32_t kept = (uint32_t)(rooms_next(x) % NET_BASELINES_MOST);
-    const uint32_t shift = (uint32_t)(rooms_next(x) % 32);
+    const uint32_t shift = (uint32_t)(rooms_next(x)
+        % (rooms_next(x) & 1 ? 4 : 32));
 
     for (uint32_t t = 1; t < types; t++)
         draw_type(d, t, 1 + (uint32_t)(rooms_next(x) % ROOMS_SIZE));
@@ -33,7 +34,7 @@ static net_replica_config_t draw_shape(uint64_t *x, drawn_t *d)
         (UINT32_MAX - 1) >> shift, kept + 1 + !kept, NET_MTU_MOST, 0 });
 }
 
-static void draw(uint64_t *x, drawn_t *d)
+void rooms_draw_replicas(uint64_t *x, drawn_t *d)
 {
     const net_replica_config_t shape = draw_shape(x, d);
 
@@ -50,43 +51,33 @@ static void draw(uint64_t *x, drawn_t *d)
         d->client.input_bytes = (uint32_t)rooms_next(x) | 1;
 }
 
-static bool open_one(drawn_t *d, uint64_t memory, char *why)
+static const char *check_open(drawn_t *d, bool mutant)
 {
-    const net_world_t w = rooms_world();
-    const net_transport_t t = rooms_transport();
-    net_server_t *s = nullptr;
-    net_client_t *c = nullptr;
+    char why[NET_WHY_MOST] = "";
+    unsigned long long stated = 0;
+    const char *take = rooms_open(d, 1, why) ? nullptr : strstr(why, " take ");
 
-    d->server.memory = memory;
-    d->client.memory = memory;
-    rooms_get()->asked = 0;
-    if (d->serves)
-        s = net_server_open(&d->server, &w, &t, why);
-    else
-        c = net_client_open(&d->client, &w, &t, why);
-    net_server_close(s);
-    net_client_close(c);
-    return (s || c);
+    if (!take || sscanf(take, " take %llu bytes", &stated) != 1)
+        return ("an open past its memory does not state its bytes");
+    if (!rooms_open(d, UINT64_MAX, why))
+        return ("an open inside its memory is refused");
+    if ((rooms_get()->asked == stated) == mutant)
+        return ("an open takes other bytes than it states");
+    return (nullptr);
 }
 
 const char *rooms_replicas(uint64_t x, bool mutant)
 {
     static drawn_t d;
-    char why[NET_WHY_MOST] = "";
-    unsigned long long stated = 0;
-    const char *take = nullptr;
+    const net_replica_config_t *c = &d.client.replica;
+    const char *fault = nullptr;
 
-    for (uint32_t i = 0; i < ROOMS_TRIALS; i++) {
-        draw(&x, &d);
-        rooms_get()->reach[(uint64_t)d.client.replica.count
-            * d.client.replica.baselines > UINT32_MAX]++;
-        take = open_one(&d, 1, why) ? nullptr : strstr(why, " take ");
-        if (!take || sscanf(take, " take %llu bytes", &stated) != 1)
-            return ("an open past its memory does not state its bytes");
-        if (!open_one(&d, UINT64_MAX, why))
-            return ("an open inside its memory is refused");
-        if ((rooms_get()->asked == stated) == mutant)
-            return ("an open takes other bytes than it states");
+    for (uint32_t i = 0; !fault && i < ROOMS_TRIALS; i++) {
+        rooms_draw_replicas(&x, &d);
+        d.serves = d.serves || !rooms_fits(c);
+        rooms_get()->reach[!d.serves
+            && (uint64_t)c->count * c->baselines > UINT32_MAX]++;
+        fault = check_open(&d, mutant);
     }
-    return (nullptr);
+    return (fault);
 }

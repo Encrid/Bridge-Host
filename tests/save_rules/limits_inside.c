@@ -10,6 +10,8 @@
 
 static uint32_t put_type(uint32_t type, uint32_t inner, uint64_t *x)
 {
+    static const enum bridge_field_kind KINDS[] = { BRIDGE_FIELD_TEXT,
+        BRIDGE_FIELD_REF_KEEP };
     uint32_t size = 0;
     uint32_t count = (uint32_t)(rule_next(x) % 4);
 
@@ -21,7 +23,7 @@ static uint32_t put_type(uint32_t type, uint32_t inner, uint64_t *x)
         limit_add(type, BRIDGE_FIELD_STRUCT, size, count);
         size += inner * (count ? count : 1);
     }
-    limit_add(type, BRIDGE_FIELD_TEXT, size, inner ? 0 : count);
+    limit_add(type, KINDS[rule_next(x) & 1], size, inner ? 0 : count);
     size += 8 * (inner || !count ? 1 : count);
     limit_get()->types[type].size = size;
     return (size);
@@ -39,7 +41,7 @@ static void expect(uint32_t type, uint32_t base, uint32_t *out,
             at = base + f->offset + k * (f->type ? t[1].size : 8);
             if (f->type)
                 expect(type + 1, at, out, count);
-            else
+            else if (f->kind == BRIDGE_FIELD_TEXT)
                 out[(*count)++] = at;
         }
 }

@@ -25,8 +25,7 @@ static void answer(inspector_server_t *v, serve_slot_t *slot,
     const char *body = nullptr;
     size_t len = 0;
 
-    if (h->status == 200 && !inspector_http_is_host(slot->in, h->body,
-        v->address))
+    if (h->status == 200 && !inspector_http_is_host(slot->in, h->body))
         h->status = 403;
     if (h->status == 200)
         len = inspector_answer(v->in, slot->in + h->body, h->body_len,

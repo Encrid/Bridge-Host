@@ -58,38 +58,3 @@ const char *seed_arrays(uint64_t x, bool mutant)
     return (l->seen_count == 1 && l->seen[0] == outer * inner ? nullptr
         : "the text after an array has another place");
 }
-
-static uint64_t draw_paths(uint32_t types, uint32_t wide)
-{
-    limit_t *l = limit_get();
-    uint64_t paths = 0;
-    uint64_t level = 1;
-
-    limit_clear(types);
-    l->many = true;
-    l->types[types - 1].size = 8;
-    for (uint32_t t = 0; t + 1 < types; t++) {
-        l->types[t].size = 8;
-        for (uint32_t f = 0; f < wide; f++)
-            limit_add(t, BRIDGE_FIELD_STRUCT, 0, 0);
-        level *= wide;
-        paths += level;
-    }
-    limit_describe(types);
-    return (paths);
-}
-
-const char *seed_paths(uint64_t x, bool mutant)
-{
-    static const uint32_t WIDE[] = { 32, 15, 9, 6 };
-    uint32_t kind = (uint32_t)(rule_next(&x) % 4);
-    uint32_t wide = WIDE[kind] + (rule_next(&x) & 1 ? 2 : 0);
-    uint64_t paths;
-
-    wide = rule_reach()->index % 2 ? wide : 1 + wide / 3;
-    paths = draw_paths(5 + kind, wide);
-    rule_reach()->counts[paths > LIMIT_PATHS]++;
-    if (limit_is_taken() != ((paths <= LIMIT_PATHS) != mutant))
-        return ("a type is not refused for its many paths with no list");
-    return (nullptr);
-}

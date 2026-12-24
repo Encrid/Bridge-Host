@@ -111,7 +111,7 @@ The table `[inspector]` sets the inspector of the world, which tools reach over 
 | --- | --- |
 | `socket` | `true`: the host serves the inspector on a socket of TCP. `false`: it opens no socket. |
 | `address` | The IPv4 address of the socket, such as `"127.0.0.1"`. |
-| `remote` | `true`: the address can be off the loopback, so other machines reach the world. `false`: the host refuses such an address. |
+| `remote` | `true`: the address can be off the loopback, so other machines reach the world. `false`: the host refuses such an address. A tool must name the host by its IPv4 address or `localhost`: another name gives the status 403, and so does a web page. |
 | `port` | The port of the socket, from 0 to 65535. At 0 the system gives a free port. |
 | `connections` | The most connections that the host holds at once. Others wait in the queue of the system. |
 | `requests` | The most requests that the host answers between 2 phases. |

@@ -19,16 +19,24 @@ static void draw_number(const fake_field_t *f, uint8_t *to)
     memcpy(to, &v, change_item_size(f));
 }
 
+static void draw_scalar(const fake_field_t *f, uint8_t *to)
+{
+    if (f->kind != BRIDGE_FIELD_CHAR) {
+        draw_number(f, to);
+        return;
+    }
+    *to = (uint8_t)('a' + change_pick(26));
+    change_say("\"%c\"", *to);
+}
+
 static void draw_item(const fake_field_t *f, uint8_t *to)
 {
     if (f->kind == BRIDGE_FIELD_STRUCT)
-        return (change_draw_inner(to));
-    if (f->type)
-        return (change_draw_whole(to));
-    if (f->kind != BRIDGE_FIELD_CHAR)
-        return (draw_number(f, to));
-    *to = (uint8_t)('a' + change_pick(26));
-    change_say("\"%c\"", *to);
+        change_draw_inner(to);
+    else if (f->type)
+        change_draw_whole(to);
+    else
+        draw_scalar(f, to);
 }
 
 void change_draw_items(const fake_field_t *f, uint8_t *to)

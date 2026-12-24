@@ -13,22 +13,42 @@ void edges_change(edge_file_t *e)
     e->dirty = true;
 }
 
-int look_path(content_t *, enum deploy_look, seeing_t *s)
+int walk_path(content_t *c, uint32_t at, see_fn *see, void *ud)
+{
+    const edges_t *g = edges_get();
+    const bool fails = g->fails == at;
+
+    for (uint32_t i = 0; i < c->dp->d.files; i++)
+        if (g->files[i].at == at && !(fails && edges_pick(2)))
+            see(ud, g->files[i].name, nullptr, g->files[i].name);
+    return (fails ? -1 : 1);
+}
+
+bool walk_name(const char *path, see_fn *see, void *ud)
 {
     edges_t *g = edges_get();
-    edge_file_t *e = g->files;
+    edge_file_t *e = &g->files[path[0] - '0'];
 
-    if (g->fails == s->at)
-        return (-1);
-    for (uint32_t i = 0; i < s->c->dp->d.files; i++, e++) {
-        if (e->at != s->at || !e->dirty)
-            continue;
-        see_file(s, e->name, nullptr, e->name);
-        if (!e->loads && !edges_pick(4)) {
-            edges_change(e);
-            see_file(s, e->name, nullptr, e->name);
-        }
-        e->dirty = false;
+    if (g->fails == e->at)
+        return (false);
+    see(ud, path, nullptr, path);
+    if (!e->loads && !edges_pick(4)) {
+        edges_change(e);
+        see(ud, path, nullptr, path);
     }
-    return (0);
+    return (true);
+}
+
+char *join_path(const char *, const char *name)
+{
+    char *path = malloc(8);
+
+    if (path)
+        memcpy(path, name, 8);
+    return (path);
+}
+
+bool is_ignored(content_t *, const char *)
+{
+    return (false);
 }

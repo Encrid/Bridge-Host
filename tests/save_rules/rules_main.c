@@ -30,6 +30,8 @@ static const rule_t RULES[] = {
         "no-quote" } },
     { "rows", seed_rows, "wrong", { "few", "past-32-bits", nullptr,
         nullptr } },
+    { "tables", seed_tables, "wrong", { "few", "past-32-bits", nullptr,
+        nullptr } },
     { "items", seed_items, "wrong", { "few", "past-32-bits", nullptr,
         nullptr } }
 };

@@ -50,6 +50,7 @@ int look_path(content_t *c, enum deploy_look kind, seeing_t *s)
     int taken = kind == DEPLOY_LOOK_NOTICES && w->w ? take_names(c, s) : 1;
     int read = 0;
 
+    taken = w->unread ? 2 : taken;
     if (kind == DEPLOY_LOOK_FIRST || taken == 2) {
         os_watch_stop(w->w);
         start_watch(c, s->at, w);
@@ -58,6 +59,7 @@ int look_path(content_t *c, enum deploy_look kind, seeing_t *s)
         read = read_path(c, s);
     if (read >= 0 && !w->w && (kind == DEPLOY_LOOK_FIRST || taken == 2))
         say("cannot watch '%s': read at each round\n", c->dp->paths[s->at]);
+    w->unread = content_is_unread(read);
     return (read);
 }
 

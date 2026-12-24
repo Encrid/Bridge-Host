@@ -27,13 +27,13 @@ bool keep_path(file_t *f, const char *path)
     return (f->path != nullptr);
 }
 
-void drop_gone(content_t *c, look_t *lk)
+void drop_gone(content_t *c, look_t *lk, uint32_t at)
 {
     file_t *f = nullptr;
 
     for (uint32_t i = 0; i < c->dp->d.files; i++) {
         f = &c->files[i];
-        if (!f->path || f->seen)
+        if (!content_is_gone(f, at))
             continue;
         if (f->loaded && !c->bridge.unload(c->bridge.ud,
             f->of->who.identity))

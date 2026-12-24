@@ -4,6 +4,8 @@ This file gives the functions of the content: `docs/extern/deployment/bridge_hos
 
 After its first look, `deploy_content_look` checks the names of the files against the found modules: `docs/intern/deployment/config/config_unfound.c.md`.
 
+A first look that failed makes the next look a first look: `content_left.c`.
+
 ## Functions
 
 | Function | Result |

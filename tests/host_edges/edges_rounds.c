@@ -12,7 +12,6 @@ static void draw_plan(edge_plan_t *p, bool lives)
     for (uint32_t i = 0; i < EDGE_ROUNDS; i++) {
         p->did[i] = lives || edges_pick(2);
         p->said[i] = edges_pick(3) == 0;
-        p->again[i] = edges_pick(3) == 0;
     }
 }
 

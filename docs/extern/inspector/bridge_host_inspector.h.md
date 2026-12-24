@@ -228,7 +228,9 @@ A value in a request has the form that a value of an answer has, with these rule
 
 `world.set` starts from the value that the entity carries, so a field that the value does not name keeps its value. A field that is null keeps it too.
 A field of a struct in the value follows the same rule. An array, or a string for an array of `char`, replaces the whole field: each item after its end is 0.
-It takes no tag. It takes no type with a list or a text at any depth, since each one is a handle into the heap of the world.
+A field that an item of an array does not name is 0 too.
+
+The change takes no tag. It takes no type with a list or a text at any depth, since each one is a handle into the heap of the world.
 
 A value that breaks a rule gives `INSPECTOR_INVALID_PARAMS`: `value does not fit the type`.
 The value lies at the top of the room of the descriptions, so it takes room from them: `describe` of the config.
@@ -394,15 +396,14 @@ The browser adds `Origin` to each `POST` of a web page. So a page cannot change 
 
 ## inspector_http_is_host
 
-`inspector_http_is_host` tells if the head of a request names the server. It takes the first `len` bytes of the request, and the 4 bytes of `address`.
+`inspector_http_is_host` tells if the head of a request names the server. It reads the first `len` bytes of the request, and no byte after them.
 Each header `Host` must hold one of these values, with or without a port:
 
 - `localhost`, in any case,
-- an IPv4 address of the loopback, such as `127.0.0.1`,
-- the address of `address`, or each IPv4 address when `address` is `0.0.0.0`.
+- an IPv4 address, such as `127.0.0.1`.
 
 A head with no `Host` is right. A host with its own socket calls this function after a read that gives 0, with `body` as `len`. For false, it answers with the status 403.
-Without this check, a site can give its own name the address of the inspector, and its page can then read the world.
+Without this check, a site can give its own name the address of the inspector, and its page can then read the world. An address gives a site no such way.
 
 ## inspector_http_write_head
 

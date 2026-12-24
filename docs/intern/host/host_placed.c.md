@@ -16,5 +16,5 @@ The code only compares the old address, and never reads it. Bridge takes a list 
 
 | Function | Result |
 | --- | --- |
-| `host_find_module` | The address of the identity of the module with this name, or 0 when the world has none. |
-| `host_is_placed` | Gives true when the module of this name is not the one at the address `was`. |
+| `host_find_module` | The address of the identity of the module with this name, or 0 when the world has none. `HOST_UNKNOWN` when the list is refused. |
+| `host_is_placed` | Gives true when the world has a module of this name at another address than `was`. It gives false when 1 of the 2 lists was refused. |

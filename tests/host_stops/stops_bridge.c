@@ -37,6 +37,8 @@ static int reload(void *, const bridge_artifact_t *a, uint32_t modules)
     const int refused = host_reload(&g->h, a, modules);
 
     count(refused, same, name, stopper);
+    g->reach[REACH_GROUP] += !refused && modules > 1 && stopper == STOPS_NONE
+        && g->stopper != STOPS_NONE;
     return (refused);
 }
 

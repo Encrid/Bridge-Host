@@ -13,7 +13,7 @@ constexpr uint32_t STOPS_TURNS = 8;
 constexpr uint32_t STOPS_LOOKS = 8;
 constexpr uint32_t STOPS_NAMES = 2;
 constexpr uint32_t STOPS_VARIANTS = 11;
-constexpr uint32_t STOPS_REACH = 5;
+constexpr uint32_t STOPS_REACH = 6;
 constexpr uint32_t STOPS_NONE = 255;
 constexpr size_t STOPS_PATH = 1024;
 
@@ -22,7 +22,8 @@ enum stops_reach : uint32_t {
     REACH_OTHER,
     REACH_SAME,
     REACH_REFUSED,
-    REACH_REPAIRED
+    REACH_REPAIRED,
+    REACH_GROUP
 };
 
 typedef struct {

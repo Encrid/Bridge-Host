@@ -1,4 +1,4 @@
-code = ["include/**", "src/deployment/**", "src/manifest/**", "src/host/host.h", "src/host/host_bridge.c", "src/host/host_placed.c", "tests/host_stops/**", "tests/host_stops_cut/**", "tests/modules/stops.*", "tests/presets/**", ".toolchain/config/**"]
+code = ["include/**", "src/deployment/**", "src/manifest/**", "src/host/host.h", "src/host/host_bridge.c", "src/host/host_placed.c", "tests/host_stops/**", "tests/host_stops_cut/**", "tests/modules/stops*", "tests/presets/**", ".toolchain/config/**"]
 
 [[case]]
 name = "the modules of a world that stops"
@@ -6,7 +6,7 @@ run = ["{out}/host-stops-rules{exe}", "{seeds}", "{root}/tests/presets", "{bb_na
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0 }
 rows = [
-    { name = "after each look, the library holds exactly the modules that Bridge has, also when a load or a reload stops the world, and for each stopped world there is a saved file that repairs it", in = "stops", claims = { matches = ["rule stops: [0-9]+ seeds pass"], line = ["status 0"] }, false = "stops deaf" },
+    { name = "after each look, the library holds exactly the modules that Bridge has, also when a load or a reload stops the world, and a saved file of the module that stopped the world repairs it", in = "stops", claims = { matches = ["rule stops: [0-9]+ seeds pass"], line = ["status 0"] }, false = "stops deaf" },
 ]
 
 [[case]]

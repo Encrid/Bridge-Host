@@ -23,7 +23,8 @@ static bool read_seeds(const char *path)
 static bool claim_reach(void)
 {
     static const char *const REACH[STOPS_REACH] = { "stops-itself",
-        "stops-another", "same-identity", "refused", "repaired" };
+        "stops-another", "same-identity", "refused", "repaired",
+        "group" };
     stops_t *g = stops_get();
     bool all = true;
 

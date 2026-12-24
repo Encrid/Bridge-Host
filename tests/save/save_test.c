@@ -89,6 +89,7 @@ static const setup_t SETUPS[] = {
     { "roomless", "roomless", "same", 0, false, {} },
     { "pastlist", "lists", "pastlist", 0, false, {} },
     { "shiftlists", "lists", "shiftlists", 0, false, {} },
+    { "turnlists", "lists", "turnlists", 0, false, {} },
     { "badkind", "same", "badkind", 0, false, {} },
     { "links", "links", "links", 0, false, {} },
     { "plain", "plain", "plain", 0, false, {} },

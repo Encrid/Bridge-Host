@@ -77,6 +77,11 @@ static const fake_field_t BAG_SHIFT[] = {
     { "steps", BRIDGE_FIELD_LIST, 10, 1, "uint8_t" },
     { "more", BRIDGE_FIELD_LIST, 20, 1, "uint8_t" }
 };
+static const fake_field_t BAG_TURNED[] = {
+    { "label", BRIDGE_FIELD_TEXT, 32, 0, nullptr },
+    { "steps", BRIDGE_FIELD_LIST, 0, 2, "uint16_t" },
+    { "spots", BRIDGE_FIELD_LIST, 12, 1, "game:Vec3" }
+};
 static const fake_field_t PLAIN[] = {
     { "at", BRIDGE_FIELD_STRUCT, 0, 0, "game:Vec3" },
     { "hp", BRIDGE_FIELD_INT32, 12, 0, nullptr },
@@ -121,14 +126,15 @@ static const fake_type_t TYPES[] = {
     { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, LINKED, 3, 0 },
     { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, PLAIN, 4, 0 },
     { "game:Aim", BRIDGE_STRUCT, 8, BRIDGE_TABLE, AIM_PLAIN, 1, 0 },
-    { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, OVER_FIRST, 5, 0 }
+    { "game:Body", BRIDGE_STRUCT, 32, BRIDGE_TOGGLE, OVER_FIRST, 5, 0 },
+    { "game:Bag", BRIDGE_STRUCT, 40, BRIDGE_TABLE, BAG_TURNED, 3, 0 }
 };
 static const uint8_t SETS[][WORLD_SET + 1] = {
     { 2, 0, 5 }, { 1, 1 }, { 4, 2, 6, 7, 8 }, { 1, 3 }, { 1, 4 },
     { 2, 9, 5 }, { 1, 10 }, { 0 }, { 1, 0 }, { 3, 11, 5, 12 },
     { 2, 13, 5 }, { 2, 14, 5 }, { 2, 15, 5 }, { 1, 16 }, { 1, 17 },
     { 1, 18 }, { 1, 19 }, { 1, 20 }, { 2, 21, 5 }, { 3, 22, 5, 23 },
-    { 2, 24, 5 }
+    { 2, 24, 5 }, { 2, 25, 5 }
 };
 static const shape_t SHAPES[] = {
     { "same", { 0, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
@@ -153,6 +159,7 @@ static const shape_t SHAPES[] = {
     { "roomless", { 0, 1, 2, 3, 4, 14 }, 6, RELAY_SAME, {} },
     { "pastlist", { 0, 1, 2, 3, 4, 15 }, 6, RELAY_SAME, {} },
     { "shiftlists", { 0, 1, 2, 3, 4, 16 }, 6, RELAY_SAME, {} },
+    { "turnlists", { 0, 1, 2, 3, 4, 21 }, 6, RELAY_SAME, {} },
     { "badkind", { 17, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
     { "links", { 18, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },
     { "plain", { 19, 1, 2, 3, 4 }, 5, RELAY_SAME, {} },

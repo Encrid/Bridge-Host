@@ -6,9 +6,9 @@ run = ["{out}/host-edge-rules{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0 }
 rows = [
-    { name = "a look loads each module 1 time and by the right setting, also when looks before it failed, and no module of a file that stays unloads", in = "looks", claims = { matches = ["rule looks: [0-9]+ seeds pass"], line = ["status 0"] }, false = "looks wrong" },
+    { name = "a look loads each module 1 time and by the right setting, also when looks before it failed, and exactly the modules of the files that go unload", in = "looks", claims = { matches = ["rule looks: [0-9]+ seeds pass"], line = ["status 0"] }, false = "looks wrong" },
     { name = "a run never passes its rounds, a live run reaches them, and its last line tells of them only then, up to 4294967295", in = "rounds", claims = { matches = ["rule rounds: [0-9]+ seeds pass"], line = ["status 0"] }, false = "rounds wrong" },
-    { name = "the folder that the host enters and the name that it reads are the path of the main file, with each separator and in the root of a drive", in = "beside", claims = { matches = ["rule beside: [0-9]+ seeds pass"], line = ["status 0"] }, false = "beside wrong" },
+    { name = "the folder that the host enters and the name that it reads are the path of the main file, with each last separator and in the root of a drive", in = "beside", claims = { matches = ["rule beside: [0-9]+ seeds pass"], line = ["status 0"] }, false = "beside wrong" },
     { name = "a file whose size the system does not tell is not read, and each other file gives its bytes", in = "measure", claims = { matches = ["rule measure: [0-9]+ seeds pass"], line = ["status 0"] }, false = "measure wrong" },
 ]
 
@@ -22,6 +22,7 @@ rows = [
     { name = "a look that forgets the path of a failed look", in = "looks cut unread", claims = { matches = ["seed [0-9]+: a module that a look met is never loaded"], line = ["status 1"], lacks = ["rule looks: "] }, false = "rounds" },
     { name = "a later look in place of a first look that failed", in = "looks cut start", claims = { matches = ["seed [0-9]+: a module loads by the setting of another look"], line = ["status 1"], lacks = ["rule looks: "] }, false = "rounds" },
     { name = "a look that takes the files of a failed path as gone", in = "looks cut gone", claims = { matches = ["seed [0-9]+: a module whose file stays is unloaded or loads again"], line = ["status 1"], lacks = ["rule looks: "] }, false = "rounds" },
+    { name = "a look that keeps the module of a file that is gone", in = "looks cut stay", claims = { matches = ["seed [0-9]+: a module whose file is gone stays loaded"], line = ["status 1"], lacks = ["rule looks: "] }, false = "rounds" },
     { name = "a limit of the rounds with a sign", in = "rounds", claims = { matches = ["seed [0-9]+: a run tells the end of its rounds at another round"], line = ["status 1"], lacks = ["rule rounds: "] }, false = "beside" },
     { name = "a folder without its last separator", in = "beside", claims = { matches = ["seed [0-9]+: the folder and the name are not the path"], line = ["status 1"], lacks = ["rule beside: "] }, false = "measure" },
     { name = "a file with no known size taken as empty", in = "measure", claims = { matches = ["seed [0-9]+: a file with no known size is read, or a file is refused"], line = ["status 1"], lacks = ["rule measure: "] }, false = "looks" },

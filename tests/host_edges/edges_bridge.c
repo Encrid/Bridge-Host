@@ -15,9 +15,15 @@ int host_reload(void *, const bridge_artifact_t *, uint32_t)
     return (0);
 }
 
-int host_unload(void *, const char *)
+int host_unload(void *, const char *identity)
 {
-    edges_get()->dropped = true;
+    edges_t *g = edges_get();
+    edge_file_t *e = &g->files[identity[0] - '0'];
+
+    g->dropped = g->dropped || !e->gone;
+    g->works++;
+    e->loads = 0;
+    e->loaded = false;
     return (0);
 }
 

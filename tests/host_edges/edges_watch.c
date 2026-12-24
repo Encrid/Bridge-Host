@@ -21,8 +21,7 @@ os_watch_t *os_watch_start(const char *folder, uint32_t)
 
     *w = (os_watch_t){ (uint32_t)(folder[0] - '0'), edges_pick(8), {} };
     for (uint32_t i = 0; i < EDGE_FILES; i++)
-        if (g->files[i].at == w->at)
-            g->files[i].dirty = false;
+        g->files[i].dirty[w->at] = false;
     return (w->on ? w : nullptr);
 }
 
@@ -33,9 +32,9 @@ int os_watch_take(os_watch_t *w, const char **name)
     if (!edges_pick(16))
         return (-1);
     for (uint32_t i = 0; i < g->h.dp.d.files; i++) {
-        if (g->files[i].at != w->at || !g->files[i].dirty)
+        if (!g->files[i].dirty[w->at])
             continue;
-        g->files[i].dirty = false;
+        g->files[i].dirty[w->at] = false;
         *name = g->files[i].name;
         return (1);
     }

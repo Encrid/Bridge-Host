@@ -46,6 +46,7 @@ Each call gets `ud` first. Thus a host can add to a module, such as a setting of
 A look that gives -1 loads no module. The host can look again, with any kind of look:
 
 - The next look also loads the modules that this one met, and reads the path that failed whole.
+- While a path fails, each look gives -1 and writes its line. No module of any path loads until the path can be read again.
 - After a first look that gave -1, the next look is a first look. It uses `content.start`, and refuses the names that it did not find.
 
 | Kind of look | Work |

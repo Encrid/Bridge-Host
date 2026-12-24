@@ -13,8 +13,8 @@ rows = [
     { name = "a description of generated structs lists each text at its place, and one with a field past the end of its struct is refused, also of a struct of size 0", in = "inside", claims = { matches = ["rule inside: [0-9]+ seeds pass"], line = ["status 0"] }, false = "inside wrong" },
     { name = "a type that states more texts than its bytes hold is refused", in = "heads", claims = { matches = ["rule heads: [0-9]+ seeds pass"], line = ["status 0"] }, false = "heads wrong" },
     { name = "an array of any count of structs with no text is taken, and the text after it keeps its place", in = "arrays", claims = { matches = ["rule arrays: [0-9]+ seeds pass"], line = ["status 0"] }, false = "arrays wrong" },
-    { name = "the 1 to 4 types of a save, and those of a load, are refused exactly when their walks take more than 67108864 steps together", in = "paths", claims = { matches = ["rule paths: [0-9]+ seeds pass"], line = ["status 0"] }, false = "paths wrong" },
-    { name = "a save and a load refuse a type exactly when it has more than 1024 descriptions", in = "sets", claims = { matches = ["rule sets: [0-9]+ seeds pass"], line = ["status 0"] }, false = "sets wrong" },
+    { name = "the 1 to 4 types of a save, and those of a load, are refused exactly when their walks take 67108865 steps or more together", in = "paths", claims = { matches = ["rule paths: [0-9]+ seeds pass"], line = ["status 0"] }, false = "paths wrong" },
+    { name = "the 1 to 4 types of a save are refused exactly when the walks for their references take 67108865 steps or more together", in = "refs", claims = { matches = ["rule refs: [0-9]+ seeds pass"], line = ["status 0"] }, false = "refs wrong" },
     { name = "a load passes when the list names each generated loss, and refuses a loss that the list lacks, and a text of losses that can be cut", in = "losses", claims = { matches = ["rule losses: [0-9]+ seeds pass"], line = ["status 0"] }, false = "losses wrong" },
     { name = "a text of losses with a bad separator or no last quote is refused", in = "quotes", claims = { matches = ["rule quotes: [0-9]+ seeds pass"], line = ["status 0"] }, false = "quotes whole" },
     { name = "a save of more than 4294967295 rows is refused", in = "rows", claims = { matches = ["rule rows: [0-9]+ seeds pass"], line = ["status 0"] }, false = "rows wrong" },
@@ -25,7 +25,7 @@ rows = [
 [[case]]
 name = "each cut of the save fails its rule"
 run = ["{out}/save-rules-cut{exe}", "{seeds}"]
-seeds = [1, 2]
+seeds = [1, 2, 3, 4]
 claims = { status = 0 }
 rows = [
     { name = "when the hash check of the load is cut, the damage rule fails", in = "damage", claims = { matches = ["seed [0-9]+: a damaged save loads"], line = ["status 1"], lacks = ["rule damage: "] }, false = "roundtrip" },
@@ -38,7 +38,8 @@ rows = [
     { name = "when the steps of a walk have no limit, the paths rule fails", in = "paths cut limit", claims = { matches = ["seed [0-9]+: the types of a (save|load) are not refused for their many steps"], line = ["status 1"], lacks = ["rule paths: "] }, false = "losses" },
     { name = "when each type has a limit of its own, the paths rule fails", in = "paths cut types", claims = { matches = ["seed [0-9]+: the types of a (save|load) are not refused for their many steps"], line = ["status 1"], lacks = ["rule paths: "] }, false = "losses" },
     { name = "when a long name takes no more steps, the paths rule fails", in = "paths cut names", claims = { matches = ["seed [0-9]+: the types of a (save|load) are not refused for their many steps"], line = ["status 1"], lacks = ["rule paths: "] }, false = "losses" },
-    { name = "when the descriptions of a type have no limit, the sets rule fails", in = "sets", claims = { matches = ["seed [0-9]+: a type is not refused for its many descriptions"], line = ["status 1"], lacks = ["rule sets: "] }, false = "losses" },
+    { name = "when the walks for the references have no limit, the refs rule fails", in = "refs cut limit", claims = { matches = ["seed [0-9]+: the types of a save are not refused for their many references"], line = ["status 1"], lacks = ["rule refs: "] }, false = "losses" },
+    { name = "when each type has a limit of its own for its references, the refs rule fails", in = "refs cut types", claims = { matches = ["seed [0-9]+: the types of a save are not refused for their many references"], line = ["status 1"], lacks = ["rule refs: "] }, false = "losses" },
     { name = "when the load reads a text of losses that Bridge cut, the losses rule fails", in = "losses", claims = { matches = ["seed [0-9]+: a loss that no list names loads"], line = ["status 1"], lacks = ["rule losses: "] }, false = "quotes" },
     { name = "when the load skips the bytes of a separator with no look, the quotes rule fails", in = "quotes", claims = { matches = ["seed [0-9]+: a text of losses with a bad separator loads"], line = ["status 1"], lacks = ["rule quotes: "] }, false = "rows" },
     { name = "when the sum of the rows wraps, the rows rule fails", in = "rows", claims = { matches = ["seed [0-9]+: a save of more than 4294967295 rows is taken"], line = ["status 1"], lacks = ["rule rows: "] }, false = "items" },

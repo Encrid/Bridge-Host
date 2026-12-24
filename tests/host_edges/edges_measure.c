@@ -21,11 +21,16 @@ long edges_tell(FILE *f)
     return (++g->calls == g->bad_call ? -1 : ftell(f));
 }
 
-static bool write_file(const char *path, const char *bytes, size_t len)
+static bool write_file(char *path, const char *bytes, size_t len)
 {
-    FILE *f = fopen(path, "wb");
-    bool good = f && fwrite(bytes, 1, len, f) == len;
+    FILE *f = nullptr;
+    bool good = false;
 
+    for (uint32_t i = 0; !f && i < 1000; i++) {
+        snprintf(path, EDGE_TEXT, "%s.%u", edges_get()->scratch, i);
+        f = fopen(path, "wbx");
+    }
+    good = f && fwrite(bytes, 1, len, f) == len;
     if (f)
         good = !fclose(f) && good;
     return (good);
@@ -48,16 +53,18 @@ const char *edges_check_measure(void)
     char path[EDGE_TEXT] = "";
     char bytes[64] = "";
     const size_t len = edges_pick(sizeof(bytes) + 1);
+    bool right = false;
 
     for (size_t i = 0; i < len; i++)
         bytes[i] = (char)edges_pick(256);
-    snprintf(path, sizeof(path), "%s.edge", g->scratch);
     g->calls = 0;
     g->bad_call = edges_pick(4);
     g->reach[g->bad_call > 0]++;
     if (!write_file(path, bytes, len))
         return ("the scratch file is refused");
-    if (is_right(path, bytes, len) == g->mutant)
-        return ("a file with no known size is read, or a file is refused");
-    return (remove(path) ? "the scratch file stays" : nullptr);
+    right = is_right(path, bytes, len);
+    if (remove(path))
+        return ("the scratch file stays");
+    return (right != g->mutant ? nullptr
+        : "a file with no known size is read, or a file is refused");
 }

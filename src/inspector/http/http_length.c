@@ -47,13 +47,17 @@ static int read_digits(const char *at, size_t *length)
     return (at[i] == '\r' ? 0 : -1);
 }
 
+size_t http_find(const char *head, size_t len, size_t from, const char *word)
+{
+    for (size_t i = from; i + 1 < len; i++)
+        if (head[i] == '\n' && http_has_word(head + i + 1, len - i - 1, word))
+            return (i + 1 + strlen(word));
+    return (0);
+}
+
 int http_read_length(const char *head, size_t len, size_t *length)
 {
-    const char *word = "content-length:";
+    size_t at = http_find(head, len, 0, "content-length:");
 
-    for (size_t i = 0; i + 1 < len; i++)
-        if (head[i] == '\n' && http_has_word(head + i + 1, len - i - 1,
-            word))
-            return (read_digits(head + i + 1 + strlen(word), length));
-    return (-1);
+    return (at ? read_digits(head + at, length) : -1);
 }

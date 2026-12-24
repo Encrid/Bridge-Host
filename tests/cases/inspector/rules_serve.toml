@@ -1,0 +1,21 @@
+code = ["include/inspector/**", "src/inspector/**", "tests/inspector/serve_rules/**", "tests/inspector/serve_rules_cut/**", ".toolchain/config/**"]
+
+[[case]]
+name = "rules of the server of the inspector"
+run = ["{out}/inspector-serve-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "a request with an Origin, or with a Host that is not the server, gets 403, and each other one its answer", in = "hosts", claims = { matches = ["rule hosts: [0-9]+ seeds pass"], line = ["status 0"] }, false = "hosts wrong" },
+    { name = "each whole request gets its whole answer, also from a client that closed its sending side, and no serve answers more than requests", in = "ends", claims = { matches = ["rule ends: [0-9]+ seeds pass"], line = ["status 0"] }, false = "ends wrong" },
+]
+
+[[case]]
+name = "each cut of the server fails its rule"
+run = ["{out}/inspector-serve-rules-cut{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "a server that answers each host", in = "hosts", claims = { matches = ["seed [0-9]+: a request of a browser or of another host is answered"], line = ["status 1"], lacks = ["rule hosts: "] }, false = "ends" },
+    { name = "a server that drops a client with a closed sending side", in = "ends", claims = { matches = ["seed [0-9]+: a whole request gets no whole answer"], line = ["status 1"], lacks = ["rule ends: "] }, false = "hosts" },
+]

@@ -34,9 +34,12 @@ struct inspector_server {
     uint32_t requests;
     uint32_t write;
     uint16_t port;
+    uint8_t address[4];
 };
 
 void serve_close_slot(serve_slot_t *slot);
+
+bool serve_goes_on(bool open, bool whole);
 
 uint32_t serve_slot(inspector_server_t *v, serve_slot_t *slot, bool answer);
 

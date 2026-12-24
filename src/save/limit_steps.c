@@ -11,6 +11,16 @@ void save_spend(save_texts_t *x, uint64_t steps)
     x->bad |= x->steps > SAVE_STEPS_MOST;
 }
 
+uint32_t save_count_next(const save_type_t *t, uint64_t *steps,
+    enum save_list list)
+{
+    save_seen_t seen = { .steps = *steps };
+    uint32_t count = save_list_fields(t, nullptr, &seen, list);
+
+    *steps = seen.steps;
+    return (count);
+}
+
 void save_spend_names(save_texts_t *x, const bridge_field_t *f)
 {
     save_spend(x, x->t->described_count

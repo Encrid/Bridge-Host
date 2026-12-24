@@ -12,19 +12,12 @@ limit_t *limit_get(void)
     return (&limit);
 }
 
-const char *limit_name(uint32_t type)
-{
-    static const char *const NAMES[LIMIT_TYPES] = { "t:A", "t:B", "t:C",
-        "t:D", "t:E", "t:F", "t:G", "t:H" };
-
-    return (NAMES[type]);
-}
-
 void limit_clear(uint32_t types)
 {
     limit_t *l = limit_get();
 
     *l = (limit_t){};
+    limit_lengthen(3);
     l->rows[0] = 1;
     l->row_types = 1;
     for (uint32_t i = 0; i < types; i++)

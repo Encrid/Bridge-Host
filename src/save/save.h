@@ -23,6 +23,7 @@ constexpr uint32_t SAVE_REF_WIDTH = sizeof(uint64_t);
 constexpr uint32_t SAVE_HEAD_WORDS = 3;
 constexpr uint64_t SAVE_STEPS_MOST = 1U << 26;
 constexpr uint32_t SAVE_STEP_NAME = 64;
+constexpr uint32_t SAVE_SET_MOST = 1024;
 constexpr uint32_t SAVE_LOST_WHOLE = SAVE_LOST_MOST - 2;
 
 enum save_list : uint8_t {
@@ -190,6 +191,11 @@ bool save_goes_on(const save_texts_t *x, uint32_t found);
 void save_spend(save_texts_t *x, uint64_t steps);
 
 void save_spend_names(save_texts_t *x, const bridge_field_t *f);
+
+uint32_t save_count_next(const save_type_t *t, uint64_t *steps,
+    enum save_list list);
+
+bool save_is_set(uint32_t count);
 
 bool save_is_cut(int64_t len);
 

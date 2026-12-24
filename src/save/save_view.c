@@ -42,7 +42,7 @@ const bridge_description_t *save_view(const bridge_buffer_t *b)
 
 bool save_check_type(const save_type_t *t)
 {
-    bool good = t->described_count > 0;
+    bool good = save_is_set(t->described_count);
 
     for (uint32_t i = 0; good && i < t->described_count; i++)
         good = save_view(&t->described[i])

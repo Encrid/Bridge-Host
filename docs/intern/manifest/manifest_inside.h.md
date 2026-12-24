@@ -14,6 +14,8 @@ This private header is shared by the sources of the library.
 | `manifest_find_elf`, `manifest_find_macho`, `manifest_find_wasm` | Find the manifest section of one format. |
 | `manifest_find` | Picks the format from the head and gives the backend name. |
 | `manifest_fits` | Tells if the words of a manifest are within the limit. |
+| `manifest_count` | Counts the words of one key in a text of words. |
+| `manifest_search` | Counts the words of one key in the manifest of a module. |
 | `manifest_take` | Takes the key, by its length, and the value of one `key=value` word into `manifest_t`. |
 | `manifest_read_word` | Reads the identity or a later word, and gives the reason of a refused word. |
 | `manifest_get_key` | The rule of a key, by its index. |

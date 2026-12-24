@@ -35,7 +35,7 @@ static bool read_own(const manifest_module_t *m, const key_path_t *path,
 
     if (!key)
         return (false);
-    count = manifest_get_value(m->bytes, m->len, key, &raw);
+    count = manifest_search(m, key, &raw);
     if (count > 1)
         manifest_tell(m, MANIFEST_TOLD_TWICE, path, nullptr);
     if (!count)

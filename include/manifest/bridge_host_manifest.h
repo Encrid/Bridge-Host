@@ -45,6 +45,7 @@ typedef struct {
     const char *backend;
     const char *config;
     const char *settings;
+    size_t size;
     int64_t abi;
     bool pinned;
     bool reloadable;

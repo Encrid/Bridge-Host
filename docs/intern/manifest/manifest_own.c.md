@@ -3,7 +3,7 @@
 This file reads the default of a key in the manifest.
 
 1. `join_key` makes the key of the word from its path, for example `config.<setting>`.
-2. `read_own` asks `manifest_get_value` how many words state the key. With 2 or more, it tells `MANIFEST_TOLD_TWICE`, and reads no value.
+2. `read_own` asks `manifest_search` how many words state the key. With 2 or more, it tells `MANIFEST_TOLD_TWICE`, and reads no value.
 3. With 1 word, `parse` of the host reads the value. With no word, `manifest_give` takes the given value of the check, if the check has one.
 4. `manifest_find_own` checks the value against the rule of the key. A wrong form tells `MANIFEST_TOLD_WRONG`, with the reason.
    With no memory for the block of the value, it tells `MANIFEST_TOLD_NO_MEMORY` for the path, and reads nothing.

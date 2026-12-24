@@ -15,6 +15,7 @@ The words, their places in each format and their checks are in `docs/usage/host.
 | `backend` | The name of the backend of the form of the file. |
 | `config` | The value of the word `config`. |
 | `settings` | The value of the word `settings`, or an empty text. |
+| `size` | The count of the bytes of all words, from `identity`, each with its zero byte. |
 | `abi` | The value of the word `abi`. |
 | `pinned`, `reloadable` | The values of the words `pinned` and `reloadable`. |
 | `taken` | The bits of `manifest_word` of each of these 5 words that the manifest states. |
@@ -128,6 +129,7 @@ The texts of a `manifest_told_t` live only during the call of `tell`.
 ## A module
 
 `manifest_module_t` holds what the library reads to state one module: `host`, the manifest `who`, `bytes` and `len` of the file, and `made`.
+The defaults come from the words of `who`. The library does not read `bytes` and `len` at this time.
 `manifest_state` fills a `bridge_module_config_t` with each key of the module, in this order:
 
 1. The identity, the ABI of Bridge, `config`, `pinned` and `reloadable` come from the manifest.

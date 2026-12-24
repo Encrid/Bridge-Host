@@ -9,6 +9,7 @@ rows = [
     { name = "any generated PE, ELF, Mach-O or wasm image reads back the generated manifest", in = "read", claims = { matches = ["rule read: [0-9]+ seeds pass"], line = ["status 0"] }, false = "read past" },
     { name = "an image cut at any byte before its end is refused with no identity, and the whole image is read", in = "cut", claims = { matches = ["rule cut: [0-9]+ seeds pass"], line = ["status 0"] }, false = "cut short" },
     { name = "each refusal text of the reader comes from its generated trigger of 1 changed byte, word or limit edge", in = "refuse", claims = { matches = ["rule refuse: [0-9]+ seeds pass"], line = ["status 0"] }, false = "refuse none" },
+    { name = "a default is found in the words that the read took, also when each other byte of the file has changed", in = "own", claims = { matches = ["rule own: [0-9]+ seeds pass"], line = ["status 0"] }, false = "own other" },
 ]
 
 [[case]]
@@ -45,4 +46,13 @@ run = ["{out}/manifest-rules-cut{exe}", "{seeds}"]
 seeds = [1, 2]
 stdin = "refuse\n"
 claims = { status = 0, matches = ["seed [0-9]+: refusal 12 gives '\\(read\\)'"], line = ["status 1"], lacks = ["rule refuse: "] }
+false = { run = ["{out}/manifest-rules{exe}", "{seeds}"] }
+
+[[case]]
+name = "a manifest that searches the whole file again for a default fails its rule"
+process = "script"
+run = ["{out}/manifest-rules-cut{exe}", "{seeds}"]
+seeds = [1, 2]
+stdin = "own\n"
+claims = { status = 0, matches = ["seed [0-9]+: the default of an image of kind [0-9]+ is "], line = ["status 1"], lacks = ["rule own: "] }
 false = { run = ["{out}/manifest-rules{exe}", "{seeds}"] }

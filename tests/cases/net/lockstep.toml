@@ -69,3 +69,10 @@ rows = [
     { name = "no memory for the inputs of a peer refuses the open, and names it", in = "+refuse calloc=4 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory for the inputs of a peer", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
     { name = "no memory for the sums of a peer refuses the open, and names it", in = "+refuse calloc=5 open 3 1 4 2 8 4 1200 0 mesh", claims = { line = ["open: no memory for the sums of a peer", "status 1"] }, false = "open 3 1 4 2 8 4 1200 0 mesh" },
 ]
+
+[[case]]
+name = "the archive of the lockstep links alone, with no symbol of replica"
+process = "status"
+run = ["{out}/net-lockstep-alone-link{exe}"]
+claims = { status = 0 }
+false = { run = ["{out}/net-unit{exe}", "no-such-command"] }

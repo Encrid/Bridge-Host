@@ -5,7 +5,7 @@ It includes only `bridge_host_net.h`, for `NET_WHY_MOST`. Thus `src/net/lockstep
 
 The test archive `net-lockstep-alone` builds `src/net/lockstep` and `src/net/room` with no other source and no other include. So an include of a header of replica in the lockstep fails the build.
 
-The test program `net-lockstep-alone-link` links that archive alone. It takes the address of each call of the lockstep through a volatile table. Its build in the gate is the check. A call of replica, also with a prototype written by hand, is an unresolved symbol and fails the link. No case runs the program.
+The test program `net-lockstep-alone-link` links that archive alone. It takes the address of each call of the lockstep through a volatile table. A call of replica, also with a prototype written by hand, is an unresolved symbol and fails the link. A case of `tests/cases/net/lockstep.toml` runs the program, so the gate builds it: `test` builds no program that no case names.
 
 ## Functions
 

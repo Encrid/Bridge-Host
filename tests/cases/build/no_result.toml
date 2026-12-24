@@ -17,6 +17,7 @@ rows = [
     { name = "with --break, a case whose false variant ends by a kill has no result", in = "case none", claims = { line = ["ended with 1", "the case, made false: has no result: the command ended with 143 (0x0000008F)"] }, false = "case case-kill" },
     { name = "a case whose command ends by the signal of a kill has no result, and a negative status of Windows is a result", in = "case-signal none", claims = { line = ["the signal 9 is no result, and the status -9 of Windows is one: yes"] }, false = "case-signal case-minus" },
     { name = "a case whose command ends by a kill in a shell has no result", in = "case none", claims = { line = ["the case, made false: has no result: the command ended with 143 (0x0000008F)"] }, false = "case case-shell" },
-    { name = "with --break, a false variant that crashes fails, as it must", in = "case-crash none", claims = { line = ["ended with 0", "the case, made false: fails, as it must"] }, false = "case-crash case-any" },
+    { name = "with --break, a false variant that crashes does not count as a failure of its claim", in = "case-crash none", claims = { line = ["ended with 1", "the case, made false: crashed: the program python"], matches = ["the case, made false: crashed: the program python[^ ]* ended with -?[0-9]+ .0x[0-9A-F]+."] }, false = "case-crash no-crash" },
+    { name = "with --break, a false variant that states its crash fails, as it must", in = "case-stated none", claims = { line = ["ended with 0", "the case, made false: fails, as it must"] }, false = "case-stated no-stated" },
     { name = "a case that claims the status of the kill is as written", in = "case-claimed none", claims = { line = ["ended with 0", "the case: as written"] }, false = "case-claimed case-claim" },
 ]

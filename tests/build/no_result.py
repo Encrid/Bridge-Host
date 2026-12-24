@@ -2,12 +2,14 @@
 #
 # Under the GNU Affero General Public License, version 3 only: see license.
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 ENDS = {'shell': '143', 'signal': '-9', 'claimed': '143', 'false': '143', 'unclaimed': '143', 'case': '143',
-        'case-signal': '-9', 'case-crash': '-11', 'case-claimed': '143'}
+        'case-signal': '-9', 'case-crash': '-1073741819' if os.name == 'nt' else '-11', 'case-claimed': '143'}
+ENDS['case-stated'] = ENDS['case-crash']
 PROGRAM = """import os, sys
 for at, line in enumerate(sys.stdin, 1):
     print('row %%d:' %% at, flush=True)
@@ -38,7 +40,7 @@ false = { stdin = "end\\n" }
 """
 TABLES = {'claimed': ('status = 143', 'x', 'end', 'x', 'c'), 'false': ('status = 0', 'a', 'b', 'end', 'c'),
           'unclaimed': ('lacks = ["nothing"]', 'x', 'b', 'x', 'c, then end')}
-BROKEN = ('false', 'case', 'case-signal', 'case-crash')
+BROKEN = ('false', 'case', 'case-signal', 'case-crash', 'case-stated')
 # On Windows, the status -9 is a number that a program can give, and no signal.
 MINUS = (('code in KILLED or 128 - code in KILLED', 'code in KILLED'),
          ('128 - code in KILLED', '(128 - code) & 0xFFFFFFFF in KILLED'))
@@ -51,7 +53,8 @@ CUTS = {'no-result': ('why = why or no_result(claims[0], code, len(numbers), row
         'case-kill': ('    if killed_by(code) and', '    if False and'),
         'case-shell': ('code in KILLED or 128 - code', '128 - code'),
         'case-minus': MINUS[os.name == 'nt'],
-        'case-any': ('    if killed_by(code) and', '    if (abnormal(code) or killed_by(code)) and'),
+        'no-crash': ('    crash = crash_of(run)\n', '    crash = None\n'),
+        'no-stated': ('if at == 0 and mine[CRASHES]:', 'if False:'),
         'case-claim': (' and not end_claimed(claims[0], code):', ':'),
         'rows-told': ('            if killed else named', '            if False else named'),
         'no-world': ('    if not killed:', '    if True:'),
@@ -85,6 +88,8 @@ def project(folder, root, mode):
     table = TABLE % TABLES.get(mode, ('status = 0', 'x', 'end', 'x', 'c'))
     if mode.startswith('case'):
         table = CASE % (('end', '143') if mode == 'case-claimed' else ('a', '0'))
+    if mode == 'case-stated':
+        table = table.replace('stdin = "end\\n" }', 'stdin = "end\\n", crash = true }')
     (folder / 'tests' / 'cases' / 'table.toml').write_text(table, encoding='utf-8', newline='\n')
 
 
@@ -108,6 +113,8 @@ def main():
         if mode_of[number - 1] == 'case-signal':
             good = 'the case, made false: ' + ENDED[os.name == 'nt'] in lines
             lines.append('the signal 9 is no result, and the status -9 of Windows is one: %s' % ('yes' if good else 'no'))
+        crashes = [text.split(' ended with ')[0].replace('.exe', '') for text in lines if ': crashed: ' in text]
+        lines += [re.sub(r'the program python[0-9.]*', 'the program python', text) for text in crashes]
         print('row %d:\nended with %d\n%s\nrow %d done' % (number, one.returncode, '\n'.join(lines), number), flush=True)
 
 

@@ -4,6 +4,8 @@ run = ["{out}/net-replication-unit{exe}"]
 claims = { status = 0 }
 rows = [
     { name = "a float times its scale is sent as the nearest integer", in = "quantize 1.25 100", claims = { line = ["q: 125"] }, false = "quantize 1.26 100" },
+    { name = "a quantized value of a half rounds to the even integer above", in = "quantize 0.015 100", claims = { line = ["q: 2"] }, false = "quantize 0.005 100" },
+    { name = "a quantized value of a small half below 0 rounds to 0", in = "quantize -0.005 100", claims = { line = ["q: 0"] }, false = "quantize -0.015 100" },
     { name = "a quantized value above a half rounds up", in = "quantize 0.7 1", claims = { line = ["q: 1"] }, false = "quantize 0.3 1" },
     { name = "a quantized value that is not a number is refused", in = "quantize nan 1", claims = { line = ["q: refused"] }, false = "quantize 1 1" },
     { name = "a quantize with a scale of 0 is refused", in = "quantize 1 0", claims = { line = ["q: refused"] }, false = "quantize 1 1" },

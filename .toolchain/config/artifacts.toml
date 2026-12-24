@@ -672,6 +672,16 @@ defines = ["BH_TEST_CUT_BIT=1", "BH_TEST_BUILD=1"]
 flags = ["{system_defines}", "{system_libraries}"]
 
 [[artifact]]
+name = "save-rules-nolists"
+part = "save"
+kind = "program"
+test = true
+sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c", "src/save/*.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
+defines = ["BH_TEST_CUT_LISTS=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
 name = "manifest_rules_cut_pe"
 part = "manifest"
 kind = "program"

@@ -72,7 +72,7 @@ uint32_t world_pick(uint64_t *x, uint32_t below);
 
 const char *world_ask(world_rules_t *w, const refusal_t *r);
 
-int world_count_of(const char *text, const char *part);
+bool world_has_items(const page_ask_t *p, const char *a, uint32_t take);
 
 int world_read_refusals(world_rules_t *w, const char *path);
 

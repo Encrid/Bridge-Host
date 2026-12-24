@@ -3,6 +3,7 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -44,11 +45,19 @@ const char *world_ask(world_rules_t *w, const refusal_t *r)
     return (w->answer);
 }
 
-int world_count_of(const char *text, const char *part)
+bool world_has_items(const page_ask_t *p, const char *a, uint32_t take)
 {
-    int n = 0;
+    static const uint32_t IDS[ENTITY_COUNT] = { 5, 7, 8, 9 };
+    const char *const key = p->types ? "{\"index\":" : "{\"id\":";
+    const char *at = a;
+    char want[ASK_MOST] = "";
+    uint32_t i = p->from;
 
-    for (const char *at = strstr(text, part); at; at = strstr(at + 1, part))
-        n++;
-    return (n);
+    for (; at && i < p->from + take; i++) {
+        (void)snprintf(want, sizeof(want), "%s%" PRIu32 ",", key,
+            p->types ? i : IDS[i]);
+        at = strstr(at, key);
+        at = at && !strncmp(at, want, strlen(want)) ? at + 1 : nullptr;
+    }
+    return (at && !strstr(at, key));
 }

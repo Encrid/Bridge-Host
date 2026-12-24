@@ -83,6 +83,7 @@ static const setup_t SETUPS[] = {
     { "widelists", "lists", "widelists", 0, false, {} },
     { "itemrefuse", "lists", "lists", 12, false, {} },
     { "itemprobe", "lists", "lists", 13, false, {} },
+    { "mapfail", "lists", "lists", 14, false, {} },
     { "nolists", "lists", "same", 0, false, {} },
     { "lostitem", "lostitem", "same", 0, false, {} },
     { "roomless", "roomless", "same", 0, false, {} },

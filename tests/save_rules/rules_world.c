@@ -38,7 +38,8 @@ void rule_make_world(world_t *w, uint64_t *x)
     for (uint32_t i = 0; i < 3; i++)
         w->arena[i] = (char)('a' + rule_next(x) % 26);
     rule_spoil(x, (uint8_t *)w->arena + 8, 6);
-    rule_spoil(x, (uint8_t *)w->arena + 16, 12);
+    rule_spoil(x, (uint8_t *)w->arena + 16, 15);
+    rule_spoil_counts(w, x);
 }
 
 size_t rule_write(world_t *w, uint8_t *bytes, const char **fault)

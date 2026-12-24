@@ -52,13 +52,11 @@ static bool listed_well(const page_ask_t *p, const char *a)
 {
     char want[ASK_MOST] = "";
     uint32_t take = p->given ? p->most : LIST_PAGE;
-    uint32_t got = 0;
 
     take = take < p->count - p->from ? take : p->count - p->from;
-    got = (uint32_t)world_count_of(a, p->types ? "{\"index\":" : "{\"id\":");
     (void)snprintf(want, sizeof(want), "],\"count\":%" PRIu32 ",\"next\":",
         p->count);
-    if (got != take || !strstr(a, want))
+    if (!world_has_items(p, a, take) || !strstr(a, want))
         return (false);
     if (p->from + take < p->count)
         (void)snprintf(want, sizeof(want), "\"next\":%" PRIu32 "}}",

@@ -99,7 +99,8 @@ enum fake_fault : int {
     FAKE_CHANGES_MANY = 90,
     FAKE_NO_WATCH = 91,
     FAKE_CHANGE_TYPE = 92,
-    FAKE_TICK_LATER = 93
+    FAKE_TICK_LATER = 93,
+    FAKE_KEPT = 94
 };
 
 typedef struct {

@@ -53,15 +53,16 @@ static int list_tables(void *ud, bridge_table_row_t *out, int max)
 {
     int fault = *(int *)ud;
     const bridge_table_row_t rows[] = { { 1, 3, IDS_ONE, 0, {} },
-        { 2, 1, IDS_TWO, 0, {} } };
+        { 2, 1, IDS_TWO, 0, {} }, { 3, 0, nullptr, 1, {} } };
     const bridge_table_row_t huge[] = { { 1, UINT32_MAX, IDS_ONE, 0, {} },
         { 2, UINT32_MAX, IDS_ONE, 0, {} } };
-    int n = max < 2 ? max : 2;
+    int all = 2 + (fault == FAKE_KEPT);
+    int n = max < all ? max : all;
 
     if (fault == FAKE_TABLES)
         return (-1);
     memcpy(out, fault == FAKE_HUGE ? huge : rows, (size_t)n * sizeof(*out));
-    return (fault == FAKE_TABLES_MANY ? max + 1 : 2);
+    return (fault == FAKE_TABLES_MANY ? max + 1 : all);
 }
 
 static int table_types(void *ud, uint32_t table, uint32_t *out, int max)
@@ -69,7 +70,7 @@ static int table_types(void *ud, uint32_t table, uint32_t *out, int max)
     int fault = *(int *)ud;
     const uint32_t one[] = { 0, 3, 9 };
     const uint32_t two[] = { 1, 7, fault == FAKE_LOOP ? 4 : 12 };
-    int n = table == 1 ? 3 : 2 + (fault == FAKE_LOOP
+    int n = table == 3 ? 1 : table == 1 ? 3 : 2 + (fault == FAKE_LOOP
         || fault == FAKE_TABLE_TYPE_UNKNOWN);
 
     if (fault == FAKE_TABLE_TYPES)

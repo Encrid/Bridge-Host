@@ -74,6 +74,7 @@ bool rule_cut(gen_t *g, uint64_t seed, bool mutant)
     g->reach[im.kind]++;
     for (size_t cut = 0; cut <= im.len; cut++)
         if (cut_fails(&im, &s, cut, mutant))
-            return (printf("seed %" PRIu64 ": fails\n", seed), false);
+            return (printf("seed %" PRIu64 ": an image of kind %d cut at a "
+                "byte fails\n", seed, (int)im.kind), false);
     return (true);
 }

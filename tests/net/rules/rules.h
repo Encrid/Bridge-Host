@@ -62,8 +62,8 @@ typedef struct {
 } plan_t;
 
 typedef struct {
-    uint32_t room[CANDIDATES_MOST];
     uint64_t spent;
+    uint32_t room;
     uint32_t open;
 } room_t;
 

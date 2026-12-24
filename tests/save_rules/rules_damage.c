@@ -7,6 +7,16 @@
 
 #include "rules_save.h"
 
+static const char *refused_fault(const world_t *into, const world_t *clean,
+    const char *why)
+{
+    if (why && strcmp(why, "the hash of the save differs: it is damaged"))
+        return ("a flipped byte is refused for another reason than the hash");
+    if (memcmp(into, clean, sizeof(*into)))
+        return ("a refused load changes the target");
+    return (nullptr);
+}
+
 static const char *damage_trial(const test_t *t, const world_t *clean,
     uint64_t *x, bool mutant)
 {
@@ -27,9 +37,7 @@ static const char *damage_trial(const test_t *t, const world_t *clean,
     memcpy(&into, clean, sizeof(into));
     if (!rule_load(&into, &c, &r))
         return ("a damaged save loads");
-    if (memcmp(&into, clean, sizeof(into)))
-        return ("a refused load changes the target");
-    return (nullptr);
+    return (refused_fault(&into, clean, cut ? nullptr : r.why));
 }
 
 static const char *damage_past(const test_t *t, const world_t *clean,

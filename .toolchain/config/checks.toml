@@ -220,6 +220,20 @@ col = 9
 side = "true"
 why = "No caller of host_calloc asks for a product past SIZE_MAX, so ckd_mul never tells an overflow in a case."
 
+[[branches.exception]]
+path = "src/host/host_placed.c"
+line = 12
+col = 33
+side = "true"
+why = "bridge_list_modules gives -1 only to a call that overlaps another call of the world, and the host calls it between two calls, on one thread."
+
+[[branches.exception]]
+path = "src/save/limits.c"
+line = 25
+col = 13
+side = "false"
+why = "The walk of a type starts with the description that gives x->size, and enters a nested one only after its size fits in the one that holds it."
+
 [[paths.exception]]
 paths = ["tests/cases/host/paths.toml"]
 texts = ["Q\u003A/no-such-abs-three"]

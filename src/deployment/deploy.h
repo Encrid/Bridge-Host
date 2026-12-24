@@ -95,6 +95,7 @@ typedef struct {
     bool read;
     bool missing;
     bool shut;
+    bool told;
     bool lost;
 } watch_t;
 
@@ -149,6 +150,7 @@ typedef struct {
     content_t *c;
     see_fn *see;
     void *ud;
+    uint32_t at;
 } walk_t;
 
 typedef struct {
@@ -296,6 +298,8 @@ void see_file(void *ud, const char *path, os_folder_t *in,
 [[nodiscard]] bool content_is_missing(content_t *c, file_t *f);
 
 void content_note_seen(file_t *f, uint32_t at);
+
+void content_keep(content_t *c, uint32_t at, const char *folder);
 
 [[nodiscard]] int content_take_found(content_t *c);
 

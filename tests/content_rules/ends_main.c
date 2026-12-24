@@ -28,7 +28,7 @@ static bool claim_reach(void)
     static const char *const REACH[ENDS_REACH] = { "gone", "changed",
         "other-file", "end-of-run", "asked-again", "stopped", "back",
         "same-again", "changed-again", "2-missing", "exact-time", "locked",
-        "shut", "folder-back" };
+        "shut", "folder-back", "folder-below" };
     ends_t *g = ends_get();
     bool all = true;
 

@@ -12,28 +12,40 @@ void ends_name_place(uint32_t at)
     ends_t *g = ends_get();
 
     snprintf(g->deployment, ENDS_PATH, "%s.%u.toml", g->scratch, at);
-    snprintf(g->folder, ENDS_PATH, "%s.%u.mods", g->scratch, at);
-    snprintf(g->solo, ENDS_PATH, "%s.%u.solo", g->scratch, at);
+    snprintf(g->folder, ENDS_PATH, "%s.%u", g->scratch, at);
+}
+
+void ends_folder_path(char *path, uint32_t folder)
+{
+    static const char *const ENDS[ENDS_FOLDERS] = { ".mods", ".solo",
+        ".mods/sub" };
+
+    snprintf(path, ENDS_PATH + 16, "%s%s", ends_get()->folder, ENDS[folder]);
 }
 
 void ends_path(char *path, uint32_t file)
 {
-    const ends_t *g = ends_get();
+    char folder[ENDS_PATH + 16] = "";
 
-    snprintf(path, ENDS_PATH + 16, "%s/%u.wasm", file < ENDS_SOLO
-        ? g->folder : g->solo, file);
+    ends_folder_path(folder, ends_folder_of(file));
+    snprintf(path, ENDS_PATH + 32, "%s/%u.wasm", folder, file);
 }
 
 bool ends_write_solo(void)
 {
     ends_t *g = ends_get();
     const ends_bytes_t JUNK = { .bytes = "junk", .len = 4 };
-    char path[ENDS_PATH + 16] = "";
-    bool good = !os_folder_make(g->solo);
+    char path[ENDS_PATH + 32] = "";
+    bool good = true;
 
-    g->shut = false;
-    g->away[0] = false;
-    g->away[1] = false;
+    g->shut = SHUT_NONE;
+    g->error = false;
+    g->late = !ends_pick(4);
+    for (uint32_t i = 0; i < ENDS_FOLDERS; i++) {
+        ends_folder_path(path, i);
+        g->away[i] = false;
+        good = good && !os_folder_make(path);
+    }
     for (uint32_t i = ENDS_SOLO; good && i < ENDS_FILES; i++) {
         ends_path(path, i);
         g->files[i].has = JUNK;

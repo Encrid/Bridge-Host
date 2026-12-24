@@ -17,12 +17,25 @@ constexpr uint32_t ENDS_TURNS = 24;
 constexpr uint32_t ENDS_LOOKS = 12;
 constexpr uint32_t ENDS_FILES = 5;
 constexpr uint32_t ENDS_NAMES = 3;
-constexpr uint32_t ENDS_REACH = 14;
-constexpr uint32_t ENDS_FOLDERS = 2;
+constexpr uint32_t ENDS_REACH = 15;
+constexpr uint32_t ENDS_FOLDERS = 3;
 constexpr uint32_t ENDS_IDLE = 1000;
+constexpr uint32_t ENDS_SUB = 2;
 constexpr uint32_t ENDS_SOLO = 3;
 constexpr uint32_t ENDS_NONE = 255;
 constexpr size_t ENDS_PATH = 1024;
+
+enum ends_folder : uint32_t {
+    FOLDER_MODS,
+    FOLDER_SOLO,
+    FOLDER_SUB
+};
+
+enum ends_shut : uint32_t {
+    SHUT_NONE,
+    SHUT_SUB,
+    SHUT_MODS
+};
 
 enum ends_mode : uint32_t {
     ENDS_FREE,
@@ -44,7 +57,8 @@ enum ends_reach : uint32_t {
     REACH_EXACT,
     REACH_LOCKED,
     REACH_SHUT,
-    REACH_AWAY
+    REACH_AWAY,
+    REACH_SUB
 };
 
 typedef struct {
@@ -99,16 +113,16 @@ typedef struct {
     bool mutant;
     bool stops;
     bool ending;
-    bool shut;
     bool away[ENDS_FOLDERS];
-    uint8_t pad[6];
+    bool error;
+    bool late;
+    enum ends_shut shut;
     uint32_t reads;
     const char *cut;
     const char *fault;
     const char *scratch;
     const char *presets;
     char folder[ENDS_PATH];
-    char solo[ENDS_PATH];
     char deployment[ENDS_PATH];
 } ends_t;
 
@@ -154,7 +168,15 @@ bool ends_write_solo(void);
 
 void ends_unlock(void);
 
-bool ends_is_away(uint32_t file);
+enum ends_folder ends_folder_of(uint32_t file);
+
+void ends_folder_path(char *path, uint32_t folder);
+
+bool ends_is_shut(uint32_t file);
+
+bool ends_is_blind(void);
+
+int ends_entry(const char *path);
 
 bool ends_make_folders(void);
 

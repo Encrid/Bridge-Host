@@ -46,7 +46,9 @@ int content_unload_gone(content_t *c, int did)
 
     while (at < c->dp->d.files) {
         f = &c->files[at++];
-        if (!f->gone || f->asked == c->worked || !content_drop(c, f))
+        if (!f->gone || c->watches[f->at].shut || f->asked == c->worked)
+            continue;
+        if (!content_drop(c, f))
             continue;
         did++;
         at = 0;

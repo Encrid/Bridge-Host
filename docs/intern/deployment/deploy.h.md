@@ -17,7 +17,8 @@ A `pair_asked_t` asks `config_states_pair` for one pair under one of the 2 keys 
 
 A `watch_t` holds the watch of one content path, and tells if the path is a file: `src/deployment/content_watch.c`.
 It also tells if the last read failed, if a read ever worked, and if a file is missing.
-Its `shut` tells that the path does not open, and its `lost` that the watch ended with the path.
+Its `shut` tells that the path does not open, and `told` that the line for it is written.
+Its `lost` tells that the watch ended with the path.
 A `file_t` is the slot of 1 file. `loaded`, `refused`, `left` and `gone` tell what became of its module: `content_end.c.md` and `content_give.c.md`.
 
 A `handed_t` keeps the bytes of a file together with the manifest that the host read from them.

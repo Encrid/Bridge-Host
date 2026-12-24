@@ -967,9 +967,9 @@ name = "deployment-content-rules"
 part = "deployment"
 kind = "program"
 test = true
-sources = ["tests/content_rules/*.c", "src/deployment/content_held.c", "src/deployment/content_missing.c", "src/deployment/content_file.c", "src/deployment/content_look.c", "src/deployment/content_walk.c"]
+sources = ["tests/content_rules/*.c", "src/deployment/content_held.c", "src/deployment/content_missing.c", "src/deployment/content_file.c", "src/deployment/content_look.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include", "tests/content_rules", "tests/content_real", "{toolchain}/runtime"]
-defines = ["os_get_now=ends_get_now", "os_folder_read_file=ends_read_file", "os_folder_open=ends_open"]
+defines = ["os_get_now=ends_get_now", "os_folder_read_file=ends_read_file", "os_folder_open=ends_open", "os_path_entry=ends_entry"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/deployment.a", "{out}/deployment-content-real.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
 
@@ -978,9 +978,9 @@ name = "deployment-content-rules-cut"
 part = "deployment"
 kind = "program"
 test = true
-sources = ["tests/content_rules/*.c", "tests/content_rules_cut/*.c", "src/deployment/content_held.c", "src/deployment/content_file.c", "src/deployment/content_look.c", "src/deployment/content_walk.c"]
+sources = ["tests/content_rules/*.c", "tests/content_rules_cut/*.c", "src/deployment/content_held.c", "src/deployment/content_file.c", "src/deployment/content_look.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include", "tests/content_rules", "tests/content_real", "tests/content_rules_cut", "{toolchain}/runtime"]
-defines = ["os_get_now=ends_get_now", "os_folder_read_file=ends_read_file", "os_folder_open=ends_open"]
+defines = ["os_get_now=ends_get_now", "os_folder_read_file=ends_read_file", "os_folder_open=ends_open", "os_path_entry=ends_entry"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/deployment.a", "{out}/deployment-content-real.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
 

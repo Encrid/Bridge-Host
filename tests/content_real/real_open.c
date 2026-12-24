@@ -9,3 +9,8 @@ os_folder_t *real_open(const char *path)
 {
     return (os_folder_open(path));
 }
+
+int real_entry(const char *path)
+{
+    return (os_path_entry(path));
+}

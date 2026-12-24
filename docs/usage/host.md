@@ -194,7 +194,7 @@ A file that comes back in that time keeps its module, and changed bytes replace 
 
 A path of `paths` that is absent at the first look refuses the run. After it, a path that goes for good unloads its modules, and the run goes on.
 
-A file or a folder of `paths` that is there but does not open keeps its modules with no limit of time. The host writes `cannot read '<path>'` 1 time, and tries again at each round.
+A path of `paths` or a folder in it can be there and not open. Its modules then stay, with no limit of time. The host writes `cannot read '<path>'` 1 time, and tries again at each round.
 
 If Bridge refuses the unload of a module, for example in a stopped world, the module stays loaded. The host asks again after a later load, reload or unload worked.
 It replaces the module of a changed file only if the manifest states `reloadable=true` and the deployment states `hot_reload = true`.
@@ -221,7 +221,7 @@ The host never reads its own folder `<file>.d` as content, in a walk or in a wat
 The host reads no path that `[content] ignore` holds. Each time a look or `--show-config` skips such a path, the host writes `ignored: <path>`.
 This line is a debug record, of the level 7. The host writes it and counts it as a record of that level: `[records]`.
 
-For a path that the system does not watch, the host writes `cannot watch '<path>': read at each round` one time.
+For a path that the system does not watch, the host writes `cannot watch '<path>': read at each round`, one time for each time that the path comes.
 Then it reads that path at each round.
 A file that did not read is read again at each round, until it reads.
 On Linux, the system does not tell the changes that another machine makes on a network file system. On macOS, it can miss them.

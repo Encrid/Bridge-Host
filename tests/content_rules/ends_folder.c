@@ -3,48 +3,52 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include <string.h>
-
 #include "ends.h"
-#include "real.h"
 
-bool ends_is_away(uint32_t file)
+static bool make_folder(uint32_t i)
 {
-    return (ends_get()->away[file >= ENDS_SOLO]);
+    ends_t *g = ends_get();
+    char path[ENDS_PATH + 16] = "";
+
+    if (!g->away[i] || ends_pick(2) || (i == FOLDER_SUB && g->away[0]))
+        return (true);
+    ends_folder_path(path, i);
+    g->away[i] = false;
+    g->reach[REACH_AWAY]++;
+    return (!os_folder_make(path));
+}
+
+static bool remove_folder(uint32_t i)
+{
+    ends_t *g = ends_get();
+    char path[ENDS_PATH + 16] = "";
+    bool empty = !g->away[i] && ends_pick(2)
+        && (i != FOLDER_MODS || g->away[FOLDER_SUB]);
+
+    for (uint32_t k = 0; k < ENDS_FILES; k++)
+        empty = empty && !(g->files[k].there && ends_folder_of(k) == i);
+    if (!empty)
+        return (true);
+    ends_folder_path(path, i);
+    g->away[i] = true;
+    return (!os_path_remove(path));
 }
 
 bool ends_make_folders(void)
 {
-    ends_t *g = ends_get();
-    const char *const names[ENDS_FOLDERS] = { g->folder, g->solo };
     bool good = true;
 
-    for (uint32_t i = 0; i < ENDS_FOLDERS; i++) {
-        if (!g->away[i] || ends_pick(2))
-            continue;
-        g->away[i] = false;
-        g->reach[REACH_AWAY]++;
-        good = good && !os_folder_make(names[i]);
-    }
+    for (uint32_t i = 0; i < ENDS_FOLDERS; i++)
+        good = make_folder(i) && good;
     return (good);
 }
 
 bool ends_remove_folders(void)
 {
-    ends_t *g = ends_get();
-    const char *const names[ENDS_FOLDERS] = { g->folder, g->solo };
     bool good = true;
-    bool empty = false;
 
-    for (uint32_t i = 0; i < ENDS_FOLDERS; i++) {
-        empty = !g->away[i] && ends_pick(2);
-        for (uint32_t k = 0; k < ENDS_FILES; k++)
-            empty = empty && !(g->files[k].there && (k >= ENDS_SOLO) == i);
-        if (!empty)
-            continue;
-        g->away[i] = true;
-        good = good && !os_path_remove(names[i]);
-    }
+    for (uint32_t i = ENDS_FOLDERS; i > 0; i--)
+        good = remove_folder(i - 1) && good;
     return (good);
 }
 
@@ -55,21 +59,14 @@ void ends_meet(void)
     bool shut = false;
 
     for (uint32_t i = 0; i < ENDS_FILES; i++, f++) {
-        shut = g->shut && !g->away[0] && i < ENDS_SOLO;
+        shut = ends_is_shut(i);
         g->reach[REACH_SHUT] += shut && f->there && ends_get_holder(i);
+        g->reach[REACH_SUB] += i == ENDS_SUB && shut && f->there
+            && g->shut == SHUT_SUB && ends_get_holder(i);
         if (f->unmet && !shut)
             f->went = g->clock;
         f->gave = f->gave && (shut || f->there || ends_get_holder(i));
-        f->unmet = shut && !f->there;
-        if (!f->unmet)
-            continue;
-        f->told = 0;
-        f->came = ++g->now;
+        f->unmet = shut && !f->there && !f->undone;
+        f->told = f->unmet ? 0 : f->told;
     }
-}
-
-os_folder_t *ends_open(const char *path)
-{
-    return (ends_get()->shut && strstr(path, ".mods") ? nullptr
-        : real_open(path));
 }

@@ -3,16 +3,16 @@ code = ["include/deployment/**", "include/manifest/**", "src/deployment/**", "sr
 [[case]]
 name = "the ends of the modules of a content"
 run = ["{out}/deployment-content-rules{exe}", "{seeds}", "{root}/tests/presets/test.toml"]
-seeds = [4, 5, 12, 25, 30, 39, 40, 41, 43, 44, 89]
+seeds = [6, 9, 38, 39, 44, 45, 53, 57, 89]
 claims = { status = 0 }
 rows = [
-    { name = "each module that the content gave to load of the host has 1 end: an unload if it loaded, and a forget if its load was refused, also when files go, change, share a name or do not open, when a folder goes or does not open, when the host refuses calls, and at the end of the run. A file that comes back before content.gone passed keeps its module, or replaces it. A content at rest reads no file", in = "ends", claims = { matches = ["rule ends: [0-9]+ seeds pass"], line = ["status 0"] }, false = "ends deaf" },
+    { name = "each module that the content gave to load of the host has 1 end: an unload if it loaded, and a forget if its load was refused, also when files go, change, share a name or do not open, when a folder of a path or below it goes or does not open, when the host refuses calls, and at the end of the run. A file that comes back before content.gone passed keeps its module, or replaces it. A content at rest reads no file", in = "ends", claims = { matches = ["rule ends: [0-9]+ seeds pass"], line = ["status 0"] }, false = "ends deaf" },
 ]
 
 [[case]]
 name = "each cut of the ends of the modules fails its rule"
 run = ["{out}/deployment-content-rules-cut{exe}", "{seeds}", "{root}/tests/presets/test.toml"]
-seeds = [4, 5, 24, 31, 36, 40]
+seeds = [5, 24, 25, 30, 34, 48]
 claims = { status = 0 }
 rows = [
     { name = "a content that forgets no module whose file is gone", in = "ends cut gone", claims = { matches = ["seed [0-9]+: a refused module whose file went is not forgotten"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },

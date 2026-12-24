@@ -1,0 +1,21 @@
+code = ["include/inspector/**", "src/inspector/**", "tests/inspector/change_rules/**", "tests/inspector/change_rules_cut/**", "tests/inspector/world_fake.*", "tests/inspector/world_spoil.c", ".toolchain/config/**"]
+
+[[case]]
+name = "rules of a change of a value"
+run = ["{out}/inspector-change-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "world.set of any generated value over any value writes the fields that it names, keeps the others, and replaces each whole array", in = "set", claims = { matches = ["rule set: [0-9]+ seeds pass"], line = ["status 0"] }, false = "set keep" },
+    { name = "an enum or a bitmask with a size that is not from 1 to 8 is a bad description, and each other size is taken", in = "sizes", claims = { matches = ["rule sizes: [0-9]+ seeds pass"], line = ["status 0"] }, false = "sizes wrong" },
+]
+
+[[case]]
+name = "each cut of a change fails its rule"
+run = ["{out}/inspector-change-rules-cut{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "an array that keeps its old items", in = "set", claims = { matches = ["seed [0-9]+: a change writes other bytes than its value states"], line = ["status 1"], lacks = ["rule set: "] }, false = "sizes" },
+    { name = "a size that is not checked", in = "sizes", claims = { matches = ["seed [0-9]+: a whole number of a wrong size is taken"], line = ["status 1"], lacks = ["rule sizes: "] }, false = "set" },
+]

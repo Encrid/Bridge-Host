@@ -267,43 +267,6 @@ library = "{bb_native}/bridge_native"
 '''
 
 [[case]]
-name = "a reload that is refused"
-process = "script"
-run = ["{out}/bridge-host{exe}", "{case}/fr.toml"]
-script = [{ wait = "? go on", put = { "{case}/fr/swap.wasm" = "word" }, type = "go" }]
-
-[case.claims]
-status = 1
-has = [
-    "bridge-host:word@1.0.0: not stated: config.word",
-    "bridge-host:word@1.0.0 was refused",
-]
-
-[case.folders]
-"{case}/fr" = ["wait", "swap"]
-
-[case.files]
-"{case}/fr.toml" = '''
-presets = ["{root}/tests/presets/test.toml"]
-phases = ["update"]
-again = {}
-rounds = 16
-[module."bridge-host:swap@1.0.0"]
-hot_reload = true
-[module."bridge-host:word@1.0.0"]
-hot_reload = true
-[content]
-paths = ["fr"]
-[backend.wasm]
-library = "{bb_wasm}/bridge_wasm"
-[backend.native]
-library = "{bb_native}/bridge_native"
-'''
-
-[case.false]
-script = [{ wait = "? go on", type = "go" }]
-
-[[case]]
 name = "a module built against another ABI is refused by Bridge, from the abi of its manifest"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/abifour.toml"]

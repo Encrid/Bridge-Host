@@ -17,7 +17,9 @@ constexpr uint32_t ENDS_TURNS = 24;
 constexpr uint32_t ENDS_LOOKS = 12;
 constexpr uint32_t ENDS_FILES = 5;
 constexpr uint32_t ENDS_NAMES = 3;
-constexpr uint32_t ENDS_REACH = 12;
+constexpr uint32_t ENDS_REACH = 14;
+constexpr uint32_t ENDS_FOLDERS = 2;
+constexpr uint32_t ENDS_IDLE = 1000;
 constexpr uint32_t ENDS_SOLO = 3;
 constexpr uint32_t ENDS_NONE = 255;
 constexpr size_t ENDS_PATH = 1024;
@@ -40,7 +42,9 @@ enum ends_reach : uint32_t {
     REACH_SWAPPED,
     REACH_PAIR,
     REACH_EXACT,
-    REACH_LOCKED
+    REACH_LOCKED,
+    REACH_SHUT,
+    REACH_AWAY
 };
 
 typedef struct {
@@ -65,7 +69,8 @@ typedef struct {
     bool undone;
     bool locked;
     bool unseen;
-    uint8_t pad[6];
+    bool unmet;
+    uint8_t pad[5];
 } ends_file_t;
 
 typedef struct {
@@ -94,7 +99,10 @@ typedef struct {
     bool mutant;
     bool stops;
     bool ending;
-    uint8_t pad[5];
+    bool shut;
+    bool away[ENDS_FOLDERS];
+    uint8_t pad[6];
+    uint32_t reads;
     const char *cut;
     const char *fault;
     const char *scratch;
@@ -146,19 +154,31 @@ bool ends_write_solo(void);
 
 void ends_unlock(void);
 
+bool ends_is_away(uint32_t file);
+
+bool ends_make_folders(void);
+
+bool ends_remove_folders(void);
+
+void ends_meet(void);
+
+os_folder_t *ends_open(const char *path);
+
 char *ends_read_file(os_folder_t *in, const char *name, size_t *len);
 
 bool ends_is_late(const ends_file_t *f);
 
 void ends_take_away(ends_file_t *f, uint32_t at);
 
-bool ends_come_back(ends_file_t *f, uint32_t at);
+void ends_come_back(const ends_file_t *f, uint32_t at);
 
 uint64_t ends_draw_step(void);
 
 void ends_check_rest(void);
 
 void ends_check_gone(void);
+
+void ends_check_idle(deploy_content_t *c);
 
 void ends_check_run(void);
 

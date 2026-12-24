@@ -173,7 +173,7 @@ library = "{bb_native}/bridge_native"
 '''
 
 [[case]]
-name = "a run with live = false reads every file before it ends, and loads a module that got a free slot"
+name = "a run with live = false reads every file before it ends, waits for a missing file, and loads a module that got a free slot"
 process = "script"
 run = ["{out}/bridge-host{exe}", "{case}/ending.toml"]
 script = [{ wait = "? go on", remove = ["{case}/first/quiet.wasm"], type = "go" }]
@@ -183,6 +183,7 @@ status = 0
 order = [
     "too many files: 2 are looked at",
     "? go on",
+    "missing: first/quiet.wasm: bridge-host:quiet@1.0.0, for content.gone",
     "unloaded: bridge-host:quiet@1.0.0: first/quiet.wasm is gone",
     "loaded: bridge-host:swap@1.0.0, wasm, second/swap.wasm",
 ]
@@ -196,9 +197,8 @@ order = [
 presets = ["{root}/tests/presets/test.toml"]
 phases = ["update"]
 again = {}
-rounds = 16
+rounds = 0
 [content]
-gone = 0
 paths = ["first", "second"]
 files = 2
 [backend.wasm]

@@ -5,6 +5,28 @@
 */
 #include "ends.h"
 
+static int look(deploy_content_t *c, enum deploy_look kind)
+{
+    ends_meet();
+    return (deploy_content_look(c, kind));
+}
+
+static void rest(deploy_content_t *c, int did)
+{
+    ends_t *g = ends_get();
+
+    for (uint32_t i = 0; (i < 2 || did > 0) && i < ENDS_LOOKS; i++) {
+        if (i)
+            ends_unlock();
+        g->clock += i ? (g->settle + g->gone) * 1'000'000ULL : 0;
+        did = look(c, DEPLOY_LOOK_NOTICES);
+    }
+    if (did)
+        ends_fail("the looks do not come to rest");
+    ends_check_rest();
+    ends_check_idle(c);
+}
+
 static void turn(deploy_content_t *c)
 {
     ends_t *g = ends_get();
@@ -15,18 +37,13 @@ static void turn(deploy_content_t *c)
     g->clock += ends_draw_step();
     if (!ends_change())
         ends_fail("the content is not written");
-    did = deploy_content_look(c, DEPLOY_LOOK_ALL);
+    g->shut = !ends_pick(4);
+    did = look(c, DEPLOY_LOOK_ALL);
     ends_check_gone();
+    if (did < 0)
+        ends_fail("a look fails");
     if (rests)
-        ends_unlock();
-    for (uint32_t i = 0; rests && (!i || did > 0) && i < ENDS_LOOKS; i++) {
-        g->clock += i ? (g->settle + g->gone) * 1'000'000ULL : 0;
-        did = deploy_content_look(c, DEPLOY_LOOK_NOTICES);
-    }
-    if (did && (rests || did < 0))
-        ends_fail("the looks do not come to rest");
-    if (rests)
-        ends_check_rest();
+        rest(c, did);
 }
 
 const char *ends_check(void)

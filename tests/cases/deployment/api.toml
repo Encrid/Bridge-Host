@@ -12,6 +12,7 @@ rows = [
     { name = "a failure_gap of none gives BRIDGE_NONE, -2, to the world", in = "open {case}/gn.toml", claims = { line = ["failure_gap -2"] }, false = "open {case}/d.toml" },
     { name = "a failure_gap of 0 is refused, since Bridge refuses an unset gap", in = "open {case}/g0.toml", claims = { has = ['g0.toml:5: failure_gap: a whole number of milliseconds, from 1 to 2147483647, or "none"'], line = ["status 1"] }, false = "open {case}/g1.toml" },
     { name = "a failure_gap past 2147483647 is refused, since the gap is an int32_t", in = "open {case}/g2.toml", claims = { has = ['g2.toml:5: failure_gap: a whole number of milliseconds, from 1 to 2147483647, or "none"'], line = ["status 1"] }, false = "open {case}/g1.toml" },
+    { name = "a wait of the content that 2 presets state 2 ways is refused", in = "open {case}/w.toml", claims = { has = ["refused: content.settle: ", "refused: content.gone: "], line = ["status 1"] }, false = "open {case}/d.toml" },
     { name = "the most failure_gap, 2147483647, reaches the world", in = "open {case}/g1.toml", claims = { line = ["failure_gap 2147483647"] }, false = "open {case}/g2.toml" },
     { name = "the deployment refuses each key that bridge-host refuses", in = "open {case}/bad.toml", claims = { has = ["bad.toml:5: threads: a whole number, from 1"], line = ["status 1"] }, false = "open {case}/d.toml" },
     { name = "a deployment with no folder of copies is refused", in = "nocopies {case}/d.toml", claims = { line = ["status 1"] }, false = "open {case}/d.toml" },
@@ -50,6 +51,19 @@ log_ring = 99
 library = "{bb_wasm}/bridge_wasm"
 [backend.native]
 library = "{bb_native}/bridge_native"
+'''
+"{case}/w.toml" = '''
+presets = ["d.toml", "w1.toml", "w2.toml"]
+'''
+"{case}/w1.toml" = '''
+[content]
+settle = 1
+gone = 1
+'''
+"{case}/w2.toml" = '''
+[content]
+settle = 2
+gone = 2
 '''
 "{case}/gn.toml" = '''
 presets = ["{root}/tests/presets/test.toml"]

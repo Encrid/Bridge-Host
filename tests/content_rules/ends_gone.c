@@ -3,7 +3,6 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include <string.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -13,16 +12,15 @@ bool ends_is_late(const ends_file_t *f)
 {
     const ends_t *g = ends_get();
 
-    return (g->clock - f->went >= g->gone * 1'000'000ULL);
+    return (!f->unmet && g->clock - f->went >= g->gone * 1'000'000ULL);
 }
 
 void ends_take_away(ends_file_t *f, uint32_t at)
 {
     if (f->there) {
         f->was = f->has;
-        f->went = ends_get()->clock;
+        f->unmet = true;
         f->told = 0;
-        f->gave = f->given;
         f->undone = !ends_get_holder(at);
     }
     f->has = (ends_bytes_t){};
@@ -30,15 +28,12 @@ void ends_take_away(ends_file_t *f, uint32_t at)
     f->given = false;
 }
 
-bool ends_come_back(ends_file_t *f, uint32_t at)
+void ends_come_back(const ends_file_t *f, uint32_t at)
 {
-    ends_t *g = ends_get();
     const bool same = !memcmp(&f->has, &f->was, sizeof(f->has));
 
-    if (f->undone || !ends_get_holder(at))
-        return (false);
-    g->reach[same ? REACH_SAME : REACH_SWAPPED]++;
-    return (same && f->gave);
+    if (!f->undone && ends_get_holder(at))
+        ends_get()->reach[same ? REACH_SAME : REACH_SWAPPED]++;
 }
 
 void ends_check_gone(void)
@@ -48,7 +43,7 @@ void ends_check_gone(void)
     uint32_t missing = 0;
 
     for (uint32_t i = 0; i < ENDS_FILES; i++, f++) {
-        if (f->there || f->undone || !ends_get_holder(i))
+        if (f->there || f->undone || f->unmet || !ends_get_holder(i))
             continue;
         if (ends_is_late(f))
             ends_fail("a loaded module whose file went is not unloaded");

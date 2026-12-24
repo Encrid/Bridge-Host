@@ -94,6 +94,8 @@ typedef struct {
     bool unread;
     bool read;
     bool missing;
+    bool shut;
+    bool lost;
 } watch_t;
 
 typedef struct {
@@ -261,7 +263,7 @@ void content_free(content_t *c);
 
 [[nodiscard]] bool walk_name(const char *path, see_fn *see, void *ud);
 
-[[nodiscard]] int walk_file(const content_t *c, uint32_t at, see_fn *see,
+[[nodiscard]] int walk_file(content_t *c, uint32_t at, see_fn *see,
     void *ud);
 
 [[nodiscard]] bool list_folder(os_folder_t *in, listing_t *l);
@@ -292,6 +294,8 @@ void see_file(void *ud, const char *path, os_folder_t *in,
 [[nodiscard]] bool content_is_gone(const file_t *f, uint32_t at);
 
 [[nodiscard]] bool content_is_missing(content_t *c, file_t *f);
+
+void content_note_seen(file_t *f, uint32_t at);
 
 [[nodiscard]] int content_take_found(content_t *c);
 

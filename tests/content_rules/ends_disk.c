@@ -69,22 +69,24 @@ static bool change_file(uint32_t at, const char *path)
         return (!os_path_entry(path) || !os_path_remove(path));
     }
     f->has = draw_bytes(f);
-    f->given = f->there ? f->given && !memcmp(&f->has, &old, sizeof(old))
-        : ends_come_back(f, at);
+    if (!f->there)
+        ends_come_back(f, at);
+    f->given = f->gave && !memcmp(&f->has, &f->saw, sizeof(f->has));
     f->there = true;
     f->locked = !ends_pick(6);
+    f->unseen = true;
     return (!os_file_write(path, f->has.bytes, f->has.len, 0));
 }
 
 bool ends_change(void)
 {
     char path[ENDS_PATH + 16] = "";
-    bool good = true;
+    bool good = ends_make_folders();
 
     for (uint32_t i = 0; good && i < ENDS_FILES; i++) {
         ends_path(path, i);
-        if (ends_pick(3) < 1U + ends_is_kept(i))
+        if (!ends_is_away(i) && ends_pick(3) < 1U + ends_is_kept(i))
             good = change_file(i, path);
     }
-    return (good);
+    return (good && ends_remove_folders());
 }

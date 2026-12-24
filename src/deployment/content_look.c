@@ -23,7 +23,7 @@ static void read_file(seeing_t *s, file_t *f, const char *path,
     s->lk->did++;
 }
 
-static void note_seen(file_t *f, uint32_t at)
+void content_note_seen(file_t *f, uint32_t at)
 {
     f->at = at;
     f->seen = true;
@@ -50,7 +50,7 @@ void see_file(void *ud, const char *path, os_folder_t *in, const char *name)
     }
     if (!f)
         return;
-    note_seen(f, s->at);
+    content_note_seen(f, s->at);
 }
 
 int read_path(content_t *c, seeing_t *s)

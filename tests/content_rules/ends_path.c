@@ -3,7 +3,6 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include <string.h>
 #include <stdio.h>
 
 #include "ends.h"
@@ -32,6 +31,9 @@ bool ends_write_solo(void)
     char path[ENDS_PATH + 16] = "";
     bool good = !os_folder_make(g->solo);
 
+    g->shut = false;
+    g->away[0] = false;
+    g->away[1] = false;
     for (uint32_t i = ENDS_SOLO; good && i < ENDS_FILES; i++) {
         ends_path(path, i);
         g->files[i].has = JUNK;

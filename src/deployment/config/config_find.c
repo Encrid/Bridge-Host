@@ -8,39 +8,15 @@
 #include "config.h"
 #include "say.h"
 
-static found_t find_in(const config_t *c, uint32_t file, states_fn *states,
-    const void *asked)
-{
-    const cfile_t *f = &c->files[file];
-    found_t got = {};
-    found_t peer = {};
-
-    if (states(f, asked, &got.at)) {
-        got.at.file = file;
-        return (got);
-    }
-    for (uint32_t i = 0; i < f->named_count; i++) {
-        peer = find_in(c, f->named[i], states, asked);
-        if (peer.other.value)
-            return (peer);
-        if (got.at.value && peer.at.value
-            && !toml_is_same(got.at.value, peer.at.value))
-            return ((found_t){ got.at, peer.at });
-        if (!got.at.value)
-            got = peer;
-    }
-    return (got);
-}
-
 found_t config_find(const config_t *c, states_fn *states, const void *asked)
 {
-    found_t got = {};
+    finding_t f = { .c = c, .states = states, .asked = asked };
 
-    if (c->local >= 0 && states(&c->files[c->local], asked, &got.at)) {
-        got.at.file = (uint32_t)c->local;
-        return (got);
-    }
-    return (find_in(c, 0, states, asked));
+    config_find_first(&f);
+    for (uint32_t i = 1; i < f.count; i++)
+        if (!toml_is_same(f.first[0].value, f.first[i].value))
+            return ((found_t){ f.first[0], f.first[i] });
+    return ((found_t){ .at = f.first[0] });
 }
 
 said_t config_find_key(const config_t *c, const char *const *names,

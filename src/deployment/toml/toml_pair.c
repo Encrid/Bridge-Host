@@ -28,7 +28,8 @@ static bool read_assigned(reading_t *r, char **key, uint32_t depth,
     r->at++;
     toml_skip(r);
     if (*r->at == '{')
-        return (toml_read_inline(r, key, depth));
+        return (toml_go_in(r) && toml_read_inline(r, key, depth)
+            && toml_go_out(r));
     if (toml_read_value(r, &v) && toml_add(r, key, depth, &v))
         return (true);
     manifest_free_value(&v);

@@ -15,6 +15,10 @@ static const rules_rule_t RULES[] = {
     { "unknown", rules_unknown, "known",
         { "refused", "long-key", "short-key", "first-line",
             "known-key-in-unknown-table" } },
+    { "levels", rules_levels, "less", { "32-levels", "more-levels",
+        "lists", "tables", "later-line" } },
+    { "presets", rules_presets, "flat", { "256-files", "257-files",
+        "clash", "local-file", "file-named-again" } },
 };
 
 static const rules_rule_t *pick(int count, char **words)
@@ -61,10 +65,12 @@ static int run(int count, char **words)
     const rules_rule_t *rule = pick(count, words);
     FILE *f = fopen(rules_seeds(nullptr), "r");
     uint32_t reach[RULES_REACH] = {};
-    rules_try_t t = { .mutant = count > 2, .reach = reach };
+    const bool cut = count == 4 && !strcmp(words[2], "cut");
+    rules_try_t t = { .mutant = count == 3, .reach = reach };
     int broken = 0;
 
-    if (!rule || !f || (count > 2 && strcmp(words[2], rule->mutant)))
+    rules_set_cut(cut ? words[3] : "");
+    if (!rule || !f || (count > 2 && !cut && strcmp(words[2], rule->mutant)))
         return (f ? fclose(f) : 0, printf("no such rule or mutant\n"), 2);
     broken = run_seeds(f, rule, &t);
     fclose(f);

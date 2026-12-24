@@ -5,36 +5,23 @@
 */
 #include "deploy.h"
 
-static bool permit_in(const config_t *c, uint32_t file,
-    const module_key_t *k, manifest_names_t *into)
-{
-    const cfile_t *f = &c->files[file];
-    said_t said = {};
-    bool stated = false;
-
-    if (config_states_module(f, k, &said)) {
-        for (uint32_t i = 0; i < said.value->count; i++)
-            manifest_add_name(into, said.value->items[i].text);
-        return (true);
-    }
-    for (uint32_t i = 0; i < f->named_count; i++)
-        stated = permit_in(c, f->named[i], k, into) || stated;
-    return (stated);
-}
-
 static bool find_names(const stating_t *s, const char *name,
     manifest_names_t *got)
 {
     const char *const names[] = { name };
     const module_key_t k = { { s->of->who.identity, s->of->who.backend,
         "all" }, { names, 1 } };
-    const config_t *c = s->config;
-    said_t said = {};
+    finding_t f = { .c = s->config, .states = config_states_module,
+        .asked = &k };
+    const value_t *list = nullptr;
 
-    if (c->local >= 0 && config_states_module(&c->files[c->local], &k,
-        &said))
-        return (permit_in(c, (uint32_t)c->local, &k, got));
-    return (permit_in(c, 0, &k, got));
+    config_find_first(&f);
+    for (uint32_t i = 0; i < f.count; i++) {
+        list = f.first[i].value;
+        for (uint32_t n = 0; n < list->count; n++)
+            manifest_add_name(got, list->items[n].text);
+    }
+    return (f.count > 0);
 }
 
 static void say_names(const stating_t *s, const char *key,

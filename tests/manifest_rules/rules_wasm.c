@@ -5,7 +5,7 @@
 */
 #include <string.h>
 
-#include "rules_image.h"
+#include "edits.h"
 
 static const make_fn_t MAKE[4] = { make_pe, make_elf, make_macho,
     nullptr };
@@ -43,12 +43,10 @@ static void make_wasm(gen_t *g, image_t *im, const said_t *s)
 
 void make(gen_t *g, image_t *im, const said_t *s)
 {
-    uint64_t kind = 0;
+    const uint64_t kind = gen_below(g, FORMATS);
 
     memset(im, 0, sizeof(*im));
-    kind = gen_below(g, 4);
-    if (g->index < FORMATS)
-        kind = (uint64_t)g->index;
+    edits_fields()->count = 0;
     im->kind = kind;
     if (MAKE[kind])
         MAKE[kind](g, im, s);

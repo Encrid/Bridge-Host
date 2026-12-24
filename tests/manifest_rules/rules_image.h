@@ -20,7 +20,6 @@ constexpr int FORMATS = 4;
 
 typedef struct {
     uint64_t state;
-    int index;
     uint32_t reach[REACH_MOST];
 } gen_t;
 
@@ -86,6 +85,7 @@ void make(gen_t *g, image_t *im, const said_t *s);
 [[nodiscard]] bool rule_read(gen_t *g, uint64_t seed, bool mutant);
 [[nodiscard]] bool rule_cut(gen_t *g, uint64_t seed, bool mutant);
 [[nodiscard]] bool rule_refuse(gen_t *g, uint64_t seed, bool mutant);
+[[nodiscard]] bool rule_edits(gen_t *g, uint64_t seed, bool mutant);
 [[nodiscard]] bool rule_own(gen_t *g, uint64_t seed, bool mutant);
 
 #endif

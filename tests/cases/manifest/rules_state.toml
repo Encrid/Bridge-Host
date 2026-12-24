@@ -1,0 +1,11 @@
+code = ["include/**", "src/manifest/**", "tests/manifest_state/**", ".toolchain/runtime/rows.h", ".toolchain/config/**", ".toolchain/project.toml"]
+
+[[case]]
+name = "the rules of the values and the state of a module"
+run = ["{out}/manifest-state-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "the rule of each check, a generated rule and the rule of each key allow exactly the values that the page gives, and else give their reason", in = "values", claims = { matches = ["rule values: [0-9]+ seeds pass"], line = ["status 0"] }, false = "values deaf" },
+    { name = "the state of a module takes each key, phase and setting from the host, else from the 1 default of the file, tells each value and fault of the file in the order of the page, and fails after a fault; a key alone has the same value", in = "states", claims = { matches = ["rule states: [0-9]+ seeds pass"], line = ["status 0"] }, false = "states deaf" },
+]

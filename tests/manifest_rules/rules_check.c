@@ -41,7 +41,7 @@ bool rule_read(gen_t *g, uint64_t seed, bool mutant)
     got_t got;
 
     say(g, &s, 0);
-    if (g->index % 5 == 4)
+    if (!gen_below(g, 5))
         say_long(&s, WORDS_MOST);
     make(g, &im, &s);
     got = read_copy(&im, im.len - (mutant ? 1 : 0), &s);

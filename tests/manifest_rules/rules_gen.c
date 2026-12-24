@@ -3,7 +3,7 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include "rules_image.h"
+#include "edits.h"
 
 uint64_t gen_next(gen_t *g)
 {
@@ -20,6 +20,10 @@ uint64_t gen_below(gen_t *g, uint64_t n)
 
 void gen_put(unsigned char *b, size_t at, uint64_t n, int width)
 {
+    edits_fields_t *all = edits_fields();
+
+    if (all->count < EDITS_FIELDS)
+        all->all[all->count++] = (edits_field_t){ at, width };
     for (int i = 0; i < width; i++)
         b[at + (size_t)i] = (unsigned char)(n >> (8 * i));
 }

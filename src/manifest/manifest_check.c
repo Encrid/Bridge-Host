@@ -10,7 +10,8 @@
 static bool is_word(const char *text, const char *words)
 {
     size_t len = strlen(text);
-    const char *at = len ? strstr(words, text) : nullptr;
+    const char *at = len && !strchr(text, ' ') ? strstr(words, text)
+        : nullptr;
 
     return (at && (at == words || at[-1] == ' ') && at[len] == ' ');
 }

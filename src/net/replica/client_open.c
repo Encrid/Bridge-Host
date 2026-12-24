@@ -59,9 +59,9 @@ static bool take_memory(net_client_t *c, const char *identity,
         memcpy(c->identity, identity, strlen(identity) + 1);
     c->places = calloc(c->s.count, sizeof(place_t));
     c->saved = calloc(c->s.count, sizeof(place_t));
-    c->rings = calloc(c->s.count * c->s.baselines, sizeof(uint64_t)
-        + c->s.record);
-    c->edits = calloc(c->s.count * c->s.types, sizeof(net_edit_t));
+    c->rings = calloc(net_times(c->s.count, c->s.baselines),
+        sizeof(uint64_t) + c->s.record);
+    c->edits = calloc(net_times(c->s.count, c->s.types), sizeof(net_edit_t));
     c->ids = calloc(c->s.count, sizeof(uint64_t));
     c->marks = calloc(c->s.count, sizeof(uint64_t));
     c->inputs = calloc(c->history, c->input_bytes);

@@ -5,7 +5,7 @@ This file opens and closes a client.
 ## The memory
 
 The client takes itself and the copy of `identity`. For each entity it takes 2 places, an id, a mark, a ring and an edit of each type.
-It takes `history` inputs, the rooms of the shape, and with `blend` above 0, 2 blended records for each entity. `client_bytes` counts each term in 128 bits, and the open checks the bound first.
+It takes `history` inputs, the rooms of the shape, and with `blend` above 0, 2 blended records for each entity. `client_bytes` counts each term in 128 bits, and the open checks the bound first. The counts of the rings and of the edits are products in 64 bits: `src/net/room/room_count.c`.
 The refusal `no memory for <part>` names the first missing room: `src/net/room/room.c`.
 
 ## Functions

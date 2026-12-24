@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "lockstep.h"
+#include "room.h"
 
 static uint32_t get_kept(const net_lockstep_t *l, uint32_t origin,
     uint32_t stream)
@@ -44,7 +45,7 @@ bool lockstep_put_record(net_lockstep_t *l, uint32_t origin, uint32_t stream,
 {
     lockstep_stream_t *s = lockstep_get_stream(l, origin, stream);
 
-    if (s->have >= lockstep_get_low(l, origin, stream) + s->slots)
+    if (s->have >= net_plus(lockstep_get_low(l, origin, stream), s->slots))
         return (false);
     memcpy(s->records + (size_t)(s->have % s->slots) * s->size, record,
         s->size);

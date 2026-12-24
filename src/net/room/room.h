@@ -12,4 +12,8 @@
 [[nodiscard]] bool net_room(char *why, const void *const *held,
     const bool *skip, const char *const *names);
 
+size_t net_times(uint32_t a, uint32_t b);
+
+uint32_t net_plus(uint32_t a, uint32_t b);
+
 #endif

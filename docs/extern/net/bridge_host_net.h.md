@@ -108,6 +108,7 @@ The peers of one game must have the same config, except `me`.
 `net_lockstep_open` checks the config, and gives a lockstep that uses `t`. It copies `c` and `t`.
 It gives null for a config that it refuses, or when no memory is left. Then `why`, a room of `NET_WHY_MOST` bytes, holds the reason.
 The memory is fixed at the open: `window` inputs and `window / check_every + 2` sums for each peer, and one datagram of `mtu` bytes.
+A peer never takes more than 4294967295 inputs, thus a lockstep ends at that count.
 
 ## net_lockstep_input
 

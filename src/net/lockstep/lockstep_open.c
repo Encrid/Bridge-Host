@@ -26,7 +26,7 @@ static const void *take_stream(lockstep_stream_t *s, uint32_t size,
 
 static bool take_streams(net_lockstep_t *l, char *why)
 {
-    uint32_t sums = l->c.window / l->c.check_every + 2;
+    uint32_t sums = net_plus(l->c.window / l->c.check_every, 2);
     lockstep_stream_t *s;
     const void *inputs = nullptr;
     bool taken = true;

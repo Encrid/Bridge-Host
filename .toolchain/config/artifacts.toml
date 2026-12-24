@@ -955,6 +955,51 @@ flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
 
 [[artifact]]
+name = "stops_a1calm"
+part = "host"
+kind = "host_native"
+test = true
+folder = "stops"
+sources = ["tests/modules/stops.c", "tests/modules/stops_start.c"]
+include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
+defines = ["build=calm"]
+manifest = ["stops:a@1", "abi=1", "pinned=false", "reloadable=true", "config=none"]
+variants = [
+    { name = "stops_a2calm", defines = ["build=calm"], manifest = ["stops:a@2", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_b1calm", defines = ["build=calm"], manifest = ["stops:ab@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_b2calm", defines = ["build=calm"], manifest = ["stops:ab@2", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_a1gives", defines = ["build=gives", "GIVES"], manifest = ["stops:a@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_a1hears", defines = ["build=hears", "HEARS"], manifest = ["stops:a@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_a1both", defines = ["build=both", "GIVES", "HEARS"], manifest = ["stops:a@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_a2both", defines = ["build=both", "GIVES", "HEARS"], manifest = ["stops:a@2", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_a1breaks", defines = ["build=breaks", "BREAKS"], manifest = ["stops:a@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_b1gives", defines = ["build=gives", "GIVES"], manifest = ["stops:ab@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_b1hears", defines = ["build=hears", "HEARS"], manifest = ["stops:ab@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+]
+
+[[artifact]]
+name = "host-stops-rules"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_stops/*.c", "src/host/host_bridge.c", "src/host/host_placed.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "tests/host_stops", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"']
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "host-stops-rules-cut"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_stops/*.c", "tests/host_stops_cut/*.c", "src/host/host_bridge.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "tests/host_stops", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"']
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
 name = "host-edge-rules"
 part = "host"
 kind = "program"

@@ -15,6 +15,8 @@
     #include "bridge_host_inspector_serve.h"
     #include "deploy.h"
 
+constexpr uintptr_t HOST_UNKNOWN = UINTPTR_MAX;
+
 typedef struct {
     int failed;
     int said;
@@ -59,6 +61,12 @@ void host_inspect_close(host_t *h);
 
 [[nodiscard]] bool host_ask(void *ud, const char *identity,
     const char *backend, const char *path);
+
+[[nodiscard]] uintptr_t host_find_module(const host_t *h,
+    const char *identity);
+
+[[nodiscard]] bool host_is_placed(const host_t *h, const char *identity,
+    uintptr_t was);
 
 [[nodiscard]] int host_load(void *ud, const bridge_artifact_t *a);
 

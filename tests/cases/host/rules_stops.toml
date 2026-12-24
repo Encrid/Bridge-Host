@@ -1,0 +1,21 @@
+code = ["include/**", "src/deployment/**", "src/manifest/**", "src/host/host.h", "src/host/host_bridge.c", "src/host/host_placed.c", "tests/host_stops/**", "tests/host_stops_cut/**", "tests/modules/stops.*", "tests/presets/**", ".toolchain/config/**"]
+
+[[case]]
+name = "the modules of a world that stops"
+run = ["{out}/host-stops-rules{exe}", "{seeds}", "{root}/tests/presets", "{bb_native}/bridge_native", "{out}/stops"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "after each look, the library holds exactly the modules that Bridge has, also when a load or a reload stops the world, and for each stopped world there is a saved file that repairs it", in = "stops", claims = { matches = ["rule stops: [0-9]+ seeds pass"], line = ["status 0"] }, false = "stops deaf" },
+]
+
+[[case]]
+name = "each cut of the modules of a world that stops fails its rule"
+run = ["{out}/host-stops-rules-cut{exe}", "{seeds}", "{root}/tests/presets", "{bb_native}/bridge_native", "{out}/stops"]
+seeds = [3, 6, 23]
+claims = { status = 0 }
+rows = [
+    { name = "a host that takes each 1 of Bridge for a refusal", in = "stops cut result", claims = { matches = ["seed [0-9]+: (Bridge has a module that the library does not hold|the library holds another module than the one of Bridge|no saved file repairs the stopped world)"], line = ["status 1"], lacks = ["rule stops: "] }, false = "stops cut none" },
+    { name = "a host that looks for a new name, and not for a new address, so a reload to the same identity counts as refused", in = "stops cut text", claims = { matches = ["seed [0-9]+: (Bridge has a module that the library does not hold|the library holds another module than the one of Bridge|no saved file repairs the stopped world)"], line = ["status 1"], lacks = ["rule stops: "] }, false = "stops cut none" },
+    { name = "a host that compares a name with no @, so it takes the module of a longer name", in = "stops cut prefix", claims = { matches = ["seed [0-9]+: (Bridge has a module that the library does not hold|the library holds another module than the one of Bridge|no saved file repairs the stopped world)"], line = ["status 1"], lacks = ["rule stops: "] }, false = "stops cut none" },
+]

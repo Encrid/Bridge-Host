@@ -37,10 +37,16 @@ Each call gets `ud` first. Thus a host can add to a module, such as a setting of
 
 | Field of `deploy_bridge_t` | Content |
 | --- | --- |
-| `load`, `reload`, `unload` | The calls of `bridge_load`, `bridge_reload` and `bridge_unload` on the world of the host, with their results: 0, or another value for a refusal. |
+| `load` | Calls `bridge_load` on the world of the host. Gives 0 when the module is in the world, also when the world stopped at the end of the load. Else it gives another value. |
+| `reload` | Calls `bridge_reload` on the world of the host. Gives 0 when each new module is in the world, also when the world stopped at the end of the reload. Else it gives another value, and each old module stays. |
+| `unload` | Calls `bridge_unload` on the world of the host. Gives 0 when the module is no longer in the world. |
 | `forget` | Tells the end of a module whose `load` was refused: *The end of a module*. A null pointer is allowed, and changes nothing else. |
 | `ask` | The answer of the host for a module with `"ask"`, or a null pointer for no. |
 | `ud` | The data of the host. |
+
+`bridge_load` and `bridge_reload` also give 1 when the module is in place, but the world stopped at the last barrier. So after a 1, the host asks `bridge_list_modules` for the name.
+The module is new if the address of its identity is not the address of before the call. Compare the address only: do not read the old one.
+After such a 0, the next bytes of the file go to `reload`, and a file that goes gives `unload`. Both can repair the world.
 
 `deploy_content_open` makes the content of a deployment, with the slots of `content.files` files. It gives a null pointer with no memory.
 `deploy_content_look` looks at the content, and loads, replaces and unloads the modules that its files hold. It gives the work that it did, or -1 when a path refuses the look.

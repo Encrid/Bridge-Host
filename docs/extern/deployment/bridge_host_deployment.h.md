@@ -37,7 +37,8 @@ Each call gets `ud` first. Thus a host can add to a module, such as a setting of
 
 | Field of `deploy_bridge_t` | Content |
 | --- | --- |
-| `load`, `reload`, `unload` | The calls of `bridge_load`, `bridge_reload` and `bridge_unload` on the world of the host, with their results. |
+| `load`, `reload`, `unload` | The calls of `bridge_load`, `bridge_reload` and `bridge_unload` on the world of the host, with their results: 0, or another value for a refusal. |
+| `forget` | Tells the end of a module whose `load` was refused: *The end of a module*. A null pointer is allowed, and changes nothing else. |
 | `ask` | The answer of the host for a module with `"ask"`, or a null pointer for no. |
 | `ud` | The data of the host. |
 
@@ -57,6 +58,34 @@ A look that gives -1 loads no module. The host can look again, with any kind of 
 
 `deploy_content_failed` gives the count of its failures, such as a refused reload. `deploy_content_unload` unloads each loaded module, by `order.unload_before`.
 `deploy_content_close` frees the content, and a null pointer is allowed. Close it before its deployment.
+
+### The end of a module
+
+The library gives a module to `load`, and tells its end 1 time. So a host can keep what it knows of a module until then, also when Bridge refused the load.
+
+| Result of `load` | The end |
+| --- | --- |
+| 0 | `unload` gets the identity. |
+| Another value | `forget` gets the identity, and never `unload`. |
+
+`forget` gives nothing back, and cannot fail. The library calls it:
+
+- when the file of the module goes, or when its bytes change
+- when the library gives a module of the same name to `load`, from the same file or from another one: `forget` comes before that `load`
+- in `deploy_content_unload`, after the unloads
+
+Thus the host knows at most 1 module of a name. A reload that gives 0 ends the old identity, and the new one takes its place.
+A file whose new bytes hold a module of another name replaces nothing. The old module stays, until its file goes.
+A module that `content.load`, `ask` or a missing backend left out was never given to `load`, so it gets no end.
+
+`unload` can also be refused, for example when an error stopped the world. The module then still runs, and the library keeps it.
+It asks again at the end of a look, but only after a later `load`, `reload` or `unload` gave 0. If the file comes back first, the module goes on, and new bytes go to `reload`.
+`deploy_content_unload` asks 1 time for each loaded module, and keeps none of them.
+
+The line `unloaded: <identity>: <file> is gone` comes only when `unload` gave 0. The library writes no line for a refused `unload`: the records of Bridge tell why.
+
+`identity` is the whole text with its version, as `load` got it in `cfg.identity`. It is good only during the call.
+Each call comes on the thread that calls `deploy_content_look` or `deploy_content_unload`, during that call.
 
 ## The files of a host
 

@@ -15,6 +15,7 @@ This file does one look: it reads the content paths, meets the changed files, an
 Then `look` reads again each file that did not read, with `retry_unread`.
 It writes the line of a full room, and reloads the held changes with `reload_held`: `docs/intern/deployment/content_held.c.md`.
 Then it takes the found files with `content_take_found`, and loads them.
+At its end, it asks again for the unloads that the host refused, with `content_unload_gone`: `docs/intern/deployment/content_end.c.md`.
 
 When a path fails, the look gives -1 and loads nothing. The files that it met keep the note `found`, and `content_left.c` counts them as work of the next look.
 
@@ -24,7 +25,7 @@ Thus a file of another path is not taken for gone.
 
 `see_file` finds the slot of a path first. A path with no slot is not read, and the look notes that the room is full.
 Then it reads the file by its name in its folder, with `os_folder_read_file` of mosl.
-It notes in `at` of the slot the content path that holds the file.
+It notes in `at` of the slot the content path that holds the file. It also clears `gone`, as the file is there again.
 
 The bytes belong to the folder, so `read_file` copies them when it meets a file whose hash mark changed.
 It allocates one block for the `handed_t` and its bytes, so one `free` gives both back. An unchanged file costs no allocation.

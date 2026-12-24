@@ -182,9 +182,11 @@ Thus the lines of a look, the files that get room, the reloads and the unloads c
 It looks at `[content] files` files at most, and it does not read a file for which it has no room.
 Each time its room becomes full, it writes `too many files: <count> are looked at`.
 Each time a full room has room again, it writes `room again: each file is looked at`.
+
 At each round, it loads a new module and unloads the module of a removed file.
+If Bridge refuses that unload, for example in a stopped world, the module stays loaded. The host asks again after a later load, reload or unload worked.
 It replaces the module of a changed file only if the manifest states `reloadable=true` and the deployment states `hot_reload = true`.
-Else it keeps the old module, and writes why.
+Else it keeps the old module, and writes why. It also keeps it when the new file holds a module of another name.
 
 The host reloads the changed modules of a look as one list, all of them or none.
 So 2 modules that declare one type can change it together. A refused list keeps each old module running.
@@ -411,6 +413,7 @@ Replacing a module:
 - `not replaced: <identity>: it does not say it can be`
 - `not replaced: <identity>: its hot_reload is false`
 - `not replaced: <file>: <identity> was refused`
+- `not replaced: <file>: <identity> is another module than <identity>`
 - `not replaced: <file>: <identity> <why>`
 - `not replaced: <file>: <identity>:`
 

@@ -55,7 +55,7 @@ static bool make_world(host_t *h)
     cfg.clock_ud = nullptr;
     h->w = bridge_create(&cfg, say_record, h);
     h->ct.bridge = (deploy_bridge_t){ host_load, host_reload, host_unload,
-        host_ask, h };
+        nullptr, host_ask, h };
     if (!h->w)
         say("bridge_create refused\n");
     return (h->w != nullptr);

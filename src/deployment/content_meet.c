@@ -7,13 +7,18 @@
 
 static bool keep_old(const file_t *f, const handed_t *now, const char *why)
 {
+    const bool other = !why && !content_has_name(f, now->who.identity);
+
     if (why)
         say("not replaced: %s: %s%s%s\n", f->path, now->who.identity,
             now->who.identity[0] ? " " : "", why);
+    else if (other)
+        say("not replaced: %s: %s is another module than %s\n", f->path,
+            now->who.identity, f->of->who.identity);
     else if (!f->of->who.reloadable)
         say("not replaced: %s: it does not say it can be\n",
             f->of->who.identity);
-    return (why || !f->of->who.reloadable);
+    return (why || other || !f->of->who.reloadable);
 }
 
 static enum replaced check_hot(content_t *c, const file_t *f,
@@ -61,6 +66,8 @@ bool meet(content_t *c, file_t *f, const char *path, handed_t *now)
         return (false);
     }
     kept = keep_path(f, path);
+    content_forget(c, f);
+    f->left = false;
     free(f->of);
     f->of = now;
     if (why && !now->who.identity[0])

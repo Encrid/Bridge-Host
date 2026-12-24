@@ -97,6 +97,7 @@ typedef struct {
 typedef struct {
     char *path;
     uint64_t mark;
+    uint64_t asked;
     handed_t *of;
     handed_t *next;
     uint32_t at;
@@ -104,6 +105,9 @@ typedef struct {
     bool seen;
     bool unread;
     bool found;
+    bool refused;
+    bool left;
+    bool gone;
 } file_t;
 
 struct deploy_content {
@@ -113,6 +117,7 @@ struct deploy_content {
     file_t **found;
     watch_t *watches;
     uint64_t changed_at;
+    uint64_t worked;
     bool full;
     bool unstarted;
     int failed;
@@ -290,7 +295,23 @@ void stop_watches(content_t *c);
 
 [[nodiscard]] bool keep_path(file_t *f, const char *path);
 
+bool content_drop(content_t *c, file_t *f);
+
 void drop_gone(content_t *c, look_t *lk, uint32_t at);
+
+[[nodiscard]] bool content_has_name(const file_t *f, const char *who);
+
+void content_forget(content_t *c, file_t *f);
+
+void content_forget_name(content_t *c, const char *who);
+
+[[nodiscard]] bool content_unload(content_t *c, file_t *f);
+
+[[nodiscard]] int content_unload_gone(content_t *c, int did);
+
+void content_give(content_t *c, file_t *f, const bridge_artifact_t *a);
+
+void content_wake(content_t *c, const char *who);
 
 [[nodiscard]] bool meet(content_t *c, file_t *f, const char *path,
     handed_t *now);

@@ -40,5 +40,5 @@ deploy_bridge_t make_fake_bridge(const char *answer)
     bool asks = strcmp(answer, "none") != 0;
 
     return ((deploy_bridge_t){ fake_load, fake_reload, fake_unload,
-        asks ? fake_ask : nullptr, (void *)answer });
+        nullptr, asks ? fake_ask : nullptr, (void *)answer });
 }

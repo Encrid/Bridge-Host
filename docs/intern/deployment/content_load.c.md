@@ -4,9 +4,9 @@ This file loads a found module into the world.
 
 ## The load
 
-`load_found` runs the gates, applies the start rule or the arrive rule of the backend, then calls `load` of the `deploy_bridge_t` of the host.
+`load_found` runs the gates, applies the start rule or the arrive rule of the backend, then gives the module to the host with `content_give`: `docs/intern/deployment/content_give.c.md`.
 It keeps the memory of the statement in a `made_t`, and frees it when that call returns.
-`is_left` turns a module down when a peer already holds its name, or when the host lacks its backend.
+`is_left` turns a module down when a loaded module already holds its name, or when the host lacks its backend.
 Bridge refuses a module of another ABI when it loads it, from the `abi` of the manifest. Thus the library has no check of its own.
 
 `is_stated` reads `content.load` and builds the artifact when the module is to load.
@@ -19,5 +19,5 @@ Thus BB-Native copies the same bytes that gave the manifest, under the name of t
 
 | Function | Result |
 | --- | --- |
-| `load_found` | Loads a module and prints the outcome. |
+| `load_found` | Gives a module to the host if each gate lets it pass. |
 | `make_artifact` | Builds the artifact of a module. Gives true when its keys are taken. |

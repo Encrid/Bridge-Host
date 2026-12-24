@@ -44,6 +44,7 @@ void see_file(void *ud, const char *path, os_folder_t *in, const char *name)
         return;
     f->at = s->at;
     f->seen = true;
+    f->gone = false;
 }
 
 int read_path(content_t *c, seeing_t *s)
@@ -81,5 +82,5 @@ int look(content_t *c, enum deploy_look kind)
     count = content_take_found(c);
     for (int i = 0; i < count; i++)
         load_found(c, c->found[i], kind == DEPLOY_LOOK_FIRST);
-    return (lk.did + reload_held(c));
+    return (content_unload_gone(c, lk.did + reload_held(c)));
 }

@@ -34,6 +34,7 @@ typedef struct {
     int (*reload)(void *ud, const bridge_artifact_t *artifacts,
         uint32_t count);
     int (*unload)(void *ud, const char *identity);
+    void (*forget)(void *ud, const char *identity);
     bool (*ask)(void *ud, const char *identity, const char *backend,
         const char *path);
     void *ud;

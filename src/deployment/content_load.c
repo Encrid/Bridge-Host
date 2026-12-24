@@ -25,12 +25,13 @@ bool make_artifact(const stating_t *s, const file_t *f, bridge_artifact_t *a)
     return (state_found(s, &a->cfg));
 }
 
-static bool is_left(const content_t *c, const file_t *f)
+static bool is_left(const content_t *c, file_t *f)
 {
     const char *who = f->of->who.identity;
     const file_t *same = get_same(c, who);
     const held_t *held = get_held(c->dp, f->of->who.backend);
 
+    f->left = same != nullptr;
     if (same)
         say("not loaded: %s: %s is %s\n", f->path, who, same->path);
     else if (!held)
@@ -60,19 +61,9 @@ void load_found(content_t *c, file_t *f, bool first)
 {
     bridge_artifact_t a;
     made_t made = {};
-    const char *who = f->of->who.identity;
-    const held_t *held = get_held(c->dp, f->of->who.backend);
-    bool go = !is_left(c, f) && is_stated(c, f, &a, &made);
 
-    if (go)
-        go = may_arrive(c, f, held, first);
-    if (go && c->bridge.load(c->bridge.ud, &a)) {
-        say("not loaded: %s: %s was refused\n", f->path, who);
-        go = false;
-    }
-    if (go) {
-        say("loaded: %s, %s, %s\n", who, a.backend, f->path);
-        f->loaded = true;
-    }
+    if (!is_left(c, f) && is_stated(c, f, &a, &made)
+        && may_arrive(c, f, get_held(c->dp, f->of->who.backend), first))
+        content_give(c, f, &a);
     state_free(&made);
 }

@@ -68,6 +68,7 @@ int reload_held(content_t *c)
         if (!state_held(c, &list[i], &a[i], &made[i]))
             go = false;
     go = go && !c->bridge.reload(c->bridge.ud, a, held);
+    c->worked += go;
     for (uint32_t i = 0; list && i < held; i++) {
         if (made)
             state_free(&made[i]);

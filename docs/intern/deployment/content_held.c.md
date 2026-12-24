@@ -23,7 +23,7 @@ So a type that only the modules of the list declare may change in one reload.
 | Each module states, and Bridge reloads the list | Writes `replaced:` for each file, frees each old `handed_t`, and keeps each new one. |
 | A module does not state, or Bridge refuses the list | Writes `was refused` for each file, counts a failure for each, and frees each new `handed_t`. |
 
-Each old module keeps running when the list is refused.
+Each old module keeps running when the list is refused. A reload that works adds 1 to `worked` of the content: `docs/intern/deployment/content_end.c.md`.
 While a held change waits for `content.settle`, `reload_held` gives the count of the held changes as work of the look. So a run with `live = false` does not end before the reload.
 A drop of a slot frees its held change: `docs/intern/deployment/content_slot.c.md`.
 

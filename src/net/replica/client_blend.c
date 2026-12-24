@@ -46,11 +46,13 @@ static const uint8_t *newest_of(const net_client_t *c, uint32_t i)
 const uint8_t *client_blend(net_client_t *c, uint32_t i)
 {
     const uint8_t *newest = newest_of(c, i);
-    uint8_t *shown = c->blended + (size_t)i * 2 * c->s.record;
-    uint8_t *next = shown + c->s.record;
+    uint8_t *shown = nullptr;
+    uint8_t *next = nullptr;
 
     if (c->blend <= 0.0 || c->chained)
         return (newest);
+    shown = c->blended + (size_t)i * 2 * c->s.record;
+    next = shown + c->s.record;
     if (c->places[i].shown == SHOWN_NONE)
         memcpy(shown, newest, c->s.record);
     memcpy(next, shown, c->s.record);
@@ -65,10 +67,11 @@ const uint8_t *client_blend(net_client_t *c, uint32_t i)
 
 void client_blend_keep(net_client_t *c, uint32_t i)
 {
-    uint8_t *shown = c->blended + (size_t)i * 2 * c->s.record;
+    uint8_t *shown = nullptr;
 
     if (c->blend <= 0.0 || c->chained)
         return;
+    shown = c->blended + (size_t)i * 2 * c->s.record;
     memcpy(shown, shown + c->s.record, c->s.record);
     c->places[i].shown = memcmp(shown, newest_of(c, i), c->s.record)
         ? SHOWN_MOVING : SHOWN_SETTLED;

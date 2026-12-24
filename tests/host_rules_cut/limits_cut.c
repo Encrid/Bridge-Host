@@ -22,6 +22,11 @@ bool toml_go_out(reading_t *r)
     return (true);
 }
 
+bool toml_is_full(const reading_t *r)
+{
+    return (r->into->count >= r->most && !rules_is_cut("statements"));
+}
+
 int32_t config_add_named(config_t *c, char *path, int32_t by, uint32_t line)
 {
     if (c->count < CONFIG_FILES || rules_is_cut("files"))

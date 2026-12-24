@@ -14,7 +14,7 @@ bool state_parse([[maybe_unused]] void *ud, const char *raw, value_t *v)
     if (!text)
         return (false);
     snprintf(text, size, "v = %s\n", raw);
-    if (toml_read(text, &t) && t.count == 1) {
+    if (toml_read(text, &t, 1) && t.count) {
         *v = t.entries[0].value;
         t.entries[0].value = (value_t){};
         free(text);

@@ -12,6 +12,7 @@
     #include "bridge_host_manifest.h"
 
 constexpr uint32_t TOML_LEVELS = 32;
+constexpr uint32_t TOML_ALL = UINT32_MAX;
 
 typedef manifest_value_t value_t;
 
@@ -38,14 +39,17 @@ typedef struct {
     char **table;
     uint32_t table_depth;
     uint32_t levels;
+    uint32_t most;
     toml_t *into;
 } reading_t;
 
-[[nodiscard]] bool toml_read(const char *text, toml_t *t);
+[[nodiscard]] bool toml_read(const char *text, toml_t *t, uint32_t most);
 
 bool toml_refuse(reading_t *r, const char *why);
 
 void toml_skip(reading_t *r);
+
+[[nodiscard]] bool toml_is_full(const reading_t *r);
 
 [[nodiscard]] bool toml_go_in(reading_t *r);
 

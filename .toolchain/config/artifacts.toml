@@ -807,7 +807,7 @@ name = "host-config-rules-cut"
 part = "host"
 kind = "program"
 test = true
-sources = ["tests/host_rules/*.c", "tests/host_rules_cut/*.c", "src/deployment/toml/toml_text.c"]
+sources = ["tests/host_rules/*.c", "tests/host_rules_cut/*.c", "src/deployment/toml/toml_text.c", "src/deployment/toml/toml_add.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "tests/host_rules", "{bridge_os}/include", "{toolchain}/runtime"]
 defines = ["malloc=rules_malloc"]
 flags = ["{system_defines}", "{system_libraries}"]

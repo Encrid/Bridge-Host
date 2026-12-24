@@ -57,13 +57,13 @@ bool toml_add(reading_t *r, char **key, uint32_t depth, const value_t *v)
 {
     toml_t *t = r->into;
     uint32_t all = r->table_depth + depth;
-    char **whole = whole_key(r, key, depth);
-    const char *why = whole ? nullptr : "no memory left";
+    const char *why = toml_is_full(r) ? "too many statements" : nullptr;
+    char **whole = why ? nullptr : whole_key(r, key, depth);
     entry_t *more = nullptr;
 
-    for (uint32_t i = 0; i < t->count && !why; i++)
+    for (uint32_t i = 0; whole && i < t->count && !why; i++)
         why = get_clash(&t->entries[i], whole, all, !v->kind);
-    if (!why)
+    if (whole && !why)
         more = realloc(t->entries, sizeof(*more) * (t->count + 1));
     if (why || !more) {
         free(whole);

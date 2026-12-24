@@ -20,7 +20,8 @@ static void put_word(ends_bytes_t *b, const char *word)
 static ends_bytes_t make_module(uint32_t id)
 {
     static const char HEAD[] = "\0asm\1\0\0\0\0\2\1z";
-    ends_bytes_t b = { .len = sizeof(HEAD) + 2 };
+    ends_bytes_t b = { .len = sizeof(HEAD) + 2, .id = id,
+        .hot = ends_pick(4) };
     char identity[] = "p:a@1";
 
     memcpy(b.bytes, HEAD, sizeof(HEAD) - 1);
@@ -33,29 +34,47 @@ static ends_bytes_t make_module(uint32_t id)
     put_word(&b, identity);
     put_word(&b, "abi=1");
     put_word(&b, "pinned=false");
-    put_word(&b, ends_pick(4) ? "reloadable=true" : "reloadable=false");
+    put_word(&b, b.hot ? "reloadable=true" : "reloadable=false");
     put_word(&b, "config=none");
     b.bytes[sizeof(HEAD)] = (char)(b.len - sizeof(HEAD) - 1);
     return (b);
 }
 
-static bool change_file(ends_file_t *f, const char *path)
+static ends_bytes_t draw_bytes(const ends_file_t *f)
 {
-    static const ends_bytes_t JUNK = { "junk", 4 };
-    const uint32_t kind = ends_pick(8);
-    const ends_file_t old = *f;
+    static const ends_bytes_t JUNK = { .bytes = "junk", .len = 4 };
+    uint32_t id = f->has.id;
 
-    *f = (ends_file_t){ .has = JUNK };
-    f->there = kind > 1;
+    if (!f->there && f->was.id && ends_pick(6))
+        return (f->was);
+    if (!ends_pick(6))
+        return (JUNK);
+    if (!id || !ends_pick(4))
+        id = 1 + ends_pick(2 * ENDS_NAMES);
+    else
+        id = (id + ENDS_NAMES - 1) % (2 * ENDS_NAMES) + 1;
+    return (make_module(id));
+}
+
+static bool change_file(uint32_t at, const char *path)
+{
+    ends_file_t *f = &ends_get()->files[at];
+    const ends_bytes_t old = f->has;
+    const bool held = ends_is_held(at);
+    const bool goes = !ends_pick(held ? 2 : 4);
+
+    f->held = held ? old : f->held;
     f->came = ++ends_get()->now;
-    if (!f->there)
+    if (goes) {
+        f->was = f->there ? old : f->was;
+        f->has = (ends_bytes_t){};
+        f->there = false;
+        f->given = false;
         return (!os_path_entry(path) || !os_path_remove(path));
-    if (kind > 2)
-        f->id = 1 + ends_pick(2 * ENDS_NAMES);
-    if (f->id)
-        f->has = make_module(f->id);
-    f->given = old.id && !memcmp(&f->has, &old.has, sizeof(old.has))
-        && old.given;
+    }
+    f->has = draw_bytes(f);
+    f->given = f->given && !memcmp(&f->has, &old, sizeof(old));
+    f->there = true;
     return (!os_file_write(path, f->has.bytes, f->has.len, 0));
 }
 
@@ -67,8 +86,8 @@ bool ends_change(void)
 
     for (uint32_t i = 0; good && i < ENDS_FILES; i++) {
         snprintf(path, sizeof(path), "%s/%u.wasm", g->folder, i);
-        if (!ends_pick(3))
-            good = change_file(&g->files[i], path);
+        if (ends_pick(3) < 1U + ends_is_kept(i))
+            good = change_file(i, path);
     }
     return (good);
 }

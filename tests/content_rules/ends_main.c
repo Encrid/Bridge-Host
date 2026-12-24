@@ -26,7 +26,7 @@ static bool read_seeds(const char *path)
 static bool claim_reach(void)
 {
     static const char *const REACH[ENDS_REACH] = { "gone", "changed",
-        "other-file", "end-of-run", "asked-again", "stopped" };
+        "other-file", "end-of-run", "asked-again", "stopped", "back" };
     ends_t *g = ends_get();
     bool all = true;
 
@@ -48,6 +48,8 @@ static bool check_seed(uint64_t seed)
     g->x = seed;
     g->now = 0;
     g->worked = 0;
+    g->clock = 0;
+    g->settle = 5 * ends_pick(2);
     memset(g->files, 0, sizeof(g->files));
     memset(g->names, 0, sizeof(g->names));
     g->last = ENDS_NONE;

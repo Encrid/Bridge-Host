@@ -10,9 +10,9 @@
 #include "os.h"
 
 static const char KEYS[] = "phases = [\"a\"]\nagain = {}\nrounds = 1\n"
-    "[content]\npaths = [\"%s\"]\n[module.all]\nhot_reload = true\n"
-    "on_error = \"skip\"\nmax_system_failures = 1\nlog_level = 6\n"
-    "scratch = 1\nlog_ring = 32\nspans = 1\nspawns = \"none\"\n"
+    "[content]\npaths = [\"%s\"]\nsettle = %u\n[module.all]\n"
+    "hot_reload = true\non_error = \"skip\"\nmax_system_failures = 1\n"
+    "log_level = 6\nscratch = 1\nlog_ring = 32\nspans = 1\nspawns = \"none\"\n"
     "persistent = \"none\"\nchanges = \"none\"\nlosses = \"none\"\n"
     "[backend.wasm]\nlibrary = \"none\"\n[backend.native]\n"
     "library = \"none\"\n";
@@ -32,7 +32,8 @@ bool ends_make_place(void)
     if (!f)
         return (false);
     used = snprintf(text, sizeof(text), "presets = [\"%s\"]\n", g->presets);
-    snprintf(text + used, sizeof(text) - (size_t)used, KEYS, g->folder);
+    snprintf(text + used, sizeof(text) - (size_t)used, KEYS, g->folder,
+        g->settle);
     for (char *at = text; *at; at++)
         *at = *at == '\\' ? '/' : *at;
     fputs(text, f);

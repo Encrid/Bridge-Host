@@ -22,20 +22,6 @@ static int load(void *, const bridge_artifact_t *a)
     return (n->mode == ENDS_REFUSED);
 }
 
-static int reload(void *, const bridge_artifact_t *a, uint32_t count)
-{
-    bool refuses = ends_refuses();
-
-    for (uint32_t i = 0; i < count; i++)
-        if (ends_name_of(a[i].cfg.identity)->mode != ENDS_LOADED) {
-            ends_fail("a reload names a module that is not loaded");
-            refuses = true;
-        }
-    for (uint32_t i = 0; !refuses && i < count; i++)
-        ends_name_of(a[i].cfg.identity)->id = ends_id_of(a[i].cfg.identity);
-    return (refuses);
-}
-
 static bool ask(void *, const char *, const char *, const char *)
 {
     return (true);
@@ -43,6 +29,6 @@ static bool ask(void *, const char *, const char *, const char *)
 
 deploy_bridge_t ends_bridge(void)
 {
-    return ((deploy_bridge_t){ .load = load, .reload = reload,
+    return ((deploy_bridge_t){ .load = load, .reload = ends_reload,
         .unload = ends_unload, .forget = ends_forget, .ask = ask });
 }

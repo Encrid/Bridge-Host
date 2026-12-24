@@ -297,6 +297,8 @@ void stop_watches(content_t *c);
 
 bool content_drop(content_t *c, file_t *f);
 
+void content_undo(file_t *f);
+
 void drop_gone(content_t *c, look_t *lk, uint32_t at);
 
 [[nodiscard]] bool content_has_name(const file_t *f, const char *who);

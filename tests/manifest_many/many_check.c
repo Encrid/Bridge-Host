@@ -74,6 +74,7 @@ const char *many_check(void)
     why = check_settings(&cfg);
     why = why ? why : check_names(&cfg);
     why = why ? why : check_work(g);
+    why = why ? why : many_check_lost(&m);
     manifest_free(&made);
     return (why);
 }

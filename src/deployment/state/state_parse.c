@@ -5,6 +5,13 @@
 */
 #include "deploy.h"
 
+static bool is_value(const toml_t *t)
+{
+    const entry_t *e = t->entries;
+
+    return (t->count && e->depth == 1 && e->value.kind != MANIFEST_TABLE);
+}
+
 bool state_parse([[maybe_unused]] void *ud, const char *raw, value_t *v)
 {
     size_t size = strlen(raw) + sizeof("v = \n");
@@ -14,7 +21,7 @@ bool state_parse([[maybe_unused]] void *ud, const char *raw, value_t *v)
     if (!text)
         return (false);
     snprintf(text, size, "v = %s\n", raw);
-    if (toml_read(text, &t, 1) && t.count) {
+    if (toml_read(text, &t, 1) && is_value(&t)) {
         *v = t.entries[0].value;
         t.entries[0].value = (value_t){};
         free(text);

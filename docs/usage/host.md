@@ -332,7 +332,7 @@ A module states its manifest in its file, as words that each end with a zero byt
 | `reloadable=true` or `reloadable=false` | Needed. `true`: the host can replace the module while the run goes on. |
 | `settings=<names>` | The names of the settings, with a space between two names. |
 | `<key>=<value>` | The default of a key of the module, for example `scratch=65536` or `read=["game:Body"]`. |
-| `config.<name>=<value>` | The default of a setting. A value with more than 32 levels of lists and inline tables is read as a text. |
+| `config.<name>=<value>` | The default of a setting. An inline table, or a value with more than 32 levels of lists and inline tables, is read as a text. A module cannot state a path here with `{ path = "<path>" }`. |
 
 All the words of a manifest, each with its zero byte, take at most 65536 bytes. No word but the identity has a limit of its own.
 The host refuses a word with no `=` after the first word. It does not read a word with a key that it does not know.

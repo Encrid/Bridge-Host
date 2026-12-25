@@ -17,6 +17,7 @@ static void put_name(text_t *t, uint32_t len, uint64_t *x)
     for (uint32_t i = 0; i < len; i++)
         name[i] = (char)('a' + rule_next(x) % 26);
     memcpy(name, "t:A", 3);
+    name[3] = (char)('a' + t->count);
     name[len] = 0;
     t->list[t->count++] = name;
     (void)snprintf(t->text + used, sizeof(t->text) - used, "%s'%s'",

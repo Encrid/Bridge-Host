@@ -58,12 +58,11 @@ static ends_bytes_t draw_bytes(const ends_file_t *f)
 static bool change_file(uint32_t at, const char *path)
 {
     ends_file_t *f = &ends_get()->files[at];
-    const ends_bytes_t old = f->has;
     const bool held = ends_is_held(at);
     const bool was = f->there;
     const bool goes = !ends_pick(held ? 2 : 4);
 
-    f->held = held && !f->unseen ? old : f->held;
+    f->held = ends_is_next(at) && !f->unseen ? f->has : f->held;
     f->came = ++ends_get()->now;
     if (goes) {
         ends_take_away(f, at);

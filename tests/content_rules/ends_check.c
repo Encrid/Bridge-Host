@@ -3,8 +3,6 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include <string.h>
-
 #include "ends.h"
 
 static void check_name(const ends_t *g, const ends_name_t *n)
@@ -28,23 +26,6 @@ const ends_name_t *ends_get_holder(uint32_t file)
         if (g->names[i].mode == ENDS_LOADED && g->names[i].file == file)
             return (&g->names[i]);
     return (nullptr);
-}
-
-bool ends_is_held(uint32_t file)
-{
-    const ends_file_t *f = &ends_get()->files[file];
-    const ends_name_t *n = ends_get_holder(file);
-
-    if (!n || !f->has.id || f->given || !n->runs.hot)
-        return (false);
-    return (f->has.id % ENDS_NAMES == n->runs.id % ENDS_NAMES
-        && memcmp(&f->has, &n->runs, sizeof(f->has)));
-}
-
-bool ends_is_kept(uint32_t file)
-{
-    return (ends_is_held(file)
-        || (ends_get_holder(file) && !ends_get()->files[file].there));
 }
 
 void ends_check_rest(void)

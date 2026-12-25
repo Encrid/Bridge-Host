@@ -17,7 +17,7 @@ constexpr uint32_t ENDS_TURNS = 24;
 constexpr uint32_t ENDS_LOOKS = 12;
 constexpr uint32_t ENDS_FILES = 5;
 constexpr uint32_t ENDS_NAMES = 3;
-constexpr uint32_t ENDS_REACH = 15;
+constexpr uint32_t ENDS_REACH = 16;
 constexpr uint32_t ENDS_FOLDERS = 3;
 constexpr uint32_t ENDS_IDLE = 1000;
 constexpr uint32_t ENDS_SUB = 2;
@@ -58,7 +58,8 @@ enum ends_reach : uint32_t {
     REACH_LOCKED,
     REACH_SHUT,
     REACH_AWAY,
-    REACH_SUB
+    REACH_SUB,
+    REACH_GHOST
 };
 
 typedef struct {
@@ -116,6 +117,7 @@ typedef struct {
     bool away[ENDS_FOLDERS];
     bool error;
     bool late;
+    bool ghost;
     enum ends_shut shut;
     uint32_t reads;
     const char *cut;
@@ -154,6 +156,8 @@ void ends_remove_place(void);
 
 bool ends_change(void);
 
+bool ends_is_next(uint32_t file);
+
 bool ends_is_held(uint32_t file);
 
 bool ends_is_kept(uint32_t file);
@@ -179,6 +183,8 @@ bool ends_is_blind(void);
 int ends_entry(const char *path);
 
 bool ends_make_folders(void);
+
+bool ends_end_ghost(void);
 
 bool ends_remove_folders(void);
 

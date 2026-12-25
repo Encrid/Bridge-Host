@@ -6,6 +6,7 @@ This file holds the changes of the loaded modules, and reloads them as one list.
 
 `hold_change` keeps the new `handed_t` of a changed file in `next` of its slot, and notes the time in `changed_at` of the content.
 A change that comes again before the reload replaces the held one.
+A change that is no new build of the module drops the held one, and also restarts the wait. For example, the file then holds a module of another name.
 With `content.settle` above 0, it writes `held: <file>: <identity>, for content.settle`.
 
 ## The reload of a list
@@ -31,5 +32,5 @@ A drop of a slot frees its held change: `docs/intern/deployment/content_slot.c.m
 
 | Function | Result |
 | --- | --- |
-| `hold_change` | Holds the new module of a changed file. |
+| `hold_change` | Holds the new module of a changed file, or drops the held one for a null pointer. |
 | `reload_held` | Reloads the held changes as one list once they settle. Gives the count of the held changes while they wait, else 0. |

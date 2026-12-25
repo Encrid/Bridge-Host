@@ -92,7 +92,9 @@ A loaded module gets its `unload` only after its file was absent for `content.go
 It asks again at the end of a look, but only after a later `load`, `reload` or `unload` gave 0.
 It does not ask while the path or a folder in it does not open. If the file comes back first, the module goes on, and new bytes go to `reload`.
 
-New bytes are bytes that differ from those of the module that runs, also when the library read them before the file went.
+New bytes are bytes that differ from the last ones that the library read of the file.
+After a refused `unload`, they are bytes that differ from those of the running module, also when the library read them before.
+A file can get other bytes, and then the bytes of the running module again. The library calls `reload` for these too, since that brings back a stopped module.
 When a file came back and goes again, the library waits for `content.gone` again, and then asks.
 `deploy_content_unload` asks 1 time for each loaded module, and keeps none of them.
 

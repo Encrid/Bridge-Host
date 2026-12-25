@@ -3,7 +3,7 @@ code = ["include/**", "src/manifest/**", "tests/manifest_rules/**", "tests/manif
 [[case]]
 name = "manifest image rules"
 run = ["{out}/manifest-rules{exe}", "{seeds}"]
-seeds = [3, 5, 13, 15, 16, 42, 43, 58, 59]
+seeds = [3, 5, 13, 15, 16, 42, 43, 45, 58, 59]
 claims = { status = 0 }
 rows = [
     { name = "any generated PE, ELF, Mach-O or wasm image reads back the generated manifest", in = "read", claims = { matches = ["rule read: [0-9]+ seeds pass"], line = ["status 0"] }, false = "read past" },

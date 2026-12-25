@@ -46,8 +46,8 @@ static int run(int count, char **words)
         return (serve_listen(words));
     if (count == 3 && !strcmp(words[1], "ask"))
         return (serve_ask(words[2]));
-    if (count >= 5 && !strcmp(words[1], "post"))
-        return (serve_post(words, count));
+    if (count > 5 && !strcmp(words[1], "host"))
+        return (serve_host(words, count));
     if (count == 2 && !strcmp(words[1], "null"))
         return (run_null());
     return (2);

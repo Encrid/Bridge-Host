@@ -8,6 +8,14 @@
 
 #include "rules.h"
 
+static void change_first(world_t *w)
+{
+    const net_field_t *f = &w->fields[0];
+
+    memcpy(w->now + f->offset, w->base + f->offset, f->size);
+    bump(f, w->now);
+}
+
 static bool refuse_world(rng_t *r, bool mutant, char *fault, world_t *w)
 {
     static uint8_t rec[RULES_STATE_MOST * 2];
@@ -16,7 +24,7 @@ static bool refuse_world(rng_t *r, bool mutant, char *fault, world_t *w)
     size_t cut = 0;
 
     world_make(r, w, NET_FIELDS_MOST);
-    bump(&w->fields[0], w->now);
+    change_first(w);
     len = net_delta_encode(&w->l, w->base, w->now, rec);
     if (len <= 0)
         return (sprintf(fault, "encode of a changed state: %lld",

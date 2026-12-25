@@ -49,10 +49,11 @@ static void replace(content_t *c, file_t *f, handed_t *now, const char *why)
         say("not replaced: %s: its hot_reload is false\n",
             now->who.identity);
     c->failed += got == REPLACE_REFUSED;
-    if (got == REPLACED)
-        hold_change(c, f, now);
-    else
+    if (got != REPLACED) {
         free(now);
+        now = nullptr;
+    }
+    hold_change(c, f, now);
 }
 
 bool meet(content_t *c, file_t *f, const char *path, handed_t *now)

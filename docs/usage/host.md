@@ -209,7 +209,7 @@ A list of more than one module needs backends that reload side by side, as BB-Wa
 
 The system can tell 2 files that a program wrote together in 2 rounds, for example on macOS.
 Thus a build that writes more than one module sets `[content] settle`.
-The changes then wait until that many milliseconds pass with no new change, and reload as one list. Each held change writes `held: <file>: <identity>, for content.settle`.
+The changes then wait until that many milliseconds pass with no new change, and reload as one list. A held change goes when its file gets other bytes. The wait also starts again when a changed file replaces nothing. Each held change writes `held: <file>: <identity>, for content.settle`.
 
 At its first look, the host reads every file of each path.
 After it, the system tells the host which entries of each folder of `paths` changed, and the host reads only those files.

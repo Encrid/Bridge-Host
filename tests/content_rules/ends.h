@@ -103,6 +103,7 @@ typedef struct {
     uint64_t now;
     uint64_t worked;
     uint64_t clock;
+    uint64_t changed;
     ends_file_t files[ENDS_FILES];
     ends_name_t names[ENDS_NAMES];
     uint32_t seed_count;

@@ -59,6 +59,7 @@ const char *ends_check(void)
     if (!c || deploy_content_look(c, DEPLOY_LOOK_FIRST) < 0)
         ends_fail("the content does not open");
     g->late = false;
+    g->changed = 0;
     for (uint32_t i = 0; !g->fault && i < ENDS_TURNS; i++)
         turn(c);
     g->ending = true;

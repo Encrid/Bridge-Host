@@ -18,6 +18,8 @@ A bad manifest prints `not a module` or `not loaded`.
 3. If `hot_reload` is `false`, the old module stays, and no failure counts. The host asks Bridge for nothing.
 4. Else `hold_change` holds the new module, and the look reloads it with the other held changes: `docs/intern/deployment/content_held.c.md`.
 
+After each other result, `hold_change` gets a null pointer. So a build that the file does not hold any more is not reloaded.
+
 The reasons of `keep_old`:
 
 - The new manifest is refused.

@@ -659,7 +659,7 @@ kind = "program"
 test = true
 sources = ["tests/manifest_many/*.c", "src/manifest/*.c"]
 include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest_many", "{toolchain}/runtime"]
-defines = ["strcmp=many_strcmp", "strncmp=many_strncmp", "strnlen=many_strnlen", "realloc=many_realloc"]
+defines = ["strcmp=many_strcmp", "strncmp=many_strncmp", "strnlen=many_strnlen", "malloc=many_malloc", "realloc=many_realloc"]
 flags = ["{system_defines}", "{system_libraries}"]
 
 [[artifact]]

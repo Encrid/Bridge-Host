@@ -21,22 +21,31 @@ static uint32_t split_words(const manifest_t *who, const char **words)
     return (count);
 }
 
-bool manifest_split(const manifest_module_t *m)
+static bool keep_words(const manifest_module_t *m)
 {
     manifest_made_t *made = m->made;
-    const char **words = nullptr;
-    uint32_t count = 0;
+    const uint32_t count = split_words(m->who, nullptr);
+    const char **words = manifest_keep(made,
+        malloc(sizeof(*words) * count));
 
-    if (made->words_of == m->who->identity)
-        return (true);
-    count = split_words(m->who, nullptr);
-    words = manifest_keep(made, malloc(sizeof(*words) * count));
     if (!words)
         return (false);
     split_words(m->who, words);
-    made->order = manifest_keep(made, manifest_sort(words, count));
     made->words = words;
     made->word_count = count;
-    made->words_of = made->order ? m->who->identity : nullptr;
+    made->words_of = m->who->identity;
+    made->order = nullptr;
+    return (true);
+}
+
+bool manifest_split(const manifest_module_t *m)
+{
+    manifest_made_t *made = m->made;
+
+    if (made->words_of != m->who->identity && !keep_words(m))
+        return (false);
+    if (!made->order)
+        made->order = manifest_keep(made,
+            manifest_sort(made->words, made->word_count));
     return (made->order != nullptr);
 }

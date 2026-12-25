@@ -21,6 +21,6 @@ void many_get_name(char *name, uint32_t at)
 {
     const many_t *g = many_get();
 
-    snprintf(name, MANY_WORD, "%.*s%x", (int)g->prefix,
-        "nnnnnnnnnnnnnnnn", at * 40'503U % MANY_NAMES);
+    snprintf(name, MANY_WORD, "%.*s%s%x", (int)g->prefix,
+        "nnnnnnnnnnnnnnnn", g->equal ? "=" : "", at * 40'503U % MANY_NAMES);
 }

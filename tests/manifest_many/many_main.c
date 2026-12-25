@@ -27,7 +27,8 @@ static bool claim_reach(void)
 {
     static const char *const REACH[MANY_REACH] = {
         "more-than-1000-settings", "more-than-1000-names", "name-again",
-        "stated-twice", "less-than-16-settings" };
+        "stated-twice", "less-than-16-settings", "name-with-equals",
+        "block-refused" };
     const many_t *g = many_get();
     bool all = true;
 

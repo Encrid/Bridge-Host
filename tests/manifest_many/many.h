@@ -14,14 +14,16 @@
 constexpr size_t MANY_WORDS = 65'536;
 constexpr size_t MANY_WORD = 64;
 constexpr uint32_t MANY_NAMES = 16'384;
-constexpr uint32_t MANY_REACH = 5;
+constexpr uint32_t MANY_REACH = 7;
 
 enum many_reach : uint32_t {
     REACH_SETTINGS,
     REACH_NAMES,
     REACH_REPEATED,
     REACH_TWICE,
-    REACH_SMALL
+    REACH_SMALL,
+    REACH_EQUAL,
+    REACH_LOST
 };
 
 typedef struct {
@@ -38,12 +40,15 @@ typedef struct {
     size_t most;
     size_t settings_len;
     size_t list_len;
+    size_t lost;
+    uint64_t given;
     uint64_t work;
     uint64_t x;
     const char *seeds;
     bool lists;
     bool mutant;
-    uint8_t gap[6];
+    bool equal;
+    uint8_t gap[5];
     uint32_t reach[MANY_REACH];
 } many_t;
 
@@ -64,10 +69,14 @@ void many_draw(void);
 
 [[nodiscard]] size_t many_strnlen(const char *text, size_t most);
 
+[[nodiscard]] void *many_malloc(size_t size);
+
 [[nodiscard]] void *many_realloc(void *block, size_t size);
 
 void many_get_name(char *name, uint32_t at);
 
 [[nodiscard]] const char *many_check(void);
+
+[[nodiscard]] const char *many_check_lost(const manifest_module_t *m);
 
 #endif

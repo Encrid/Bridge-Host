@@ -56,10 +56,12 @@ void many_draw(void)
     g->settings_len = 0;
     g->settings[0] = '\0';
     g->prefix = many_pick(16);
+    g->equal = many_pick(2);
     put("m:any@1");
     if (!g->lists)
         put_settings(g);
     g->twice = g->count && many_pick(2);
+    g->reach[REACH_EQUAL] += g->count && g->equal;
     many_get_name(name, 0);
     if (g->twice)
         put("config.%s=1", name);

@@ -14,7 +14,7 @@ rows = [
     { name = "a key whose name finds no memory is not found", in = "+refuse calloc=2 find hot_reload @{case}/mods/stated{library}", claims = { line = ["none: hot_reload", "status 0"] }, false = "find hot_reload @{case}/mods/stated{library}" },
     { name = "a library of this system gives who it is", in = "read @{case}/mods/stated{library}", claims = { matches = ["who: bridge-host:stated@1\\.0\\.0 backend native abi [1-9]"] }, false = "read @{case}/mods/none{library}" },
     { name = "a file that is not there has no manifest", in = "read @{case}/mods/none{library}", claims = { line = ["no manifest: no file", "status 1"] }, false = "read @{case}/mods/stated{library}" },
-    { name = "a value that the host cannot parse is not found", in = "find hot_reload deaf w:m@1 abi=1 hot_reload=true", claims = { line = ["none: hot_reload"] }, false = "find hot_reload w:m@1 abi=1 hot_reload=true" },
+    { name = "a value whose parse finds no memory is told, and not found", in = "find hot_reload deaf w:m@1 abi=1 hot_reload=true", claims = { order = ["no memory: hot_reload", "none: hot_reload"] }, false = "find hot_reload w:m@1 abi=1 hot_reload=true" },
     { name = "a count of 0 is told as wrong", in = "find scratch w:m@1 abi=1 scratch=0", claims = { order = ["wrong: scratch = 0 (a whole number, from 1)", "none: scratch"] }, false = "find scratch w:m@1 abi=1 scratch=1" },
     { name = "a file of 64 bytes that begins with MZ is a library", in = "read #40 0:4d5a", claims = { line = ["no manifest: no manifest", "backend: native"] }, false = "read #3f 0:4d5a" },
     { name = "a file of 63 bytes is no library", in = "read #3f 0:4d5a", claims = { line = ["no manifest: neither a wasm module nor a library"] }, false = "read #40 0:4d5a" },

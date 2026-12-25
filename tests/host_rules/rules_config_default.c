@@ -20,6 +20,22 @@ static const char *check_default(const rules_texts_t *x, const value_t *v)
         ? nullptr : "a table is not read as its text");
 }
 
+static const char *refuse_block(rules_try_t *t, const char *text, uint32_t at)
+{
+    value_t v = {};
+    bool taken = false;
+    bool refused = false;
+
+    *rules_left() = at;
+    taken = state_parse(nullptr, text, &v);
+    refused = !*rules_left();
+    *rules_left() = 0;
+    manifest_free_value(&v);
+    t->reach[DEFAULT_REFUSED] += refused;
+    return (refused && taken ? "a default with a refused block is taken"
+        : nullptr);
+}
+
 bool rules_default(rules_try_t *t)
 {
     static rules_texts_t x;
@@ -37,5 +53,6 @@ bool rules_default(rules_try_t *t)
     t->reach[DEFAULT_ONE] += !x.ends && x.count == 1;
     t->reach[DEFAULT_EMPTY] += !strcmp(x.said, "{}");
     manifest_free_value(&v);
+    why = why ? why : refuse_block(t, x.said, 1 + (uint32_t)(s % 8));
     return (snprintf(t->fault, RULES_FAULT, "%s", why ? why : ""), !why);
 }

@@ -10,10 +10,11 @@
 static size_t find_section(const edits_file_t *f, size_t command)
 {
     const size_t first = command + 72;
-    const size_t count = edits_number(f, command + 64, 4);
+    const size_t last = command + edits_number(f, command + 4, 4);
+    const size_t count = last < first ? 0 : edits_number(f, command + 64, 4);
 
-    for (size_t i = first; i < first + 80 * count && i + 80 <= f->len;
-        i += 80)
+    for (size_t i = first; i < first + 80 * count && i + 80 <= last
+        && i + 80 <= f->len; i += 80)
         if (edits_holds(f, i, ".bridge", 8)
             && edits_holds(f, i + 16, "__TEXT", 7))
             return (i);

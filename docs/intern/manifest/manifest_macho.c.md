@@ -3,7 +3,8 @@
 This file locates the `.bridge` section of a Mach-O library.
 
 `manifest_find_macho` walks the load commands and inspects each 64-bit segment command.
-`in_segment` scans the sections of a segment for the name `.bridge` under the `__TEXT` segment.
+`in_segment` scans the sections of a segment for the name `.bridge` under the `__TEXT` segment. A section must end inside its command.
+So the finder reads each byte about 1 time, also when a file states a wrong count of sections.
 Once it has the section, the finder reads the size and offset and verifies the bounds.
 
 ## Functions

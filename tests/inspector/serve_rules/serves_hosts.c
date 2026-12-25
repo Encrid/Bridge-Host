@@ -50,6 +50,18 @@ static bool reads_past(const os_socket_t *c)
     return (inspector_http_is_host(head, len) != before);
 }
 
+static bool needs_return(const os_socket_t *c)
+{
+    char head[SERVES_TEXT + 1] = "";
+    size_t len = 0;
+
+    for (size_t i = 0; i < c->len; i++)
+        if (c->ask[i] != '\r')
+            head[len++] = c->ask[i];
+    return (inspector_http_is_host(head, len)
+        != inspector_http_is_host(c->ask, c->len));
+}
+
 const char *serves_check_hosts(void)
 {
     static const uint8_t PLACES[3][4] = { { 127, 0, 0, 1 }, { 0, 0, 0, 0 },
@@ -64,8 +76,8 @@ const char *serves_check_hosts(void)
     g->clients = 1;
     good = draw_request(c);
     g->reach[good]++;
-    if (reads_past(c) || !serves_run())
-        return ("the bytes after a head change its host, or it gets no end");
+    if (needs_return(c) || reads_past(c) || !serves_run())
+        return ("the bytes after a line change its host, or it gets no end");
     if (!strncmp(c->got, "HTTP/1.1 200 ", 13) != (good != g->mutant))
         return (good ? "a request of a right host is refused"
             : "a request of a browser or of another host is answered");

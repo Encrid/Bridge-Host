@@ -28,7 +28,8 @@ void ends_path(char *path, uint32_t file)
     char folder[ENDS_PATH + 16] = "";
 
     ends_folder_path(folder, ends_folder_of(file));
-    snprintf(path, ENDS_PATH + 32, "%s/%u.wasm", folder, file);
+    snprintf(path, ENDS_PATH + 32, "%s/%s%u.wasm", folder,
+        file + 1 == ENDS_SUB ? "sub" : "", file);
 }
 
 bool ends_write_solo(void)

@@ -29,6 +29,8 @@ const char *rules_check_over(const rules_graph_t *g)
     visit(g, 0, seen, &by);
     snprintf(want, sizeof(want), "_p%u.toml:1: presets: more than 256 "
         "files\n", by);
-    return (strstr(rules_heard()->text, want) ? nullptr
-        : "the file that names 1 file too many is not told");
+    if (!strstr(rules_heard()->text, want))
+        return ("the file that names 1 file too many is not told");
+    printf("%s", rules_heard()->text);
+    return (nullptr);
 }

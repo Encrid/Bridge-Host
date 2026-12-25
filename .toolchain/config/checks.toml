@@ -28,7 +28,8 @@ path = "src/deployment/config/config_content.c"
 line = 20
 col = 16
 side = "false"
-why = "os_path_whole of a stored path returns null only for an unparseable path, which the tests do not provide."
+system = "windows"
+why = "On Windows, os_path_whole gives a whole path also for a path that is not there; on Linux and macOS, realpath gives null for the missing path of a case."
 
 [[branches.exception]]
 path = "src/deployment/file_bytes.c"
@@ -152,7 +153,7 @@ why = "config_find sets other only together with at, so other is null whenever a
 
 [[branches.exception]]
 path = "src/deployment/state/state_parse.c"
-line = 14
+line = 21
 col = 9
 side = "true"
 why = "state_parse gets its text from calloc, which returns null only when memory runs out, which the tests do not force."
@@ -199,8 +200,8 @@ why = "config_say_found gives false whenever the key has a second statement, and
 
 [[branches.exception]]
 path = "src/deployment/state/state_parse.c"
-line = 17
-col = 35
+line = 12
+col = 13
 side = "false"
 why = "toml_read adds an entry for each statement that it takes, and this text is 1 statement, so a text that is taken has an entry."
 
@@ -217,17 +218,3 @@ line = 77
 col = 53
 side = "false"
 why = "toml_go_out only lowers the count of the levels, and always gives true."
-
-[[branches.exception]]
-path = "src/deployment/content_walk.c"
-line = 16
-col = 17
-side = "false"
-why = "a subfolder that does not open and is not there must go between the listing and the open, which the tests do not force."
-
-[[branches.exception]]
-path = "src/deployment/content_watch.c"
-line = 42
-col = 18
-side = "true"
-why = "join_path gives null only when memory runs out while a notice of the system is taken, which the tests do not force."

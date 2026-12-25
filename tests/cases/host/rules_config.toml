@@ -3,21 +3,21 @@ code = ["src/deployment/deploy.h", "src/deployment/deploy.c", "include/**", "src
 [[case]]
 name = "config rules"
 run = ["{out}/host-config-rules{exe}", "{seeds}"]
-seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
 claims = { status = 0 }
 rows = [
     { name = "a key stated twice in any generated file is refused at its line", in = "twice", claims = { matches = ["rule twice: [0-9]+ seeds pass"], line = ["status 0"] }, false = "twice none" },
     { name = "a key nobody states, of any length up to 402 bytes, is refused whole at its line", in = "unknown", claims = { matches = ["rule unknown: [0-9]+ seeds pass"], line = ["status 0"] }, false = "unknown known" },
     { name = "a value whose lists and inline tables nest at most 32 levels is read whole, and a deeper one is refused at the line of level 33", in = "levels", claims = { matches = ["rule levels: [0-9]+ seeds pass"], line = ["status 0"] }, false = "levels less" },
     { name = "a list of 1 to 400 generated texts on 1 line gives each text with its escapes, asks for at most 4 times the bytes of the file, and is refused when the last text has no end", in = "texts", claims = { matches = ["rule texts: [0-9]+ seeds pass"], line = ["status 0"] }, false = "texts other" },
-    { name = "a default is read as its list, or as its text when it is a table with a long key and 2 to 401 members, and asks for at most 16 times its bytes", in = "default", claims = { matches = ["rule default: [0-9]+ seeds pass"], line = ["status 0"] }, false = "default other" },
+    { name = "a default is read as its list, or as its text when it is a table with a long key or no key and 0 to 400 members, and asks for at most 16 times its bytes", in = "default", claims = { matches = ["rule default: [0-9]+ seeds pass"], line = ["status 0"] }, false = "default other" },
     { name = "over a generated graph of presets, a search reads each file at most 1 time and gives the values of the files that are over the others, and a deployment of more than 256 files is refused at the file that names 1 more", in = "presets", claims = { matches = ["rule presets: [0-9]+ seeds pass"], line = ["status 0"] }, false = "presets flat" },
 ]
 
 [[case]]
 name = "each cut of the limits of a deployment fails its rule"
 run = ["{out}/host-config-rules-cut{exe}", "{seeds}"]
-seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
 claims = { status = 0 }
 rows = [
     { name = "a reader with a limit of 64 levels", in = "levels cut levels", claims = { matches = ["seed [0-9]+: a value of [0-9]+ levels is taken"], line = ["status 1"], lacks = ["rule levels: "] }, false = "levels cut none" },

@@ -47,6 +47,8 @@ constexpr int TEXTS_MANY = 2;
 constexpr int DEFAULT_LIST = 0;
 constexpr int DEFAULT_TABLE = 1;
 constexpr int DEFAULT_LONG = 2;
+constexpr int DEFAULT_ONE = 3;
+constexpr int DEFAULT_EMPTY = 4;
 
 constexpr int PRESETS_MOST = 0;
 constexpr int PRESETS_OVER = 1;
@@ -147,6 +149,8 @@ void rules_find_graph(rules_graph_t *g, bool flat);
 [[nodiscard]] void *rules_malloc(size_t bytes);
 
 [[nodiscard]] bool rules_texts(rules_try_t *t);
+
+void rules_draw_default(uint64_t *s, bool first, rules_texts_t *x);
 
 [[nodiscard]] bool rules_default(rules_try_t *t);
 

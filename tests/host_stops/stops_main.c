@@ -24,7 +24,8 @@ static bool claim_reach(void)
 {
     static const char *const REACH[STOPS_REACH] = { "stops-itself",
         "stops-another", "same-identity", "refused", "repaired",
-        "group" };
+        "group", "plain-name", "accent", "japanese", "emoji",
+        "quote", "drive" };
     stops_t *g = stops_get();
     bool all = true;
 
@@ -76,9 +77,9 @@ int main(int argc, char **argv)
     int status = 0;
 
     stops_get()->args = argv;
-    if (argc != 5 || !read_seeds(argv[1]) || !stops_read_modules())
+    if (argc != 7 || !read_seeds(argv[1]) || !stops_read_modules())
         return (printf("give a file of seeds, the presets, the backend and "
-            "the modules\n"), 2);
+            "the modules, the host and its cut\n"), 2);
     status = rows_run(run_row);
     stops_drop_modules();
     return (status);

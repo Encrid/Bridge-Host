@@ -1,21 +1,35 @@
-code = ["include/**", "src/deployment/**", "src/manifest/**", "src/host/host.h", "src/host/host_bridge.c", "src/host/host_placed.c", "tests/host_stops/**", "tests/host_stops_cut/**", "tests/modules/stops*", "tests/presets/**", ".toolchain/config/**"]
+code = ["include/**", "src/deployment/**", "src/manifest/**", "src/host/**", "tests/host_stops/**", "tests/host_stops_cut/**", "tests/host_path_cut/**", "tests/modules/stops*", "tests/presets/**", ".toolchain/config/**"]
 
 [[case]]
 name = "the modules of a world that stops"
-run = ["{out}/host-stops-rules{exe}", "{seeds}", "{root}/tests/presets", "{bb_native}/bridge_native", "{out}/stops"]
+run = ["{out}/host-stops-rules{exe}", "{seeds}", "{root}/tests/presets", "{bb_native}/bridge_native", "{out}/stops", "{out}/bridge-host{exe}", "{out}/bridge-host-cut{exe}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0 }
 rows = [
-    { name = "after each look, the library holds exactly the modules that Bridge has, also when a load or a reload stops the world, and a saved file of the module that stopped the world repairs it", in = "stops", claims = { matches = ["rule stops: [0-9]+ seeds pass"], line = ["status 0"] }, false = "stops deaf" },
+    { name = "a deployment, its preset, its local file, its folder of content and its modules open in folders past 260 characters with accents, Japanese letters and emoji, a local file that does not open is refused with a line, and the program runs a file with such a name; after each look, the library holds exactly the modules that Bridge has, also when a load or a reload stops the world, and a saved file of the module that stopped the world repairs it", in = "stops", claims = { matches = ["rule stops: [0-9]+ seeds pass"], line = ["status 0"] }, false = "stops deaf" },
 ]
 
 [[case]]
 name = "each cut of the modules of a world that stops fails its rule"
-run = ["{out}/host-stops-rules-cut{exe}", "{seeds}", "{root}/tests/presets", "{bb_native}/bridge_native", "{out}/stops"]
+run = ["{out}/host-stops-rules-cut{exe}", "{seeds}", "{root}/tests/presets", "{bb_native}/bridge_native", "{out}/stops", "{out}/bridge-host{exe}", "{out}/bridge-host-cut{exe}"]
 seeds = [3, 6, 23]
 claims = { status = 0 }
 rows = [
     { name = "a host that takes each 1 of Bridge for a refusal", in = "stops cut result", claims = { matches = ["seed [0-9]+: (Bridge has a module that the library does not hold|the library holds another module than the one of Bridge|no saved file repairs the stopped world)"], line = ["status 1"], lacks = ["rule stops: "] }, false = "stops cut none" },
     { name = "a host that looks for a new name, and not for a new address, so a reload to the same identity counts as refused", in = "stops cut text", claims = { matches = ["seed [0-9]+: (Bridge has a module that the library does not hold|the library holds another module than the one of Bridge|no saved file repairs the stopped world)"], line = ["status 1"], lacks = ["rule stops: "] }, false = "stops cut none" },
     { name = "a host that compares a name with no @, so it takes the module of a longer name", in = "stops cut prefix", claims = { matches = ["seed [0-9]+: (Bridge has a module that the library does not hold|the library holds another module than the one of Bridge|no saved file repairs the stopped world)"], line = ["status 1"], lacks = ["rule stops: "] }, false = "stops cut none" },
+    { name = "a library that opens no path with a letter outside plain ASCII", in = "stops cut letters", claims = { matches = ["seed [0-9]+: a deployment does not open with its local file"], line = ["status 1"], lacks = ["rule stops: "] }, false = "stops cut none" },
+    { name = "a library that opens no path past 260 characters", in = "stops cut long", claims = { matches = ["seed [0-9]+: a deployment does not open with its local file"], line = ["status 1"], lacks = ["rule stops: "] }, false = "stops cut none" },
+    { name = "a library that takes a local file that does not open as absent", in = "stops cut absent", claims = { matches = ["seed [0-9]+: a local file that does not open counts as absent"], line = ["status 1"], lacks = ["rule stops: "] }, false = "stops cut none" },
+]
+
+[[case]]
+name = "each cut of the names that the program takes on Windows fails its rule"
+run = ["{out}/host-stops-rules-cut{exe}", "{seeds}", "{root}/tests/presets", "{bb_native}/bridge_native", "{out}/stops", "{out}/bridge-host{exe}", "{out}/bridge-host-cut{exe}"]
+seeds = [3, 6, 23]
+claims = { status = 0 }
+systems = ["windows"]
+rows = [
+    { name = "a program that takes its argument in the code page", in = "stops cut host-letters", claims = { matches = ["seed [0-9]+: the program does not run a deployment"], line = ["status 1"], lacks = ["rule stops: "] }, false = "stops cut none" },
+    { name = "a program that locks its folder in the code page", in = "stops cut host-lock", claims = { matches = ["seed [0-9]+: the program does not run a deployment"], line = ["status 1"], lacks = ["rule stops: "] }, false = "stops cut none" },
 ]

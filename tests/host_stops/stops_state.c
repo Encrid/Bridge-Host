@@ -3,6 +3,8 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <stdarg.h>
+
 #include "stops_rules.h"
 
 stops_t *stops_get(void)
@@ -29,8 +31,16 @@ void stops_fail(const char *why)
     g->fault = g->fault ? g->fault : why;
 }
 
-void say(const char *, ...)
+void say(const char *format, ...)
 {
+    char text[STOPS_PATH + 64] = "";
+    va_list args;
+
+    va_start(args, format);
+    vsnprintf(text, sizeof(text), format, args);
+    va_end(args);
+    if (!strncmp(text, "cannot read '", 13) && strstr(text, "/local.toml'"))
+        stops_get()->said++;
 }
 
 void say_part(const char *, ...)

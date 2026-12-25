@@ -988,7 +988,7 @@ name = "deployment-content-rules"
 part = "deployment"
 kind = "program"
 test = true
-sources = ["tests/content_rules/*.c", "src/deployment/content_held.c", "src/deployment/content_missing.c", "src/deployment/content_file.c", "src/deployment/content_look.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c"]
+sources = ["tests/content_rules/*.c", "src/deployment/content_held.c", "src/deployment/content_missing.c", "src/deployment/content_file.c", "src/deployment/content_look.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/deployment/file_bytes.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include", "tests/content_rules", "tests/content_real", "{toolchain}/runtime"]
 defines = ["os_get_now=ends_get_now", "os_folder_read_file=ends_read_file", "os_folder_open=ends_open", "os_folder_close=real_close", "os_path_entry=ends_entry"]
 flags = ["{system_defines}", "{system_libraries}"]
@@ -999,7 +999,7 @@ name = "deployment-content-rules-cut"
 part = "deployment"
 kind = "program"
 test = true
-sources = ["tests/content_rules/*.c", "tests/content_rules_cut/*.c", "src/deployment/content_held.c", "src/deployment/content_file.c", "src/deployment/content_look.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c"]
+sources = ["tests/content_rules/*.c", "tests/content_rules_cut/*.c", "src/deployment/content_held.c", "src/deployment/content_file.c", "src/deployment/content_look.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/deployment/file_bytes.c"]
 include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include", "tests/content_rules", "tests/content_real", "tests/content_rules_cut", "{toolchain}/runtime"]
 defines = ["hold_change=ends_hold_change", "os_get_now=ends_get_now", "os_folder_read_file=ends_read_file", "os_folder_open=ends_open", "os_folder_close=real_close", "os_path_entry=ends_entry"]
 flags = ["{system_defines}", "{system_libraries}"]
@@ -1027,6 +1027,17 @@ variants = [
     { name = "stops_b1gives", defines = ["build=gives", "GIVES"], manifest = ["stops:ab@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
     { name = "stops_b1hears", defines = ["build=hears", "HEARS"], manifest = ["stops:ab@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
 ]
+
+[[artifact]]
+name = "bridge-host-cut"
+part = "host"
+kind = "program"
+test = true
+sources = ["src/host/**/*.c", "tests/host_path_cut/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "src/host", "src/host/show", "src/host/inspect", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "tests/host_path_cut", "{bridge_os}/include"]
+defines = ["_CRTIMP=", "setlocale=cut_locale", "_configure_wide_argv=cut_wide"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/deployment.a", "{out}/manifest.a", "{out}/inspector_serve.a", "{out}/inspector.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
 
 [[artifact]]
 name = "host-stops-rules"

@@ -27,6 +27,8 @@ bool stops_open(void)
 
     if (!stops_make_place())
         return (false);
+    stops_check_local();
+    stops_check_program();
     g->d = deploy_open(g->deployment, g->copies);
     if (g->d)
         g->h.w = bridge_create(&g->d->world, take_record, nullptr);

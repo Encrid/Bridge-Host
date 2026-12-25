@@ -832,7 +832,7 @@ fail = {}
 name = "a config file whose folder finds no memory is refused, and the host does not crash"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { malloc = 2 }
+fail = { malloc = 3 }
 
 [case.claims]
 status = 1
@@ -886,7 +886,7 @@ fail = {}
 name = "a content path that finds no memory fails the content, and is not taken as not stated"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { malloc = 254 }
+fail = { malloc = 258 }
 
 [case.claims]
 status = 1

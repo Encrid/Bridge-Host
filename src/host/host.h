@@ -16,6 +16,8 @@
     #include "deploy.h"
 
 constexpr uintptr_t HOST_UNKNOWN = UINTPTR_MAX;
+constexpr int HOST_LINE = 3 * 32768;
+constexpr int HOST_ARGS = 16384;
 
 typedef struct {
     int failed;
@@ -42,6 +44,8 @@ void show_module(void *ud, const char *path, os_folder_t *in,
 [[nodiscard]] char *state_path(const char *name, const char *leaf);
 
 [[nodiscard]] bool take_lock(const char *name, os_lock_t **lock);
+
+[[nodiscard]] char **host_take_args(int *count, char **argv);
 
 [[nodiscard]] int host_go(host_t *h, char *named, bool show);
 

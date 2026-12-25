@@ -2,7 +2,7 @@
 
 This file is the entry point: it reads the arguments and runs or shows a configuration.
 
-`main` weighs the arguments.
+`main` takes the arguments from `host_take_args`, and weighs them: `docs/intern/host/host_args.c.md`.
 One argument runs a configuration; `--show-config` with a path shows one.
 `say_usage` prints the two usage lines and returns 2.
 

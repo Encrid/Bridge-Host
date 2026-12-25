@@ -37,6 +37,8 @@ A deployment is a TOML file. The document of the header `bridge.h` of Bridge tel
 
 - A path counts from the folder of the file that states it: a preset, a path of `[content]`, the `library` of a backend, and `{ path = "..." }`.
 - The host uses as it is a path that starts with `/` or `\`, or whose second character is `:`.
+- A path is UTF-8 on each system, so it can have each letter.
+- On Windows, the path of a preset and of a file of `[content]` can be past 260 characters. The path of `<file>.d/lock`, of a `library` and of a copy of a module can have at most 259.
 - A file is over the files that it names. If two presets of one file give different values for a key, the host refuses the key.
 - The paths of `[content]` and the pairs of `[order]` of all the files add up.
 - For `read` and `write`, the first file that states the list gives the whole list. If a file states no list, the lists of the presets that it names add up.
@@ -45,6 +47,7 @@ A deployment is a TOML file. The document of the header `bridge.h` of Bridge tel
 - The lists and the inline tables of a value nest at most 32 levels.
 - It refuses a key that a file states twice, a key that it does not know, and an empty table.
 - For a key that it needs and that no file states, it writes `not stated: <key>`.
+- Only a local file that is not there counts as absent. If it is there and does not open, the host writes `cannot read '<file>.d/local.toml'`, and refuses the deployment. A link to nothing counts as absent.
 - The local file cannot state `presets`, the keys of the world, `[budget]`, `[ranges]`, `[backend]` or `[checks]`.
 
 ### The world

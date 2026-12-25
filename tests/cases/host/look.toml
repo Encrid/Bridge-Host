@@ -277,7 +277,7 @@ fail = {}
 name = "a path that is a file beside the deployment is not read again while the system tells no change of its folder"
 process = "status"
 run = ["{out}/bridge-host{exe}", "{case}/still.toml"]
-fail = { os_folder_read_file = 3 }
+fail = { os_folder_read_file = 9 }
 
 [case.claims]
 status = 0
@@ -303,13 +303,13 @@ library = "{bb_native}/bridge_native"
 '''
 
 [case.false]
-fail = { os_folder_read_file = 3, os_watch_start = 1 }
+fail = { os_folder_read_file = 9, os_watch_start = 1 }
 
 [[case]]
 name = "a path that is a file is not read again when another entry of its folder changes"
 process = "script"
 run = ["{out}/bridge-host{exe}", "{case}/beside.toml"]
-fail = { os_folder_read_file = 5 }
+fail = { os_folder_read_file = 11 }
 script = [
     { wait = "? go on", put = { "{case}/d/other.wasm" = "quiet" }, pause = 2, type = "go" },
     { wait = "? go on", type = "go" },
@@ -425,7 +425,7 @@ script = [{ wait = "loaded: bridge-host:swap@1.0.0, wasm, d/swap.wasm", signal =
 name = "a path that is a file whose folder finds no memory is read at each round, after one line"
 process = "status"
 run = ["{out}/bridge-host{exe}", "{case}/short.toml"]
-fail = { malloc = 327 }
+fail = { malloc = 333 }
 
 [case.claims]
 status = 0

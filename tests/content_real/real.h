@@ -11,6 +11,8 @@
 
 os_folder_t *real_open(const char *path);
 
+char *real_read(os_folder_t *folder, const char *name, size_t *len);
+
 void real_close(os_folder_t *folder);
 
 int real_entry(const char *path);

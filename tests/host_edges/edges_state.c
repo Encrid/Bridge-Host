@@ -34,6 +34,11 @@ void say(const char *format, ...)
     va_end(args);
 }
 
+os_folder_t *os_folder_open(const char *)
+{
+    return (nullptr);
+}
+
 int os_folder_set(const char *folder)
 {
     edges_t *g = edges_get();

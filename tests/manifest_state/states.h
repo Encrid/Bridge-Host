@@ -23,7 +23,7 @@ constexpr uint32_t STATES_WORDS = 100;
 constexpr uint32_t STATES_WORD = 64;
 constexpr size_t STATES_FILE = 8'192;
 constexpr size_t STATES_LOG = 1 << 16;
-constexpr uint32_t STATES_TRIES = 400;
+constexpr uint32_t STATES_TRIES = 16'384;
 
 enum states_reach : uint8_t {
     REACH_TAKEN,

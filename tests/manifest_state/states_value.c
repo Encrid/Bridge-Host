@@ -61,7 +61,8 @@ void states_draw_fit(manifest_value_t *v, enum manifest_check check)
     const manifest_rule_t *rule = states_rule(check);
 
     states_draw_value(v, 0);
-    for (uint32_t i = 0; i < STATES_TRIES && !states_allows(v, rule); i++) {
+    for (uint32_t i = 0; rule->allow && i < STATES_TRIES
+        && !states_allows(v, rule); i++) {
         manifest_free_value(v);
         states_draw_value(v, 0);
     }

@@ -1,0 +1,10 @@
+code = ["include/**", "src/manifest/**", "tests/manifest_many/**", ".toolchain/runtime/rows.h", ".toolchain/config/**", ".toolchain/project.toml"]
+
+[[case]]
+name = "the rule of a manifest with many settings and names"
+run = ["{out}/manifest-many-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4]
+claims = { status = 0 }
+rows = [
+    { name = "the state of a manifest of at most 65536 bytes gives each setting and each name of a list 1 time, in the order of the file, and the bytes that it compares grow as a sort of the words does, not with the square of their count", in = "many", claims = { matches = ["rule many: [0-9]+ seeds pass"], line = ["status 0"] }, false = "many linear" },
+]

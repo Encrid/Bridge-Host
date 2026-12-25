@@ -4,24 +4,8 @@
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
 #include <stdlib.h>
-#include <string.h>
 
 #include "manifest_inside.h"
-
-void manifest_add_name(manifest_names_t *into, const char *name)
-{
-    const char **more = nullptr;
-
-    for (uint32_t i = 0; i < into->count; i++)
-        if (!strcmp(into->names[i], name))
-            return;
-    more = realloc(into->names, sizeof(*more) * (into->count + 1));
-    into->lost = into->lost || !more;
-    if (!more)
-        return;
-    into->names = more;
-    into->names[into->count++] = name;
-}
 
 static void put_names(bridge_module_config_t *cfg, const char *key,
     const manifest_names_t *got, bool none)
@@ -38,6 +22,22 @@ static void put_names(bridge_module_config_t *cfg, const char *key,
     }
 }
 
+static manifest_names_t make_names(const manifest_module_t *m,
+    const manifest_value_t *v)
+{
+    const uint32_t count = v->kind == MANIFEST_LIST ? v->count : 0;
+    manifest_names_t got = {};
+
+    if (count)
+        got.names = manifest_keep(m->made,
+            malloc(sizeof(*got.names) * count));
+    got.lost = count && !got.names;
+    for (uint32_t i = 0; got.names && i < count; i++)
+        got.names[got.count++] = v->items[i].text;
+    manifest_drop_repeats(&got);
+    return (got);
+}
+
 bool manifest_take_list(const manifest_module_t *m, const key_rule_t *rule,
     bridge_module_config_t *cfg)
 {
@@ -49,12 +49,8 @@ bool manifest_take_list(const manifest_module_t *m, const key_rule_t *rule,
 
     if (!v)
         return (false);
-    for (uint32_t i = 0; v->kind == MANIFEST_LIST && i < v->count; i++)
-        manifest_add_name(&got, v->items[i].text);
-    if (got.lost)
-        free(got.names);
-    got.names = got.lost ? nullptr : manifest_keep(m->made, got.names);
-    if (got.lost || (got.count && !got.names)) {
+    got = make_names(m, v);
+    if (got.lost) {
         manifest_tell(m, MANIFEST_TOLD_NO_MEMORY, &path, nullptr);
         return (false);
     }

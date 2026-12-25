@@ -8,21 +8,14 @@
 
 bool walk_name(const char *path, see_fn *see, void *ud)
 {
-    size_t cut = config_folder_size(path);
-    char *folder = host_calloc(cut + 1, 1);
-    os_folder_t *in = nullptr;
+    const char *name = nullptr;
+    os_folder_t *in = open_folder_of(path, &name);
     size_t len = 0;
-    bool seen = false;
+    bool seen = in && os_folder_read_file(in, name, &len);
 
-    if (folder)
-        memcpy(folder, path, cut);
-    if (folder)
-        in = os_folder_open(cut ? folder : ".");
-    seen = in && os_folder_read_file(in, path + cut, &len);
     if (seen)
-        see(ud, path, in, path + cut);
+        see(ud, path, in, name);
     os_folder_close(in);
-    free(folder);
     return (seen);
 }
 

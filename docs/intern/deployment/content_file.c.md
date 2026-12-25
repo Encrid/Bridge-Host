@@ -2,7 +2,7 @@
 
 This file offers one file to a callback, by its whole path.
 
-`walk_name` opens the folder of the file: the part up to its last separator, that `config_folder_size` finds.
+`walk_name` opens the folder of the file with `open_folder_of`: `docs/intern/deployment/file_bytes.c.md`.
 A path with no separator opens `.`, the folder of the deployment.
 It reads the file one time, and offers it to the callback only if the read gives its bytes. The callback reads the file again.
 

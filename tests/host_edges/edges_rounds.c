@@ -54,3 +54,7 @@ const char *edges_check_rounds(void)
         return ("a run with no failure fails");
     return (check_run(limit));
 }
+
+void os_folder_close(os_folder_t *)
+{
+}

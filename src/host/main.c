@@ -19,8 +19,9 @@ static int say_usage(void)
 int main(int argc, char **argv)
 {
     static host_t h;
-    bool show = argc == 3 && !strcmp(argv[1], "--show-config");
-    char *named = argc == 2 || show ? argv[argc - 1] : nullptr;
+    char **args = host_take_args(&argc, argv);
+    bool show = argc == 3 && !strcmp(args[1], "--show-config");
+    char *named = argc == 2 || show ? args[argc - 1] : nullptr;
     int status = 1;
 
     if (!named || named[0] == '-')

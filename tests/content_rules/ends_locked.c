@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "ends.h"
+#include "real.h"
 
 void ends_unlock(void)
 {
@@ -33,14 +34,24 @@ static void note_change(uint32_t at)
         g->changed = g->clock;
 }
 
-char *ends_read_file(os_folder_t *, const char *name, size_t *len)
+static char *read_file(uint32_t file, size_t *len)
 {
     static char bytes[256];
+    FILE *f = open_file(file);
+
+    *len = f ? fread(bytes, 1, sizeof(bytes) - 1, f) : 0;
+    bytes[*len] = '\0';
+    return (f && !fclose(f) ? bytes : nullptr);
+}
+
+char *ends_read_file(os_folder_t *in, const char *name, size_t *len)
+{
     const char *end = strstr(name, ".wasm");
     const uint32_t at = end ? (uint32_t)(end[-1] - '0') % ENDS_FILES : 0;
     ends_file_t *f = &ends_get()->files[at];
-    FILE *file = nullptr;
 
+    if (strstr(name, ".toml"))
+        return (real_read(in, name, len));
     if (!end || !f->there)
         return (nullptr);
     ends_get()->reads++;
@@ -51,8 +62,5 @@ char *ends_read_file(os_folder_t *, const char *name, size_t *len)
     note_change(at);
     f->gave = f->gave && !memcmp(&f->saw, &f->has, sizeof(f->has));
     f->saw = f->has;
-    file = open_file(at);
-    *len = file ? fread(bytes, 1, sizeof(bytes) - 1, file) : 0;
-    bytes[*len] = '\0';
-    return (file && !fclose(file) ? bytes : nullptr);
+    return (read_file(at, len));
 }

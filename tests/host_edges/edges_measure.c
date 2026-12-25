@@ -51,6 +51,7 @@ const char *edges_check_measure(void)
 {
     edges_t *g = edges_get();
     char path[EDGE_TEXT] = "";
+    char none[EDGE_TEXT] = "";
     char bytes[64] = "";
     const size_t len = edges_pick(sizeof(bytes) + 1);
     bool right = false;
@@ -58,11 +59,12 @@ const char *edges_check_measure(void)
     for (size_t i = 0; i < len; i++)
         bytes[i] = (char)edges_pick(256);
     g->calls = 0;
-    g->bad_call = edges_pick(4);
+    g->bad_call = edges_pick(5);
     g->reach[g->bad_call > 0]++;
     if (!write_file(path, bytes, len))
         return ("the scratch file is refused");
-    right = is_right(path, bytes, len);
+    snprintf(none, sizeof(none), "%s.none", g->scratch);
+    right = is_right(g->bad_call == 4 ? none : path, bytes, len);
     if (remove(path))
         return ("the scratch file stays");
     return (right != g->mutant ? nullptr

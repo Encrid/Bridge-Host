@@ -13,9 +13,10 @@ constexpr uint32_t STOPS_TURNS = 8;
 constexpr uint32_t STOPS_LOOKS = 8;
 constexpr uint32_t STOPS_NAMES = 2;
 constexpr uint32_t STOPS_VARIANTS = 11;
-constexpr uint32_t STOPS_REACH = 6;
+constexpr uint32_t STOPS_REACH = 12;
 constexpr uint32_t STOPS_NONE = 255;
 constexpr size_t STOPS_PATH = 1024;
+constexpr uint64_t STOPS_WAIT = 90'000'000'000;
 
 enum stops_reach : uint32_t {
     REACH_SELF,
@@ -23,7 +24,13 @@ enum stops_reach : uint32_t {
     REACH_SAME,
     REACH_REFUSED,
     REACH_REPAIRED,
-    REACH_GROUP
+    REACH_GROUP,
+    REACH_PLAIN,
+    REACH_ACCENT,
+    REACH_JAPANESE,
+    REACH_EMOJI,
+    REACH_QUOTE,
+    REACH_DRIVE
 };
 
 typedef struct {
@@ -43,14 +50,19 @@ typedef struct {
     uint32_t reach[STOPS_REACH];
     uint32_t seed_count;
     uint32_t stopper;
+    uint32_t said;
     bool mutant;
-    uint8_t pad[3];
+    bool drive;
+    uint8_t pad[6];
     const char *cut;
     const char *fault;
     char **args;
     deploy_t *d;
     deploy_content_t *c;
     host_t h;
+    char base[STOPS_PATH];
+    char program[STOPS_PATH];
+    char preset[STOPS_PATH];
     char deployment[STOPS_PATH];
     char folder[STOPS_PATH];
     char copies[STOPS_PATH];
@@ -70,7 +82,17 @@ bool stops_read_modules(void);
 
 void stops_drop_modules(void);
 
+bool stops_make_folders(void);
+
 bool stops_make_place(void);
+
+void stops_check_local(void);
+
+void stops_check_program(void);
+
+bool stops_shut(const char *path, void **shut);
+
+void stops_unshut(void *shut);
 
 void stops_remove_place(void);
 

@@ -33,7 +33,7 @@ why = "On Windows, os_path_whole gives a whole path also for a path that is not 
 
 [[branches.exception]]
 path = "src/deployment/file_bytes.c"
-line = 22
+line = 31
 col = 17
 side = "true"
 why = "a full read of a regular file returns its whole size; a short read happens only on an I/O error the tests do not force."

@@ -514,7 +514,7 @@ library = "{bb_native}/bridge_native"
 name = "a file that the system does not open is named when the host shows the deployment"
 process = "command"
 run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
-fail = { os_folder_read_file = 1 }
+fail = { os_folder_read_file = 5 }
 
 [case.claims]
 status = 0

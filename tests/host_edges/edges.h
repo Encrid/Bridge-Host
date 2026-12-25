@@ -74,6 +74,10 @@ typedef struct {
     const char *reach[2];
 } edge_rule_t;
 
+os_folder_t *os_folder_open(const char *path);
+
+void os_folder_close(os_folder_t *f);
+
 int os_folder_set(const char *folder);
 
 uint64_t os_get_now(void);

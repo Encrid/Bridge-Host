@@ -11,6 +11,10 @@ The library writes its lines, such as each refusal, through 2 functions that the
 ## The deployment
 
 `deploy_open` reads the file of a path, its presets and its local file. It checks each key, then takes what Bridge and the host need.
+
+Each path is UTF-8. On Windows, the path of the deployment, of a preset and of the content can be past 260 characters. The `library` of a backend and the copy of a module cannot.
+The local file can be absent. If a file or a folder is at its path and does not read, `deploy_open` refuses the deployment.
+
 `copies` names the folder where the backend `native` copies its modules. A deployment with no `copies` is refused.
 It gives a `deploy_t`, or a null pointer after it wrote each refusal. `deploy_close` frees a `deploy_t`, and a null pointer is allowed.
 

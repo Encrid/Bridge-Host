@@ -3,6 +3,8 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <locale.h>
+
 #include "host.h"
 #include "os.h"
 
@@ -14,6 +16,16 @@ char *state_path(const char *name, const char *leaf)
     if (path)
         snprintf(path, len, "%s.d/%s", name, leaf);
     return (path);
+}
+
+static int lock_path(const char *path, os_lock_t **lock)
+{
+    int got = -1;
+
+    setlocale(LC_CTYPE, ".UTF-8");
+    got = os_lock(path, lock);
+    setlocale(LC_CTYPE, "C");
+    return (got);
 }
 
 bool take_lock(const char *name, os_lock_t **lock)
@@ -30,7 +42,7 @@ bool take_lock(const char *name, os_lock_t **lock)
         return (false);
     }
     path[cut] = '/';
-    got = os_lock(path, lock);
+    got = lock_path(path, lock);
     if (got > 0)
         say("refused: %s is being run\n", name);
     if (got < 0)

@@ -8,23 +8,21 @@
 #include <string.h>
 
 #include "config.h"
+#include "os.h"
 
 static bool take_local(config_t *c, const char *name)
 {
     size_t len = strlen(name) + sizeof(".d/local.toml");
     char *path = host_malloc(len);
-    FILE *there = nullptr;
 
     c->local = -1;
     if (!path)
         return (false);
     snprintf(path, len, "%s.d/local.toml", name);
-    there = fopen(path, "rb");
-    if (!there) {
+    if (!os_path_entry(path)) {
         free(path);
         return (true);
     }
-    fclose(there);
     c->local = config_add_file(c, path, -1, 0);
     return (c->local >= 0);
 }

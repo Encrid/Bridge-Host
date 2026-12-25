@@ -12,14 +12,18 @@
 
 static int run(int count, char **words)
 {
-    rig_t *r = calloc(1, sizeof(*r));
+    rig_t *r = nullptr;
     bool open = false;
-    int i = 1;
+    int i = count == 2 ? rig_direct(words[1]) : -1;
 
+    if (i >= 0)
+        return (i);
+    i = 1;
+    r = calloc(1, sizeof(*r));
     if (!r)
         return (2);
     rig_defaults(r);
-    while (i < count && rig_set(r, words[i]))
+    while (i < count && (rig_set(r, words[i]) || rig_set_ref(r, words[i])))
         i++;
     open = rig_open(r);
     for (; open && i < count; i++)

@@ -33,5 +33,5 @@ inspector_source_t inspect_get_source(bridge_world_t *w)
         inspect_read_list, inspect_read_messages, inspect_write, inspect_spawn,
         inspect_list_systems, inspect_system_terms, inspect_system_after,
         inspect_match, inspect_read_value, inspect_set_system,
-        inspect_system_on, w });
+        inspect_system_on, inspect_read_tick, inspect_read_changes, w });
 }

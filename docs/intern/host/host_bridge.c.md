@@ -7,6 +7,6 @@ Each call gets the `host_t` as its data.
 
 | Function | Result |
 | --- | --- |
-| `host_load` | The result of `bridge_load`. |
-| `host_reload` | The result of `bridge_reload`. |
+| `host_load` | The result of `bridge_load`, but 0 when `host_is_placed` finds the new module: `docs/intern/host/host_placed.c.md`. |
+| `host_reload` | The result of `bridge_reload`, with the same exception. |
 | `host_unload` | The result of `bridge_unload`. |

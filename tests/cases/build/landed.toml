@@ -1,0 +1,26 @@
+code = [".toolchain/tools/test.py", "tests/build/landed.py", "tests/build/puts/**"]
+
+[[case]]
+name = "a put of 3 files makes each copy before a rename, and lands the first file last"
+process = "script"
+run = ["{python}", "{root}/tests/build/landed.py", "{case}", "{case}/a.txt", "{case}/b.txt", "{case}/c.txt"]
+files = { "{case}/a.txt" = "old\n", "{case}/b.txt" = "old\n", "{case}/c.txt" = "old\n" }
+script = [{ wait = "ready", put = { "{case}/a.txt" = "{case}/big.bin", "{case}/b.txt" = "{case}/big.bin", "{case}/c.txt" = "{case}/big.bin" } }]
+claims = { status = 0, line = ["when a file of the put lands, each other file is new or has its whole copy: yes", "the first file is new, and so are 2 of 2 other files"] }
+false = { script = [{ wait = "ready", put = { "{case}/a.txt" = "{case}/big.bin" } }] }
+
+[[case]]
+name = "a script that puts a file that does not exist"
+process = "status"
+run = ["{python}", "{root}/.toolchain/tools/test.py", "--root", "{case}", "--out", "{case}/out"]
+folders = { "{case}/.toolchain" = ["tests/build/puts/project.toml"], "{case}/tests/cases" = ["tests/build/puts/puts.toml"] }
+claims = { status_not = 0, matches = ["(?m)^test[.]py: the script puts [^\\n]*/gone[.]txt, and it does not exist$"], lacks = ["Traceback"] }
+false = { folders = { "{case}/tests/cases" = ["tests/build/puts/false/puts.toml"] } }
+
+[[case]]
+name = "a script that puts a folder"
+process = "status"
+run = ["{python}", "{root}/.toolchain/tools/test.py", "--root", "{case}", "--out", "{case}/out"]
+folders = { "{case}/.toolchain" = ["tests/build/puts/project.toml"], "{case}/tests/cases" = ["tests/build/puts/puts_folder.toml"] }
+claims = { status_not = 0, matches = ["(?m)^test[.]py: the script puts [^\\n]*/gone, and it is not a file$"], lacks = ["Traceback"] }
+false = { folders = { "{case}/tests/cases" = ["tests/build/puts/false/puts_folder.toml"] } }

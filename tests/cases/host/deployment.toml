@@ -58,7 +58,7 @@ run = ["{out}/bridge-host{exe}", "--show-config", "{case}/over.toml"]
 
 [case.claims]
 status = 1
-line = ["  scratch = 200  over.toml:45"]
+line = ["  scratch = 200  over.toml:46"]
 
 [case.folders]
 "{case}/mods" = ["owns"]
@@ -73,6 +73,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+failure_gap = 1000
 track_changes = false
 phases = ["update"]
 again = {}
@@ -138,6 +139,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+failure_gap = 1000
 track_changes = false
 phases = ["update"]
 again = {}
@@ -311,7 +313,7 @@ run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
 
 [case.claims]
 status = 0
-line = ["budget.references = 3  r.toml:6, over {root}/tests/presets/world.toml:22"]
+line = ["budget.references = 3  r.toml:6, over {root}/tests/presets/world.toml:23"]
 
 [case.folders]
 "{case}/mods" = ["knock"]
@@ -337,7 +339,7 @@ phases = ["update"]
 again = {}
 rounds = 8
 [budget]
-references = 4
+references = 3.5
 [content]
 paths = ["mods"]
 [backend.native]
@@ -406,6 +408,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+failure_gap = 1000
 track_changes = false
 
 [budget]
@@ -470,6 +473,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+failure_gap = 1000
 track_changes = false
 
 [budget]
@@ -532,7 +536,7 @@ run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
 
 [case.claims]
 status = 0
-line = ["budget.heap = 3  r.toml:6, over {root}/tests/presets/world.toml:23"]
+line = ["budget.heap = 3  r.toml:6, over {root}/tests/presets/world.toml:24"]
 
 [case.folders]
 "{case}/mods" = ["knock"]
@@ -627,6 +631,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+failure_gap = 1000
 track_changes = false
 
 [budget]
@@ -693,6 +698,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+failure_gap = 1000
 track_changes = false
 
 [budget]
@@ -757,7 +763,7 @@ run = ["{out}/bridge-host{exe}", "--show-config", "{case}/r.toml"]
 
 [case.claims]
 status = 0
-line = ["budget.messages = 3  r.toml:6, over {root}/tests/presets/world.toml:24"]
+line = ["budget.messages = 3  r.toml:6, over {root}/tests/presets/world.toml:25"]
 
 [case.folders]
 "{case}/mods" = ["knock"]
@@ -852,6 +858,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+failure_gap = 1000
 track_changes = false
 
 [budget]
@@ -918,6 +925,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+failure_gap = 1000
 track_changes = false
 
 [budget]
@@ -1115,6 +1123,7 @@ phases = ["update"]
 again = {}
 rounds = 8
 table_keep = 1
+failure_gap = 1000
 [content]
 paths = ["mods"]
 [backend.native]
@@ -1140,6 +1149,7 @@ phases = ["update"]
 again = {}
 rounds = 8
 table_keep = 1
+failure_gap = 1000
 [content]
 paths = ["mods"]
 [backend.native]
@@ -1158,6 +1168,125 @@ paths = ["mods"]
 [backend.native]
 library = "{bb_native}/bridge_native"
 '''
+
+[[case]]
+name = "a failure_gap of 1000 starts a world"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/k.toml"]
+
+[case.claims]
+status = 0
+has = ["loaded: bridge-host:knock@1.0.0"]
+lacks = ["bridge_create refused"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+failure_gap = 1000
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+failure_gap = 0
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+
+[[case]]
+name = "a failure_gap of none starts a world"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/k.toml"]
+
+[case.claims]
+status = 0
+has = ["loaded: bridge-host:knock@1.0.0"]
+lacks = ["bridge_create refused"]
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+failure_gap = "none"
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+failure_gap = 0
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+
+[[case]]
+name = "a deployment that states a failure_gap of 0 is refused"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/k.toml"]
+
+[case.claims]
+status = 1
+has = ['refused: k.toml:5: failure_gap: a whole number of milliseconds, from 1 to 2147483647, or "none"']
+
+[case.folders]
+"{case}/mods" = ["knock"]
+
+[case.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+failure_gap = 0
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/k.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 1
+failure_gap = 1000
+[content]
+paths = ["mods"]
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
 
 [[case]]
 name = "a deployment that states track_changes = true loads a module with a term of BRIDGE_CHANGED"
@@ -1298,6 +1427,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+failure_gap = 1000
 phases = ["update"]
 again = {}
 rounds = 2
@@ -1372,6 +1502,7 @@ table_growth = 150
 table_hash_fill = 50
 table_retry = 50
 table_keep = 1
+failure_gap = 1000
 track_changes = false
 phases = ["update"]
 again = {}

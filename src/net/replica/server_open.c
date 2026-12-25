@@ -7,6 +7,11 @@
 #include <stdlib.h>
 
 #include "replica.h"
+#include "room.h"
+
+static const char *const PARTS[] = { "the spots", "the records of now",
+    "the seats", "the base records", "the rings of the states",
+    "the candidates", "the tables", "the changes", nullptr };
 
 static bool check_server(const net_server_config_t *c, const net_world_t *w,
     const net_transport_t *t, char *why)
@@ -42,7 +47,7 @@ static wide_t server_bytes(const net_server_t *s)
     return (bytes + (wide_t)2 * h->mtu + (wide_t)2 * h->record);
 }
 
-static bool take_memory(net_server_t *s)
+static bool take_memory(net_server_t *s, char *why)
 {
     const size_t seats = (size_t)s->c.clients * s->s.count;
 
@@ -55,8 +60,9 @@ static bool take_memory(net_server_t *s)
     s->candidates = calloc(s->s.count, sizeof(net_candidate_t));
     s->tables = calloc(s->c.tables, sizeof(net_table_t));
     s->changes = calloc(s->c.changes, sizeof(net_changed_t));
-    return (s->spots && s->now && s->seats && s->base && s->rings
-        && s->candidates && s->tables && s->changes && shape_room(&s->s));
+    return (net_room(why, (const void *[]){ s->spots, s->now, s->seats,
+        s->base, s->rings, s->candidates, s->tables, s->changes }, nullptr,
+        PARTS) && shape_room(&s->s, why));
 }
 
 net_server_t *net_server_open(const net_server_config_t *c,
@@ -76,10 +82,10 @@ net_server_t *net_server_open(const net_server_config_t *c,
             && shape_budget(&s->s, c->budget, why)
             && shape_bound(server_bytes(s), &s->s, c->clients, why);
     }
-    if (shaped && take_memory(s))
+    if (shaped && take_memory(s, why))
         return (s);
-    if (shaped || !s)
-        (void)replica_say(why, "no memory");
+    if (!s)
+        (void)replica_say(why, "no memory for the server");
     net_server_close(s);
     return (nullptr);
 }

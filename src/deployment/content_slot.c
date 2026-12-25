@@ -27,22 +27,26 @@ bool keep_path(file_t *f, const char *path)
     return (f->path != nullptr);
 }
 
-void drop_gone(content_t *c, look_t *lk)
+bool content_drop(content_t *c, file_t *f)
 {
-    file_t *f = nullptr;
+    const bool loaded = f->loaded;
 
-    for (uint32_t i = 0; i < c->dp->d.files; i++) {
-        f = &c->files[i];
-        if (!f->path || f->seen)
-            continue;
-        if (f->loaded && !c->bridge.unload(c->bridge.ud,
-            f->of->who.identity))
-            say("unloaded: %s: %s is gone\n", f->of->who.identity,
-                f->path);
-        lk->did += f->loaded;
-        free(f->path);
-        free(f->of);
-        free(f->next);
-        *f = (file_t){};
+    if (loaded && !content_unload(c, f)) {
+        content_undo(f);
+        return (false);
     }
+    content_forget(c, f);
+    free(f->next);
+    free(f->path);
+    free(f->of);
+    *f = (file_t){};
+    return (loaded);
+}
+
+void drop_gone(content_t *c, look_t *lk, uint32_t at)
+{
+    for (uint32_t i = 0; i < c->dp->d.files; i++)
+        if (!c->files[i].gone && content_is_gone(&c->files[i], at))
+            lk->did += content_is_missing(c, &c->files[i])
+                || content_drop(c, &c->files[i]);
 }

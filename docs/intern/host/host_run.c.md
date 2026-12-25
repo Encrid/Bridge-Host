@@ -5,6 +5,7 @@ This file makes the Bridge world and runs the rounds.
 ## The run
 
 `make_world` copies the `bridge_config_t` of the `deployment_t`, adds the ABI, the backends, the phases, the order and the ranges, and calls `bridge_create`.
+It sets `clock` and `clock_ud` to null, so Bridge reads the clock of the platform. `failure_gap` comes from the deployment.
 `run` loops the rounds while each of these holds:
 
 - No call was refused, no module asked for the end, and `os_signal_is_caught` tells of no signal.

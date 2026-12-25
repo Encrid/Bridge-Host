@@ -8,6 +8,10 @@
 #include <string.h>
 
 #include "replica.h"
+#include "room.h"
+
+static const char *const PARTS[] = { "the zero record", "the datagram",
+    "the scratch record", "the entry", nullptr };
 
 bool shape_bound(wide_t bytes, const shape_t *s, uint32_t clients,
     char *why)
@@ -25,13 +29,14 @@ bool shape_bound(wide_t bytes, const shape_t *s, uint32_t clients,
         : (uint64_t)bytes), (unsigned long long)most));
 }
 
-bool shape_room(shape_t *s)
+bool shape_room(shape_t *s, char *why)
 {
     s->zeros = calloc(1, s->record);
     s->datagram = calloc(1, s->mtu);
     s->scratch = calloc(1, s->record);
     s->entry = calloc(1, s->mtu);
-    return (s->zeros && s->datagram && s->scratch && s->entry);
+    return (net_room(why, (const void *[]){ s->zeros, s->datagram,
+        s->scratch, s->entry }, nullptr, PARTS));
 }
 
 bool ring_find(const shape_t *s, uint8_t *ring, uint64_t step, uint32_t *k)

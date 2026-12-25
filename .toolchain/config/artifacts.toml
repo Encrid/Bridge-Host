@@ -113,6 +113,8 @@ variants = [
     { name = "mute", manifest = ["bridge-host:mute@1.0.0", "abi=1", "reloadable=false", "config=none"] },
     { name = "swap", defines = ["ONCE", 'SAY="swaps"'], manifest = ["bridge-host:swap@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
     { name = "swap2", defines = ["ONCE", 'SAY="swapped"'], manifest = ["bridge-host:swap@1.0.0", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "swapbad", manifest = ["bridge-host:swap@1.0.0", "abi=1", "reloadable=true", "config=none"] },
+    { name = "swapfour", manifest = ["bridge-host:swap@2.0.0", "abi=4", "pinned=false", "reloadable=false", "config=none"] },
     { name = "abifour", manifest = ["bridge-host:abifour@1.0.0", "abi=4", "pinned=false", "reloadable=false", "config=none"] },
     { name = "badabi", manifest = ["bridge-host:badabi@1.0.0", "abi=x", "pinned=false", "reloadable=false", "config=none"] },
     { name = "noconfig", manifest = ["bridge-host:noconfig@1.0.0", "abi=1", "pinned=false", "reloadable=false"] },
@@ -223,7 +225,7 @@ test = true
 folder = "fixtures"
 sources = ["tests/modules/awaits.c", "tests/modules/awaits_hear.c"]
 include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
-manifest = ["bridge-host:awaits@1.0.0", "{own}"]
+manifest = ["bridge-host:awaits@1.0.0", "{own}", "settings=done", "config.done=false"]
 
 [[artifact]]
 name = "heaps"
@@ -295,6 +297,15 @@ sources = ["src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/r
 include = ["{bridge}/include", "include/inspector", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
 
 [[artifact]]
+name = "inspector-cut"
+part = "inspector"
+kind = "archive"
+test = true
+sources = ["src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["INSPECTOR_CUT_PAGE_TICK"]
+
+[[artifact]]
 name = "inspector_serve"
 part = "inspector"
 kind = "archive"
@@ -312,6 +323,16 @@ flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/inspector.a"]
 
 [[artifact]]
+name = "inspector-unit-cut"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/*.c"]
+include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/inspector-cut.a"]
+
+[[artifact]]
 name = "inspector-serve-unit"
 part = "inspector"
 kind = "program"
@@ -325,8 +346,53 @@ link = ["{out}/inspector_serve.a", "{out}/inspector.a", "{bridge_os}/os.a"]
 name = "net"
 part = "net"
 kind = "archive"
-sources = ["src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
-include = ["include/net", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
+sources = ["src/net/room/*.c", "src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
+
+[[artifact]]
+name = "net-cut-near"
+part = "net"
+kind = "archive"
+test = true
+sources = ["src/net/room/*.c", "src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
+defines = ["NET_CUT_NEAR_ONLY"]
+
+[[artifact]]
+name = "net-cut-quat"
+part = "net"
+kind = "archive"
+test = true
+sources = ["src/net/room/*.c", "src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
+defines = ["NET_CUT_QUAT_RAW"]
+
+[[artifact]]
+name = "net-cut-keep"
+part = "net"
+kind = "archive"
+test = true
+sources = ["src/net/room/*.c", "src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica"]
+defines = ["NET_CUT_KEEP_EARLY"]
+
+[[artifact]]
+name = "net-lockstep-alone"
+part = "net"
+kind = "archive"
+test = true
+sources = ["src/net/room/*.c", "src/net/lockstep/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep"]
+
+[[artifact]]
+name = "net-lockstep-alone-link"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/lockstep_alone/*.c"]
+include = ["include/net"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net-lockstep-alone.a"]
 
 [[artifact]]
 name = "net_udp"
@@ -364,6 +430,36 @@ sources = ["tests/net/replica/*.c"]
 include = ["include/net", "src/net/replication", "src/net/replica", "tests/net/replica", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/net.a"]
+
+[[artifact]]
+name = "net-replica-cut-near"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/replica/*.c"]
+include = ["include/net", "src/net/replication", "src/net/replica", "tests/net/replica", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net-cut-near.a"]
+
+[[artifact]]
+name = "net-replica-cut-quat"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/replica/*.c"]
+include = ["include/net", "src/net/replication", "src/net/replica", "tests/net/replica", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net-cut-quat.a"]
+
+[[artifact]]
+name = "net-replica-cut-keep"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/replica/*.c"]
+include = ["include/net", "src/net/replication", "src/net/replica", "tests/net/replica", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net-cut-keep.a"]
 
 [[artifact]]
 name = "net-chain-unit"
@@ -420,9 +516,9 @@ part = "save"
 kind = "program"
 test = true
 sources = ["tests/save/*.c"]
-include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime"]
+include = ["{bridge}/include", "include/save", "tests/save", "{bridge_os}/include", "{toolchain}/runtime"]
 flags = ["{system_defines}", "{system_libraries}"]
-link = ["{out}/save.a"]
+link = ["{out}/save.a", "{bridge_os}/os.a"]
 
 [[artifact]]
 name = "save-bridge"
@@ -454,13 +550,16 @@ folder = "fixtures"
 sources = ["tests/modules/ngrow.c"]
 include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
 manifest = ["net:ngrow@1.0.0", "{own}"]
+variants = [
+    { name = "nlook", defines = ["LOOK"], manifest = ["look:nlook@1.0.0", "{own}"] },
+]
 
 [[artifact]]
 name = "nsave"
 part = "save"
 kind = "host_native"
 test = true
-folder = "fixtures"
+folder = "nsave"
 sources = ["tests/modules/nsave.c"]
 include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
 manifest = ["save:nsave@1.0.0", "{own}"]
@@ -472,3 +571,512 @@ variants = [
     { name = "nsave_team", defines = ["WIDE_TEAM"], manifest = ["save:nsave@1.0.0", "{own}"] },
     { name = "nsave_cells", defines = ["CELLS"], manifest = ["save:nsave@1.0.0", "{own}"] },
 ]
+
+[[artifact]]
+name = "save-rules"
+part = "save"
+kind = "program"
+test = true
+sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/save.a"]
+
+[[artifact]]
+name = "save-rules-small"
+part = "save"
+kind = "program"
+test = true
+sources = ["tests/save_rules/*.c", "tests/save_rules_small/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/save.a"]
+
+[[artifact]]
+name = "inspector-rules"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_rpc*.c"]
+include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/inspector.a"]
+
+[[artifact]]
+name = "inspector-world-rules"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_world*.c", "tests/inspector/http_test.c", "tests/inspector/rpc_*.c", "tests/inspector/watch_*.c", "tests/inspector/world_*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/rules", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/inspector.a"]
+
+[[artifact]]
+name = "net-replica-rules"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/replica_rules/*.c", "tests/net/replica/client_ops.c", "tests/net/replica/fake_entity.c", "tests/net/replica/fake_hash.c", "tests/net/replica/fake_world.c", "tests/net/replica/fake_write.c", "tests/net/replica/forge.c", "tests/net/replica/fuzz*.c", "tests/net/replica/mix.c", "tests/net/replica/ops.c", "tests/net/replica/ops_more.c", "tests/net/replica/ops_spawn.c", "tests/net/replica/pipe.c", "tests/net/replica/refs.c", "tests/net/replica/rig_config.c", "tests/net/replica/rig_open.c", "tests/net/replica/show.c", "tests/net/replica/take.c"]
+include = ["include/net", "src/net/replication", "src/net/replica", "tests/net/replica", "tests/net/replica_rules", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net.a"]
+
+[[artifact]]
+name = "net-rules"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/net.a"]
+
+[[artifact]]
+name = "manifest-rules"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_rules/*.c"]
+include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/manifest.a"]
+
+[[artifact]]
+name = "manifest-state-rules"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_state/*.c"]
+include = ["{bridge}/include", "include/manifest", "tests/manifest_state", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/manifest.a"]
+
+[[artifact]]
+name = "manifest-many-rules"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_many/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest_many", "{toolchain}/runtime"]
+defines = ["strcmp=many_strcmp", "strncmp=many_strncmp", "strnlen=many_strnlen", "malloc=many_malloc", "realloc=many_realloc"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "host-config-rules"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_rules/*.c", "src/deployment/**/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ["malloc=rules_malloc", 'LIBRARY_SUFFIX="{library}"']
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "save-rules-cut"
+part = "save"
+kind = "program"
+test = true
+sources = ["tests/save_rules/*.c", "tests/save_rules_cut/*.c", "tests/save_rules_small/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c", "src/save/save*.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "tests/save_rules", "{toolchain}/runtime", "src/save"]
+defines = ["BH_TEST_CUT_HASH=1", "BH_TEST_CUT_ONLY=1", "BH_TEST_CUT_BIT=1", "BH_TEST_CUT_REMAP=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "save-rules-nolists"
+part = "save"
+kind = "program"
+test = true
+sources = ["tests/save_rules/*.c", "tests/save/build.c", "tests/save/forge.c", "tests/save/reads_cells.c", "tests/save/reads_fake.c", "tests/save/reads_mirror.c", "tests/save/reads_print.c", "tests/save/reads_relay.c", "tests/save/reads_source.c", "tests/save/reads_spawn.c", "tests/save/reads_spoil.c", "tests/save/reads_test.c", "tests/save/reads_writes.c", "tests/save/reads_writes_test.c", "tests/save/relay.c", "tests/save/show.c", "tests/save/show_list.c", "tests/save/source.c", "tests/save/source_list.c", "tests/save/target.c", "tests/save/target_list.c", "tests/save/types.c", "tests/save/world.c", "tests/save/world_print.c", "src/save/*.c"]
+include = ["{bridge}/include", "include/save", "tests/save", "{toolchain}/runtime", "src/save"]
+defines = ["BH_TEST_CUT_LISTS=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "manifest-rules-cut"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_rules/*.c", "tests/manifest_rules_cut/*.c"]
+include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/manifest.a"]
+
+[[artifact]]
+name = "manifest_rules_cut_pe"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_rules/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest", "{toolchain}/runtime"]
+defines = ["BH_TEST_CUT_PE=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "manifest_rules_cut_elf"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_rules/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest", "{toolchain}/runtime"]
+defines = ["BH_TEST_CUT_ELF=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "manifest_rules_cut_identity"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_rules/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest", "{toolchain}/runtime"]
+defines = ["BH_TEST_CUT_IDENTITY=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-rules-deep"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_rpc*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["BH_TEST_CUT_DEPTH=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-world-rules-namelong"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_world*.c", "tests/inspector/http_test.c", "tests/inspector/rpc_*.c", "tests/inspector/watch_*.c", "tests/inspector/world_*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/rules", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["BH_TEST_CUT_NAME_LONG=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-world-rules-counttext"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_world*.c", "tests/inspector/http_test.c", "tests/inspector/rpc_*.c", "tests/inspector/watch_*.c", "tests/inspector/world_*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/rules", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["BH_TEST_CUT_COUNT_TEXT=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-round"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_ROUND=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-tenth"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_TENTH=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-mask"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_MASK=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-fits"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_FITS=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-tie"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_TIE=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-age"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_AGE=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "host-config-rules-cut"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_rules/*.c", "tests/host_rules_cut/*.c", "src/deployment/toml/toml_text.c", "src/deployment/toml/toml_add.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "tests/host_rules", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ["malloc=rules_malloc"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "host-config-rules-cut-twice"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_rules/*.c", "src/deployment/**/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"', "BH_TEST_CUT_TWICE=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "host-config-rules-cut-unknown"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_rules/*.c", "src/deployment/**/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"', "BH_TEST_CUT_UNKNOWN=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "host-config-rules-cut-key-length"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_rules/*.c", "src/deployment/**/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"', "BH_TEST_CUT_KEY_LENGTH=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "inspector-rules-batch"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_rpc*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["BH_TEST_CUT_BATCH=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-rules-method-kind"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_rpc*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["BH_TEST_CUT_METHOD_KIND=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-world-rules-page"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/rules/rules_world*.c", "tests/inspector/http_test.c", "tests/inspector/rpc_*.c", "tests/inspector/watch_*.c", "tests/inspector/world_*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/rules", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+defines = ["BH_TEST_CUT_PAGE=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-overlap"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_OVERLAP=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-rules-cut-inf-scale"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/rules/*.c", "src/net/replication/*.c"]
+include = ["include/net", "tests/net/rules", "{toolchain}/runtime", "src/net/replication"]
+defines = ["BH_TEST_CUT_INF_SCALE=1", "BH_TEST_BUILD=1"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-room-rules"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/room_rules/*.c", "src/net/room/*.c", "src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica", "tests/net/room_rules", "{toolchain}/runtime"]
+defines = ["calloc=rooms_calloc", "malloc=rooms_malloc"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "net-room-rules-cut"
+part = "net"
+kind = "program"
+test = true
+sources = ["tests/net/room_rules/*.c", "tests/net/room_rules_cut/*.c", "src/net/room/room.c", "src/net/lockstep/*.c", "src/net/replication/*.c", "src/net/chain/*.c", "src/net/replica/*.c"]
+include = ["include/net", "src/net/room", "src/net/lockstep", "src/net/replication", "src/net/chain", "src/net/replica", "tests/net/room_rules", "{toolchain}/runtime"]
+defines = ["calloc=rooms_calloc", "malloc=rooms_malloc"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-change-rules"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/change_rules/*.c", "tests/inspector/world_fake.c", "tests/inspector/world_spoil.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/change_rules", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/inspector.a"]
+
+[[artifact]]
+name = "inspector-change-rules-cut"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/change_rules/*.c", "tests/inspector/world_fake.c", "tests/inspector/world_spoil.c", "tests/inspector/change_rules_cut/*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/http/*.c", "src/inspector/world/world_[a-k]*.c", "src/inspector/world/world_list.c", "src/inspector/world/world_[m-z]*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector", "tests/inspector/change_rules", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/http", "src/inspector/world"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "inspector-serve-rules"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/serve_rules/*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector/serve_rules", "{bridge_os}/include", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/inspector_serve.a", "{out}/inspector.a"]
+
+[[artifact]]
+name = "inspector-serve-rules-cut"
+part = "inspector"
+kind = "program"
+test = true
+sources = ["tests/inspector/serve_rules/*.c", "tests/inspector/serve_rules_cut/*.c", "src/inspector/query/*.c", "src/inspector/json/*.c", "src/inspector/rpc/*.c", "src/inspector/world/*.c", "src/inspector/http/http_[hlr]*.c", "src/inspector/serve/serve_[ors]*.c"]
+include = ["{bridge}/include", "include/inspector", "tests/inspector/serve_rules", "{bridge_os}/include", "{toolchain}/runtime", "src/inspector/query", "src/inspector/json", "src/inspector/rpc", "src/inspector/world", "src/inspector/http", "src/inspector/serve"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "deployment-content-real"
+part = "deployment"
+kind = "archive"
+test = true
+sources = ["tests/content_real/*.c"]
+include = ["{bridge_os}/include"]
+
+[[artifact]]
+name = "deployment-content-rules"
+part = "deployment"
+kind = "program"
+test = true
+sources = ["tests/content_rules/*.c", "src/deployment/content_held.c", "src/deployment/content_missing.c", "src/deployment/content_file.c", "src/deployment/content_look.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/deployment/file_bytes.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include", "tests/content_rules", "tests/content_real", "{toolchain}/runtime"]
+defines = ["os_get_now=ends_get_now", "os_folder_read_file=ends_read_file", "os_folder_open=ends_open", "os_folder_close=real_close", "os_path_entry=ends_entry"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/deployment.a", "{out}/deployment-content-real.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "deployment-content-rules-cut"
+part = "deployment"
+kind = "program"
+test = true
+sources = ["tests/content_rules/*.c", "tests/content_rules_cut/*.c", "src/deployment/content_held.c", "src/deployment/content_file.c", "src/deployment/content_look.c", "src/deployment/content_walk.c", "src/deployment/content_watch.c", "src/deployment/file_bytes.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "{bridge_os}/include", "tests/content_rules", "tests/content_real", "tests/content_rules_cut", "{toolchain}/runtime"]
+defines = ["hold_change=ends_hold_change", "os_get_now=ends_get_now", "os_folder_read_file=ends_read_file", "os_folder_open=ends_open", "os_folder_close=real_close", "os_path_entry=ends_entry"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/deployment.a", "{out}/deployment-content-real.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "stops_a1calm"
+part = "host"
+kind = "host_native"
+test = true
+folder = "stops"
+sources = ["tests/modules/stops.c", "tests/modules/stops_start.c"]
+include = ["{bridge}/include", "{bb_native}/include", "tests/modules"]
+defines = ["build=calm"]
+manifest = ["stops:a@1", "abi=1", "pinned=false", "reloadable=true", "config=none"]
+variants = [
+    { name = "stops_a2calm", defines = ["build=calm"], manifest = ["stops:a@2", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_b1calm", defines = ["build=calm"], manifest = ["stops:ab@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_b2calm", defines = ["build=calm"], manifest = ["stops:ab@2", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_a1gives", defines = ["build=gives", "GIVES"], manifest = ["stops:a@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_a1hears", defines = ["build=hears", "HEARS"], manifest = ["stops:a@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_a1both", defines = ["build=both", "GIVES", "HEARS"], manifest = ["stops:a@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_a2both", defines = ["build=both", "GIVES", "HEARS"], manifest = ["stops:a@2", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_a1breaks", defines = ["build=breaks", "BREAKS"], manifest = ["stops:a@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_b1gives", defines = ["build=gives", "GIVES"], manifest = ["stops:ab@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+    { name = "stops_b1hears", defines = ["build=hears", "HEARS"], manifest = ["stops:ab@1", "abi=1", "pinned=false", "reloadable=true", "config=none"] },
+]
+
+[[artifact]]
+name = "bridge-host-cut"
+part = "host"
+kind = "program"
+test = true
+sources = ["src/host/**/*.c", "tests/host_path_cut/*.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "src/host", "src/host/show", "src/host/inspect", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "tests/host_path_cut", "{bridge_os}/include"]
+defines = ["_CRTIMP=", "setlocale=cut_locale", "_configure_wide_argv=cut_wide"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/deployment.a", "{out}/manifest.a", "{out}/inspector_serve.a", "{out}/inspector.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "host-stops-rules"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_stops/*.c", "src/host/host_bridge.c", "src/host/host_placed.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "tests/host_stops", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"']
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "host-stops-rules-cut"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_stops/*.c", "tests/host_stops_cut/*.c", "src/host/host_bridge.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "tests/host_stops", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ['LIBRARY_SUFFIX="{library}"']
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{out}/deployment.a", "{out}/manifest.a", "{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "host-edge-rules"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_edges/*.c", "src/deployment/content_look.c", "src/deployment/content_slot.c", "src/deployment/content_missing.c", "src/deployment/content_end.c", "src/deployment/content_give.c", "src/deployment/content_undo.c", "src/deployment/content_take.c", "src/deployment/content_watch.c", "src/deployment/content_api.c", "src/deployment/file_bytes.c", "src/deployment/host_alloc.c", "src/deployment/config/config_path.c", "src/host/host_run.c", "src/deployment/content_left.c", "src/deployment/file_measure.c", "src/deployment/config/config_beside.c", "src/host/host_rounds.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "tests/host_edges", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ["fseek=edges_seek", "ftell=edges_tell"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
+name = "host-edge-rules-cut"
+part = "host"
+kind = "program"
+test = true
+sources = ["tests/host_edges/*.c", "tests/host_edges_cut/*.c", "src/deployment/content_look.c", "src/deployment/content_slot.c", "src/deployment/content_missing.c", "src/deployment/content_end.c", "src/deployment/content_give.c", "src/deployment/content_undo.c", "src/deployment/content_take.c", "src/deployment/content_watch.c", "src/deployment/content_api.c", "src/deployment/file_bytes.c", "src/deployment/host_alloc.c", "src/deployment/config/config_path.c", "src/host/host_run.c"]
+include = ["{bridge}/include", "include/manifest", "include/deployment", "include/inspector", "tests/host_edges", "src/deployment", "src/deployment/config", "src/deployment/state", "src/deployment/toml", "src/host", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ["fseek=edges_seek", "ftell=edges_tell"]
+flags = ["{system_defines}", "{system_libraries}"]

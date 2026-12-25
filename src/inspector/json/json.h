@@ -39,7 +39,8 @@ typedef struct {
     uint32_t count;
     uint32_t most;
     uint32_t depth;
-    uint32_t pad;
+    bool full;
+    uint8_t pad[3];
 } json_reader_t;
 
 typedef struct {

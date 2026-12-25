@@ -7,6 +7,15 @@
 
 #include "save.h"
 
+#if defined(BH_TEST_CUT_BIT) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_BIT is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_BIT
+constexpr bool SAVE_BIT_SET = false;
+#else
+constexpr bool SAVE_BIT_SET = true;
+#endif
+
 static bool carry_row(save_load_t *l, const save_type_in_t *t,
     uint32_t place)
 {
@@ -22,7 +31,7 @@ static bool carry_row(save_load_t *l, const save_type_in_t *t,
             (save_bytes_t){ l->value, l->tail }))
         return (false);
     if (t->world_storage == BRIDGE_TOGGLE
-        && !l->t->set_on(l->t->ud, id, t->world, l->on))
+        && SAVE_BIT_SET && !l->t->set_on(l->t->ud, id, t->world, l->on))
         return (false);
     l->r->values++;
     return (true);
@@ -55,15 +64,16 @@ static bool read_column(save_load_t *l, save_type_in_t *t, bool write)
 {
     uint32_t rows = save_get_u32(&l->in);
     bool good = !l->in.bad;
-    bool deep = false;
+    save_seen_t seen = {};
 
     t->rows = rows;
     t->off = 0;
-    save_list_fields(&t->type, l->texts, &deep, SAVE_LISTS);
+    save_list_fields(&t->type, l->texts, &seen, SAVE_LISTS);
     t->ref_count = 0;
     if (write && t->world != SAVE_NONE) {
         save_take_refs(l, t);
         save_take_heads(l, t);
+        good &= save_map_heads(l, t);
     }
     for (uint32_t r = 0; r < rows && good; r++)
         good = read_row(l, t, write);
@@ -80,7 +90,7 @@ int save_walk(save_load_t *l, bool write)
         good = read_column(l, &l->types[i], write);
     l->in.len += SAVE_HASH;
     if (write && !good)
-        return (save_fail(l, l->short_of ? "no memory"
+        return (save_fail(l, "%s", l->stop ? l->stop
             : "the target refused a value"));
     if (!good || l->in.at != l->in.len - SAVE_HASH)
         return (save_fail(l, "the columns of the save do not fit its bytes"));

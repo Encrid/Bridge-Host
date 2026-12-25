@@ -3,6 +3,7 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,6 +12,7 @@
 
 static enum net_field_kind get_kind(char letter)
 {
+    letter = (char)tolower((unsigned char)letter);
     if (letter == 'i')
         return (NET_FIELD_INT);
     if (letter == 'f')
@@ -23,10 +25,13 @@ static void take_field(net_field_t *f, char *word)
     char *end = word + 1;
 
     f->kind = get_kind(word[0]);
+    f->blend = isupper((unsigned char)word[0]) ? 1 : 0;
     f->offset = (uint32_t)strtoul(end + 1, &end, 10);
     f->size = (uint32_t)strtoul(end + 1, &end, 10);
     if (*end == ':')
-        f->scale = strtod(end + 1, nullptr);
+        f->scale = strtod(end + 1, &end);
+    if (*end == ':')
+        f->blend = (uint8_t)strtoul(end + 1, nullptr, 10);
 }
 
 static int tiny(char **words)

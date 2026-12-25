@@ -11,7 +11,8 @@
 #include "reads.h"
 #include "world.h"
 
-static void write_save(test_t *t, uint32_t only_count)
+static void write_save(test_t *t, uint32_t only_count,
+    enum setup_change change)
 {
     save_source_t s = world_get_source(&t->from);
     uint8_t again[SAVE_ROOM];
@@ -21,8 +22,10 @@ static void write_save(test_t *t, uint32_t only_count)
     s.only_count = only_count;
     size = save_size(&s);
     printf("size: %zu\n", size);
-    printf("small: %zu\n", save_write(&s, t->bytes, size - 1));
+    printf("small: %zu\n", save_write(&s, t->bytes,
+        size - (change != CHANGE_FIT)));
     t->len = save_write(&s, t->bytes, SAVE_ROOM);
+    t->from.rows[4][0].cell[0] += change == CHANGE_MOVED;
     printf("again: %s\n", save_write(&s, again, SAVE_ROOM) == t->len
         && !memcmp(again, t->bytes, t->len) ? "same" : "differs");
 }
@@ -80,17 +83,21 @@ static const setup_t SETUPS[] = {
     { "widelists", "lists", "widelists", 0, false, {} },
     { "itemrefuse", "lists", "lists", 12, false, {} },
     { "itemprobe", "lists", "lists", 13, false, {} },
+    { "mapfail", "lists", "lists", 14, false, {} },
     { "nolists", "lists", "same", 0, false, {} },
     { "lostitem", "lostitem", "same", 0, false, {} },
     { "roomless", "roomless", "same", 0, false, {} },
     { "pastlist", "lists", "pastlist", 0, false, {} },
     { "shiftlists", "lists", "shiftlists", 0, false, {} },
+    { "turnlists", "lists", "turnlists", 0, false, {} },
     { "badkind", "same", "badkind", 0, false, {} },
-    { "links", "links", "links", 0, false, {} }
+    { "links", "links", "links", 0, false, {} },
+    { "plain", "plain", "plain", 0, false, {} },
+    { "overfirst", "same", "overfirst", 0, false, {} }
 };
 constexpr uint32_t SETUP_COUNT = sizeof(SETUPS) / sizeof(SETUPS[0]);
-
-static bool read_words(test_t *t, int count, char **words)
+static bool read_words(test_t *t, enum setup_change change, int count,
+    char **words)
 {
     bool scoped = !strcmp(words[3], "only");
     uint32_t only = 0;
@@ -102,7 +109,8 @@ static bool read_words(test_t *t, int count, char **words)
     for (int i = 4; i < count && scoped; i++)
         t->only[only++] = strtoull(words[i], nullptr, 10);
     world_fill(&t->from);
-    write_save(t, only);
+    world_change(&t->from, change);
+    write_save(t, only, change);
     return (scoped || words[3][0] == '-' || forge(words[3], t->bytes, &t->len));
 }
 
@@ -110,18 +118,21 @@ static int run(int count, char **words)
 {
     static test_t t;
     const setup_t *s = SETUPS;
+    enum setup_change change = count >= 4 ? world_find_change(words[1])
+        : CHANGE_NONE;
+    const char *name = change || count < 4 ? "same" : words[1];
 
-    while (count >= 4 && s < SETUPS + SETUP_COUNT && strcmp(s->name, words[1]))
+    while (count >= 4 && s < SETUPS + SETUP_COUNT && strcmp(s->name, name))
         s++;
     if (count < 4 || s == SETUPS + SETUP_COUNT)
-        return (reads_run(count, words));
+        return (save_run_other(count, words));
     t = (test_t){};
     if (!world_shape(&t.from, s->from) || !world_shape(&t.into, s->shape))
         return (2);
     t.into.refuse = s->refuse;
     if (s->taken)
         t.into.spawned[t.into.spawn_count++] = 9;
-    if (!read_words(&t, count, words))
+    if (!read_words(&t, change, count, words))
         return (2);
     return (load_save(&t));
 }

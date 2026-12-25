@@ -79,7 +79,7 @@ int32_t config_take_file(config_t *c, char *path, int32_t by, uint32_t line)
         return (refuse_loop(c, by, at));
     if (at >= 0)
         return (at);
-    at = path ? config_add_file(c, path, by, line) : -1;
+    at = path ? config_add_named(c, path, by, line) : -1;
     if (at < 0)
         return (-1);
     c->files[at].reading = true;

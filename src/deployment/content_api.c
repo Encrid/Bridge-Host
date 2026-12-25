@@ -20,8 +20,11 @@ deploy_content_t *deploy_content_open(deploy_t *d,
 
 int deploy_content_look(deploy_content_t *c, enum deploy_look kind)
 {
-    int did = look(c, kind);
+    int did = 0;
 
+    kind = content_start_look(c, kind);
+    did = look(c, kind);
+    c->unstarted = kind == DEPLOY_LOOK_FIRST && did < 0;
     if (kind == DEPLOY_LOOK_FIRST && did >= 0)
         c->failed += (int)content_unfound(c);
     return (did);

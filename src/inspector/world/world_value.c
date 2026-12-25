@@ -79,7 +79,7 @@ int32_t world_put_value(world_t *wd, const world_type_t *t,
     uint32_t size = t->d->declaration.size;
 
     if (wd->depth > WORLD_DEPTH_MOST)
-        return (rpc_refuse(wd->call, INSPECTOR_INTERNAL,
+        return (rpc_refuse(wd->call, INSPECTOR_SOURCE_REFUSED,
             "a type nests more than 8 types deep"));
     if (kind == BRIDGE_STRUCT)
         return (put_struct(wd, t, value));

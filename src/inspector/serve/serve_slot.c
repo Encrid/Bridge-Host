@@ -20,11 +20,13 @@ static bool read_more(const inspector_server_t *v, serve_slot_t *slot)
 }
 
 static void answer(inspector_server_t *v, serve_slot_t *slot,
-    const inspector_http_t *h)
+    inspector_http_t *h)
 {
     const char *body = nullptr;
     size_t len = 0;
 
+    if (h->status == 200 && !inspector_http_is_host(slot->in, h->body))
+        h->status = 403;
     if (h->status == 200)
         len = inspector_answer(v->in, slot->in + h->body, h->body_len,
             &body);
@@ -49,18 +51,17 @@ uint32_t serve_slot(inspector_server_t *v, serve_slot_t *slot, bool may)
 {
     inspector_http_t h = {};
     bool open = true;
-    bool keep = false;
-    uint32_t answered = 0;
+    bool whole = false;
 
     if (!slot->out_len) {
         open = read_more(v, slot);
-        answered = may && inspector_http_read(slot->in, slot->got,
-            v->in->bytes, &h) != INSPECTOR_HTTP_MORE;
+        whole = inspector_http_read(slot->in, slot->got, v->in->bytes, &h)
+            != INSPECTOR_HTTP_MORE;
     }
-    if (answered)
+    if (whole && may)
         answer(v, slot, &h);
-    keep = slot->out_len ? write_out(v, slot) : open;
-    if (!keep)
+    open = slot->out_len ? write_out(v, slot) : serve_goes_on(open, whole);
+    if (!open)
         serve_close_slot(slot);
-    return (answered);
+    return (whole && may);
 }

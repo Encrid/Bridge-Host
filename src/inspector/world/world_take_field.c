@@ -30,6 +30,8 @@ static int32_t take_item(world_t *wd, const world_item_t *item,
 {
     int32_t code = 0;
 
+    if (wd->call->r->tokens[token].kind == JSON_NULL)
+        return (0);
     if (!item->sub.d)
         return (world_take_scalar(wd, item->f->kind, token, out));
     wd->depth++;
@@ -48,11 +50,13 @@ static int32_t take_items(world_t *wd, const world_item_t *item,
     if (item->f->kind == BRIDGE_FIELD_CHAR && a->kind == JSON_STRING
         && a->len <= item->f->count
         && !memchr(wd->call->r->text + a->start, '\\', a->len)) {
+        world_clear(out, item->f->count, 1);
         memcpy(out, wd->call->r->text + a->start, a->len);
         return (0);
     }
     if (a->kind != JSON_ARRAY || a->size > item->f->count)
         return (world_misfit(wd));
+    world_clear(out, item->f->count, item->size);
     for (uint32_t i = 0; !code && i < a->size; i++) {
         code = take_item(wd, item, (int32_t)at, out + (size_t)i * item->size);
         at = wd->call->r->tokens[at].next;

@@ -109,6 +109,9 @@ The peers of one game must have the same config, except `me`.
 It gives null for a config that it refuses, or when no memory is left. Then `why`, a room of `NET_WHY_MOST` bytes, holds the reason.
 The memory is fixed at the open: `window` inputs and `window / check_every + 2` sums for each peer, and one datagram of `mtu` bytes.
 
+No count passes 4294967295.
+A peer never takes more than 4294967295 inputs, thus a lockstep ends at that count.
+
 ## net_lockstep_input
 
 `net_lockstep_input` takes the `input_bytes` bytes of the next input of this peer.
@@ -185,4 +188,5 @@ An ack above the records of this peer is not taken. A record after a gap is not 
 - `relay is <n>, and the last peer is <n>`
 - `check_every is 0: from 1`
 - `mtu is <n>: from <need>, for <n> peers with inputs of <n> bytes, to 65507`. The need is 20 bytes, 8 for each peer after the first, and the larger of `input_bytes` and 8.
-- `no memory`
+- `no memory for the lockstep`
+- `no memory for <part>`, where `<part>` is `the streams`, `the acks`, `the datagram`, `the inputs of a peer` or `the sums of a peer`

@@ -4,9 +4,8 @@ This file finds the value of a key across the files, and prints a found value.
 
 ## The search
 
-`config_find` reads the local file first, since it overrides the rest.
-`find_in` reads a file, and otherwise descends into the files that it names.
-When two peers state a key whose values differ, it returns both as a clash.
+`config_find` compares the statements of `config_find_first`: `docs/intern/deployment/config/config_first.c.md`.
+When 2 of them differ, it returns the first one and the first one that differs from it, as a clash.
 `config_find_key` finds a key and reports it through `config_say_found`.
 `config_say_value` prints the key with `config_say_key`, its whole value, its place, and any file that it overrides.
 

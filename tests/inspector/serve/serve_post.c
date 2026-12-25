@@ -6,56 +6,57 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "serve_test.h"
 
 static os_socket_t *reach(uint16_t port)
 {
-    os_socket_t *c = nullptr;
+    os_socket_t *c = port ? os_tcp_connect(&(os_address_t){ { 127, 0, 0, 1 },
+        port, {} }) : nullptr;
 
-    for (uint32_t i = 0; i < SERVE_REACH; i++) {
-        c = os_tcp_connect(&(os_address_t){ { 127, 0, 0, 1 }, port, {} });
-        if (c && !os_tcp_wait_connect(c, SERVE_REACH_NANOS))
-            return (c);
-        os_socket_close(c);
-        serve_pause(SERVE_REACH_NANOS);
-    }
+    if (c && !os_tcp_wait_connect(c, SERVE_REACH_NANOS))
+        return (c);
+    os_socket_close(c);
     return (nullptr);
 }
 
-static void take_answer(os_socket_t *c, char *room)
+static bool take_answer(serve_host_t *h, os_socket_t *c, char *room)
 {
     const char *body = nullptr;
     size_t got = 0;
     int64_t n = 0;
 
-    for (uint32_t i = 0; n >= 0 && i < SERVE_TRIES; i++) {
-        if (os_socket_wait(c, SERVE_STEP))
+    while (n >= 0 && time(nullptr) < h->end) {
+        (void)serve_drain(h, false);
+        if (os_socket_wait(c, SERVE_STEP) > 0)
             continue;
         n = os_tcp_read(c, room + got, SERVE_ANSWER - 1 - got);
         got += n > 0 ? (size_t)n : 0;
     }
     room[got] = 0;
     body = strstr(room, "\r\n\r\n");
-    printf("got: %s\n", body ? body + 4 : room);
+    serve_tell(h, "got: ", body ? body + 4 : room);
+    return (got > 0);
 }
 
-static bool post_one(uint16_t port, const char *body, char *room)
+static bool post_one(serve_host_t *h, const char *body, char *room)
 {
-    os_socket_t *c = reach(port);
+    os_socket_t *c = reach(h->port);
     char head[128] = "";
     int n = snprintf(head, sizeof(head), "POST / HTTP/1.1\r\n"
         "Content-Length: %zu\r\n\r\n", strlen(body));
+    bool answered = false;
 
     if (!c)
-        printf("reach: none\n");
+        serve_tell(h, "reach: ", "none");
     else if (os_tcp_write(c, head, (size_t)n) != n
         || os_tcp_write(c, body, strlen(body)) != (int64_t)strlen(body))
-        printf("send: refused\n");
+        serve_tell(h, "send: ", "refused");
     else
-        take_answer(c, room);
+        answered = take_answer(h, c, room);
     os_socket_close(c);
-    return (c != nullptr);
+    return (answered);
 }
 
 static const char *get_body(const char *word, const char *room, char *ask)
@@ -70,20 +71,13 @@ static const char *get_body(const char *word, const char *room, char *ask)
     return (ask);
 }
 
-int serve_post(char **words, int count)
+bool serve_post(serve_host_t *h, char **bodies, int count)
 {
     static char room[SERVE_ANSWER];
     char ask[SERVE_ASK] = "";
-    uint16_t port = (uint16_t)atoi(words[2]);
-    bool reached = true;
-    FILE *done = nullptr;
+    bool answered = true;
 
-    printf("client: ready\n");
-    fflush(stdout);
-    for (int i = 4; reached && i < count; i++)
-        reached = post_one(port, get_body(words[i], room, ask), room);
-    done = fopen(words[3], "wb");
-    if (done)
-        fclose(done);
-    return (reached ? 0 : 1);
+    for (int i = 0; answered && i < count; i++)
+        answered = post_one(h, get_body(bodies[i], room, ask), room);
+    return (answered);
 }

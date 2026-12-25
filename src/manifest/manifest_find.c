@@ -3,6 +3,15 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#if defined(BH_TEST_CUT_PE) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_PE is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_PE
+constexpr bool CUT_PE = true;
+#else
+constexpr bool CUT_PE = false;
+#endif
+
 #include <string.h>
 
 #include "manifest_inside.h"
@@ -37,7 +46,7 @@ static bool find_library(const unsigned char *bytes, size_t len, size_t *at,
         if (*size > manifest_number(bytes, len, table + 16, 4))
             *size = manifest_number(bytes, len, table + 16, 4);
         if (!memcmp(bytes + table, ".bridge", 8))
-            return (*at <= len && *size <= len - *at);
+            return (CUT_PE || (*at <= len && *size <= len - *at));
         table += 40;
         i++;
     }

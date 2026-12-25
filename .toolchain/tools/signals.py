@@ -7,13 +7,17 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 
+import watch
 from shared import die, known
 
 POSIX = {'interrupt': 'SIGINT', 'termination': 'SIGTERM', 'hang-up': 'SIGHUP'}
 IGNORED = 'trap "" INT; exec "$0" "$@"'
-BREAK = ("import ctypes, sys; k = ctypes.WinDLL('kernel32', use_last_error=True); pid = int(sys.argv[1]); "
-         "sys.exit(0 if k.AttachConsole(pid) and k.GenerateConsoleCtrlEvent(1, pid) else ctypes.get_last_error() or 1)")
+EVENTS, TRIED = {'interrupt': 0, 'termination': 1}, 5
+EVENT = ("import ctypes, sys; k = ctypes.WinDLL('kernel32', use_last_error=True); pid, event = map(int, sys.argv[1:]); "
+         "sys.exit(0 if k.AttachConsole(pid) and k.SetConsoleCtrlHandler(None, True) "
+         "and k.GenerateConsoleCtrlEvent(event, pid * event) else ctypes.get_last_error() or 1)")
 
 
 def allowed(use, path):
@@ -108,6 +112,8 @@ class Console:
         self.console = w.HANDLE()
         self.check(k.CreatePseudoConsole(Coord(80, 25), tty_read, screen_write, 0, ctypes.byref(self.console)) == 0,
                    'CreatePseudoConsole')
+        with watch.starting('the screen of a console'):
+            threading.Thread(target=drained, args=(self.opened(msvcrt, screen_read, 'rb'),), daemon=True).start()
         in_read, in_write = self.pipe(w)
         out_read, out_write = self.pipe(w)
         for handle in (in_read, out_write):
@@ -134,7 +140,6 @@ class Console:
         for handle in (tty_read, screen_write, in_read, out_write, info.thread):
             k.CloseHandle(handle)
         self.pid, self.process = info.pid, info.process
-        threading.Thread(target=drained, args=(self.opened(msvcrt, screen_read, 'rb'),), daemon=True).start()
         self.tty = self.opened(msvcrt, tty_write, 'wb', 0)
         self.stdin = self.opened(msvcrt, in_write, 'wb')
         self.stdout = self.opened(msvcrt, out_read, 'rb')
@@ -154,20 +159,26 @@ class Console:
             die('%s failed: error %d' % (call, ctypes.get_last_error()))
 
     def sent(self, name):
-        if name == 'interrupt':
-            self.tty.write(b'\x03')
-        elif name == 'termination':
-            done = subprocess.run([sys.executable, '-c', BREAK, str(self.pid)], creationflags=0x8,
-                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            if done.returncode:
-                die('GenerateConsoleCtrlEvent failed: error %d' % done.returncode)
-        else:
-            self.close()
+        if name not in EVENTS:
+            return self.close()
+        until, error = time.monotonic() + TRIED, self.event(name)
+        while error:
+            if not self.k.WaitForSingleObject(self.process, 50):
+                return print('the command ended before its %s: error %d' % (name, error), flush=True)
+            if time.monotonic() > until:
+                self.kill()
+                die('GenerateConsoleCtrlEvent failed: error %d' % error)
+            error = self.event(name)
+
+    def event(self, name):
+        return subprocess.run([sys.executable, '-c', EVENT, str(self.pid), str(EVENTS[name])], creationflags=0x8,
+                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
 
     def close(self):
         if not self.closing:
             self.closing = threading.Thread(target=self.k.ClosePseudoConsole, args=(self.console,), daemon=True)
-            self.closing.start()
+            with watch.starting('the end of a console'):
+                self.closing.start()
 
     def kill(self):
         self.k.TerminateProcess(self.process, 1)

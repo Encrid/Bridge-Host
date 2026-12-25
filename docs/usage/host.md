@@ -37,12 +37,17 @@ A deployment is a TOML file. The document of the header `bridge.h` of Bridge tel
 
 - A path counts from the folder of the file that states it: a preset, a path of `[content]`, the `library` of a backend, and `{ path = "..." }`.
 - The host uses as it is a path that starts with `/` or `\`, or whose second character is `:`.
+- A path is UTF-8 on each system, so it can have each letter.
+- On Windows, the path of a preset and of a file of `[content]` can be past 260 characters. The path of `<file>.d/lock`, of a `library` and of a copy of a module can have at most 259.
 - A file is over the files that it names. If two presets of one file give different values for a key, the host refuses the key.
 - The paths of `[content]` and the pairs of `[order]` of all the files add up.
 - For `read` and `write`, the first file that states the list gives the whole list. If a file states no list, the lists of the presets that it names add up.
 - The host refuses a file that names itself, and reads a file that two files name only one time.
+- The deployment and its presets are at most 256 files. A file that several presets name counts 1 time, and the local file does not count.
+- The lists and the inline tables of a value nest at most 32 levels.
 - It refuses a key that a file states twice, a key that it does not know, and an empty table.
 - For a key that it needs and that no file states, it writes `not stated: <key>`.
+- Only a local file that is not there counts as absent. If it is there and does not open, the host writes `cannot read '<file>.d/local.toml'`, and refuses the deployment. A link to nothing counts as absent.
 - The local file cannot state `presets`, the keys of the world, `[budget]`, `[ranges]`, `[backend]` or `[checks]`.
 
 ### The world
@@ -59,12 +64,14 @@ A deployment is a TOML file. The document of the header `bridge.h` of Bridge tel
 | `table_hash_fill` | The most fill of the hash of the tables of storage, in percent. |
 | `table_retry` | The rows that a table of storage asks for again, in percent of its last ask. |
 | `table_keep` | How many barriers in a row a table of storage stays with no row before storage frees it. At 1, the barrier that empties it frees it. |
-| `track_changes` | `true`: Bridge keeps a number for each column, for the terms of `BRIDGE_CHANGED`. `false`: it keeps none, and refuses those terms. |
+| `failure_gap` | The least milliseconds between two records of one failure, from 1 to 2147483647. `"none"`: Bridge writes a record for each failure. The presets of the tests give 1000. |
+| `track_changes` | `true`: Bridge keeps a number for each column, for the terms of `BRIDGE_CHANGED` and for `world.watch` of the inspector. `false`: it keeps none, and refuses those terms and `world.watch`. |
 | `rounds` | The most rounds of the run, from 0 to 4294967295. 0 is no limit. |
 | `live` | `false`: a quiet round ends the run. `true`: a quiet round does not end it. |
 
 Each key but `presets` is needed.
 `stack`, `observer_passes`, `table_growth`, `table_hash_fill`, `table_retry` and `table_keep` take a whole number from 1.
+`failure_gap` is an `int32_t` of Bridge, so the host refuses 0 and each value past 2147483647. The word `none` gives `BRIDGE_NONE`.
 Each key of `again` is a name of `phases`, and its cap is a whole number from 1 to 4294967295.
 Bridge refuses a value outside the range that it allows.
 
@@ -109,7 +116,7 @@ The table `[inspector]` sets the inspector of the world, which tools reach over 
 | --- | --- |
 | `socket` | `true`: the host serves the inspector on a socket of TCP. `false`: it opens no socket. |
 | `address` | The IPv4 address of the socket, such as `"127.0.0.1"`. |
-| `remote` | `true`: the address can be off the loopback, so other machines reach the world. `false`: the host refuses such an address. |
+| `remote` | `true`: the address can be off the loopback, so other machines reach the world. `false`: the host refuses such an address. A tool must name the host by its IPv4 address or `localhost`: another name gives the status 403, and so does a web page. |
 | `port` | The port of the socket, from 0 to 65535. At 0 the system gives a free port. |
 | `connections` | The most connections that the host holds at once. Others wait in the queue of the system. |
 | `requests` | The most requests that the host answers between 2 phases. |
@@ -144,11 +151,12 @@ Bridge states no order between modules, so a deployment with no pair unloads its
 | `[content] files` | The most files that the host looks at, from 1. |
 | `[content] depth` | How many levels of folders the host reads in a folder of `paths`, from 1. |
 | `[content] settle` | The milliseconds that the changes of the loaded modules wait for a later change, from 0. 0 is the default. |
+| `[content] gone` | The milliseconds that a file must be absent before its module unloads, from 0. 250 is the default. |
 | `[content.load] <identity>` or `all` | `true` loads the module, `false` does not. The key of an identity is over `all`. |
 | `[content.start] <backend>` | `"ask"`, `"load"` or `"leave"`: what the host does with a module that the first look finds. |
 | `[content.arrive] <backend>` | `"ask"`, `"load"` or `"leave"`: what the host does with a module that comes after the first look. |
 
-The host needs each key of this table, but `[content] ignore`, `[content] settle`, a key of an identity in `[content.load]`, and the settings of a backend.
+The host needs each key of this table, but `[content] ignore`, `[content] settle`, `[content] gone`, a key of an identity in `[content.load]`, and the settings of a backend.
 The host gives the settings of a backend to Bridge, which starts the backend with them.
 The backend refuses a setting that is missing or that it does not know, so the deployment states each one.
 The readme of a backend gives its settings.
@@ -180,9 +188,23 @@ Thus the lines of a look, the files that get room, the reloads and the unloads c
 It looks at `[content] files` files at most, and it does not read a file for which it has no room.
 Each time its room becomes full, it writes `too many files: <count> are looked at`.
 Each time a full room has room again, it writes `room again: each file is looked at`.
+
 At each round, it loads a new module and unloads the module of a removed file.
+
+A program that replaces a file can make it absent for a moment. So the module stays loaded until its file was absent for `[content] gone` milliseconds.
+When a look does not find the file, the host writes `missing: <file>: <identity>, for content.gone`, 1 time for each absence.
+A file that comes back in that time keeps its module, and changed bytes replace it. This is also true for a path of `paths` that names one file.
+
+A path of `paths` that is absent at the first look refuses the run. After it, a path that goes for good unloads its modules, and the run goes on.
+
+A path of `paths` can be there and not open. Its modules then stay, with no limit of time. The host writes `cannot read '<path>'` 1 time, and tries again at each round.
+The same is true for a folder in it that holds a loaded module. With no loaded module there, the host writes nothing, and reads the folder at the next change in the path.
+
+While such a folder does not open, a second folder of the path gives no line. The host also does not repeat a refused unload of the path.
+
+If Bridge refuses the unload of a module, for example in a stopped world, the module stays loaded. The host asks again after a later load, reload or unload worked.
 It replaces the module of a changed file only if the manifest states `reloadable=true` and the deployment states `hot_reload = true`.
-Else it keeps the old module, and writes why.
+Else it keeps the old module, and writes why. It also keeps it when the new file holds a module of another name.
 
 The host reloads the changed modules of a look as one list, all of them or none.
 So 2 modules that declare one type can change it together. A refused list keeps each old module running.
@@ -190,7 +212,7 @@ A list of more than one module needs backends that reload side by side, as BB-Wa
 
 The system can tell 2 files that a program wrote together in 2 rounds, for example on macOS.
 Thus a build that writes more than one module sets `[content] settle`.
-The changes then wait until that many milliseconds pass with no new change, and reload as one list. Each held change writes `held: <file>: <identity>, for content.settle`.
+The changes then wait until that many milliseconds pass with no new change, and reload as one list. A held change goes when its file gets other bytes. The wait also starts again when a changed file replaces nothing. Each held change writes `held: <file>: <identity>, for content.settle`.
 
 At its first look, the host reads every file of each path.
 After it, the system tells the host which entries of each folder of `paths` changed, and the host reads only those files.
@@ -205,7 +227,7 @@ The host never reads its own folder `<file>.d` as content, in a walk or in a wat
 The host reads no path that `[content] ignore` holds. Each time a look or `--show-config` skips such a path, the host writes `ignored: <path>`.
 This line is a debug record, of the level 7. The host writes it and counts it as a record of that level: `[records]`.
 
-For a path that the system does not watch, the host writes `cannot watch '<path>': read at each round` one time.
+For a path that the system does not watch, the host writes `cannot watch '<path>': read at each round`, one time for each time that the path comes.
 Then it reads that path at each round.
 A file that did not read is read again at each round, until it reads.
 On Linux, the system does not tell the changes that another machine makes on a network file system. On macOS, it can miss them.
@@ -313,9 +335,9 @@ A module states its manifest in its file, as words that each end with a zero byt
 | `reloadable=true` or `reloadable=false` | Needed. `true`: the host can replace the module while the run goes on. |
 | `settings=<names>` | The names of the settings, with a space between two names. |
 | `<key>=<value>` | The default of a key of the module, for example `scratch=65536` or `read=["game:Body"]`. |
-| `config.<name>=<value>` | The default of a setting. |
+| `config.<name>=<value>` | The default of a setting. An inline table, or a value with more than 32 levels of lists and inline tables, is read as a text. A module cannot state a path here with `{ path = "<path>" }`. |
 
-Only the identity has a limit of length. No other word of the manifest has one.
+All the words of a manifest, each with its zero byte, take at most 65536 bytes. No word but the identity has a limit of its own.
 The host refuses a word with no `=` after the first word. It does not read a word with a key that it does not know.
 
 It refuses a word that it reads if the manifest states its key twice.
@@ -352,6 +374,8 @@ Reading the deployment:
 - `refused: <file>:<line>: <key>: <why>`
 - `refused: <file>:<line>: <identity>: no module found is it`
 - `refused: <file>:<line>: presets: a list of files`
+- `refused: <file>:<line>: presets: more than 256 files`
+- `refused: <file>:<line>: a value with more than 32 levels`
 - `refused: <file>:<line>: again.<name>: not a name of phases`
 - `refused: <file>:<line>: order.unload_before: <module> and <module> make a cycle`
 - `refused: <file> names itself:`
@@ -384,8 +408,10 @@ Finding the modules:
 - `its manifest does not begin with who it is`
 - `its identity has more than 127 bytes`
 - `its manifest has a word with no zero byte at its end`
+- `its manifest has more than 65536 bytes`
 - `its manifest is empty`
 - `states no abi`
+- `missing: <file>: <identity>, for content.gone`
 - `unloaded: <identity>: <file> is gone`
 
 Loading a module:
@@ -409,6 +435,7 @@ Replacing a module:
 - `not replaced: <identity>: it does not say it can be`
 - `not replaced: <identity>: its hot_reload is false`
 - `not replaced: <file>: <identity> was refused`
+- `not replaced: <file>: <identity> is another module than <identity>`
 - `not replaced: <file>: <identity> <why>`
 - `not replaced: <file>: <identity>:`
 

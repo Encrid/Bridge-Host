@@ -10,6 +10,16 @@ The server keeps, for each client, the state that the client acked. For each ent
 The delta holds a mask of the fields that differ, then the value of each such field. The client decodes it onto the same acked state.
 The schedule then orders the entities of a client by priority, and fills the datagrams of one step under a budget of bytes.
 
+Relevancy and priority are the only filters. Each entity that a client sees has the `importance` of the server config, with no rate for each band of distance.
+The server sends a delta for each changed entity, with no replicated array for each client.
+No table maps the ids: *The ids*.
+
+| Not used | Add it only if |
+| --- | --- |
+| A rate for each band of distance | A profile shows that far entities take the budget that near ones need. |
+| A replicated array for each client, as Mass of Unreal sends | A host must speak the replication of Unreal to a server of Unreal. |
+| A table that maps the ids of the server to ids of the client | Bridge stops giving ranges of ids. |
+
 ## NET_FIELDS_MOST
 
 `NET_FIELDS_MOST`, 64, is the most fields of one layout. The mask of a delta has one bit for each field.
@@ -35,6 +45,17 @@ The schedule then orders the entities of a client by priority, and fills the dat
 A varint holds 7 bits in each byte, the low bits first. Each byte but the last has its high bit set.
 A difference is first zigzagged: 0 is 0, -1 is 1, 1 is 2, -2 is 3. A small change then costs 1 byte.
 
+## net_blend
+
+`enum net_blend` tells how the client blends a field, as *The blend* tells. It is the value of `net_field_t.blend`.
+
+| Value | Field | Blend |
+| --- | --- | --- |
+| `NET_BLEND_NONE`, 0 | Any field. | None: the newest value. |
+| `NET_BLEND_LINEAR`, 1 | A float, such as one axis of a position. | A straight mix. |
+| `NET_BLEND_ANGLE`, 2 | A float that holds an angle in degrees. | A mix on the short arc, then a wrap into 0 to below 360. |
+| `NET_BLEND_QUATERNION`, 3 | The first of 4 adjacent floats of one size: x, y, z and w. | A mix on the short way, then a normalize. |
+
 ## net_field_t
 
 `net_field_t` tells one field of the state of an entity.
@@ -45,6 +66,7 @@ A difference is first zigzagged: 0 is 0, -1 is 1, 1 is 2, -2 is 3. A small chang
 | `offset` | The first byte of the field in the state. |
 | `size` | The bytes of the field. |
 | `kind` | A value of `enum net_field_kind`. |
+| `blend` | A value of `enum net_blend`. 0: the client writes the newest value of the field. |
 | `pad` | Unused. |
 
 ## net_layout_t
@@ -68,7 +90,7 @@ The states are in the order of the bytes of the machine. Each target of the part
 | `id` | The id of the entity on the server. |
 | `last_sent` | The step of the last send of this entity to this client, or 0. |
 | `priority` | Set by `net_schedule`: `importance` times the steps since `last_sent`. |
-| `importance` | The importance of the type of the entity, from the host. |
+| `importance` | The importance of the entity, from the host. The server gives one importance to each entity: `importance` of `net_server_config_t`. |
 | `bytes` | The bytes of its delta. |
 | `datagram` | Set by `net_schedule`: the number of the datagram, from 0, `NET_HELD` or `NET_TOO_LARGE`. |
 | `pad` | Unused. |
@@ -105,6 +127,7 @@ The rounding uses only `floor`, `fmod` and exact operations, so each target give
 | No field, or more than `NET_FIELDS_MOST`. | `count is <count>: from 1 to <most>` |
 | A field of an unknown kind or of a size that its kind does not take. A float whose scale is not finite and above 0. | `field <index>: kind <kind> of <size> bytes, scale <scale>` |
 | A field that starts before the end of the field before it, or ends past the size. | `field <index>: bytes <start> to <end>, out of order or past <size>` |
+| A `blend` past `NET_BLEND_QUATERNION`, 1 or 2 on a field that is no float, or 3 with no 4 adjacent floats of one size. The 3 fields after a 3 have `blend` 0. | `field <index>: blend <blend>: 1 or 2 on a float, 3 on the first of 4 adjacent floats of one size, else 0` |
 
 ## net_delta_most
 
@@ -184,6 +207,37 @@ Thus the memory of the server is about clients times entities times the state ti
 
 The open counts each byte that it takes: the server or the client itself, each room, and the copy of `identity`. It counts each term in 128 bits.
 A server or a client past its `memory` is refused at the open, with the bytes in `why`.
+
+## The blend
+
+The blend is the ruling of the owner: a blend of 2 states of the server in the part, as a setting, off by default. It smooths the view toward the newest state of the server.
+
+With `blend` above 0, the client shows a smooth path to the newest state. The blend is for the view only: the newest state of the server stays the state of the client.
+The client keeps a shown record for each entity. Each apply moves it from the shown value toward the newest state, and writes it. The `blend` of each field tells the move:
+
+- 1, a position: `newest * (1 - blend) + shown * blend`. So at 0.25, the shown value keeps a quarter of its distance to the newest one.
+- 2, an angle in degrees: the arc from the newest to the shown angle is wrapped into -180 to 180. So the move takes the short arc. The result is wrapped into 0 to below 360. So 1 and a shown 359 give 0 at 0.5. A float of 4 bytes that rounds up to 360 is written as 0.
+- 3, a quaternion: when the dot product of the 2 quaternions is below 0, the shown one is flipped, since both give the same rotation. Then the mix of each part, and a normalize to unit length.
+- 0: the newest value. A count or an id has no blend, so each integer and each field of bytes takes 0.
+
+The mix is in doubles, in a form that stays finite for finite values. A float of 4 bytes is rounded once, at the write.
+
+Each apply moves the shown record, also an apply with no new state. A field is near when it is within `0.5 / scale` of the newest value, half a step of its quantization.
+The client writes the newest state exactly when each field of a blend of a type is near. It also does so when the mix leaves the stored bytes of each such field as they were.
+A mix can stop short of the newest value: when its step is below half a step of the float.
+
+The mix gives a quaternion of unit length. So a quaternion is near when each part is within `0.5 / scale` of the newest one scaled to length 1. Each quaternion is near a newest one of length 0.
+
+The entity is then settled, and an apply with no new state writes it no more. So the host calls `net_client_apply` once a frame, and each moved entity comes to rest on the newest state.
+The shown record moves only when the world takes the write. So a refused write and its retry move it once.
+
+A straight mix of a rotation is wrong: the angles 359 and 1 mix to 180, and a mixed quaternion is not of unit length. So mark an angle 2 and a quaternion 3, never 1.
+A blend above 0 with no field of a blend is refused at the open.
+
+An entity with 1 state, such as a new one, writes that state. A blend needs 2 kept states, so it needs `baselines` from 2.
+
+With a chain, the world holds the state that the steps run from. So an apply with a chain writes the newest state with no blend, also in a rollback and in each step that runs again. A predicting client smooths its view in the host.
+The open counts 2 records of each entity against `memory`: the shown record, and the next one that a write names.
 
 ## The order of the steps
 
@@ -287,6 +341,7 @@ It reads no byte past the length. A refused datagram leaves the states of the cl
 | `input_bytes` | The bytes of one input of the host, for the prediction. 0 keeps no input. |
 | `history` | How many steps of input the client keeps: 0 with no input, else from 1 to `NET_HISTORY_MOST`. |
 | `window` | How many steps a datagram can pass the newest step that the client took. 0 is `NET_REPLICA_WINDOW_DEFAULT`. A loss of more steps stops the replication. |
+| `blend` | The smoothing: from 0 to below 1. 0, the default, is off. *The blend* tells a value above 0. |
 
 ## net_datagram_t
 
@@ -314,7 +369,7 @@ It gives null on a fault. Then `why`, of `NET_WHY_MOST` bytes, holds the reason:
 - `the types take more than 4294967295 bytes`: the record of an entity holds at most 32 bits of bytes
 - `budget is <n>: the largest entry needs <n> bytes with its header`
 - `memory: <clients> clients, <count> entities and a record of <n> bytes take <n> bytes, past <memory>`
-- `no memory`
+- `no memory for <part>`: the first room that it could not take, such as `the server`, `the seats` or `the entry`
 
 The server needs `read_tick`, `find_type`, `read_changes`, `list_tables` and `read_column` of the world.
 
@@ -368,7 +423,12 @@ It gives null when the open fails. The faults of the shared config are those of 
 - `the world or the transport lacks a call of the client`
 - `the client names no module`
 - `input_bytes is <n> and history is <n>: both 0, or history from 1 to 4096`
+- `blend is <x>: from 0 to below 1`: a negative value, 1 or more, or not a number. The open does not clamp it.
+- `blend is <x> and baselines is <n>: a blend needs 2 baselines`
+- `blend is <x> and no field has a blend: mark the positions and the rotations`
 - `memory: <count> entities and a record of <n> bytes take <n> bytes, past <memory>`
+- `the states of <n> entities with <n> types are more than 4294967295 edits`: the client writes the states of all entities in 1 call
+- `no memory for <part>`, the first missing room of the client, such as `the client`, `the places` or `the blended records`
 
 The client needs `find_type`, `spawn_at` and `write` of the world, and `run` for a rollback.
 
@@ -410,7 +470,7 @@ A datagram from a peer other than `server` is dropped and counted. It gives 0, o
 It destroys each entity that ended, spawns each new one at the id of the server, then attaches each value, as the module `identity`.
 It gives 0. When the world or the chain refuses, it gives `NET_REFUSED`, and `why` tells the cause.
 
-With no `chain`, it writes at once. With a chain, it predicts. It restores the step of the newest state, writes, then runs each later step again.
+With no `chain`, it writes at once. With `blend` above 0, it also moves each entity that is not settled, as *The blend* tells. With a chain, it predicts. It restores the step of the newest state, writes, then runs each later step again.
 
 Only a datagram with an entry that the client kept moves that step. So a datagram of old entries only runs nothing again.
 The restored step is past the step of the last apply. So the image that it restores holds the writes of that apply.

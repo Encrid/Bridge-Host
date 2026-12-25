@@ -22,9 +22,12 @@ static const char *parse(const char *text, size_t size, manifest_t *m)
         end = get_word_end(text, at, size);
         if (end == size)
             return ("its manifest has a word with no zero byte at its end");
+        if (!manifest_fits(end + 1))
+            return ("its manifest has more than 65536 bytes");
         why = manifest_read_word(m, text + at, !at);
         at = end + 1;
     }
+    m->size = at;
     if (why)
         return (why);
     if (!m->identity[0])
@@ -50,16 +53,21 @@ const char *manifest_read(const unsigned char *bytes, size_t len,
 uint32_t manifest_get_value(const unsigned char *bytes, size_t len,
     const char *key, const char **value)
 {
-    size_t name = strlen(key);
     size_t at = 0;
     size_t left = 0;
-    const char *text = nullptr;
+
+    if (!manifest_find(bytes, len, &at, &left) || !left)
+        return (0);
+    return (manifest_count((const char *)bytes + at, left, key, value));
+}
+
+uint32_t manifest_count(const char *text, size_t left, const char *key,
+    const char **value)
+{
+    size_t name = strlen(key);
     size_t end = 0;
     uint32_t count = 0;
 
-    if (!manifest_find(bytes, len, &at, &left))
-        return (0);
-    text = (const char *)bytes + at;
     for (size_t word = 0; word < left && text[word]; word = end + 1) {
         end = get_word_end(text, word, left);
         if (end - word <= name || text[word + name] != '='

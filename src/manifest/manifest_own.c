@@ -26,6 +26,12 @@ static char *join_key(const manifest_module_t *m, const key_path_t *path)
     return (key);
 }
 
+static bool tell_lost(const manifest_module_t *m, const key_path_t *path)
+{
+    manifest_tell(m, MANIFEST_TOLD_NO_MEMORY, path, nullptr);
+    return (false);
+}
+
 static bool read_own(const manifest_module_t *m, const key_path_t *path,
     enum manifest_check check, manifest_value_t *v)
 {
@@ -35,12 +41,18 @@ static bool read_own(const manifest_module_t *m, const key_path_t *path,
 
     if (!key)
         return (false);
-    count = manifest_get_value(m->bytes, m->len, key, &raw);
-    if (count > 1)
-        manifest_tell(m, MANIFEST_TOLD_TWICE, path, nullptr);
+    if (!manifest_split(m))
+        return (tell_lost(m, path));
+    count = manifest_search(m, key, &raw);
     if (!count)
         return (manifest_give(check, v));
-    return (count == 1 && m->host->parse(m->host->ud, raw, v));
+    if (count > 1) {
+        manifest_tell(m, MANIFEST_TOLD_TWICE, path, nullptr);
+        return (false);
+    }
+    if (m->host->parse(m->host->ud, raw, v))
+        return (true);
+    return (tell_lost(m, path));
 }
 
 const manifest_value_t *manifest_find_own(const manifest_module_t *m,

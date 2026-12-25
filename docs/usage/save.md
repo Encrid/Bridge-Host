@@ -5,8 +5,8 @@ The library that saves a world of Bridge, or chosen entities, and loads it again
 ## Background
 
 A game keeps its world between 2 runs, and a tool moves entities from one world to another.
+To copy entities to another world, save them and load the save there with `SAVE_NEW_IDS`. To move them, also destroy each source. `docs/extern/save/bridge_host_save.h.md`, *save_load*, states why a move has no call of its own.
 This library holds the format and its checks, so each host of Bridge reads the saves of the others.
-
 
 ## Install
 
@@ -24,5 +24,5 @@ The header includes `bridge.h` and `bridge_abi.h` of Bridge for the reads, the w
 4. Call `save_load` with the bytes, the losses that the load may make, and the mode of the ids.
    A field that a new build drops is a loss. `lost` of the result names each one.
 
-`save_world_open` builds the types from the descriptions of Bridge. A reference field keeps its saved id until Bridge gives the kinds of a reference.
+`save_world_open` builds the types from the descriptions of Bridge. A field of the kind keep, clear or cascade takes the id that the load gives its entity: `docs/extern/save/bridge_host_save.h.md`, *save_load*.
 `docs/extern/save/bridge_host_save.h.md` tells each type, each message and the format.

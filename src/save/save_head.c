@@ -7,6 +7,15 @@
 
 #include "save.h"
 
+#if defined(BH_TEST_CUT_HASH) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_HASH is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_HASH
+constexpr bool SAVE_HASH_CHECKED = false;
+#else
+constexpr bool SAVE_HASH_CHECKED = true;
+#endif
+
 static int check_hash(save_load_t *l)
 {
     const save_in_t *in = &l->in;
@@ -16,7 +25,8 @@ static int check_hash(save_load_t *l)
         return (save_fail(l, "the save has %zu bytes, fewer than its head",
             in->len));
     memcpy(&hash, in->bytes + in->len - SAVE_HASH, SAVE_HASH);
-    if (hash != save_hash(in->bytes, in->len - SAVE_HASH))
+    if (SAVE_HASH_CHECKED
+        && hash != save_hash(in->bytes, in->len - SAVE_HASH))
         return (save_fail(l, "the hash of the save differs: it is damaged"));
     return (0);
 }

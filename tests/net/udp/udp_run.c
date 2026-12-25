@@ -65,6 +65,7 @@ static void print_peer(const udp_peer_t *p, const udp_plan_t *plan)
         agree = agree && p[i].hash == p[0].hash;
     }
     printf("agree: %s\n", agree ? "yes" : "no");
+    printf("sum: %llu\n", (unsigned long long)p[0].hash);
 }
 
 int udp_run(const udp_plan_t *plan)

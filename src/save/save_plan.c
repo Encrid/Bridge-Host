@@ -55,7 +55,8 @@ static bool take_ids(save_plan_t *p, const save_source_t *s)
     uint32_t kept = 0;
 
     for (uint32_t t = 0; t < p->types; t++)
-        total += s->count_rows(s->ud, t);
+        if (!save_add_rows(&total, s->count_rows(s->ud, t)))
+            return (false);
     p->ids = malloc(((size_t)total + 1) * sizeof(*p->ids));
     p->pairs = malloc(((size_t)total + 1) * sizeof(*p->pairs));
     for (uint32_t t = 0; p->ids && t < p->types; t++)

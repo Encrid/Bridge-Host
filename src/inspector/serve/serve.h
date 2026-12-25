@@ -38,6 +38,8 @@ struct inspector_server {
 
 void serve_close_slot(serve_slot_t *slot);
 
+bool serve_goes_on(bool open, bool whole);
+
 uint32_t serve_slot(inspector_server_t *v, serve_slot_t *slot, bool answer);
 
 #endif

@@ -14,19 +14,23 @@ This file does one look: it reads the content paths, meets the changed files, an
 
 Then `look` reads again each file that did not read, with `retry_unread`.
 It writes the line of a full room, and reloads the held changes with `reload_held`: `docs/intern/deployment/content_held.c.md`.
-Then it sorts the found files, and loads them.
+Then it takes the found files with `content_take_found`, and loads them.
+At its end, it asks again for the unloads that the host refused, with `content_unload_gone`: `docs/intern/deployment/content_end.c.md`.
+
+When a path fails, the look gives -1 and loads nothing. The files that it met keep the note `found`, and `content_left.c` counts them as work of the next look.
 
 `read_path` reads one path whole. It first clears the seen marks of the files of that path.
 Then it walks the path with `see_file`, and `drop_gone` drops the files of that path that the walk did not see.
+A loaded one can be only missing: `docs/intern/deployment/content_missing.c.md`.
 Thus a file of another path is not taken for gone.
 
 `see_file` finds the slot of a path first. A path with no slot is not read, and the look notes that the room is full.
 Then it reads the file by its name in its folder, with `os_folder_read_file` of mosl.
-It notes in `at` of the slot the content path that holds the file.
+It notes in `at` of the slot the content path that holds the file. It also clears `gone` and `until`, as the file is there again. `content_note_seen` does this.
 
 The bytes belong to the folder, so `read_file` copies them when it meets a file whose hash mark changed.
 It allocates one block for the `handed_t` and its bytes, so one `free` gives both back. An unchanged file costs no allocation.
-`order_files` sorts the found files by identity, then by path.
+A file that is a module sets the note `found` of its slot. A file that is no module any more clears it.
 
 ## A file that the system does not open
 
@@ -48,6 +52,7 @@ Each of the 2 lines counts as work of the look, so the run does not end on that 
 
 | Function | Result |
 | --- | --- |
+| `content_note_seen` | Notes that the walk of a path saw the file of a slot. |
 | `see_file` | Reads one file that a walk offers, and meets it. |
 | `read_path` | Reads one content path whole, and gives what `walk_path` gives. |
 | `look` | Does one look of a kind, and gives its work count, or -1 when a path fails. |

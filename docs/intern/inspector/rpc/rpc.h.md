@@ -8,11 +8,13 @@ This header gives the state of an inspector, and the state of one request.
 | `identity` | The module whose grants each change uses, or null when the inspector only reads. |
 | `tokens`, `tokens_most` | The room for the tokens of one request. |
 | `rows`, `rows_most` | The room for the rows of one call of the source. Each slot has the size of the largest row, `bridge_module_usage_row_t`. |
-| `places` | The place in the list of Bridge of each kept row of `world.systems` and `world.observers`. It holds `rows_most` items. |
-| `described`, `describe` | The room for the descriptions, and its size. The room for the answer, of `room` bytes, follows it in the same block. |
+| `places` | The place in the list of Bridge of each kept row of `world.systems` and `world.observers`, and the types of a table of `world.tables`. It holds `rows_most` items. |
+| `described`, `describe` | The room for the descriptions, and its free size. A value that a method takes from its top lowers `describe` until the method ends. The room for the answer, of `room` bytes, follows it in the same block. |
+| `describe_most` | The size of the room for the descriptions, from the config. A message of a limit names it. |
+| `pad` | Unused. |
 | `bytes` | The most bytes of a request. |
 | `page` | The default and the largest `most`. |
-| `fault` | The room for a message of an error that a method makes, such as the fault of a query. |
+| `fault` | The room for a message of an error that a method makes, such as the fault of a query or a limit. |
 
 | Field of `rpc_call_t` | Content |
 | --- | --- |

@@ -9,7 +9,7 @@ This library holds that view, so each host of Bridge shows a world with the same
 
 This release gives the query language, which turns a text into the terms of a query of Bridge.
 It also gives the protocol: requests of JSON-RPC 2.0, served in the process or over HTTP, and a server on a socket of TCP.
-The requests read the modules, the profile, the usage, the types, and the components of each entity.
+The requests read the modules, the profile, the usage, the types, the tables, the components of each entity, and the changes since a tick.
 
 ## Install
 
@@ -28,7 +28,8 @@ To serve the protocol:
 1. Open an inspector with `inspector_open`. Give it a source that wraps the functions of Bridge with the same names, for the world.
    The inspector is read only, unless `identity` of the config names the module that its changes write as.
 2. Between 2 phases, give each request that came to `inspector_answer`, and send the answer that it points to.
-3. Over HTTP, read the bytes of a connection with `inspector_http_read` first, and send the head of `inspector_http_write_head` before the answer.
+3. Over HTTP, read the bytes of a connection with `inspector_http_read` first. Then check the head with `inspector_http_is_host`: for false, answer with the status 403.
+   Send the head of `inspector_http_write_head` before the answer.
    Or open a server with `inspector_listen` of `bridge_host_inspector_serve.h`, and call `inspector_serve` between 2 phases.
    Bridge-Host does so when `[inspector] socket` is on: `docs/usage/host.md`, *The world*.
 

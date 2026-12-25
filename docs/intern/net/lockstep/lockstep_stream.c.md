@@ -11,7 +11,7 @@ A record stays in its ring while a reader needs it. The low mark is the first re
 - For the sums of another peer: the count of the sums of this peer.
 - For each stream that this peer sends: the ack of each peer that gets it.
 
-A record goes in only at `have`, and only while `have` is below the low mark plus `slots`. Else the put gives false, and a later datagram or call brings it again.
+A record goes in only at `have`, and only while `have` is below the low mark plus `slots`. That sum stops at 4294967295, the last count of a stream. Else the put gives false, and a later datagram or call brings it again.
 
 ## The compare
 

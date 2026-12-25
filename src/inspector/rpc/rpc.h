@@ -29,6 +29,8 @@ struct inspector {
     uint32_t bytes;
     uint32_t room;
     uint32_t describe;
+    uint32_t describe_most;
+    uint32_t pad;
     char fault[INSPECTOR_FAULT_MOST];
 };
 
@@ -61,6 +63,18 @@ rpc_run_t rpc_find_method(const rpc_call_t *call);
 
 int32_t rpc_refuse(rpc_call_t *call, int32_t code, const char *why);
 
+int32_t rpc_refuse_limit(rpc_call_t *call, const char *what,
+    const uint64_t counts[2], const char *setting);
+
+int32_t rpc_refuse_past(rpc_call_t *call, const char *what, uint64_t most,
+    const char *setting);
+
+int32_t rpc_refuse_rows(rpc_call_t *call, const char *what, uint64_t count);
+
+int32_t rpc_refuse_describe(rpc_call_t *call, uint64_t need);
+
+int32_t rpc_read_request(rpc_call_t *call, json_reader_t *r, size_t len);
+
 int32_t rpc_get_page(rpc_call_t *call, rpc_page_t *page);
 
 int32_t rpc_put_rows(rpc_call_t *call, const rpc_page_t *page,
@@ -80,6 +94,10 @@ int32_t world_run_types(rpc_call_t *call);
 int32_t world_run_type(rpc_call_t *call);
 
 int32_t world_run_entities(rpc_call_t *call);
+
+int32_t world_run_tables(rpc_call_t *call);
+
+int32_t world_run_watch(rpc_call_t *call);
 
 int32_t world_run_entity(rpc_call_t *call);
 

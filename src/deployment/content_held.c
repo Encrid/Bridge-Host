@@ -10,7 +10,7 @@ void hold_change(content_t *c, file_t *f, handed_t *now)
     free(f->next);
     f->next = now;
     c->changed_at = os_get_now();
-    if (c->dp->d.settle)
+    if (now && c->dp->d.settle)
         say("held: %s: %s, for content.settle\n", f->path,
             now->who.identity);
 }
@@ -68,6 +68,7 @@ int reload_held(content_t *c)
         if (!state_held(c, &list[i], &a[i], &made[i]))
             go = false;
     go = go && !c->bridge.reload(c->bridge.ud, a, held);
+    c->worked += go;
     for (uint32_t i = 0; list && i < held; i++) {
         if (made)
             state_free(&made[i]);

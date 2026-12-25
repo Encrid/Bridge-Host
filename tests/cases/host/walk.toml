@@ -627,7 +627,7 @@ library = "{bb_native}/bridge_native"
 name = "a folder of the content that does not open is left out of the walk"
 process = "command"
 run = ["{out}/bridge-host{exe}", "--show-config", "{case}/s.toml"]
-fail = { os_folder_open = 2 }
+fail = { os_folder_open = 6 }
 
 [case.claims]
 status = 0
@@ -719,7 +719,7 @@ library = "{bb_native}/bridge_native"
 name = "a content path of a file that finds no memory cannot be looked in"
 process = "command"
 run = ["{out}/bridge-host{exe}", "--show-config", "{case}/m.toml"]
-fail = { calloc = 11 }
+fail = { malloc = 256 }
 
 [case.claims]
 status = 1
@@ -790,7 +790,7 @@ library = "{bb_native}/bridge_native"
 name = "a folder whose list finds no memory for a name stops the look with its line"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { malloc = 253 }
+fail = { malloc = 260 }
 
 [case.claims]
 status = 1
@@ -821,7 +821,7 @@ fail = {}
 name = "a folder whose list finds no memory for its room stops the look with its line"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { realloc = 288 }
+fail = { realloc = 291 }
 
 [case.claims]
 status = 1

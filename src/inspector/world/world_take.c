@@ -95,10 +95,11 @@ int32_t world_take_value(world_t *wd, const world_type_t *t, int32_t token,
         return (0);
     if (kind == BRIDGE_STRUCT)
         return (take_struct(wd, t, token, out));
+    if ((kind != BRIDGE_ENUM && kind != BRIDGE_BITMASK)
+        || !world_is_whole(t->d->declaration.size))
+        return (world_bad(wd));
     if (kind == BRIDGE_BITMASK)
         return (take_bits(wd, t, token, out));
-    if (kind != BRIDGE_ENUM || t->d->declaration.size - 1 > 7)
-        return (world_bad(wd));
     code = take_constant(wd, t, token, &value);
     if (!code)
         memcpy(out, &value, t->d->declaration.size);

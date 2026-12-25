@@ -10,15 +10,13 @@
 static bool check_texts(save_world_t *w)
 {
     uint32_t count = 0;
-    bool deep = false;
+    uint64_t steps[2] = {};
 
     for (uint32_t i = 0; i < w->type_count; i++) {
-        count = save_list_fields(&w->types[i], nullptr, &deep,
-            SAVE_LISTS);
-        if (deep)
-            return (save_world_fail(w, "a type nests more than 8 types deep"));
+        count = save_count_type(&w->types[i], steps);
         if (count == SAVE_NONE)
-            return (save_world_fail(w, SAVE_BAD));
+            return (save_world_fail(w, save_is_deep(&w->types[i])
+                ? "a type nests more than 8 types deep" : SAVE_BAD));
         if (count > w->text_most)
             w->text_most = count;
     }

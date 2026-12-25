@@ -16,6 +16,11 @@ It also holds `world` and `view`, the whole world and its view that `deploy_open
 A `pair_asked_t` asks `config_states_pair` for one pair under one of the 2 keys of `ORDER_KEYS`.
 
 A `watch_t` holds the watch of one content path, and tells if the path is a file: `src/deployment/content_watch.c`.
+It also tells if the last read failed, if a read ever worked, and if a file is missing.
+Its `shut` tells that the path, or a folder in it, stays closed, and `told` that the line for it is written.
+Its `lost` tells that the watch ended with the path.
+A `file_t` is the slot of 1 file. `loaded`, `refused`, `left` and `gone` tell what became of its module: `content_end.c.md` and `content_give.c.md`.
+
 A `handed_t` keeps the bytes of a file together with the manifest that the host read from them.
 A `held_t` names a backend, its library path, its start rule and its arrive rule, and the array of its settings. The `arrive` choices are the values of those rules.
 A `stating_t` carries the config, the module, the prefix of the lines, and the `made_t` while the library states a module.

@@ -54,6 +54,8 @@ int inspector_http_read(const char *bytes, size_t len, size_t body_most,
         return (INSPECTOR_HTTP_MORE);
     if (check_line(bytes, head, h))
         return (-1);
+    if (http_is_foreign(bytes, head))
+        return (refuse(h, 403));
     if (http_read_length(bytes, head, &length))
         return (refuse(h, 411));
     if (length > body_most)

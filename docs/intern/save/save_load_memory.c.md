@@ -7,6 +7,6 @@ This file holds the memory of one load: it takes the rooms, then frees them.
 
 | Function | Result |
 | --- | --- |
-| `take_tail(l)` | Takes the value of the world, the references and the heads of now. Then it takes the items of a row, and the saved set for an item. Gives false when no memory is left. |
+| `take_tail(l)` | Takes the value of the world, the references, the heads of now and the saved list of each one. Then it takes the items of a row, and the saved set for an item. Gives false when no memory is left. |
 | `save_take_memory(l)` | Takes the lists and the saved value on the first call, and the rooms of `take_tail` on the second. |
 | `save_free_load(l)` | Frees each room of the load. |

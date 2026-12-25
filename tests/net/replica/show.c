@@ -27,10 +27,20 @@ void rig_world(rig_t *r, uint32_t client)
 
     if (!e)
         printf("client %u: none\n", client);
-    for (; e; e = next_one(f, (uint32_t)e->id))
-        printf("client %u: %u.%u hp %d x %g mark %u table %u\n", client,
-            (uint32_t)e->id, (uint32_t)(e->id >> 32), e->body.hp,
-            (double)e->body.x, e->mark, e->table);
+    for (; e; e = next_one(f, (uint32_t)e->id)) {
+        if (r->wide)
+            printf("client %u: %u.%u wide %g\n", client, (uint32_t)e->id,
+                (uint32_t)(e->id >> 32),
+                rig_read_float(&e->body, sizeof(double)));
+        else if (r->rot)
+            printf("client %u: %u.%u rot %g x %g\n", client, (uint32_t)e->id,
+                (uint32_t)(e->id >> 32),
+                rig_read_float(&e->body.hp, sizeof(float)), (double)e->body.x);
+        else
+            printf("client %u: %u.%u hp %d x %g mark %u table %u\n", client,
+                (uint32_t)e->id, (uint32_t)(e->id >> 32), e->body.hp,
+                (double)e->body.x, e->mark, e->table);
+    }
 }
 
 void rig_world_all(rig_t *r, const char *arg)
@@ -69,15 +79,17 @@ bool rig_show_op(rig_t *r, const char *op, const char *arg)
     if (!strcmp(op, "counts"))
         rig_counts(r);
     if (!strcmp(op, "forge") || !strcmp(op, "forgeacks"))
-        rig_forge(r, op[5] == 'a');
+        rig_fuzz(r, op[5] == 'a', arg);
     if (!strcmp(op, "inject"))
         rig_inject(r, arg);
     if (!strcmp(op, "sfault"))
         r->world.fault = n;
     if (!strcmp(op, "flood") || !strcmp(op, "sflood"))
         rig_flood(r, *op == 's' ? PIPE_SERVER : 0, n);
+    if (!strcmp(op, "ref") || !strcmp(op, "refs"))
+        rig_ref(r, op[3] == 's', arg);
     return (!strcmp(op, "counts") || !strcmp(op, "forge")
         || !strcmp(op, "forgeacks") || !strcmp(op, "inject")
         || !strcmp(op, "sfault") || !strcmp(op, "flood")
-        || !strcmp(op, "sflood"));
+        || !strcmp(op, "sflood") || !strcmp(op, "ref") || !strcmp(op, "refs"));
 }

@@ -1,0 +1,23 @@
+code = ["tests/build/stale_rule.py", ".toolchain/tools/test.py"]
+
+# The stale rule: for drawn build folders and parts, stale_removed removes each output that no artifact makes, and
+# keeps each output of an artifact of each part, each beside file, and each other file. It also removes each file of
+# the list of the run before that no artifact makes, and in a run of fail each output out of its scope. A case that
+# names a removed artifact then finds no file.
+[[case]]
+name = "the stale rule"
+run = ["{python}", "{root}/tests/build/stale_rule.py", "{root}", "{seeds}", "{case}"]
+alone = true
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "stale-each-output-of-no-artifact-is-removed-and-a-case-that-names-one-finds-no-file", in = "kept", claims = { matches = ["the stale rule, kept: [0-9]+ seeds, 0 fail in 0 seeds, reach: [1-9][0-9]* removed, [1-9][0-9]* in the folder of an artifact, [1-9][0-9]* listed removed, [1-9][0-9]* seeds with a scope, [1-9][0-9]* outputs kept, [1-9][0-9]* of variants, [1-9][0-9]* of other parts, [1-9][0-9]* beside, [1-9][0-9]* other files kept"], line = ["the stale rule, kept: whole_of gives the configuration of the project: yes", "the stale rule, kept: a case that names a removed artifact finds no file in each seed: yes"] }, false = "none" },
+    { name = "stale-a-run-that-removes-no-output-fails-the-rule", in = "none", claims = { line = ["the stale rule, none: fails in at least 1 seed: yes"] }, false = "kept" },
+    { name = "stale-a-run-that-removes-the-outputs-of-artifacts-fails-the-rule", in = "made", claims = { line = ["the stale rule, made: fails in at least 1 seed: yes"] }, false = "kept" },
+    { name = "stale-a-run-that-looks-only-in-the-top-folder-fails-the-rule", in = "top", claims = { line = ["the stale rule, top: fails in at least 1 seed: yes"] }, false = "kept" },
+    { name = "stale-a-run-that-finds-no-variant-fails-the-rule", in = "variants", claims = { line = ["the stale rule, variants: fails in at least 1 seed: yes"] }, false = "kept" },
+    { name = "stale-a-run-of-part-that-takes-the-config-of-its-part-fails-the-rule", in = "part", claims = { line = ["the stale rule, part: fails in at least 1 seed: yes"] }, false = "kept" },
+    { name = "stale-a-run-that-drops-the-beside-files-fails-the-rule", in = "beside", claims = { line = ["the stale rule, beside: fails in at least 1 seed: yes"] }, false = "kept" },
+    { name = "stale-a-run-that-reads-no-list-of-the-run-before-fails-the-rule", in = "listed", claims = { line = ["the stale rule, listed: fails in at least 1 seed: yes"] }, false = "kept" },
+    { name = "stale-a-run-of-fail-that-keeps-the-outputs-out-of-its-scope-fails-the-rule", in = "scope", claims = { line = ["the stale rule, scope: fails in at least 1 seed: yes"] }, false = "kept" },
+]

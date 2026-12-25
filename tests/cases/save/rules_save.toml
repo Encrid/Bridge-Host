@@ -1,0 +1,76 @@
+code = ["include/save/**", "src/save/**", "tests/save/**", "tests/save_rules/**", "tests/save_rules_cut/**", "tests/save_rules_small/**"]
+
+[[case]]
+name = "the rules of the save and the load over generated worlds"
+run = ["{out}/save-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "a save and a load, with kept ids and with new ids, keep each value, text, list item and toggle bit of a generated world, and the write is exact and deterministic", in = "roundtrip", claims = { matches = ["rule roundtrip: [0-9]+ seeds pass"], line = ["status 0"] }, false = "roundtrip spoil" },
+    { name = "a save of 1 to 3 chosen ids holds each value of them, no other id and no singleton", in = "only", claims = { matches = ["rule only: [0-9]+ seeds pass"], line = ["status 0"] }, false = "only all" },
+    { name = "a load of a cut or flipped save is refused, a flipped one for its hash, and leaves the target unchanged, and bytes past the length never change the result", in = "damage", claims = { matches = ["rule damage: [0-9]+ seeds pass"], line = ["status 0"] }, false = "damage none" },
+    { name = "a load with new ids gives each reference to a saved entity, also inside a struct, the new id of that entity, and a load with kept ids keeps it; each reference outside the save loads as 0, and the cut counts it and names its field", in = "remap", claims = { matches = ["rule remap: [0-9]+ seeds pass"], line = ["status 0"] }, false = "remap lost" },
+    { name = "a description of generated structs lists each text at its place, and one with a field past the end of its struct is refused, also of a struct of size 0", in = "inside", claims = { matches = ["rule inside: [0-9]+ seeds pass"], line = ["status 0"] }, false = "inside wrong" },
+    { name = "a type that states more texts than its bytes hold is refused", in = "heads", claims = { matches = ["rule heads: [0-9]+ seeds pass"], line = ["status 0"] }, false = "heads wrong" },
+    { name = "an array of any count of structs with no text is taken, and the text after it keeps its place", in = "arrays", claims = { matches = ["rule arrays: [0-9]+ seeds pass"], line = ["status 0"] }, false = "arrays wrong" },
+    { name = "a load passes when the list names each generated loss, and refuses a loss that the list lacks, and a text of losses that can be cut", in = "losses", claims = { matches = ["rule losses: [0-9]+ seeds pass"], line = ["status 0"] }, false = "losses wrong" },
+    { name = "a text of losses with a bad separator or no last quote is refused", in = "quotes", claims = { matches = ["rule quotes: [0-9]+ seeds pass"], line = ["status 0"] }, false = "quotes whole" },
+    { name = "a save of more than 4294967295 rows is refused", in = "rows", claims = { matches = ["rule rows: [0-9]+ seeds pass"], line = ["status 0"] }, false = "rows wrong" },
+    { name = "the tables of a world give a type the sum of their rows, and a sum past 4294967295 is refused", in = "tables", claims = { matches = ["rule tables: [0-9]+ seeds pass"], line = ["status 0"] }, false = "tables wrong" },
+    { name = "a value whose items pass 4294967295 bytes is refused, and one with few items gets each item", in = "items", claims = { matches = ["rule items: [0-9]+ seeds pass"], line = ["status 0"] }, false = "items wrong" },
+]
+
+[[case]]
+name = "the rules of the steps of a save and a load, with a limit of 65536 steps"
+run = ["{out}/save-rules-small{exe}", "{seeds}", "65536"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+claims = { status = 0 }
+rows = [
+    { name = "the 1 to 4 types of a save, and those of a load, are refused exactly when their walks take 65537 steps or more together", in = "paths", claims = { matches = ["rule paths: [0-9]+ seeds pass"], line = ["status 0"] }, false = "paths wrong" },
+    { name = "the 1 to 4 types of a save are refused exactly when the walks for their references take 65537 steps or more together", in = "refs", claims = { matches = ["rule refs: [0-9]+ seeds pass"], line = ["status 0"] }, false = "refs wrong" },
+]
+
+[[case]]
+name = "the rules of the steps of a save and a load, with the limit of 67108864 steps that the library has"
+run = ["{out}/save-rules{exe}", "{seeds}"]
+seeds = [1, 2]
+alone = true
+claims = { status = 0 }
+rows = [
+    { name = "with the true limit, the 1 to 4 types of a save, and those of a load, are refused exactly when their walks take 67108865 steps or more together", in = "paths", claims = { matches = ["rule paths: [0-9]+ seeds pass"], line = ["status 0"] }, false = "paths wrong" },
+    { name = "with the true limit, the 1 to 4 types of a save are refused exactly when the walks for their references take 67108865 steps or more together", in = "refs", claims = { matches = ["rule refs: [0-9]+ seeds pass"], line = ["status 0"] }, false = "refs wrong" },
+]
+
+[[case]]
+name = "each cut of the save fails its rule"
+run = ["{out}/save-rules-cut{exe}", "{seeds}", "65536"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "when the hash check of the load is cut, the damage rule fails", in = "damage", claims = { matches = ["seed [0-9]+: a damaged save loads"], line = ["status 1"], lacks = ["rule damage: "] }, false = "roundtrip" },
+    { name = "when the set of the toggle bit of the load is cut, the roundtrip rule fails", in = "roundtrip", claims = { matches = ["seed [0-9]+: a toggle bit does not round-trip"], line = ["status 1"], lacks = ["rule roundtrip: "] }, false = "rows" },
+    { name = "when the filter of chosen ids of the save is cut, the only rule fails", in = "only", claims = { matches = ["seed [0-9]+: the save holds another id"], line = ["status 1"], lacks = ["rule only: "] }, false = "remap" },
+    { name = "when the remap of a reference of the load is cut, the remap rule fails", in = "remap", claims = { matches = ["seed [0-9]+: a reference does not name the loaded entity of its saved id"], line = ["status 1"], lacks = ["rule remap: "] }, false = "inside" },
+    { name = "when a struct may hold a field past its end, the inside rule fails", in = "inside", claims = { matches = ["seed [0-9]+: a struct with a field past its own end is taken"], line = ["status 1"], lacks = ["rule inside: "] }, false = "heads" },
+    { name = "when the count of the lists has no limit, the heads rule fails", in = "heads", claims = { matches = ["seed [0-9]+: a type is not refused for more texts than it has room"], line = ["status 1"], lacks = ["rule heads: "] }, false = "arrays" },
+    { name = "when each struct with no list of an array is walked, the arrays rule fails", in = "arrays", claims = { matches = ["seed [0-9]+: an array of many structs with no list is refused"], line = ["status 1"], lacks = ["rule arrays: "] }, false = "paths" },
+    { name = "when the steps of a walk have no limit, the paths rule fails", in = "paths cut limit", claims = { matches = ["seed [0-9]+: the types of a (save|load) are not refused for their many steps"], line = ["status 1"], lacks = ["rule paths: "] }, false = "losses" },
+    { name = "when each type has a limit of its own, the paths rule fails", in = "paths cut types", claims = { matches = ["seed [0-9]+: the types of a (save|load) are not refused for their many steps"], line = ["status 1"], lacks = ["rule paths: "] }, false = "losses" },
+    { name = "when a long name takes no more steps, the paths rule fails", in = "paths cut names", claims = { matches = ["seed [0-9]+: the types of a (save|load) are not refused for their many steps"], line = ["status 1"], lacks = ["rule paths: "] }, false = "losses" },
+    { name = "when the walks for the references have no limit, the refs rule fails", in = "refs cut limit", claims = { matches = ["seed [0-9]+: the types of a save are not refused for their many references"], line = ["status 1"], lacks = ["rule refs: "] }, false = "losses" },
+    { name = "when each type has a limit of its own for its references, the refs rule fails", in = "refs cut types", claims = { matches = ["seed [0-9]+: the types of a save are not refused for their many references"], line = ["status 1"], lacks = ["rule refs: "] }, false = "losses" },
+    { name = "when the load reads a text of losses that Bridge cut, the losses rule fails", in = "losses", claims = { matches = ["seed [0-9]+: a loss that no list names loads"], line = ["status 1"], lacks = ["rule losses: "] }, false = "quotes" },
+    { name = "when the load skips the bytes of a separator with no look, the quotes rule fails", in = "quotes", claims = { matches = ["seed [0-9]+: a text of losses with a bad separator loads"], line = ["status 1"], lacks = ["rule quotes: "] }, false = "rows" },
+    { name = "when the sum of the rows wraps, the rows rule fails", in = "rows", claims = { matches = ["seed [0-9]+: a save of more than 4294967295 rows is taken"], line = ["status 1"], lacks = ["rule rows: "] }, false = "items" },
+    { name = "when the sum of the rows wraps, the tables rule fails", in = "tables", claims = { matches = ["seed [0-9]+: the rows of the tables of a type have another sum"], line = ["status 1"], lacks = ["rule tables: "] }, false = "items" },
+    { name = "when the bytes of a value have no limit, the items rule fails", in = "items", claims = { matches = ["seed [0-9]+: a value of more than 4294967295 bytes (is taken|gives another reason)"], line = ["status 1"], lacks = ["rule items: "] }, false = "damage" },
+]
+
+[[case]]
+name = "when the map of the lists of the load is cut, the roundtrip rule fails"
+process = "script"
+run = ["{out}/save-rules-nolists{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+stdin = "roundtrip\n"
+claims = { status = 0, matches = ["seed [0-9]+: the items of a list or of a text do not round-trip"], line = ["status 1"], lacks = ["rule roundtrip: "] }
+false = { run = ["{out}/save-rules{exe}", "{seeds}"] }

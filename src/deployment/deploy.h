@@ -91,17 +91,29 @@ enum replaced : uint8_t {
 typedef struct {
     os_watch_t *w;
     bool file;
+    bool unread;
+    bool read;
+    bool missing;
+    bool shut;
+    bool told;
+    bool lost;
 } watch_t;
 
 typedef struct {
     char *path;
     uint64_t mark;
+    uint64_t asked;
+    uint64_t until;
     handed_t *of;
     handed_t *next;
     uint32_t at;
     bool loaded;
     bool seen;
     bool unread;
+    bool found;
+    bool refused;
+    bool left;
+    bool gone;
 } file_t;
 
 struct deploy_content {
@@ -111,15 +123,15 @@ struct deploy_content {
     file_t **found;
     watch_t *watches;
     uint64_t changed_at;
+    uint64_t worked;
     bool full;
+    bool unstarted;
     int failed;
 };
 
 typedef struct deploy_content content_t;
 
 typedef struct {
-    file_t **found;
-    int count;
     int did;
     uint32_t whole;
     bool full;
@@ -138,6 +150,7 @@ typedef struct {
     content_t *c;
     see_fn *see;
     void *ud;
+    uint32_t at;
 } walk_t;
 
 typedef struct {
@@ -252,6 +265,9 @@ void content_free(content_t *c);
 
 [[nodiscard]] bool walk_name(const char *path, see_fn *see, void *ud);
 
+[[nodiscard]] int walk_file(content_t *c, uint32_t at, see_fn *see,
+    void *ud);
+
 [[nodiscard]] bool list_folder(os_folder_t *in, listing_t *l);
 
 void free_listing(listing_t *l);
@@ -270,6 +286,23 @@ void see_file(void *ud, const char *path, os_folder_t *in,
 [[nodiscard]] int look_path(content_t *c, enum deploy_look kind,
     seeing_t *s);
 
+[[nodiscard]] int content_take_left(content_t *c);
+
+[[nodiscard]] enum deploy_look content_start_look(const content_t *c,
+    enum deploy_look kind);
+
+[[nodiscard]] bool content_is_unread(int read);
+
+[[nodiscard]] bool content_is_gone(const file_t *f, uint32_t at);
+
+[[nodiscard]] bool content_is_missing(content_t *c, file_t *f);
+
+void content_note_seen(file_t *f, uint32_t at);
+
+void content_keep(content_t *c, uint32_t at, const char *folder);
+
+[[nodiscard]] int content_take_found(content_t *c);
+
 void retry_unread(content_t *c, seeing_t *s);
 
 void stop_watches(content_t *c);
@@ -278,7 +311,25 @@ void stop_watches(content_t *c);
 
 [[nodiscard]] bool keep_path(file_t *f, const char *path);
 
-void drop_gone(content_t *c, look_t *lk);
+bool content_drop(content_t *c, file_t *f);
+
+void content_undo(file_t *f);
+
+void drop_gone(content_t *c, look_t *lk, uint32_t at);
+
+[[nodiscard]] bool content_has_name(const file_t *f, const char *who);
+
+void content_forget(content_t *c, file_t *f);
+
+void content_forget_name(content_t *c, const char *who);
+
+[[nodiscard]] bool content_unload(content_t *c, file_t *f);
+
+[[nodiscard]] int content_unload_gone(content_t *c, int did);
+
+void content_give(content_t *c, file_t *f, const bridge_artifact_t *a);
+
+void content_wake(content_t *c, const char *who);
 
 [[nodiscard]] bool meet(content_t *c, file_t *f, const char *path,
     handed_t *now);

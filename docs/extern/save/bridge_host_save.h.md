@@ -5,7 +5,7 @@ A host links `save.a`, and gives the world through callbacks. The part opens no 
 
 ## The format
 
-Each number is little endian, of a fixed width. A name is a count of 4 bytes, then its bytes, with no zero.
+Each number is little endian, of a fixed width. Each name is in a description of `bridge_describe`.
 
 | Part | Content |
 | --- | --- |
@@ -29,6 +29,9 @@ The bit of a toggle is 1 byte, 0 or 1. A row of another storage has no bit.
 The place of the singleton entity, id 0, is `UINT32_MAX`. A tag holds no field: its row tells only that the entity has it.
 The order is fixed, so a world saved 2 times gives equal bytes.
 
+The save is binary only. A person reads a saved world through the inspector, as JSON.
+A text form is not used. Add it only if a game needs saves that a person merges: that is a format of content, not a save.
+
 ## SAVE_VERSION
 
 `SAVE_VERSION`, 1, is the version that this library writes and reads. A load refuses each other version.
@@ -43,7 +46,8 @@ The order is fixed, so a world saved 2 times gives equal bytes.
 
 ## SAVE_LOST_MOST
 
-`SAVE_LOST_MOST`, 240, is the most bytes of the text of the losses of one type, with its ending zero.
+`SAVE_LOST_MOST`, 240, is the room for the text of the losses of one type, with its ending zero.
+Bridge cuts a longer text at 239 bytes. So a text of 239 bytes can lack a loss, and the load refuses it. A text of 238 bytes or fewer is complete.
 
 ## SAVE_NONE
 
@@ -65,7 +69,7 @@ The order is fixed, so a world saved 2 times gives equal bytes.
 | Field | Content |
 | --- | --- |
 | `described` | The descriptions: the first is of the type. The others are of each struct, enum and bitmask that the type holds, at any depth. |
-| `described_count` | The count of `described`, 1 or more. |
+| `described_count` | The count of `described`, 1 or more: *The limits of a type*. |
 | `pad` | Unused. |
 
 The kind, the storage, the size and the fields come from the first description.
@@ -230,13 +234,34 @@ They are in `docs/extern/inspector/bridge_host_inspector.h.md`, *Messages of the
 - `Bridge refused a spawn: its sink tells why`
 - `Bridge refused a list of edits: its sink tells why`
 
+## The limits of a type
+
+A save and a load check the descriptions of a type before they use them. A type that breaks a limit is a bad description:
+
+- Each list, text, reference and struct field, with all its items, ends inside its struct. This also holds for a struct of size 0.
+- A type holds at most 1 list, text or reference for each 8 bytes of its value.
+- A type nests at most 8 types.
+- The walks of all types of a save for their lists and texts take at most 67108864 steps. The walks for their references have the same limit.
+
+A walk visits each struct field at each path, and each item of an array of structs. When an item holds no place, the walk skips the rest of the array.
+A visit takes 1 step for each field of the struct. A struct field or a list field also takes 1 step for each type of the description. Each 64 bytes of its type name add as many again.
+
+A load uses only the reference fields of the types of the world. So it does not check those of a saved type.
+It gives each type of the world a limit of steps of its own.
+
+No limit holds for the rows. For each row, Bridge reads the descriptions of the saved type again, so a forged save can take a long time to load.
+
 ## save_size
 
-`save_size` gives the bytes of the save of `s`, or 0 when no memory is left.
+`save_size` gives the bytes of the save of `s`. It gives 0 in these cases:
+
+- no memory is left,
+- a description is bad: *The limits of a type*,
+- the source has more than 4294967295 rows.
 
 ## save_write
 
-`save_write` writes the save of `s` into `bytes`, and gives its count. It gives 0 when `len` is too small, or when no memory is left.
+`save_write` writes the save of `s` into `bytes`, and gives its count. It gives 0 when `len` is too small, or when `save_size` gives 0.
 
 ## save_load
 
@@ -245,10 +270,10 @@ They are in `docs/extern/inspector/bridge_host_inspector.h.md`, *Messages of the
 The load meets a changed type through `relay`, the rule of a reload of a module:
 
 - The relay finds each field by its name, in each struct at each depth. A field of the world that the save lacks is zero.
-- A saved field that the world lacks is a loss, named by the relay: `'game:Body.at.z'`. So is a saved array longer than the array of the world.
+- A saved field that the world lacks is a loss, named by the relay: `'game:Body.at.z'`. So is a saved array longer than the array of the world. Bridge cuts such a name at 199 bytes.
 - A renamed field keeps its value when its descriptor states the old name: `bridge_schema.h` of Bridge tells how. With no old name, it is a loss of that name, and its new field is zero.
 - A field of another type, as a wider integer, refuses the load. The relay tells the reason in the sink of Bridge.
-- An enum or a bitmask keeps its value when each of its constants keeps its value, even on a wider integer.
+- An enum or a bitmask keeps its value when it has the same width and each saved constant keeps its value. Another width, or a constant gone or with another value, refuses the load.
 - A saved type missing from the world is a loss, by its name. A toggle saved with a row off also is, when the world stores it otherwise.
 - Each loss must be in `losses`, and each name of `losses` must be a loss. `lost` gives each loss of the load.
 
@@ -262,6 +287,20 @@ A field of a reference kind holds an entity id, which the load sets after the re
 The load calls the relay on a zero value of each saved type with rows, before its first spawn. It thus knows each loss before it writes.
 The load checks the whole save, the types, the losses and the ids before its first spawn. Thus each fault of the save writes nothing.
 A refusal of the target stops the load: the spawns and the values before it stay.
+
+Before the first row of each such type, it also calls `relay` 1 time for each list and text of the saved type. In that value only 1 head is not zero: `at` is 0 and `count` is 1.
+`lost` is null in these calls, and the head of now with a count of 1 is the field that the list goes to. So a `relay` of a host carries a head as `bridge_relay` does.
+
+The load relays each field, also of a type whose layout did not change. Each load makes its own map of ids.
+A copy of entities into another world is a save and a load with `SAVE_NEW_IDS`, which remaps each reference.
+A move is that copy, then a destroy of each source, so it has no call of its own: Minimal.
+
+| Not used | Why | The condition that brings it back |
+| --- | --- | --- |
+| One copy of a column for a type whose layout did not change | The load has one path for each type, the relay, and no second path to keep. | A profile shows that the relay costs more than that copy. |
+| One map of ids across loads, as the `continuous_loader` of EnTT | Each load keeps no state after it, so the same save and world give the same ids. The needs are Deterministic and Minimal. | A game loads parts of one world again and again, such as the sections of a level. |
+| A filter of the types of a save, as the `WorldFilter` of Bevy | The caller gives `save_source_t`, so a wrapper of `count_types` and `get_type` filters the types with no change to the save. The needs are Extensible and Minimal. | A game needs a filter of types that a wrapper of `save_source_t` cannot give. |
+| A copy or a move between two worlds, as `CopyEntitiesFrom` and `MoveEntitiesFrom` of Unity | A save and a load with `SAVE_NEW_IDS` give the copy, and a destroy of each source gives the move. The need is Minimal. | A profile shows that a save and a load cost more than a copy of the rows. |
 
 ## Messages
 
@@ -278,7 +317,8 @@ A refusal of the target stops the load: the spawns and the values before it stay
 - `type <n> of the save has a bad description`
 - `the target gave a bad description of <type>`
 - `<type> does not carry to the layout of the world`
-- `the losses of <type> pass 239 bytes of text`
+- `the items of a list of <type> do not carry to the layout of the world`
+- `the losses of <type> pass 238 bytes of text`
 - `the losses of <type> do not read: <text>`
 - `a loss that the list lacks: <name>`
 - `the list names <name>, which the load does not lose`
@@ -286,4 +326,5 @@ A refusal of the target stops the load: the spawns and the values before it stay
 - `the ids of the save are not in order`
 - `the target made <n> of the <n> entities`
 - `the target refused a value`
+- `the items of a value pass 4294967295 bytes`
 - `the target refused the end of the load`

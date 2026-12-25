@@ -17,13 +17,14 @@ rows = [
     { name = "a content that finds no memory for itself is refused", in = "+refuse calloc=12 content {case}/c.toml yes", claims = { line = ["no content", "status 1"] }, false = "content {case}/c.toml yes" },
     { name = "a held change that finds no memory for its list of reloads is refused, and the old module stays", in = "+refuse calloc=39 content {case}/c.toml yes {case}/spare/swap2.wasm {case}/mods/swap.wasm", claims = { has = ["bridge-host:swap@1.0.0 was refused"], line = ["again 1", "failed 1"], lacks = ["bridge reload"] }, false = "content {case}/c.toml yes {case}/spare/swap2.wasm {case}/mods/swap.wasm" },
     { name = "a held change that finds no memory for the statements of its reloads is refused, and the old module stays", in = "+refuse calloc=40 content {case}/c.toml yes {case}/spare/swap2.wasm {case}/mods/swap.wasm", claims = { has = ["bridge-host:swap@1.0.0 was refused"], line = ["again 1", "failed 1"], lacks = ["bridge reload"] }, false = "content {case}/c.toml yes {case}/spare/swap2.wasm {case}/mods/swap.wasm" },
+    { name = "a changed module that does not tell if it is pinned is refused, and the old module stays", in = "content {case}/c.toml yes {case}/spare/swapbad.wasm {case}/mods/swap.wasm", claims = { has = ["bridge-host:swap@1.0.0 was refused", "its file states no pinned"], line = ["again 1", "failed 1"], lacks = ["bridge reload"] }, false = "content {case}/c.toml yes {case}/spare/swap2.wasm {case}/mods/swap.wasm" },
     { name = "a content that finds no memory for its slots is refused", in = "+refuse calloc=13 content {case}/c.toml yes", claims = { line = ["no content", "status 1"] }, false = "content {case}/c.toml yes" },
 ]
 
 
 [case.folders]
 "{case}/mods" = ["hello", "swap"]
-"{case}/spare" = ["quiet", "swap2"]
+"{case}/spare" = ["quiet", "swap2", "swapbad"]
 
 [case.files]
 "{case}/c.toml" = '''

@@ -14,9 +14,11 @@ static bool take_tail(save_load_t *l)
     l->refs = calloc((size_t)l->ref_most + 1, sizeof(*l->refs));
     l->heads = calloc((size_t)l->head_most * SAVE_HEAD_WORDS + 1,
         sizeof(*l->heads));
+    l->from = calloc((size_t)l->head_most + 1, sizeof(*l->from));
     l->found = calloc((size_t)l->text_most + 1, sizeof(*l->found));
     l->was = calloc((size_t)l->set_most + 1, sizeof(*l->was));
-    return (l->value && l->refs && l->heads && l->found && l->was);
+    return (l->value && l->refs && l->heads && l->from && l->found
+        && l->was);
 }
 
 int save_take_memory(save_load_t *l)
@@ -46,6 +48,7 @@ void save_free_load(save_load_t *l)
     free(l->value);
     free(l->refs);
     free(l->heads);
+    free(l->from);
     free(l->found);
     free(l->was);
 }

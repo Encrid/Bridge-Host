@@ -22,6 +22,14 @@ static int64_t give_lost(const bridge_relay_t *r, enum world_relay mode)
     return ((int64_t)strlen(text));
 }
 
+static bool is_refused(const world_t *w, const bridge_relay_t *r,
+    const char *name)
+{
+    if (w->refuse == 14 && !r->lost.at && !strcmp(name, "game:Bag"))
+        return (true);
+    return (w->refuse == 12 + !!r->lost.at && !strcmp(name, "game:Vec3"));
+}
+
 int64_t world_relay(void *ud, const bridge_relay_t *r)
 {
     world_t *w = ud;
@@ -30,15 +38,14 @@ int64_t world_relay(void *ud, const bridge_relay_t *r)
 
     if (!strcmp(show_name(&was), "game:Body"))
         mode = w->relay;
-    if (r->lost.at)
+    if (r->lost.at && !w->quiet)
         printf("probe %s: %u descriptions, %u bytes into %llu\n",
             show_name(&was), r->was_count, r->len,
             (unsigned long long)r->out.len);
-    w->relays += !r->lost.at && mode == RELAY_ROW;
-    if ((w->refuse == 12 + !!r->lost.at)
-        && !strcmp(show_name(&was), "game:Vec3"))
+    if (is_refused(w, r, show_name(&was)))
         return (-1);
-    if (mode == RELAY_REFUSE || w->relays > 1)
+    if (mode == RELAY_REFUSE || (mode == RELAY_ROW && !r->lost.at
+        && w->counts[world_find_type(w, "game:Body", 9)]))
         return (-1);
     memset(r->out.at, 0, r->out.len);
     memcpy(r->out.at, r->bytes, r->len < r->out.len ? r->len : r->out.len);

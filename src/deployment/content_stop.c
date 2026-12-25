@@ -55,4 +55,6 @@ void content_unload_all(content_t *c)
         f->loaded = false;
         f = pick_next(c);
     }
+    for (uint32_t i = 0; i < c->dp->d.files; i++)
+        content_forget(c, &c->files[i]);
 }

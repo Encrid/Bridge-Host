@@ -41,7 +41,8 @@ net_chain_t *net_chain_open(const net_chain_config_t *c,
             c->keyframe, c->history, 0, 0 };
     if (chain && chain->slots)
         return (chain);
-    snprintf(why, NET_WHY_MOST, "no memory");
+    snprintf(why, NET_WHY_MOST, "no memory for %s", chain ? "the links"
+        : "the chain");
     net_chain_close(chain);
     return (nullptr);
 }

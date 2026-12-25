@@ -45,6 +45,21 @@ typedef struct {
 [[nodiscard]] const char *manifest_find(const unsigned char *bytes, size_t len,
     size_t *at, size_t *size);
 
+[[nodiscard]] bool manifest_fits(size_t bytes);
+
+[[nodiscard]] uint32_t manifest_count(const char *text, size_t left,
+    const char *key, const char **value);
+
+[[nodiscard]] uint32_t *manifest_sort(const char *const *texts,
+    uint32_t count);
+
+void manifest_drop_repeats(manifest_names_t *names);
+
+[[nodiscard]] bool manifest_split(const manifest_module_t *m);
+
+[[nodiscard]] uint32_t manifest_search(const manifest_module_t *m,
+    const char *key, const char **value);
+
 [[nodiscard]] int manifest_take(manifest_t *m, const char *key, size_t len,
     const char *value);
 

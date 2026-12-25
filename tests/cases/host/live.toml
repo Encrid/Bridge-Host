@@ -342,7 +342,7 @@ library = "{bb_native}/bridge_native"
 name = "the list of the modules that stay finds no memory, and its line says so"
 process = "command"
 run = ["{out}/bridge-host{exe}", "{case}/c.toml"]
-fail = { malloc = 269 }
+fail = { malloc = 280 }
 
 [case.claims]
 status = 0
@@ -495,6 +495,9 @@ paths = ["mods"]
 spawns = 4
 [backend.native]
 library = "{bb_native}/bridge_native"
+
+[module."bridge-host:awaits@1.0.0".config]
+done = "{case}/done"
 '''
 
 [case.false.files]
@@ -514,6 +517,9 @@ paths = ["mods"]
 spawns = 4
 [backend.native]
 library = "{bb_native}/bridge_native"
+
+[module."bridge-host:awaits@1.0.0".config]
+done = "{case}/done"
 '''
 
 [[case]]
@@ -545,6 +551,9 @@ paths = ["mods"]
 spawns = 4
 [backend.native]
 library = "{bb_native}/bridge_native"
+
+[module."bridge-host:awaits@1.0.0".config]
+done = "{case}/done"
 '''
 
 [case.false.files]
@@ -564,4 +573,108 @@ paths = ["mods"]
 spawns = 4
 [backend.native]
 library = "{bb_native}/bridge_native"
+
+[module."bridge-host:awaits@1.0.0".config]
+done = "{case}/done"
+'''
+
+[[case]]
+name = "the awaits module ends the run on the done file of its setting"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/d.toml"]
+
+[case.claims]
+status = 0
+has = ["a module asked for the end"]
+lacks = ["no done file"]
+
+[case.folders]
+"{case}/mods" = ["awaits"]
+
+[case.files]
+"{case}/done" = ""
+"{case}/d.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 3
+[budget]
+sparse_sets = 4
+messages = 16
+[content]
+paths = ["mods"]
+[module.all]
+spawns = 4
+[backend.native]
+library = "{bb_native}/bridge_native"
+
+[module."bridge-host:awaits@1.0.0".config]
+done = "{case}/done"
+'''
+
+[case.false.files]
+"{case}/d.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 3
+[budget]
+sparse_sets = 4
+messages = 16
+[content]
+paths = ["mods"]
+[module.all]
+spawns = 4
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[[case]]
+name = "the awaits module refuses to start with no done setting"
+process = "command"
+run = ["{out}/bridge-host{exe}", "{case}/d.toml"]
+
+[case.claims]
+status = 1
+has = ["no done file", "bridge-host:awaits@1.0.0 was refused"]
+
+[case.folders]
+"{case}/mods" = ["awaits"]
+
+[case.files]
+"{case}/done" = ""
+"{case}/d.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 3
+[budget]
+sparse_sets = 4
+messages = 16
+[content]
+paths = ["mods"]
+[module.all]
+spawns = 4
+[backend.native]
+library = "{bb_native}/bridge_native"
+'''
+
+[case.false.files]
+"{case}/d.toml" = '''
+presets = ["{root}/tests/presets/world.toml", "{root}/tests/presets/native.toml", "{root}/tests/presets/grants.toml"]
+phases = ["update"]
+again = {}
+rounds = 3
+[budget]
+sparse_sets = 4
+messages = 16
+[content]
+paths = ["mods"]
+[module.all]
+spawns = 4
+[backend.native]
+library = "{bb_native}/bridge_native"
+
+[module."bridge-host:awaits@1.0.0".config]
+done = "{case}/done"
 '''

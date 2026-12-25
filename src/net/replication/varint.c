@@ -5,6 +5,15 @@
 */
 #include "replication.h"
 
+#if defined(BH_TEST_CUT_TENTH) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_TENTH is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_TENTH
+constexpr bool CUT_TENTH = true;
+#else
+constexpr bool CUT_TENTH = false;
+#endif
+
 size_t varint_put(uint8_t *at, uint64_t value)
 {
     size_t used = 0;
@@ -27,7 +36,7 @@ bool varint_get(reader_t *r, uint64_t *value)
         if (r->used == r->len)
             return (false);
         byte = r->at[r->used++];
-        if (shift == 63 && byte > 1)
+        if (shift == 63 && byte > (CUT_TENTH ? 0x7FU : 1U))
             return (false);
         *value |= (byte & 0x7F) << shift;
         shift += 7;

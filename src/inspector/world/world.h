@@ -136,8 +136,14 @@ int64_t world_read_int(const uint8_t *at, uint32_t size, bool sign);
 
 int32_t world_take_tables(rpc_call_t *call);
 
+int32_t world_take_types(rpc_call_t *call, uint32_t table, uint32_t *out);
+
 int32_t world_field_type(world_t *wd, const world_type_t *t,
     const bridge_field_t *f, world_type_t *sub);
+
+void world_clear(uint8_t *out, uint32_t count, uint32_t size);
+
+bool world_is_whole(uint32_t size);
 
 int32_t world_misfit(world_t *wd);
 

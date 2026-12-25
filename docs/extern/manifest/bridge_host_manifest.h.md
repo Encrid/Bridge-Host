@@ -15,6 +15,7 @@ The words, their places in each format and their checks are in `docs/usage/host.
 | `backend` | The name of the backend of the form of the file. |
 | `config` | The value of the word `config`. |
 | `settings` | The value of the word `settings`, or an empty text. |
+| `size` | The count of the bytes of all words, from `identity`, each with its zero byte. |
 | `abi` | The value of the word `abi`. |
 | `pinned`, `reloadable` | The values of the words `pinned` and `reloadable`. |
 | `taken` | The bits of `manifest_word` of each of these 5 words that the manifest states. |
@@ -29,6 +30,7 @@ The words, their places in each format and their checks are in `docs/usage/host.
 
 The texts point into the bytes of the file, so the bytes must stay while the host uses the manifest.
 `manifest_read` gives no text after a manifest that it took. Else it gives the reason of the refusal, for example `no manifest`.
+It refuses a manifest whose words take more than 65536 bytes, each with its zero byte.
 
 `manifest_get_value` gives the count of the words of a key, for example `scratch`, and the value of the first one.
 
@@ -91,7 +93,7 @@ The host gives as `text` the text of the value, or the whole path of a setting o
 
 | Function | Work |
 | --- | --- |
-| `parse` | Reads the text of a default of the manifest as a value of the host's own reader. A text that is no value is a text value. It gives `false` only with no memory. |
+| `parse` | Reads the text of a default of the manifest as a value of the host's own reader. A text that is no value is a text value. It gives `false` only with no memory, and then the library tells `MANIFEST_TOLD_NO_MEMORY`. |
 | `find` | Gives the value of a key of the module, from the keys of the host. `names` is the path of the key: `{ "scratch" }`, `{ "phases", "<phase>" }` or `{ "config", "<setting>" }`. |
 | `phases` | Gives the names of the phases that the host maps for the module, in a block that `malloc` gave. The library frees the block. It gives `MANIFEST_NO_MEMORY` when no memory is left for the names. |
 | `undeclared` | Gets the names of the settings of the manifest, and tells each setting that the host states and that is not one of them. It gives their count, or `MANIFEST_NO_MEMORY` when no memory is left. |
@@ -127,6 +129,7 @@ The texts of a `manifest_told_t` live only during the call of `tell`.
 ## A module
 
 `manifest_module_t` holds what the library reads to state one module: `host`, the manifest `who`, `bytes` and `len` of the file, and `made`.
+The defaults come from the words of `who`. The library does not read `bytes` and `len` at this time.
 `manifest_state` fills a `bridge_module_config_t` with each key of the module, in this order:
 
 1. The identity, the ABI of Bridge, `config`, `pinned` and `reloadable` come from the manifest.
@@ -141,6 +144,10 @@ It gives `true` when it took each key. After a fault it goes on with the next ke
 The config points into the memory of `manifest_made_t`, and Bridge reads it during `bridge_load` or `bridge_reload`.
 After that call, `manifest_free` frees that memory: the `block_count` blocks of `blocks`, and the `value_count` values of `values`.
 A `manifest_made_t` starts with each field at 0.
+
+Its fields `words_of`, `words`, `order` and `word_count` hold the sorted words of the manifest.
+Thus the library states a module with many settings in a short time.
+The library fills them. A host does not change them, and keeps the bytes of the module until `manifest_free`.
 
 A host can keep its own blocks in the same `manifest_made_t`, with `manifest_keep`, so 1 call of `manifest_free` frees them all.
 `manifest_keep` adds a block to `blocks` and gives the block. When no memory is left for the list, it frees the block and gives null.

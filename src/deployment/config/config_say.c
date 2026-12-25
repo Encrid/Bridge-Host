@@ -3,10 +3,20 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <limits.h>
 #include <string.h>
 
 #include "config.h"
 #include "say.h"
+
+#if defined(BH_TEST_CUT_KEY_LENGTH) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_KEY_LENGTH is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_KEY_LENGTH
+constexpr bool CUT_KEY_LENGTH = true;
+#else
+constexpr bool CUT_KEY_LENGTH = false;
+#endif
 
 static bool is_bare(const char *name)
 {
@@ -18,10 +28,12 @@ static bool is_bare(const char *name)
 
 void config_say_key(const char *const *names, uint32_t depth)
 {
+    const int most = CUT_KEY_LENGTH ? 255 : INT_MAX;
+
     for (uint32_t i = 0; i < depth; i++) {
         if (i)
             say_part(".");
-        say_part(is_bare(names[i]) ? "%s" : "\"%s\"", names[i]);
+        say_part(is_bare(names[i]) ? "%.*s" : "\"%.*s\"", most, names[i]);
     }
 }
 

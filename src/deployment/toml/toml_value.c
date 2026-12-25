@@ -74,7 +74,7 @@ bool toml_read_value(reading_t *r, value_t *v)
         return (v->text != nullptr);
     }
     if (c == '[')
-        return (read_list(r, v));
+        return (toml_go_in(r) && read_list(r, v) && toml_go_out(r));
     if (c == 't' || c == 'f')
         return (read_flag(r, v));
     if (c == '{')

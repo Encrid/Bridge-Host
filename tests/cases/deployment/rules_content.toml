@@ -1,0 +1,34 @@
+code = ["include/deployment/**", "include/manifest/**", "src/deployment/**", "src/manifest/**", "tests/content_rules/**", "tests/content_rules_cut/**", "tests/content_real/**", "tests/presets/**", ".toolchain/config/**"]
+
+[[case]]
+name = "the ends of the modules of a content"
+run = ["{out}/deployment-content-rules{exe}", "{seeds}", "{root}/tests/presets/test.toml"]
+seeds = [3, 5, 6, 9, 38, 39, 44, 45, 53, 57, 64, 89, 248, 268, 429, 751]
+claims = { status = 0 }
+rows = [
+    { name = "each module that the content gave to load of the host has 1 end: an unload if it loaded, and a forget if its load was refused, also when files go, change, share a name or do not open, when a folder of a path or below it goes or does not open, when the host refuses calls, and at the end of the run. A file that comes back before content.gone passed keeps its module, or replaces it. A reload never gets bytes that the file lost to other bytes, and waits for content.settle after each change. A content at rest reads no file", in = "ends", claims = { matches = ["rule ends: [0-9]+ seeds pass"], line = ["status 0"] }, false = "ends deaf" },
+]
+
+[[case]]
+name = "each cut of the ends of the modules fails its rule"
+run = ["{out}/deployment-content-rules-cut{exe}", "{seeds}", "{root}/tests/presets/test.toml"]
+seeds = [5, 24, 25, 30, 34, 48, 248]
+claims = { status = 0 }
+rows = [
+    { name = "a content that forgets no module whose file is gone", in = "ends cut gone", claims = { matches = ["seed [0-9]+: a refused module whose file went is not forgotten"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that forgets no module whose file changed", in = "ends cut changed", claims = { matches = ["seed [0-9]+: a module loads before the last one of its name ends"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that forgets no module at the end of the run", in = "ends cut run", claims = { matches = ["seed [0-9]+: a module has no end at the end of the run"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that forgets no module before the load of another file of its name", in = "ends cut other", claims = { matches = ["seed [0-9]+: a module loads before the last one of its name ends"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that drops a module whose unload is refused", in = "ends cut drop", claims = { matches = ["seed [0-9]+: (a refused unload is not asked again|a module loads before the last one of its name ends)"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that never asks again for a refused unload", in = "ends cut again", claims = { matches = ["seed [0-9]+: a refused unload is not asked again"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that asks for a refused unload at each look", in = "ends cut often", claims = { matches = ["seed [0-9]+: a refused unload is asked again with no cause"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that replaces a module by a module of another name", in = "ends cut module", claims = { matches = ["seed [0-9]+: a reload (names a module that is not loaded|replaces the module of another file|gets bytes that its file never had)"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that never loads a file that a module of its name kept out", in = "ends cut wake", claims = { matches = ["seed [0-9]+: a module of the content is never loaded"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that takes the bytes of a change for read, when the file of the change went and the unload was refused", in = "ends cut undo", claims = { matches = ["seed [0-9]+: changed bytes never reach a reload"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that keeps a held change when its file gets other bytes", in = "ends cut lost", claims = { matches = ["seed [0-9]+: a reload gets bytes that its file lost to other bytes"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that does not wait for content.settle", in = "ends cut settle", claims = { matches = ["seed [0-9]+: a reload does not wait for content.settle"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that unloads the module of a missing file at once", in = "ends cut wait", claims = { matches = ["seed [0-9]+: a module is unloaded before its file is gone for the time"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that keeps the module of a file that is gone for ever", in = "ends cut endless", claims = { matches = ["seed [0-9]+: a loaded module whose file went is not unloaded"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that tells of a missing file at each look", in = "ends cut each", claims = { matches = ["seed [0-9]+: a missing file is not told 1 time"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+    { name = "a content that looks at a missing file again only when the system names it", in = "ends cut asleep", claims = { matches = ["seed [0-9]+: a loaded module whose file went is not unloaded"], line = ["status 1"], lacks = ["rule ends: "] }, false = "ends cut none" },
+]

@@ -21,6 +21,8 @@ constexpr char SAVE_BAD[] =
 constexpr uint32_t SAVE_TEXT_WIDTH = sizeof(bridge_text_t);
 constexpr uint32_t SAVE_REF_WIDTH = sizeof(uint64_t);
 constexpr uint32_t SAVE_HEAD_WORDS = 3;
+constexpr uint32_t SAVE_STEP_NAME = 64;
+constexpr uint32_t SAVE_LOST_WHOLE = SAVE_LOST_MOST - 2;
 
 enum save_list : uint8_t {
     SAVE_LISTS,
@@ -89,6 +91,7 @@ typedef struct {
     uint32_t *texts;
     uint32_t *refs;
     uint32_t *heads;
+    uint32_t *from;
     save_items_t *found;
     bridge_buffer_t *was;
     uint64_t *map;
@@ -99,9 +102,10 @@ typedef struct {
     size_t types_at;
     size_t columns_at;
     size_t arena_size;
+    size_t set_count;
+    uint64_t steps;
     uint32_t type_count;
     uint32_t entity_count;
-    uint32_t set_count;
     uint32_t text_most;
     uint32_t old_most;
     uint32_t value_most;
@@ -110,9 +114,9 @@ typedef struct {
     uint32_t set_most;
     size_t value_room;
     size_t tail;
+    const char *stop;
     bool on;
-    bool short_of;
-    uint8_t pad[6];
+    uint8_t pad[7];
 } save_load_t;
 
 typedef struct {
@@ -121,11 +125,19 @@ typedef struct {
     uint32_t found;
     uint32_t size;
     uint32_t depth;
+    uint32_t pad;
+    uint64_t steps;
     bool bad;
     bool deep;
     bool refs;
-    uint8_t pad;
+    uint8_t pad1[5];
 } save_texts_t;
+
+typedef struct {
+    uint64_t steps;
+    bool deep;
+    uint8_t pad[7];
+} save_seen_t;
 
 struct save_world {
     save_reads_t r;
@@ -159,11 +171,43 @@ bool save_check_type(const save_type_t *t);
 bool save_is_named(const bridge_description_t *d, const char *name,
     uint32_t len);
 
+bool save_add_rows(uint32_t *total, uint32_t rows);
+
+bool save_put_row(save_world_t *w, uint32_t type, save_row_t row);
+
+bool save_count_rows(save_world_t *w, uint32_t type, uint32_t rows);
+
+bool save_add_items(size_t *need, uint32_t count, uint32_t size);
+
+bool save_fits(const save_texts_t *x, const bridge_description_t *d,
+    const bridge_field_t *f, uint64_t bytes);
+
+bool save_is_full(const save_texts_t *x);
+
+bool save_goes_on(const save_texts_t *x, uint32_t found);
+
+[[nodiscard]] uint64_t save_most_steps(void);
+
+void save_spend(save_texts_t *x, uint64_t steps);
+
+void save_spend_names(save_texts_t *x, const bridge_field_t *f);
+
+uint32_t save_count_next(const save_type_t *t, uint64_t *steps,
+    enum save_list list);
+
+uint32_t save_count_type(const save_type_t *t, uint64_t steps[2]);
+
+bool save_is_deep(const save_type_t *t);
+
+bool save_is_cut(int64_t len);
+
+const char *save_next_loss(const char *text);
+
 void save_walk_texts(save_texts_t *x, const bridge_description_t *d,
     uint64_t base);
 
-uint32_t save_list_fields(const save_type_t *t, uint32_t *out, bool *deep,
-    enum save_list list);
+uint32_t save_list_fields(const save_type_t *t, uint32_t *out,
+    save_seen_t *seen, enum save_list list);
 
 int save_count_refs(save_load_t *l, save_type_in_t *t);
 
@@ -186,6 +230,8 @@ int save_count_heads(save_load_t *l, save_type_in_t *t);
 bool save_read_lists(save_load_t *l, const save_type_in_t *t, bool write);
 
 void save_take_heads(save_load_t *l, const save_type_in_t *t);
+
+bool save_map_heads(save_load_t *l, const save_type_in_t *t);
 
 bool save_put_lists(save_load_t *l, const save_type_in_t *t);
 

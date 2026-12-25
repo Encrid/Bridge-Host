@@ -31,6 +31,7 @@ typedef struct {
     uint32_t given;
     uint32_t ran;
     uint64_t hash;
+    uint64_t seen;
     bool check_due;
     bool stopped;
     uint8_t pad[6];

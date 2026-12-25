@@ -4,6 +4,7 @@ This file appends a finished statement to a `toml_t` and guards its key against 
 
 ## The clash
 
+`toml_add` first refuses a statement past the limit of the caller, before it compares keys: `docs/intern/deployment/toml/toml_level.c.md`.
 `whole_key` joins the name of the current table with the key of the statement.
 `get_clash` weighs the joined key against every earlier entry.
 It rejects a key that is stated twice, and a key that is both a value and a table.

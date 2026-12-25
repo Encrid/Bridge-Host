@@ -5,15 +5,6 @@
 */
 #include "deploy.h"
 
-static int order_files(const void *left, const void *right)
-{
-    const file_t *l = *(file_t *const *)left;
-    const file_t *r = *(file_t *const *)right;
-    int order = strcmp(l->of->who.identity, r->of->who.identity);
-
-    return (order ? order : strcmp(l->path, r->path));
-}
-
 static void read_file(seeing_t *s, file_t *f, const char *path,
     const handed_t *now)
 {
@@ -28,9 +19,16 @@ static void read_file(seeing_t *s, file_t *f, const char *path,
     *kept = (handed_t){ .bytes = memcpy(kept + 1, now->bytes, now->len + 1),
         .len = now->len };
     f->mark = mark;
-    if (meet(s->c, f, path, kept))
-        s->lk->found[s->lk->count++] = f;
+    f->found = meet(s->c, f, path, kept);
     s->lk->did++;
+}
+
+void content_note_seen(file_t *f, uint32_t at)
+{
+    f->at = at;
+    f->seen = true;
+    f->gone = false;
+    f->until = 0;
 }
 
 void see_file(void *ud, const char *path, os_folder_t *in, const char *name)
@@ -52,8 +50,7 @@ void see_file(void *ud, const char *path, os_folder_t *in, const char *name)
     }
     if (!f)
         return;
-    f->at = s->at;
-    f->seen = true;
+    content_note_seen(f, s->at);
 }
 
 int read_path(content_t *c, seeing_t *s)
@@ -65,16 +62,17 @@ int read_path(content_t *c, seeing_t *s)
             c->files[i].seen = false;
     read = walk_path(c, s->at, see_file, s);
     if (read >= 0)
-        drop_gone(c, s->lk);
+        drop_gone(c, s->lk, s->at);
     s->lk->whole++;
     return (read);
 }
 
 int look(content_t *c, enum deploy_look kind)
 {
-    look_t lk = { .found = c->found };
+    look_t lk = { .did = content_take_left(c) };
     seeing_t s = { c, &lk, 0 };
     bool was_full = c->full;
+    int count = 0;
 
     for (s.at = 0; s.at < c->dp->path_count; s.at++)
         if (look_path(c, kind, &s) < 0)
@@ -87,8 +85,8 @@ int look(content_t *c, enum deploy_look kind)
     if (was_full && !c->full)
         say("room again: each file is looked at\n");
     lk.did += was_full && !c->full;
-    qsort(lk.found, (size_t)lk.count, sizeof(lk.found[0]), order_files);
-    for (int i = 0; i < lk.count; i++)
-        load_found(c, lk.found[i], kind == DEPLOY_LOOK_FIRST);
-    return (lk.did + reload_held(c));
+    count = content_take_found(c);
+    for (int i = 0; i < count; i++)
+        load_found(c, c->found[i], kind == DEPLOY_LOOK_FIRST);
+    return (content_unload_gone(c, lk.did + reload_held(c)));
 }

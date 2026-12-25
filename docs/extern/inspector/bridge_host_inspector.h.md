@@ -111,10 +111,12 @@ The inspector reads and writes the world only through `inspector_source_t`. Thus
 | `world.usage` | `from`, `most` | `used` and `most`: the 2 budgets of the world. `modules`: the usage of each module. |
 | `world.types` | `from`, `most` | `types`: the head of each type, with its `index`. |
 | `world.type` | `name` | The head of the type, then `fields` and `constants`. |
+| `world.tables` | `from`, `most` | `tables`: an object for each table with a row, and for each empty table that storage keeps. `table` is its id, `rows` its count of rows, 0 for a kept table, and `types` the name of each type that it holds. |
 | `world.entities` | `from`, `most` | `entities`: an object for each entity in a table, with `id` and `table`. |
 | `world.entity` | `id` | `id`, `table`, and `components`: the head and the `value` of each component of the entity. |
 | `world.value` | `id`, `name` | `id`, the head of the type, and the `value` that the entity carries. A toggle also gives `on`. The id 0 names a singleton. |
 | `world.query` | `query`, `from`, `most` | `entities`: the id of each entity that Bridge matches for the terms of the text, first walked first. *A query*. |
+| `world.watch` | `since`, `from`, `most`, `tick` | `tick`: the tick of the first page, to give as `since` in the next watch. `changes`: what changed at or after `since`. *The changes*. |
 | `world.messages` | `name`, `from`, `most` | `messages`: the value of each message of the type, from the batch of the last call of the world, in the order of the sends. |
 | `world.send` | `name`, `value` | `sent`: true. Sends a message of the type, with the value, as the module of `identity` of the config. |
 | `world.spawn` | `count` | `ids`: the id of each new entity. `count` is 1 when it is absent, and at most the rows of the config. |
@@ -139,6 +141,19 @@ A list gives at most `most` items, from the item `from`. `from` is 0 when it is 
 Each list also gives `count`, the items that the source gave, and `next`, the `from` of the next page, or null after the last page.
 A budget and a row of usage hold each field of `bridge_budget_t` and of `bridge_module_usage_row_t`, by name, except `pad`.
 
+The views come only as JSON. Over HTTP, each method of JSON-RPC uses the one path `/`. `world.query` takes a text, not terms as JSON.
+
+| Not used | Why | The condition that brings it back |
+| --- | --- | --- |
+| A route of HTTP for each view | Each method of JSON-RPC uses the one path `/`, so a client knows one path. | A tool needs an HTTP cache of each view. |
+| A C call for each view | The views come only as JSON, so a host and a tool read one form. | A profile of a panel of a host shows that the parse of JSON costs too much. |
+| The terms of a query as JSON | A query has one form, the text of the query language. | A tool builds its queries by program, and the text costs it more. |
+| A break on a write of a type, as the write breakpoints of Mass | Bridge gives no hook on a write of a column, and a hook on each write costs time in each round. The need is Fast. | Bridge gives a trace of each write of a column. |
+| A journal of each structural change, as the journaling of Unity | A record of each change costs time in each round. `bridge_read_changes` and `bridge_take_delta` of Bridge give the changes by tick. The need is Fast. | A tool needs the order of the changes inside one tick. |
+| A capture of the commands of each frame, as the command capture of flecs | A copy of each command costs time in each round. The need is Fast. | A tool needs the commands of a frame, and the changes by tick do not give them. |
+| A console in the inspector, as the Shell of flecs | A console is a client of the inspector protocol, and a project of its own. The need is Modular. | A console needs a view that the inspector protocol cannot give. |
+| A step of the loop by the inspector, as the stepping of Bevy | The host owns the loop and calls one phase at a time. `world.switch` turns a system off and on, so the inspector does not drive the loop. The need is Modular. | A tool must step a host that gives it no control of its loop. |
+
 ## A query
 
 `query` is a text of the query language, of 1 to 1023 bytes, with no escape: *inspector_compile*. It holds at most 32 terms.
@@ -147,7 +162,22 @@ The inspector compiles it, and gives each type its index, from the descriptions 
 A fault of the text gives `INSPECTOR_INVALID_PARAMS`, with the message of *Messages*.
 Bridge refuses a term of `~` or a target term, since a query of the host has no run before it and walks no reference. Its sink tells why, and the answer is `INSPECTOR_SOURCE_REFUSED`.
 
-`count` is the count of all the matched entities. The ids of one page come from the first `rows` of the config, so a page that passes them gives `INSPECTOR_INTERNAL`.
+`count` is the count of all the matched entities. The ids of one page come from the first `rows` of the config, so a page that passes them gives `INSPECTOR_LIMIT`.
+
+## The changes
+
+`world.watch` reads `read_tick`, then `read_changes` since the tick `since`, a whole number of 32 bits.
+A later page, with `from` above 0, needs `tick`, the tick of the first page, and gives it back. A `tick` past the tick of the world now is refused, with `INSPECTOR_INVALID_PARAMS`.
+
+Each change holds `table` and `type`, in the order of `bridge_read_changes`. A `table` of 0 holds the types outside the tables.
+`type` is the name of the type whose column changed. It is null for a change of the rows: a spawn, a move, a destroy or a detach.
+
+A tool keeps `tick` of the first page. It gives it as `tick` in each later page, and as `since` in its next watch.
+Thus a change that comes between 2 pages comes again in the next watch. A change can come twice, but the tool loses no change.
+The world needs `track_changes`, else the source refuses the changes.
+
+`read_changes`, as `bridge_read_changes`, takes no first item: it writes the changes from the first one.
+Thus a page cuts only the changes that fit `rows` of the config. More changes than `rows` give `INSPECTOR_LIMIT`, with their count.
 
 ## The types and the values
 
@@ -196,8 +226,11 @@ A value in a request has the form that a value of an answer has, with these rule
 - A reference that keeps is the id of an entity. A text, a list, and a reference that clears or cascades take no value.
 - Null, and a value that is absent, give zeros.
 
-`world.set` starts from the value that the entity carries, so a field that the value does not name keeps its value.
-It takes no tag. It takes no type with a list or a text at any depth, since each one is a handle into the heap of the world.
+`world.set` starts from the value that the entity carries, so a field that the value does not name keeps its value. A field that is null keeps it too.
+A field of a struct in the value follows the same rule. An array, or a string for an array of `char`, replaces the whole field: each item after its end is 0.
+A field that an item of an array does not name is 0 too.
+
+The change takes no tag. It takes no type with a list or a text at any depth, since each one is a handle into the heap of the world.
 
 A value that breaks a rule gives `INSPECTOR_INVALID_PARAMS`: `value does not fit the type`.
 The value lies at the top of the room of the descriptions, so it takes room from them: `describe` of the config.
@@ -209,19 +242,20 @@ With no `identity` in the config, the inspector is read only, and a change gives
 - An `id` is a string, a number or null. The answer repeats its text as the request wrote it.
 - A batch, an array of requests, gets one error. Send one request at a time.
 - The inspector compares the `method` and the keys byte by byte, with no escape read. For 2 equal keys, the first one counts.
-- An answer that does not fit `room` of the config becomes the error `INSPECTOR_INTERNAL`.
+- An answer that does not fit `room` of the config becomes the error `INSPECTOR_LIMIT`.
 
 ## The errors
 
 | Constant | Code | When |
 | --- | --- | --- |
-| `INSPECTOR_PARSE_ERROR` | -32700 | The text is no JSON, it nests more than 32 levels, or it holds more tokens than `tokens` of the config. |
-| `INSPECTOR_INVALID_REQUEST` | -32600 | The text is larger than `bytes` of the config, or the JSON is no request: *Messages of the protocol*. |
+| `INSPECTOR_PARSE_ERROR` | -32700 | The text is no JSON, or it nests more than 32 levels. |
+| `INSPECTOR_INVALID_REQUEST` | -32600 | The JSON is no request: *Messages of the protocol*. |
 | `INSPECTOR_NO_METHOD` | -32601 | No method has the name, or the source gives no call for it. |
 | `INSPECTOR_INVALID_PARAMS` | -32602 | `params` is no object, or a param is wrong, or the world holds no such type or entity. |
-| `INSPECTOR_INTERNAL` | -32603 | The answer is larger than the room, or a room of the config is too small. |
+| `INSPECTOR_INTERNAL` | -32603 | The code of JSON-RPC 2.0 for a fault of the server. The inspector gives no such error: a room that is too small gives `INSPECTOR_LIMIT`. |
 | `INSPECTOR_SOURCE_REFUSED` | -32000 | A call of the source gave a negative value, or a description that does not hold together. |
 | `INSPECTOR_SKIPPED` | -32001 | `write` applied the change, but the entity is not alive, so it changed nothing: `the entity is not alive: Bridge changed nothing`. |
+| `INSPECTOR_LIMIT` | -32002 | A request, an answer or a read of the source needs more than a setting of the config gives: `tokens`, `rows`, `bytes`, `room` or `describe`. The message names the setting: *Messages of a limit*. |
 
 The `id` of an error is null when the inspector cannot read it.
 
@@ -232,13 +266,14 @@ The `id` of an error is null when the inspector cannot read it.
 ## inspector_source_t
 
 `inspector_source_t` holds the calls that read the world. Each one has the form and the results of the function of Bridge with the same name.
-A host gives these 21 functions of its world, each through a short wrapper:
+A host gives these 23 functions of its world, each through a short wrapper:
 
 - the views of the run: `bridge_list_modules`, `bridge_profile`, `bridge_usage` and `bridge_module_usage`;
 - the reads of the world: `bridge_count_types`, `bridge_describe`, `bridge_list_tables`, `bridge_table_types`, `bridge_read_column`, `bridge_read_cells`, `bridge_read_list` and `bridge_read_messages`;
 - the changes: `bridge_write` and `bridge_spawn`;
 - the systems: `bridge_list_systems`, `bridge_system_terms`, `bridge_system_after`, `bridge_set_system` and `bridge_system_on`;
-- the finds: `bridge_match` and `bridge_read_value`.
+- the finds: `bridge_match` and `bridge_read_value`;
+- the changes of the columns: `bridge_read_tick` and `bridge_read_changes`.
 
 The host part gives them all: `src/host/inspect`.
 
@@ -265,6 +300,8 @@ The host part gives them all: `src/host/inspect`.
 | `read_value` | Copies the value of a type that an entity carries, as `bridge_read_value`. Gives 1, or `BRIDGE_READ_OFF` for a toggle that is off. Gives 0 when a live entity lacks the type, `BRIDGE_READ_DEAD` for a dead id, or -1. |
 | `set_system` | Turns the system at an index off or on, as `bridge_set_system`. Gives 0, or 1 when it refuses. |
 | `system_on` | Tells the state of the system at an index, as `bridge_system_on`. Gives 1 for on, 0 for off, or -1. |
+| `read_tick` | Gives the tick of the world now, as `bridge_read_tick`, or a negative value. |
+| `read_changes` | Writes at most `max` items of what changed at or after `since`, as `bridge_read_changes`. Gives the count of all of them, or a negative value. |
 | `ud` | The value that each call gets. |
 
 A null call removes its method: `world.usage` needs both `usage` and `module_usage`.
@@ -273,9 +310,10 @@ A null call removes its method: `world.usage` needs both `usage` and `module_usa
 
 `world.set` needs `count_types`, `describe`, `read_value` and `write`. `world.value` needs `count_types`, `describe`, `read_value` and `read_list`.
 
-`world.query` needs `match`, `count_types` and `describe`.
+`world.query` needs `match`, `count_types` and `describe`. `world.watch` needs `count_types`, `describe`, `read_tick` and `read_changes`.
 `world.systems` and `world.observers` need `list_systems`. `world.system` needs `list_systems`, `system_terms`, `system_after`, `system_on`, `count_types` and `describe`. `world.switch` needs `list_systems`, `set_system` and `system_on`.
-The 4 methods of the types and of the entities need each of the 7 calls from `count_types` to `read_list`.
+
+The 5 methods of the types, of the tables and of the entities need each of the 7 calls from `count_types` to `read_list`.
 A count larger than `max` gives an error, since the inspector reads no part of a list.
 
 ## inspector_config_t
@@ -288,7 +326,7 @@ A count larger than `max` gives an error, since the inspector reads no part of a
 | `tokens` | The most tokens of JSON in one request, from 16. A string, a number, an object and an array are one token each. |
 | `rows` | The most rows that the inspector reads from one call of the source, from 1. |
 | `page` | The default and the largest `most` of a list. 0 gives 64. |
-| `bytes` | The most bytes of a request. 0 gives 65536. A larger request gets `INSPECTOR_INVALID_REQUEST`. |
+| `bytes` | The most bytes of a request. 0 gives 65536. A larger request gets `INSPECTOR_LIMIT`. |
 | `room` | The bytes of the room for an answer. 0 gives 65536. |
 | `describe` | The bytes of the room for the descriptions of one answer, cut down to a multiple of 8. 0 gives 16384. The messages of `world.messages` and the value of `world.send` take room from it. |
 | `identity` | The identity of the running module that each change writes as, or null for an inspector that is read only. The open keeps the pointer. |
@@ -347,11 +385,25 @@ After a refusal, the host sends the head of the status with no body. The inspect
 | Status | When |
 | --- | --- |
 | 405 | The method is not `POST`. The method and the version are case-sensitive. |
+| 403 | The head has a header `Origin`. |
 | 404 | The path is not `/`. |
 | 400 | The version is not `HTTP/1.0` or `HTTP/1.1`. |
 | 411 | No header `Content-Length`, in any case, holds a whole number of at most 18 digits. |
 | 413 | The length is larger than `body_most`. |
 | 431 | The first `INSPECTOR_HEAD_MOST` bytes hold no blank line. |
+
+The browser adds `Origin` to each `POST` of a web page. So a page cannot change the world of a player who only opens it.
+
+## inspector_http_is_host
+
+`inspector_http_is_host` tells if the head of a request names the server. It reads the first `len` bytes of the request, and no byte after them.
+Each header `Host` must hold one of these values, with or without a port:
+
+- `localhost`, in any case,
+- an IPv4 address, such as `127.0.0.1`.
+
+A head with no `Host` is right. A host with its own socket calls this function after a read that gives 0, with `body` as `len`. For false, it answers with the status 403.
+Without this check, a site can give its own name the address of the inspector, and its page can then read the world. An address gives a site no such way.
 
 ## inspector_http_write_head
 
@@ -378,10 +430,9 @@ Connection: close\r
 
 ## Messages of the protocol
 
-`inspector_answer` writes these texts into the `message` of an error:
+`inspector_answer` writes these texts into the `message` of an error. *Messages of a limit* gives the others.
 
-- `the request is larger than the bytes of the inspector`
-- `the request is not JSON, or it has more tokens than the inspector holds`
+- `the request is not JSON, or it nests more than 32 levels`
 - `a batch is not served: send one request at a time`
 - `a request is a JSON object`
 - `id is a string, a number or null`
@@ -391,32 +442,30 @@ Connection: close\r
 - `params is an object`
 - `from is a whole number`
 - `most is a whole number, from 1 to the page of the inspector`
-- `the answer is larger than the room`
 - `the source refused the list of the modules`, `the source refused the profile`, `the source refused the usage`
-- `the source gave more rows than the rows of the inspector`
 - `name is a string of 1 to 127 bytes, with no escape`
 - `id is a whole number of 64 bits`
 - `the world holds no type of this name`
 - `the world shows no entity with this id`
 - `query is a string of 1 to 1023 bytes, with no escape`
 - `Bridge refused the query: its sink tells why`
-- `the page passes the rows of the inspector`
 - each message of *Messages*, for a fault of the text of a query
 - `the source refused the count of the types`
 - `the source refused a description, or gave a bad one`
-- `a description passes the room of describe`
 - `a type nests more than 8 types deep`
 - `the source refused the list of the tables`
-- `the world holds more tables than rows`
-- `the source refused the types of a table, or gave more than rows`
+- `the source refused to list the types of a table`
 - `the source refused a column of the table`
-- `the source refused the cells of a type, or gave more than rows`
+- `since is a whole number of 32 bits`
+- `tick is a whole number of 32 bits: the tick of the first page`
+- `the source refused the tick of the world`
+- `the source refused the changes: track_changes is off, or it cannot read`
+- `the source refused to list the cells of a type`
 - `the source refused a text`
 - `the source refused a list`
 - `the type is no message`
 - `the source refused the messages`
 - `the source changed while it was read`
-- `the values pass the room of describe`
 - `the inspector is read only: the host names no module`
 - `value does not fit the type`
 - `Bridge refused the send: its sink tells why`
@@ -432,14 +481,37 @@ Connection: close\r
 - `the source refused the read of the value`
 - `the type is a message: read it with world.messages`
 - `the source refused the list of the systems`
-- `the systems pass the room of the rows`
 - `index is a whole number of 32 bits`
 - `the world holds no system at this index`
 - `on is true or false`
 - `Bridge refused the switch of the system: its sink tells why`
 - `the source refused the state of the system`
 - `the source refused the terms of the system`
-- `the terms pass the room of the rows`
 - `the source gave a term of no known access or operator`
 - `the source refused the systems before the system`
-- `the systems before the system pass the room of the rows`
+
+## Messages of a limit
+
+A limit gives `INSPECTOR_LIMIT`, with one of 2 messages:
+
+- `<what> are <count>, past the <most> of [inspector] <setting>`: the inspector knows the count that it needs.
+- `<what> pass the <most> of [inspector] <setting>`: the inspector stops at the limit, so it does not know the count.
+
+`<most>` is the value of the setting in the config, and `[inspector] <setting>` is its key in a config of Bridge-Host: `docs/usage/host.md`.
+A larger value of the setting lets the request pass.
+
+| `<what>` | `<setting>` | Where |
+| --- | --- | --- |
+| `the bytes of the request` | `bytes` | Each request. |
+| `the tokens of the request` | `tokens` | Each request. |
+| `the bytes of the answer` | `room` | Each answer. |
+| `the items of the list` | `rows` | `world.modules`, `world.profile` and `world.usage`. |
+| `the tables` | `rows` | `world.tables`, `world.entities` and `world.entity`. |
+| `the types of a table` | `rows` | `world.tables` and `world.entity`. |
+| `the cells of a type` | `rows` | `world.entity`. |
+| `the ids up to the end of the page` | `rows` | `world.query`. |
+| `the changes` | `rows` | `world.watch`. |
+| `the systems` | `rows` | `world.systems`, `world.observers`, `world.system` and `world.switch`. |
+| `the terms of the system` | `rows` | `world.system`. |
+| `the systems before the system` | `rows` | `world.system`. |
+| `the bytes of the descriptions and the values` | `describe` | Each method that reads a description, and the values of `world.messages`, `world.send` and `world.set`. |

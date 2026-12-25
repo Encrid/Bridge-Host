@@ -61,6 +61,10 @@ typedef struct {
     uint32_t next;
 } seat_t;
 
+constexpr uint8_t SHOWN_NONE = 0;
+constexpr uint8_t SHOWN_MOVING = 1;
+constexpr uint8_t SHOWN_SETTLED = 2;
+
 typedef struct {
     uint64_t id;
     uint64_t newest;
@@ -69,7 +73,7 @@ typedef struct {
     bool alive;
     bool dirty;
     bool ack;
-    uint8_t pad;
+    uint8_t shown;
 } place_t;
 
 typedef struct {
@@ -122,6 +126,8 @@ struct net_client {
     uint8_t *inputs;
     uint64_t *input_steps;
     uint64_t *marks;
+    uint8_t *blended;
+    double blend;
     uint64_t checks;
     uint64_t stalls;
     uint64_t late;
@@ -132,6 +138,8 @@ struct net_client {
     uint32_t input_bytes;
     uint32_t history;
     uint32_t window;
+    bool chained;
+    uint8_t pad[7];
 };
 
 [[nodiscard]] bool shape_open(shape_t *s, const net_replica_config_t *c,
@@ -145,7 +153,7 @@ struct net_client {
 [[nodiscard]] bool shape_bound(wide_t bytes, const shape_t *s,
     uint32_t clients, char *why);
 
-[[nodiscard]] bool shape_room(shape_t *s);
+[[nodiscard]] bool shape_room(shape_t *s, char *why);
 
 void shape_close(shape_t *s);
 
@@ -209,5 +217,32 @@ uint8_t *server_ring(const net_server_t *s, uint32_t client, uint32_t slot);
 uint8_t *client_ring(const net_client_t *c, uint32_t slot);
 
 [[nodiscard]] int client_write(net_client_t *c, char *why);
+
+[[nodiscard]] bool client_check_edits(const net_client_t *c, char *why);
+
+[[nodiscard]] bool client_check_blend(const net_client_config_t *c,
+    char *why);
+
+[[nodiscard]] bool client_shape(net_client_t *n, const net_client_config_t *c,
+    const net_world_t *w, char *why);
+
+double replica_get_float(const net_field_t *f, const uint8_t *at);
+
+bool replica_put_float(const net_field_t *f, uint8_t *at, double value);
+
+bool replica_blend_layout(const net_layout_t *l, uint8_t *out,
+    const uint8_t *newest, double blend);
+
+bool replica_blend_settled(const net_layout_t *l, const uint8_t *out,
+    const uint8_t *newest);
+
+bool replica_blend_step(const net_layout_t *l, uint8_t *out,
+    const uint8_t *newest, double blend);
+
+const uint8_t *client_blend(net_client_t *c, uint32_t i);
+
+void client_blend_keep(net_client_t *c, uint32_t i);
+
+uint32_t client_moving(net_client_t *c);
 
 #endif

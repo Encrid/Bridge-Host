@@ -21,7 +21,7 @@ static char *read_text(const char *path)
 
 static bool take_text(cfile_t *f, char *text)
 {
-    bool taken = f->folder && f->whole && toml_read(text, &f->toml);
+    bool taken = f->folder && f->whole && toml_read(text, &f->toml, TOML_ALL);
 
     free(text);
     if (!f->folder || !f->whole)

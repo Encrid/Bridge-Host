@@ -73,7 +73,7 @@ static size_t read_char(reading_t *r, char quote, char *out)
 char *toml_read_text(reading_t *r)
 {
     char quote = *r->at;
-    char *text = malloc(strcspn(r->at, "\n") + 1);
+    char *text = malloc(toml_measure_text(r->at) + 1);
     size_t len = 0;
     size_t step = 1;
 

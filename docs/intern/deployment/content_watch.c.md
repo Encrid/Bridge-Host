@@ -22,7 +22,24 @@ Thus the look finds files that were removed or moved in, and files that another 
 If the watch lost changes or stopped, `look_path` stops it, starts a new watch, and reads the whole path.
 
 A path with no watch is read whole at each look.
-A path that gets no watch at the first look or at a new start gives the line `cannot watch '<path>': read at each round`.
+A path that reads and gets no watch gives the line `cannot watch '<path>': read at each round`.
+
+## A path that goes or does not open
+
+When a new start does not find the path, `start_watch` keeps what `file` said, so it watches the folder of a file.
+If there is no watch, it asks again for the path, as the path can go during the start. With no path, it sets `lost`.
+Each look then starts the watch again, until the path is back.
+
+| Note of the watch | What it tells |
+| --- | --- |
+| `read` | The path read 1 time. |
+| `missing` | A module of the path waits for its file. |
+| `shut` | The path or a folder in it is there, and does not open. |
+| `told` | The line for `shut` is written. |
+
+A path with `missing` or `shut` is read whole at the next look: `docs/intern/deployment/content_missing.c.md` and `docs/intern/deployment/content_file.c.md`.
+
+A path whose read failed sets `unread` of its watch. The next look starts its watch again and reads the path whole, as the failed look took its notices.
 
 `retry_unread` reads again each file whose last read failed, so a file that reads again is found when the system names nothing.
 `stop_watches` stops each watch at the end of the run, and frees the slots.

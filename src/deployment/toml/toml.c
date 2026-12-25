@@ -62,9 +62,10 @@ static bool read_header(reading_t *r)
     return (true);
 }
 
-bool toml_read(const char *text, toml_t *t)
+bool toml_read(const char *text, toml_t *t, uint32_t most)
 {
-    reading_t r = { .at = text, .line = 1, .into = t };
+    reading_t r = { .at = text, .line = 1, .most = most,
+        .into = t };
     bool taken = true;
 
     *t = (toml_t){};

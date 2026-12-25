@@ -7,9 +7,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from shared import HERE, arguments, config, die, report, this_target
+from shared import arguments, config, die, report, this_target
 
-FOLDER = 'parts'
+FOLDER = 'alone'
 
 
 def link(source, place):
@@ -27,12 +27,12 @@ def unlink(place):
         os.unlink(place)
 
 
-def alone(root, build, target, part):
-    out = build / FOLDER / part
+def alone(root, build, flags, part):
+    out = build / FOLDER
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     link(build / 'third_party', out / 'third_party')
-    done = subprocess.run([sys.executable, str(root / 'project.py'), 'pack', '--target', target, '--part', part,
+    done = subprocess.run([sys.executable, str(root / 'project.py'), 'pack', *flags, '--part', part,
                            '--out', str(out)], capture_output=True, text=True, encoding='utf-8', errors='replace')
     unlink(out / 'third_party')
     shutil.rmtree(out, ignore_errors=True)
@@ -52,7 +52,7 @@ def main():
     build = (args.root / settings['build']['folder']).resolve()
     if not (build / 'third_party').is_dir():
         die('%s is not there: run fetch first' % (build / 'third_party').as_posix())
-    report([fault for part in parts for fault in alone(args.root, build, target, part)], len(parts), 'parts')
+    report([fault for part in parts for fault in alone(args.root, build, ['--target', target], part)], len(parts), 'parts')
 
 
 if __name__ == '__main__':

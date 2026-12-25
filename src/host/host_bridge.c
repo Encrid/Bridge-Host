@@ -7,13 +7,22 @@
 
 int host_load(void *ud, const bridge_artifact_t *a)
 {
-    return (bridge_load(((host_t *)ud)->w, a));
+    const host_t *h = ud;
+    const char *identity = a->cfg.identity;
+    const uintptr_t was = host_find_module(h, identity);
+
+    return (bridge_load(h->w, a) && !host_is_placed(h, identity, was));
 }
 
 int host_reload(void *ud, const bridge_artifact_t *artifacts,
     uint32_t count)
 {
-    return (bridge_reload(((host_t *)ud)->w, artifacts, count));
+    const host_t *h = ud;
+    const char *identity = artifacts[0].cfg.identity;
+    const uintptr_t was = host_find_module(h, identity);
+
+    return (bridge_reload(h->w, artifacts, count)
+        && !host_is_placed(h, identity, was));
 }
 
 int host_unload(void *ud, const char *identity)

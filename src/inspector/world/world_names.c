@@ -7,6 +7,15 @@
 
 #include "world.h"
 
+#if defined(BH_TEST_CUT_NAME_LONG) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_NAME_LONG is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_NAME_LONG
+constexpr uint32_t NAME_LAST = WORLD_NAME_MOST;
+#else
+constexpr uint32_t NAME_LAST = WORLD_NAME_MOST - 1;
+#endif
+
 static const char *const KINDS[] = { "", "struct", "enum", "bitmask", "tag" };
 static const char *const STORAGES[] = { "", "table", "sparse_set", "toggle",
     "direct_indexed", "singleton", "message" };
@@ -17,13 +26,15 @@ int32_t world_get_name(rpc_call_t *call, char *name)
     const json_token_t *t = token < 0 ? nullptr : &call->r->tokens[token];
     const char *text = t ? call->r->text + t->start : nullptr;
     bool good = t && t->kind == JSON_STRING
-        && t->len - 1 < WORLD_NAME_MOST - 1;
+        && t->len - 1 < NAME_LAST;
+    uint32_t len = 0;
 
     if (!good || memchr(text, '\\', t->len))
         return (rpc_refuse(call, INSPECTOR_INVALID_PARAMS,
             "name is a string of 1 to 127 bytes, with no escape"));
-    memcpy(name, text, t->len);
-    name[t->len] = '\0';
+    len = t->len < WORLD_NAME_MOST ? t->len : WORLD_NAME_MOST - 1;
+    memcpy(name, text, len);
+    name[len] = '\0';
     return (0);
 }
 

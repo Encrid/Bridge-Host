@@ -29,8 +29,8 @@ static int probe_item(save_load_t *l, const save_type_in_t *t, uint32_t item)
 
 int save_probe_items(save_load_t *l, const save_type_in_t *t)
 {
-    bool deep = false;
-    uint32_t count = save_list_fields(&t->type, l->texts, &deep, SAVE_LISTS);
+    save_seen_t seen = {};
+    uint32_t count = save_list_fields(&t->type, l->texts, &seen, SAVE_LISTS);
     int failed = 0;
 
     for (uint32_t i = 0; i < count && !failed; i++)

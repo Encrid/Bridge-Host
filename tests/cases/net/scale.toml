@@ -1,0 +1,26 @@
+code = ["include/net/**", "src/net/replica/**", "src/net/replication/**", "tests/net/replica/**", "tests/cases/net/scale.toml"]
+
+# The bytes that the server sends for 1 changed entity follow the change, not
+# the world: the need Scalable of docs/contributing/needs.md. Each row first
+# sends each entity and takes the acks, then changes 1 entity. The difference
+# of the 2 counts is the bytes of the change: 25 at 4, 40 and 1000 entities,
+# in ranges of 8, 64 and 1024 entities. The 1000 entities take 11 datagrams.
+# The work of the server still grows with the world: it reads each row of
+# each changed table, and picks over the whole range for each client.
+#
+# A spawns op refuses its whole count with a line: past the most of the fake
+# world, 1024, with the entities held; past the 4096 indices of the rig; or
+# over an index that is held. A spawn op still skips such an entity.
+[[case]]
+name = "the bytes of 1 change at 3 sizes of the world"
+run = ["{out}/net-replica-unit{exe}"]
+claims = { status = 0 }
+rows = [
+    { name = "a change of 1 entity among 4, of a range of 8, sends 25 bytes more", in = "count=8 spawns:100:4 step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply counts hp:100:6 step pump apply counts", claims = { line = ["server: sent 1, received 1, dropped 0, bytes 64", "server: sent 2, received 1, dropped 0, bytes 89"] }, false = "count=8 spawns:100:4 step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply counts hp:100:6 hp:101:6 hp:102:6 hp:103:6 step pump apply counts" },
+    { name = "a change of 1 entity among 40, of a range of 64, sends 25 bytes more, as among 4", in = "count=64 spawns:100:40 step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply counts hp:100:6 step pump apply counts", claims = { line = ["server: sent 1, received 1, dropped 0, bytes 532", "server: sent 2, received 1, dropped 0, bytes 557"] }, false = "count=64 spawns:100:40 step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply counts hp:100:6 hp:101:6 hp:102:6 hp:103:6 step pump apply counts" },
+    { name = "a change of 1 entity among 1000, of a range of 1024, sends 25 bytes more, as among 4", in = "count=1024 spawns:100:1000 step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply counts hp:100:6 step pump apply counts", claims = { line = ["server: sent 11, received 14, dropped 0, bytes 13132", "server: sent 12, received 14, dropped 0, bytes 13157"] }, false = "count=1024 spawns:100:1000 step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply step pump apply counts hp:100:6 hp:101:6 hp:102:6 hp:103:6 step pump apply counts" },
+    { name = "spawns past the most of the fake world are refused with a line", in = "count=1024 spawns:100:1025 counts", claims = { line = ["spawns: 1025 entities and 0 held are past the most, 1024", "server: sent 0, received 0, dropped 0, bytes 0"] }, false = "count=1024 spawns:100:1024 counts" },
+    { name = "spawns past the most with the entities held are refused with a line", in = "count=1024 spawn:1:5 spawns:100:1024 counts", claims = { line = ["spawns: 1024 entities and 1 held are past the most, 1024", "server: sent 0, received 0, dropped 0, bytes 0"] }, false = "count=1024 spawn:1:5 spawns:100:1023 counts" },
+    { name = "spawns past the indices of the rig are refused with a line", in = "count=1024 spawns:4000:200 counts", claims = { line = ["spawns: indices 4000 to 4199 are past the indices, 4096"] }, false = "count=1024 spawns:3896:200 counts" },
+    { name = "spawns over an index that is held are refused with a line", in = "count=1024 spawn:100:5 spawns:99:2 counts", claims = { line = ["spawns: index 100 is held already"] }, false = "count=1024 spawn:100:5 spawns:101:2 counts" },
+]

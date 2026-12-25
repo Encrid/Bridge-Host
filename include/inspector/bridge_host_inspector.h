@@ -44,6 +44,7 @@ constexpr int32_t INSPECTOR_INVALID_PARAMS = -32602;
 constexpr int32_t INSPECTOR_INTERNAL = -32603;
 constexpr int32_t INSPECTOR_SOURCE_REFUSED = -32000;
 constexpr int32_t INSPECTOR_SKIPPED = -32001;
+constexpr int32_t INSPECTOR_LIMIT = -32002;
 constexpr uint32_t INSPECTOR_WHY_MOST = 160;
 
 typedef struct {
@@ -76,6 +77,9 @@ typedef struct {
         bridge_buffer_t out);
     int (*set_system)(void *ud, uint32_t system, bool on);
     int (*system_on)(void *ud, uint32_t system);
+    int64_t (*read_tick)(void *ud);
+    int (*read_changes)(void *ud, uint32_t since, bridge_changed_t *out,
+        int max);
     void *ud;
 } inspector_source_t;
 
@@ -112,6 +116,8 @@ typedef struct {
 
 [[nodiscard]] int inspector_http_read(const char *bytes, size_t len,
     size_t body_most, inspector_http_t *h);
+
+[[nodiscard]] bool inspector_http_is_host(const char *head, size_t len);
 
 size_t inspector_http_write_head(int status, size_t body_len, char *out,
     size_t cap);

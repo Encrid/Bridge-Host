@@ -7,6 +7,15 @@
 
 #include "replication.h"
 
+#if defined(BH_TEST_CUT_MASK) && !defined(BH_TEST_BUILD)
+    #error BH_TEST_CUT_MASK is for the test build of Bridge-Host only
+#endif
+#ifdef BH_TEST_CUT_MASK
+constexpr bool CUT_MASK = true;
+#else
+constexpr bool CUT_MASK = false;
+#endif
+
 static bool take_bytes(const net_field_t *f, uint8_t *state, reader_t *r,
     bool apply)
 {
@@ -40,7 +49,7 @@ static bool take_mask(const net_layout_t *l, reader_t *r, uint64_t *mask)
 {
     if (!varint_get(r, mask) || !*mask)
         return (false);
-    return (l->count == 64 || !(*mask >> l->count));
+    return (CUT_MASK || l->count == 64 || !(*mask >> l->count));
 }
 
 static bool walk(const net_layout_t *l, uint8_t *state, reader_t *r,

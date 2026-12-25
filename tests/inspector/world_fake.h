@@ -92,7 +92,15 @@ enum fake_fault : int {
     FAKE_SYSTEM_ON = 83,
     FAKE_SYSTEM_ON_TWO = 84,
     FAKE_NO_SWITCH = 85,
-    FAKE_READ_VALUE_FOUR = 86
+    FAKE_READ_VALUE_FOUR = 86,
+    FAKE_SYSTEMS_SWAP = 87,
+    FAKE_TICK = 88,
+    FAKE_CHANGES = 89,
+    FAKE_CHANGES_MANY = 90,
+    FAKE_NO_WATCH = 91,
+    FAKE_CHANGE_TYPE = 92,
+    FAKE_TICK_LATER = 93,
+    FAKE_KEPT = 94
 };
 
 typedef struct {
@@ -188,6 +196,8 @@ void fake_spoil(const fake_type_t *t, int fault, uint8_t *out, uint32_t *end);
 
 void fake_add_world(inspector_source_t *s);
 
+void fake_add_changes(inspector_source_t *s);
+
 int fake_count_types(void *ud);
 
 int fake_read_cells(void *ud, uint32_t type, bridge_cell_t *out, int max);
@@ -201,6 +211,8 @@ int fake_write(void *ud, const char *identity, const bridge_edit_t *edits,
     uint32_t count);
 
 int world_test_run(int count, char **words);
+
+int watch_rule_run(int count, char **words);
 
 void fake_add_systems(inspector_source_t *s);
 

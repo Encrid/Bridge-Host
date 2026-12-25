@@ -4,18 +4,32 @@
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
 #include <stdio.h>
-#include <stdlib.h>
+#include <string.h>
 
 #include "awaits.h"
 
 [[gnu::section(MANIFEST_SECTION), gnu::used, gnu::retain]]
 static const char WHO[] = MANIFEST;
 
+static bool awaits_take(const bridge_api_t *api)
+{
+    const bridge_given_t *g = bridge_native_find_given(api, "done", 4);
+    uint32_t len = g && g->kind == BRIDGE_GIVEN_TEXT ? g->v.text.len : 0;
+
+    if (len == 0 || len >= AWAITS_PATH) {
+        bridge_native_log(api, BRIDGE_LOG_ERR,
+            &(bridge_line_t){ "no done file", 12, len, 0 });
+        return (false);
+    }
+    memcpy(awaits_done(), bridge_native_get_private(api, g->v.text.at), len);
+    awaits_done()[len] = '\0';
+    return (true);
+}
+
 BRIDGE_NATIVE(wait)
 {
     static bool spawned;
-    const char *path = getenv("BRIDGE_HOST_DONE");
-    FILE *done = path ? fopen(path, "rb") : nullptr;
+    FILE *done = fopen(awaits_done(), "rb");
     const uint32_t *slots = awaits_slots();
     mark_t mark = { 7 };
     ping_t ping = { 1 };
@@ -38,6 +52,8 @@ BRIDGE_NATIVE(init)
     uint32_t *slots = awaits_slots();
     uint32_t wait = 0;
 
+    if (!awaits_take(api))
+        return (1);
     slots[0] = BRIDGE_NATIVE_COMPONENT(api, "bridge-host:mark_t", mark_t,
         BRIDGE_DELETE, BRIDGE_SPARSE_SET, BRIDGE_ON_DESTROY_REMOVE);
     slots[1] = BRIDGE_NATIVE_COMPONENT(api, "bridge-host:ping_t", ping_t,

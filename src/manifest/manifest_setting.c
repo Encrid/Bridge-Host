@@ -49,17 +49,22 @@ static bool take_setting(const manifest_module_t *m, const char *name,
 static manifest_names_t split_names(const manifest_module_t *m)
 {
     const char *settings = m->who->settings;
-    char *copy = manifest_keep(m->made, malloc(strlen(settings) + 1));
+    const size_t size = strlen(settings) + 1;
+    char *copy = manifest_keep(m->made, malloc(size));
+    manifest_names_t got = {};
     char *name = nullptr;
-    manifest_names_t got = { .lost = !copy };
 
     if (copy)
-        strcpy(copy, settings);
-    name = copy ? strtok(copy, " ") : nullptr;
+        got.names = malloc(sizeof(*got.names) * size);
+    got.lost = !got.names;
+    if (got.lost)
+        return (got);
+    name = strtok(strcpy(copy, settings), " ");
     while (name) {
-        manifest_add_name(&got, name);
+        got.names[got.count++] = name;
         name = strtok(nullptr, " ");
     }
+    manifest_drop_repeats(&got);
     return (got);
 }
 

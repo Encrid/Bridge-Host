@@ -145,6 +145,10 @@ The config points into the memory of `manifest_made_t`, and Bridge reads it duri
 After that call, `manifest_free` frees that memory: the `block_count` blocks of `blocks`, and the `value_count` values of `values`.
 A `manifest_made_t` starts with each field at 0.
 
+Its fields `words_of`, `words`, `order` and `word_count` hold the sorted words of the manifest.
+Thus the library states a module with many settings in a short time.
+The library fills them. A host does not change them, and keeps the bytes of the module until `manifest_free`.
+
 A host can keep its own blocks in the same `manifest_made_t`, with `manifest_keep`, so 1 call of `manifest_free` frees them all.
 `manifest_keep` adds a block to `blocks` and gives the block. When no memory is left for the list, it frees the block and gives null.
 A null block gives null, and changes nothing.

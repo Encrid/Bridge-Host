@@ -9,7 +9,9 @@
 
 static bool add_one(void ***list, uint32_t *count, void *one)
 {
-    void **more = realloc(*list, sizeof(*more) * (*count + 1));
+    const bool full = !(*count & (*count - 1));
+    void **more = full
+        ? realloc(*list, sizeof(*more) * (*count ? *count * 2 : 1)) : *list;
 
     if (!more)
         return (false);

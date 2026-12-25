@@ -126,6 +126,10 @@ typedef struct {
     uint32_t block_count;
     manifest_value_t **values;
     uint32_t value_count;
+    const char *words_of;
+    const char **words;
+    uint32_t *order;
+    uint32_t word_count;
 } manifest_made_t;
 
 typedef struct {

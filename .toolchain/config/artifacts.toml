@@ -653,6 +653,16 @@ flags = ["{system_defines}", "{system_libraries}"]
 link = ["{out}/manifest.a"]
 
 [[artifact]]
+name = "manifest-many-rules"
+part = "manifest"
+kind = "program"
+test = true
+sources = ["tests/manifest_many/*.c", "src/manifest/*.c"]
+include = ["{bridge}/include", "include/manifest", "src/manifest", "tests/manifest_many", "{toolchain}/runtime"]
+defines = ["strcmp=many_strcmp", "strncmp=many_strncmp", "strnlen=many_strnlen", "realloc=many_realloc"]
+flags = ["{system_defines}", "{system_libraries}"]
+
+[[artifact]]
 name = "host-config-rules"
 part = "host"
 kind = "program"

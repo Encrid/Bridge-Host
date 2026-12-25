@@ -59,6 +59,7 @@ typedef struct {
 typedef struct {
     uint32_t shape;
     uint32_t len;
+    uint32_t number;
     bool escape;
     bool held;
     char name[NAME_ROOM + 8];

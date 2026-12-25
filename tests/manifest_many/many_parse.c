@@ -20,7 +20,7 @@ bool many_parse(void *, const char *text, manifest_value_t *v)
     *v = (manifest_value_t){ .kind = MANIFEST_LIST,
         .items = calloc(g->reads + 1, sizeof(*v->items)) };
     for (uint32_t i = 0; v->items && i < g->reads; i++) {
-        name = malloc(MANY_WORD);
+        name = calloc(1, MANY_WORD);
         if (name)
             many_get_name(name, i / 2);
         v->items[v->count++] = (manifest_value_t){ .kind = MANIFEST_TEXT,

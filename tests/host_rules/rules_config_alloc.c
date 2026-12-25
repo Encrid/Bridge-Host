@@ -15,8 +15,17 @@ size_t *rules_asked(void)
     return (&bytes);
 }
 
+uint32_t *rules_left(void)
+{
+    static uint32_t left;
+
+    return (&left);
+}
+
 void *rules_malloc(size_t bytes)
 {
     *rules_asked() += bytes;
+    if (*rules_left() && !--*rules_left())
+        return (nullptr);
     return (__builtin_malloc(bytes));
 }

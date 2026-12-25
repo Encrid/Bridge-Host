@@ -153,7 +153,7 @@ why = "config_find sets other only together with at, so other is null whenever a
 
 [[branches.exception]]
 path = "src/deployment/state/state_parse.c"
-line = 21
+line = 27
 col = 9
 side = "true"
 why = "state_parse gets its text from calloc, which returns null only when memory runs out, which the tests do not force."

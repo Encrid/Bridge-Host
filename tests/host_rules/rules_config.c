@@ -20,7 +20,8 @@ static const rules_rule_t RULES[] = {
     { "texts", rules_texts, "other", { "read", "no-end",
         "more-than-100" } },
     { "default", rules_default, "other", { "list", "table",
-        "more-than-1500-bytes", "1-member", "empty-table" } },
+        "more-than-1500-bytes", "1-member", "empty-table",
+        "block-refused" } },
     { "presets", rules_presets, "flat", { "256-files", "257-files",
         "clash", "local-file", "file-named-again" } },
 };

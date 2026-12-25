@@ -16,7 +16,7 @@ constexpr int RULES_KEYS = 400;
 constexpr size_t RULES_TEXT = 16'384;
 constexpr size_t RULES_PATH = 1024;
 constexpr size_t RULES_FAULT = 256;
-constexpr int RULES_REACH = 5;
+constexpr int RULES_REACH = 6;
 constexpr size_t RULES_WHOLE_SAID = 255;
 constexpr uint64_t RULES_SPREAD = 0x9E37'79B9'7F4A'7C15;
 constexpr uint32_t RULES_LEVELS = 32;
@@ -49,6 +49,7 @@ constexpr int DEFAULT_TABLE = 1;
 constexpr int DEFAULT_LONG = 2;
 constexpr int DEFAULT_ONE = 3;
 constexpr int DEFAULT_EMPTY = 4;
+constexpr int DEFAULT_REFUSED = 5;
 
 constexpr int PRESETS_MOST = 0;
 constexpr int PRESETS_OVER = 1;
@@ -145,6 +146,8 @@ void rules_find_graph(rules_graph_t *g, bool flat);
 [[nodiscard]] bool rules_levels(rules_try_t *t);
 
 [[nodiscard]] size_t *rules_asked(void);
+
+[[nodiscard]] uint32_t *rules_left(void);
 
 [[nodiscard]] void *rules_malloc(size_t bytes);
 

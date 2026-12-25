@@ -26,14 +26,13 @@ const uint32_t WORLD_NAME_REACH_COUNT = 7;
 static void make_name(name_ask_t *n, uint64_t *x)
 {
     n->shape = world_pick(x, 5);
-    n->len = world_pick(x, NAME_ROOM);
+    n->number = world_pick(x, NAME_ROOM);
+    n->len = n->shape == 1 ? 120 + world_pick(x, 16) : n->number;
     if (n->shape == 0) {
         (void)snprintf(n->name, sizeof(n->name), "%s",
             NAMES[world_pick(x, FAKE_TYPES)]);
         n->held = true;
     }
-    if (n->shape == 1)
-        n->len = 120 + world_pick(x, 16);
     for (uint32_t i = 0; (n->shape == 1 || n->shape == 2) && i < n->len;
         i++)
         n->name[i] = (char)('a' + world_pick(x, 26));
@@ -52,7 +51,7 @@ static void make_request(name_ask_t *n)
     if (n->shape == 4)
         (void)snprintf(n->request, sizeof(n->request), "{\"jsonrpc\":\"2.0\","
             "\"id\":7,\"method\":\"world.type\",\"params\":{\"name\":%" PRIu32
-            "}}", n->len);
+            "}}", n->number);
     else
         (void)snprintf(n->request, sizeof(n->request), "{\"jsonrpc\":\"2.0\","
             "\"id\":7,\"method\":\"world.type\",\"params\":{\"name\":\"%s\"}}",

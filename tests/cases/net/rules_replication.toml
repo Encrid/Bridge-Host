@@ -3,7 +3,7 @@ code = ["include/net/**", "src/net/replication/**", "tests/net/rules/**", ".tool
 [[case]]
 name = "replication rules"
 run = ["{out}/net-rules{exe}", "{seeds}"]
-seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 3126047730912241283]
 claims = { status = 0 }
 rows = [
     { name = "a quantize of any value rounds to the nearest integer, a half to the even one, and refuses a value past 64 bits, not a number or a scale that is not above 0", in = "quantize", claims = { matches = ["rule quantize: [0-9]+ seeds pass"], line = ["status 0"] }, false = "quantize away" },

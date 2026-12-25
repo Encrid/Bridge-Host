@@ -214,7 +214,7 @@ script = [{ wait = "? go on", type = "go" }]
 name = "a name that finds no memory makes the look read its whole folder"
 process = "signal"
 run = ["{out}/bridge-host{exe}", "{case}/short.toml"]
-fail = { calloc = 23 }
+fail = { calloc = 24 }
 script = [
     { wait = "? go on", put = { "{case}/short/quiet.wasm" = "quiet" }, type = "go" },
     { wait = "loaded: bridge-host:quiet@1.0.0, wasm, short/quiet.wasm", signal = "termination" },
@@ -222,7 +222,7 @@ script = [
 
 [case.claims]
 status = 0
-order = ["? go on", "loaded: bridge-host:quiet@1.0.0, wasm, short/quiet.wasm"]
+order = ["? go on", "no memory left for 17 bytes", "loaded: bridge-host:quiet@1.0.0, wasm, short/quiet.wasm"]
 
 [case.folders]
 "{case}/short" = ["wait"]

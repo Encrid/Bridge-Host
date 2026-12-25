@@ -30,6 +30,10 @@ os_folder_t *ends_open(const char *path)
     const ends_t *g = ends_get();
     const bool sub = strstr(path, "/sub");
 
+    ends_get()->reach[REACH_GHOST] += g->ghost && ends_get_holder(ENDS_SUB)
+        && !strcmp(path + strlen(path) - 4, "/sub");
+    if (sub && !ends_end_ghost())
+        ends_fail("a folder does not go");
     if (strstr(path, ".mods") && (g->shut == SHUT_MODS
         || (g->shut == SHUT_SUB && sub)))
         return (nullptr);

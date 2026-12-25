@@ -41,9 +41,10 @@ bool ends_make_place(void)
 
 void ends_remove_place(void)
 {
-    const ends_t *g = ends_get();
+    ends_t *g = ends_get();
     char path[ENDS_PATH + 32] = "";
 
+    g->ghost = false;
     for (uint32_t i = 0; i < ENDS_FILES; i++) {
         ends_path(path, i);
         (void)!os_path_remove(path);

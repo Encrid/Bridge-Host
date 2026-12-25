@@ -29,14 +29,16 @@ static bool remove_folder(uint32_t i)
         empty = empty && !(g->files[k].there && ends_folder_of(k) == i);
     if (!empty)
         return (true);
-    ends_folder_path(path, i);
     g->away[i] = true;
-    return (!os_path_remove(path));
+    if (i == FOLDER_SUB)
+        return (g->ghost = true);
+    ends_folder_path(path, i);
+    return (ends_end_ghost() && !os_path_remove(path));
 }
 
 bool ends_make_folders(void)
 {
-    bool good = true;
+    bool good = ends_end_ghost();
 
     for (uint32_t i = 0; i < ENDS_FOLDERS; i++)
         good = make_folder(i) && good;

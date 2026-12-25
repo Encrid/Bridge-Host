@@ -28,6 +28,9 @@ run = ["{out}/bridge-host{exe}", "--show-config", "{case}/gone.toml"]
 status = 1
 has = ["cannot look in 'notthere'"]
 
+[case.folders]
+"{case}/beside" = []
+
 [case.files]
 "{case}/gone.toml" = '''
 presets = ["{root}/tests/presets/test.toml"]
@@ -35,7 +38,7 @@ phases = ["update"]
 again = {}
 rounds = 8
 [content]
-paths = ["notthere"]
+paths = ["notthere", "beside"]
 [backend.wasm]
 library = "{bb_wasm}/bridge_wasm"
 [backend.native]

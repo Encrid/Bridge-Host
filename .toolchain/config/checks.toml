@@ -17,34 +17,6 @@ side = "true"
 why = "toml_read_number runs only on a value that starts with a sign or a digit, so the first copied character is never an underscore."
 
 [[branches.exception]]
-path = "src/deployment/config/config_backend.c"
-line = 63
-col = 26
-side = "false"
-why = "h->held comes from calloc, which returns null only when memory runs out, which the tests do not force."
-
-[[branches.exception]]
-path = "src/deployment/config/config_backend.c"
-line = 63
-col = 38
-side = "false"
-why = "h->backends comes from calloc, which returns null only when memory runs out, which the tests do not force."
-
-[[branches.exception]]
-path = "src/deployment/config/config_backend.c"
-line = 67
-col = 22
-side = "false"
-why = "h->held is null only when its calloc ran out of memory, which the tests do not force."
-
-[[branches.exception]]
-path = "src/deployment/config/config_backend.c"
-line = 67
-col = 34
-side = "false"
-why = "h->backends is null only when its calloc ran out of memory, which the tests do not force."
-
-[[branches.exception]]
 path = "src/deployment/config/config_order.c"
 line = 50
 col = 9
@@ -53,28 +25,14 @@ why = "add_order's realloc returns null only when memory runs out, which the tes
 
 [[branches.exception]]
 path = "src/deployment/config/config_content.c"
-line = 18
+line = 20
 col = 16
 side = "false"
 why = "os_path_whole of a stored path returns null only for an unparseable path, which the tests do not provide."
 
 [[branches.exception]]
 path = "src/deployment/file_bytes.c"
-line = 16
-col = 9
-side = "false"
-why = "read_whole opens a regular file, whose seek to the end always succeeds; this fires only on an I/O error the tests do not force."
-
-[[branches.exception]]
-path = "src/deployment/file_bytes.c"
-line = 18
-col = 22
-side = "true"
-why = "the seek to the start of a regular file always succeeds; this fires only on an I/O error the tests do not force."
-
-[[branches.exception]]
-path = "src/deployment/file_bytes.c"
-line = 33
+line = 22
 col = 17
 side = "true"
 why = "a full read of a regular file returns its whole size; a short read happens only on an I/O error the tests do not force."
@@ -154,13 +112,6 @@ system = "windows"
 why = "the ignore path is null only when os_path_whole could not resolve it, which the tests do not force."
 
 [[branches.exception]]
-path = "src/deployment/content_slot.c"
-line = 38
-col = 26
-side = "false"
-why = "bridge_unload fails only when the engine cannot unload a module the host recorded as loaded. The host records a file as loaded after the engine loaded it, so unloading a file that is gone always succeeds."
-
-[[branches.exception]]
 path = "src/deployment/state/state_setting_find.c"
 line = 34
 col = 26
@@ -180,7 +131,7 @@ why = "Each coding guide states each of its rules in full, for a reader of one l
 
 [[branches.exception]]
 path = "src/deployment/config/config_find.c"
-line = 67
+line = 43
 col = 24
 side = "false"
 why = "a value with no file comes only from state_tell, which gives no states function, so the right test never runs on it."
@@ -238,3 +189,45 @@ why = "The walk of a type starts with the description that gives x->size, and en
 paths = ["tests/cases/host/paths.toml"]
 texts = ["Q\u003A/no-such-abs-three"]
 why = "A case states a made-up absolute path on a drive Q, which no machine holds, to prove that the host refuses a folder that is not there."
+
+[[branches.exception]]
+path = "src/deployment/config/config_content.c"
+line = 63
+col = 31
+side = "true"
+why = "config_say_found gives false whenever the key has a second statement, and the left test sends only such a key here."
+
+[[branches.exception]]
+path = "src/deployment/state/state_parse.c"
+line = 17
+col = 35
+side = "false"
+why = "toml_read adds an entry for each statement that it takes, and this text is 1 statement, so a text that is taken has an entry."
+
+[[branches.exception]]
+path = "src/deployment/toml/toml_pair.c"
+line = 32
+col = 16
+side = "false"
+why = "toml_go_out only lowers the count of the levels, and always gives true."
+
+[[branches.exception]]
+path = "src/deployment/toml/toml_value.c"
+line = 77
+col = 53
+side = "false"
+why = "toml_go_out only lowers the count of the levels, and always gives true."
+
+[[branches.exception]]
+path = "src/deployment/content_walk.c"
+line = 16
+col = 17
+side = "false"
+why = "a subfolder that does not open and is not there must go between the listing and the open, which the tests do not force."
+
+[[branches.exception]]
+path = "src/deployment/content_watch.c"
+line = 42
+col = 18
+side = "true"
+why = "join_path gives null only when memory runs out while a notice of the system is taken, which the tests do not force."

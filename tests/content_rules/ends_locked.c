@@ -16,15 +16,23 @@ void ends_unlock(void)
     ends_get()->error = false;
 }
 
+static FILE *open_file(uint32_t file)
+{
+    char path[ENDS_PATH + 32] = "";
+
+    ends_path(path, file);
+    return (fopen(path, "rb"));
+}
+
 char *ends_read_file(os_folder_t *, const char *name, size_t *len)
 {
     static char bytes[256];
-    const uint32_t at = (uint32_t)(name[0] - '0') % ENDS_FILES;
+    const char *end = strstr(name, ".wasm");
+    const uint32_t at = end ? (uint32_t)(end[-1] - '0') % ENDS_FILES : 0;
     ends_file_t *f = &ends_get()->files[at];
-    char path[ENDS_PATH + 32] = "";
     FILE *file = nullptr;
 
-    if (!strstr(name, ".wasm") || !f->there)
+    if (!end || !f->there)
         return (nullptr);
     ends_get()->reads++;
     ends_get()->reach[REACH_LOCKED] += f->locked && ends_get_holder(at);
@@ -33,8 +41,7 @@ char *ends_read_file(os_folder_t *, const char *name, size_t *len)
     f->unseen = false;
     f->gave = f->gave && !memcmp(&f->saw, &f->has, sizeof(f->has));
     f->saw = f->has;
-    ends_path(path, at);
-    file = fopen(path, "rb");
+    file = open_file(at);
     *len = file ? fread(bytes, 1, sizeof(bytes) - 1, file) : 0;
     bytes[*len] = '\0';
     return (file && !fclose(file) ? bytes : nullptr);

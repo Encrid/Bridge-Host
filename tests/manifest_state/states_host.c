@@ -31,7 +31,7 @@ static uint32_t count_undeclared(void *ud, const char *const *names,
     return (g->undeclared == 2 ? MANIFEST_NO_MEMORY : g->undeclared % 3);
 }
 
-static void tell(void *ud, const manifest_told_t *told)
+static void take_told(void *ud, const manifest_told_t *told)
 {
     states_t *g = ud;
 
@@ -41,5 +41,5 @@ static void tell(void *ud, const manifest_told_t *told)
 manifest_host_t states_host(void)
 {
     return ((manifest_host_t){ states_get(), states_parse, states_find,
-        give_phases, count_undeclared, tell });
+        give_phases, count_undeclared, take_told });
 }
